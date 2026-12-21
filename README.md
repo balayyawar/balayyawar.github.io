@@ -14,12 +14,17 @@ A 3D fighting game that runs in the browser. A star shattered over the world, an
 | **Ember** | Fire | Fireballs, then burns you up close. Ultimate: Cinderfall |
 
 ## Controls
-| | Player 1 | Player 2 |
-|---|---|---|
-| Move / jump / block | A D / W / S | ← → / ↑ / ↓ |
-| Punch / heavy / special / ultimate | F / G / H / R | K / L / ; / O |
+| Action | Keys |
+|---|---|
+| Move / jump / crouch | A D or ← → / W or ↑ / S or ↓ |
+| Block | Hold back, away from your opponent (crouch + back blocks low hits) |
+| Punch / kick / grab | J / K / I (or J+K) |
+| Super (bar full) | L or Space |
+| Dodge roll | Double-tap back |
 
-Punch three times for a combo. Forward + heavy is a roundhouse, back + heavy a launcher, block + punch a sweep, block + heavy a throw, block + jump a dodge roll. In the air, punch is a flying kick and heavy a dive stomp. M toggles music, Esc pauses (offline only).
+Specials: forward + punch for your element's special, forward + kick for a heavy strike, down + kick to sweep, down + punch to launch. Combos: punch punch punch, punch punch kick, punch kick kick, kick kick. In the air, punch is a flying kick and kick a dive stomp.
+
+Two players on one keyboard: Player 1 uses WASD with J K I L; Player 2 uses the arrows with numpad 1 2 3 0 (or , . / and right Shift). Esc pauses, M toggles music, N mutes everything.
 
 ## Online play
 One player chooses **Play online → Host a game** and shares the 6-letter code; the other types it in and presses **Join**. The browsers connect directly to each other (WebRTC via PeerJS's public broker), with rollback netcode so your own inputs never wait for the network. Some strict networks block direct connections.
