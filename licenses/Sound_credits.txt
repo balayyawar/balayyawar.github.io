@@ -1,0 +1,6 @@
+CC0 1.0 sound effects from OpenGameArt.org:
+- "37 hits/punches" by independent.nu (https://opengameart.org/content/37-hitspunches)
+- "Punch" by qubodup (https://opengameart.org/content/punch)
+- "10 impact/shield blocks" by StarNinjas (https://opengameart.org/content/10-impactshield-blocks)
+- "Voiceover Pack: Fighter" by Kenney (https://opengameart.org/content/voiceover-pack-fighter-40-taunts)
+Music is generated in code by the game itself.

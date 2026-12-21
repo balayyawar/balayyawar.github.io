@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shardstrike</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#05060c;color:#fff;font-family:Barlow,system-ui,sans-serif;overflow:hidden}
+#gl,#hud{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(56.25vw,100vh);display:block}
+#hud{pointer-events:none}
+.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(90deg,rgba(4,6,20,.88),rgba(4,6,20,.35) 60%,rgba(4,6,20,.1));text-align:center;padding:20px;overflow:auto}
+.ov.on{display:flex}.ov.dim{background:rgba(0,0,0,.6)}.ov.solid{background:radial-gradient(ellipse at center,rgba(16,20,52,.9),rgba(0,0,0,.95))}
+#menu{align-items:flex-start;text-align:left;padding-left:6vw}
+h1{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:clamp(64px,11vw,150px);margin:0;letter-spacing:2px;line-height:.88;background:linear-gradient(#fff,#ffd24a 55%,#ff5a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,120,40,.5))}
+h2{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:48px;margin:0;letter-spacing:1px}
+p{margin:0}.sub{font-size:19px;color:#d6dbf5}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}#menu .row{justify-content:flex-start}
+button{font:700 18px Barlow,system-ui,sans-serif;color:#fff;background:rgba(27,33,64,.85);border:2px solid #3a4580;border-radius:10px;padding:12px 24px;cursor:pointer;min-height:44px}
+button:hover,button:focus-visible{border-color:#ffd24a;background:#2a3160;outline:none}
+button.sel{border-color:#ffd24a;background:#4a3a10}
+.card{width:172px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.card img{width:150px;height:190px;border-radius:8px;object-fit:cover;background:#10142e}
+.card b{font-family:'Bebas Neue',Impact,sans-serif;font-size:30px;font-weight:400;letter-spacing:1px;line-height:1}
+.card small{font-size:13px;color:#b9c0e0;font-weight:500}
+.stage{width:256px}.stage img{width:240px;height:135px}
+.keys{font-size:15px;color:#c0c7e8;max-width:820px;line-height:1.8}
+kbd{background:#222a4a;border:1px solid #3a4580;border-radius:4px;padding:1px 7px;font-family:inherit;color:#fff}
+.code{font-family:"Bebas Neue",Impact,sans-serif;font-size:72px;letter-spacing:10px;margin:0;color:#ffd24a;min-height:1px;user-select:all}
+#joinCode{font:700 22px Barlow,sans-serif;letter-spacing:4px;text-transform:uppercase;width:9ch;padding:10px 12px;border-radius:10px;border:2px solid #3a4580;background:#10142e;color:#fff;min-height:44px}
+#joinCode:focus-visible{outline:none;border-color:#ffd24a}
+#loadT{font-family:'Bebas Neue',Impact,sans-serif;font-size:40px;letter-spacing:2px}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="hud" width="1280" height="720"></canvas>
+
+<div class="ov solid on" id="loading"><p id="loadT">Loading heroes…</p></div>
+<div class="ov" id="menu">
+  <h1>Shard<br>strike</h1>
+  <p class="sub">A star shattered over the world. Five people caught its shards and became living elements.<br>Best of three. The last champion standing keeps the shards.</p>
+  <div class="row"><button id="bAI">Fight the AI</button><button id="bPVP">2 players, one keyboard</button><button id="bNet">Play online</button></div>
+  <div class="row" id="diff"><span>AI level</span><button data-d="easy">Easy</button><button data-d="normal" class="sel">Normal</button><button data-d="hard">Hard</button></div>
+  <div class="keys">Player 1: <kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> jump · <kbd>S</kbd> block · <kbd>F</kbd> punch · <kbd>G</kbd> heavy · <kbd>H</kbd> special · <kbd>R</kbd> ultimate<br>
+  Player 2: arrows move, jump, block · <kbd>K</kbd> punch · <kbd>L</kbd> heavy · <kbd>;</kbd> special · <kbd>O</kbd> ultimate · <kbd>Esc</kbd> pause<br>
+  Combo: punch, punch, punch. A landed punch can flow into heavy or special.<br>
+  Forward + heavy: roundhouse · Back + heavy: launcher (then hit them in the air) · Block + punch: sweep · Block + heavy: throw<br>
+  Block + jump: dodge roll · In the air: punch = flying kick, heavy = dive stomp · <kbd>M</kbd> music on/off<br>
+  The ultimate bar fills as you hit and get hit.</div>
+</div>
+<div class="ov solid" id="pick"><h2 id="pickT"></h2><div class="row" id="cards"></div><p id="pickInfo" class="keys">&nbsp;</p><button id="back1">Back</button></div>
+<div class="ov solid" id="stg"><h2>Choose the arena</h2><div class="row" id="stages"></div><button id="back2">Back</button></div>
+<div class="ov solid" id="online"><h2>Play online</h2>
+  <p class="keys">One player hosts and gets a room code. The other types it in. Your browsers connect directly.</p>
+  <div class="row"><button id="hostBtn">Host a game</button></div>
+  <p id="hostCode" class="code" aria-live="polite"></p>
+  <div class="row"><label for="joinCode" class="keys">Friend's code</label><input id="joinCode" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ABC123"><button id="joinBtn">Join</button></div>
+  <p id="netStatus" class="keys" aria-live="polite">&nbsp;</p><button id="back3">Back</button></div>
+<div class="ov dim" id="end"><h1 id="endT"></h1><div class="row"><button id="again">Rematch</button><button id="rechar">Change heroes</button><button id="home">Main menu</button></div></div>
+<div class="ov dim" id="pause"><h2>Paused</h2><div class="row"><button id="resume">Resume</button><button id="ctrlBtn" aria-expanded="false">Show controls</button><button id="quit">Quit to menu</button></div>
+  <div class="keys" id="ctrlList" hidden></div></div>
+
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/CopyShader.js"></script>
+<script src="lib/LuminosityHighPassShader.js"></script>
+<script src="lib/GammaCorrectionShader.js"></script>
+<script src="lib/EffectComposer.js"></script>
+<script src="lib/RenderPass.js"></script>
+<script src="lib/ShaderPass.js"></script>
+<script src="lib/UnrealBloomPass.js"></script>
+<script src="lib/Reflector.js"></script>
+<script src="lib/assets.js"></script>
+<script src="lib/audio.js"></script>
+<script src="game.js"></script>
+</body></html>
