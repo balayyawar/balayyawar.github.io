@@ -820,8 +820,8 @@ function onNet(m){switch(m.t){
   case'rematch':ON.wantRematch[1]=true;rematchCheck();break;
   case'repick':if(game)game.F?.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();break}}
 function onlinePick(){ON.myPick=null;ON.theirPick=null;ON.wantRematch=[false,false];$('again').hidden=false;$('rechar').hidden=false;
-  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your hero · you are Player ${ON.role==='host'?1:2}`;show('pick')}
-function pickedCheck(){if(ON.myPick===null){$('pickInfo').textContent=ON.theirPick!==null?'Your opponent has picked. Your turn!':'';return}
+  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.role==='host'?1:2}`;$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.remove('show');document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));show('pick');champInfo(ROSTER[0])}
+function pickedCheck(){if(ON.myPick===null){$('pickSub').textContent=ON.theirPick!==null?'Your opponent has picked. Your turn!':'Hover a champion to see their moves.';return}
   if(ON.theirPick===null){$('pickT').textContent='Waiting for your opponent to pick…';return}
   if(ON.role==='host')show('stg');else{$('pickT').textContent='The host is choosing the arena…';}}
 function onlineChose(i){ON.myPick=i;NET.send({t:'pick',i});pickedCheck()}
@@ -927,8 +927,23 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
   requestAnimationFrame(frame)}
 
 // ================= menus =================
-const ovs=['loading','menu','pick','stg','end','pause','online'];
-function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id))}
+const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
+function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
+const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',ember:'Fire'};
+const ARENA_NOTE=['Storm-lashed sky fortress with a thunder shard','Neon rooftop under a plasma shard','Lava forge circling a fire shard','Misty shadow forest with a violet shard','Where the star broke, out in space'];
+// a champion's numbers as 0-100 bars for the select screen
+const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};
+function champInfo(ch){const box=$('pickInfo');box.style.setProperty('--c',ch.accent);box.textContent='';
+  const h=document.createElement('h3');h.textContent=ch.name;const t=document.createElement('p');t.className='t';t.textContent=`${ch.title} · ${ELEMENT[ch.id]}`;
+  const st=document.createElement('p');st.textContent=ch.style;box.append(h,t,st);
+  for(const [k,v] of STATS(ch)){const row=document.createElement('div');row.className='stat';row.innerHTML='<span></span><i></i>';row.firstChild.textContent=k;row.lastChild.style.setProperty('--v',v+'%');row.lastChild.style.setProperty('--c',ch.accent);box.append(row)}
+  for(const [n,k] of[[ch.sname,'Special · forward + J'],[ch.finName,'Combo finisher · J J J'],[ch.uname,'Super · L or Space']]){const d=document.createElement('div');d.className='mv';d.innerHTML='<b></b><span></span>';d.firstChild.textContent=n;d.lastChild.textContent=k;box.append(d)}}
+let movesBack='menu';
+function openMoves(from){movesBack=from;show('moves');document.querySelector('#moves .tabs button[aria-selected=true]').focus()}
+document.querySelectorAll('#moves .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#moves .tabs button').forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.t).hidden=x!==b})});
+// main menu: arrow keys move between the big buttons
+addEventListener('keydown',e=>{if(!$('menu').classList.contains('on')||!/ArrowUp|ArrowDown/.test(e.code))return;const list=[...document.querySelectorAll('#menu .mbtn')],i=list.indexOf(document.activeElement);
+  list[(i<0?0:i+(e.code==='ArrowDown'?1:-1)+list.length)%list.length].focus();e.preventDefault()});
 function setPause(v){game.paused=v;show(v?'pause':null)}
 let showcase=null;
 async function startShowcase(){const picks=[ROSTER[0],ROSTER[3]];const avs=await Promise.all(picks.map(avatar));
@@ -948,8 +963,8 @@ async function portraits(){ // render each hero once into a picture for the sele
   scene.remove(pl);scene.background=keepBg;scene.fog=keepFog;if(curStage>=0)scene.add(STAGES[curStage].g)}
 function stageThumb(i){useStage(i);placeCamera({x:0,y:2,z:11},[0,0]);composer.render();const c=document.createElement('canvas');c.width=480;c.height=270;c.getContext('2d').drawImage(glc,0,0,glc.width,glc.height,0,0,480,270);return c.toDataURL()}
 let sel={mode:'ai',diff:'normal',picks:[],stage:0};
-function pickScreen(){sel.picks=[];$('pickT').textContent='Player 1, choose your hero';show('pick');voice('choose_your_character')}
-function pickChar(i){if(sel.mode==='online')return onlineChose(i);sel.picks.push(ROSTER[i]);if(sel.picks.length===1)$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your hero';else show('stg')}
+function pickScreen(){sel.picks=[];$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.toggle('show',sel.mode==='ai');document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));show('pick');champInfo(ROSTER[0]);voice('choose_your_character')}
+function pickChar(i){sfx('ui');document.querySelectorAll('#cards .card')[i].classList.add('sel');if(sel.mode==='online')return onlineChose(i);sel.picks.push(ROSTER[i]);if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
 function backToMenu(){Music.play('menu');if(game?.net||ON.conn){onlineReset()}$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();show('menu')}
 $('bAI').onclick=()=>{sel.mode='ai';pickScreen()};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
@@ -959,8 +974,7 @@ $('back1').onclick=()=>show('menu');$('back2').onclick=pickScreen;
 $('again').onclick=()=>{if(game?.net){ON.wantRematch[0]=true;NET.send({t:'rematch'});$('endT').textContent='Waiting for opponent…';rematchCheck();return}go()};
 $('rechar').onclick=()=>{if(game?.net){NET.send({t:'repick'});if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();return}if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();pickScreen()};$('home').onclick=backToMenu;
 $('resume').onclick=()=>setPause(false);$('quit').onclick=backToMenu;
-$('ctrlList').innerHTML=document.querySelector('#menu .keys').innerHTML;
-$('ctrlBtn').onclick=()=>{const l=$('ctrlList'),open=l.hidden;l.hidden=!open;$('ctrlBtn').textContent=open?'Hide controls':'Show controls';$('ctrlBtn').setAttribute('aria-expanded',open)};
+$('bMoves').onclick=()=>openMoves('menu');$('pMoves').onclick=()=>openMoves('pause');$('back4').onclick=()=>show(movesBack);
 
 // balance test hook: one CPU-vs-CPU match with no graphics, returns the winner's index
 window.__simMatch=(a,b,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b]],stage:0,diff,wins:[0,0],round:1,t:0,proj:[],parts:[],meters:[0,0],avs:[null,null]};startRound();
@@ -969,10 +983,15 @@ window.__ROSTER=ROSTER;
 window.__dbg={avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},STAGES,useStage,watch:(a,b,st=0)=>newMatch('cpu',[ROSTER[a],ROSTER[b]],st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),get audio(){return{state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
 if(!window.__NOBOOT)(async()=>{
   await portraits();
-  ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<img alt=""><b></b><small></small>`;b.querySelector('img').src=ch.portrait;b.querySelector('b').textContent=ch.name;b.querySelector('small').textContent=ch.title;
-    const info=()=>$('pickInfo').textContent=`${ch.name}: ${ch.style} Special: ${ch.sname}. Ultimate: ${ch.uname}.`;b.onmouseenter=info;b.onfocus=info;b.onclick=()=>pickChar(i);$('cards').append(b)});
-  STAGES.forEach((s,i)=>{const b=document.createElement('button');b.className='card stage';b.innerHTML=`<img alt=""><b></b>`;b.querySelector('img').src=stageThumb(i);b.querySelector('b').textContent=s.name;b.onclick=()=>{if(sel.mode==='online')return onlineStage(i);sel.stage=i;go()};$('stages').append(b)});
-  {const b=document.createElement('button');b.textContent='Random arena';b.onclick=()=>{const r=Math.random()*STAGES.length|0;if(sel.mode==='online')return onlineStage(r);sel.stage=r;go()};$('stages').append(b)}
+  ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',ch.accent);b.innerHTML='<img alt=""><span class="el"></span><b></b><small></small>';
+    b.querySelector('img').src=ch.portrait;b.querySelector('.el').textContent=ELEMENT[ch.id];b.querySelector('b').textContent=ch.name;b.querySelector('small').textContent=ch.title;
+    b.onmouseenter=b.onfocus=()=>champInfo(ch);b.onclick=()=>pickChar(i);$('cards').append(b)});
+  // champions tab of the moves list
+  for(const ch of ROSTER){const d=document.createElement('div');d.className='champ';d.style.setProperty('--c',ch.accent);d.innerHTML='<img alt=""><div><b></b><p></p><p class="note"></p></div>';
+    d.querySelector('img').src=ch.portrait;d.querySelector('b').textContent=`${ch.name} · ${ELEMENT[ch.id]}`;d.querySelector('p').textContent=ch.style;
+    d.querySelector('.note').textContent=`Special (forward + J): ${ch.sname} · Finisher (J J J): ${ch.finName} · Super: ${ch.uname}`;$('mvChamps').append(d)}
+  STAGES.forEach((s,i)=>{const b=document.createElement('button');b.className='stage';b.innerHTML=`<img alt=""><b></b><small></small>`;b.querySelector('img').src=stageThumb(i);b.querySelector('b').textContent=s.name;b.querySelector('small').textContent=ARENA_NOTE[i];b.onclick=()=>{if(sel.mode==='online')return onlineStage(i);sel.stage=i;go()};$('stages').append(b)});
+  {const b=document.createElement('button');b.className='stage rand';b.innerHTML='<i aria-hidden="true">?</i><b>Random arena</b><small>Let the shards decide</small>';b.onclick=()=>{const r=Math.random()*STAGES.length|0;if(sel.mode==='online')return onlineStage(r);sel.stage=r;go()};$('stages').append(b)}
   await startShowcase();show('menu');requestAnimationFrame(frame);
 })().catch(e=>{$('loadT').textContent='Could not start: '+e.message;console.error(e)});
 }
