@@ -354,7 +354,12 @@ function updAvatar(f,dt,t){const av=f.av;if(!av)return;
     e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(av.ch.scale);
     if(!e.weapon.parent)scene.add(e.weapon)}}
 function handSim(f,side='Right'){f.av.B[side+'Hand'].getWorldPosition(_hp);return[sx(_hp.x),sy(_hp.y)]}
-function disposeAvatar(av){if(!av)return;av.wrap.parent?.remove(av.wrap);av.extra.weapon?.parent?.remove(av.extra.weapon);av.mixer.stopAllAction()}
+const SHARED_GEO=new Set([SPH,DOD,CYL,BOX]);
+// free a fighter's GPU memory when a match ends; shared primitive shapes stay
+function disposeAvatar(av){if(!av)return;av.wrap.parent?.remove(av.wrap);av.extra.weapon?.parent?.remove(av.extra.weapon);av.mixer.stopAllAction();
+  try{const seen=new Set();const free=o=>{if(o.isSkinnedMesh)o.skeleton?.dispose();if(o.geometry&&!SHARED_GEO.has(o.geometry))o.geometry.dispose();for(const m of[].concat(o.material||[])){if(seen.has(m))continue;seen.add(m);
+    for(const k in m)if(m[k]?.isTexture)m[k].dispose();m.dispose()}};
+  av.wrap.traverse(free);av.extra.weapon?.traverse(free);av.rim?.dispose?.()}catch(e){console.warn('cleanup',e)}} // a failed cleanup must never stop the next match
 
 // ================= arenas: the five places the shards fell =================
 const vgradTex=stops=>ctex(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));x.fillStyle=g;x.fillRect(0,0,w,h)});
@@ -596,7 +601,8 @@ const keys=new Set,pressed=new Set;
 const SOLO={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],U:['KeyW','ArrowUp'],D:['KeyS','ArrowDown'],P:'KeyJ',K:'KeyK',G:'KeyI',S:['KeyL','Space']};
 const MAP=[{L:'KeyA',R:'KeyD',U:'KeyW',D:'KeyS',P:'KeyJ',K:'KeyK',G:'KeyI',S:['KeyL','Space']},
            {L:'ArrowLeft',R:'ArrowRight',U:'ArrowUp',D:'ArrowDown',P:['Numpad1','Comma'],K:['Numpad2','Period'],G:['Numpad3','Slash'],S:['Numpad0','ShiftRight']}];
-addEventListener('keydown',e=>{initAudio();if(e.code==='KeyM'&&!e.repeat)setMusicMuted(!musicMuted);if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);
+addEventListener('keydown',e=>{initAudio();if(e.target instanceof HTMLInputElement)return; // typing a room code is not gameplay
+  if(e.code==='KeyM'&&!e.repeat)setMusicMuted(!musicMuted);if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);
   if(game&&!game.over&&/Arrow|Space|Slash/.test(e.code))e.preventDefault();if(e.code==='KeyN'&&!e.repeat&&master)master.gain.value=master.gain.value>0?0:.9;if(e.code==='Escape'&&game&&!game.over&&game.F&&!game.net)setPause(!game.paused)});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 function readInput(maps){const h=v=>maps.some(m=>[].concat(m[v]).some(k=>keys.has(k))),p=v=>maps.some(m=>[].concat(m[v]).some(k=>pressed.has(k)));
@@ -960,7 +966,7 @@ $('ctrlBtn').onclick=()=>{const l=$('ctrlList'),open=l.hidden;l.hidden=!open;$('
 window.__simMatch=(a,b,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b]],stage:0,diff,wins:[0,0],round:1,t:0,proj:[],parts:[],meters:[0,0],avs:[null,null]};startRound();
   for(let i=0;i<60*60*6&&!game.over;i++)step();const w=game.wins[0]>=2?0:game.wins[1]>=2?1:-1;game=null;return w};
 window.__ROSTER=ROSTER;
-window.__dbg={scene,camera,renderer,composer,get game(){return game},STAGES,useStage,watch:(a,b,st=0)=>newMatch('cpu',[ROSTER[a],ROSTER[b]],st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),get audio(){return{state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
+window.__dbg={avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},STAGES,useStage,watch:(a,b,st=0)=>newMatch('cpu',[ROSTER[a],ROSTER[b]],st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),get audio(){return{state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
 if(!window.__NOBOOT)(async()=>{
   await portraits();
   ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<img alt=""><b></b><small></small>`;b.querySelector('img').src=ch.portrait;b.querySelector('b').textContent=ch.name;b.querySelector('small').textContent=ch.title;
