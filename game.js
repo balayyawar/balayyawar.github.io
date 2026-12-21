@@ -7,7 +7,7 @@ function shade(hex,a){const n=parseInt(hex.slice(1),16),f=a<0?0:255,t=Math.abs(a
 const wx=x=>(x-640)/100,wy=y=>(G-y)/100;          // sim pixels -> world metres
 const sx=v=>v*100+640,sy=v=>G-v*100;               // world -> sim pixels
 
-// ================= Shardstrike champions (original characters) =================
+// ================= Balayya War champions (original characters) =================
 // A falling star shattered over the world. Five people caught its shards and became living elements.
 const ROSTER=[
 {id:'volkar',name:'Volkar',title:'Stormshard Warden',style:'Glaive warrior of the thunder shard. Slow, longest reach, hits like a storm.',
@@ -494,7 +494,7 @@ function flashLight(x,y,col,i=12){if(quiet)return;const l=hitLights[hlI++%3];l.p
 // ================= audio =================
 // Sampled CC0 hits, impacts and announcer lines; synthesized whooshes and elemental effects; original music generated live.
 let AC=null,master,sfxBus,musBus,voxBus,noiseBuf,musicMuted=false;const SND={};
-try{musicMuted=localStorage.getItem('shardstrike.music')==='off'}catch(e){}
+try{musicMuted=localStorage.getItem('balayyawar.music')==='off'}catch(e){}
 function initAudio(){if(AC){AC.state==='suspended'&&AC.resume();return}
   try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;
@@ -570,7 +570,7 @@ const Music={song:null,want:'menu',step:0,next:0,started:false,intensity:0,
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl).connect(g);g.connect(musBus);g.connect(this.delay);o.start(t);o.stop(t+d+.02)},
   pad(f,d,at,v){const t=AC.currentTime+at,fl=AC.createBiquadFilter(),g=AC.createGain();fl.type='lowpass';fl.frequency.value=1100;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.35);g.gain.linearRampToValueAtTime(.0001,t+d*1.05);
     for(const det of[-9,9]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=det;o.connect(fl);o.start(t);o.stop(t+d*1.1)}fl.connect(g).connect(musBus)}};
-function setMusicMuted(m){musicMuted=m;try{localStorage.setItem('shardstrike.music',m?'off':'on')}catch(e){}if(musBus)musBus.gain.setTargetAtTime(m?0:.32,AC.currentTime,.1)}
+function setMusicMuted(m){musicMuted=m;try{localStorage.setItem('balayyawar.music',m?'off':'on')}catch(e){}if(musBus)musBus.gain.setTargetAtTime(m?0:.32,AC.currentTime,.1)}
 
 // ================= game simulation (2D logic, 3D look) =================
 let game=null;
@@ -777,14 +777,14 @@ function onlineStatus(t){$('netStatus').textContent=t}
 function onlineReset(){clearInterval(ON.timer);try{ON.conn?.close()}catch(e){}try{ON.peer?.destroy()}catch(e){}Object.assign(ON,{peer:null,conn:null,role:null,myPick:null,theirPick:null,ready:[false,false],wantRematch:[false,false]});NET.transport=null}
 function onlineHost(){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');onlineReset();
   const code=Array.from({length:6},()=>CODECHARS[Math.random()*CODECHARS.length|0]).join('');
-  ON.role='host';ON.peer=new Peer('shardstrike-'+code);onlineStatus('Creating room…');
+  ON.role='host';ON.peer=new Peer('balayyawar-'+code);onlineStatus('Creating room…');
   ON.peer.on('open',()=>{$('hostCode').textContent=code;onlineStatus('Send this code to your friend. Waiting for them to join…')});
   ON.peer.on('connection',c=>{if(ON.conn){c.close();return}wire(c)});
   ON.peer.on('error',e=>onlineStatus(e.type==='unavailable-id'?'That room code is taken, press Host again.':'Connection problem: '+e.type))}
 function onlineJoin(){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');
   const code=$('joinCode').value.trim().toUpperCase();if(code.length!==6)return onlineStatus('Room codes are 6 characters.');onlineReset();
   ON.role='guest';ON.peer=new Peer();onlineStatus('Connecting…');
-  ON.peer.on('open',()=>wire(ON.peer.connect('shardstrike-'+code,{reliable:true})));
+  ON.peer.on('open',()=>wire(ON.peer.connect('balayyawar-'+code,{reliable:true})));
   ON.peer.on('error',e=>onlineStatus(e.type==='peer-unavailable'?'No room with that code. Check it and try again.':'Connection problem: '+e.type))}
 function wire(c){ON.conn=c;
   c.on('open',()=>{NET.transport={send:o=>{try{c.open&&c.send(o)}catch(e){}}};onlineStatus('Connected!');

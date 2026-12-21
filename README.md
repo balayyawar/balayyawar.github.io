@@ -1,4 +1,4 @@
-# Shardstrike
+# Balayya War
 
 A 3D fighting game that runs in the browser. A star shattered over the world, and five people who caught its shards became living elements. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
 
