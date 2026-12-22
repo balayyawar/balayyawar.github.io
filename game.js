@@ -854,6 +854,43 @@ const STAGES=[
     u.bif.children.forEach((m,i)=>m.material.opacity=.6+Math.sin(t*.02+i*.5)*.15);
     u.fires.forEach(([s,l],i)=>{const k=1+Math.sin(t*.3+i*3)*.12+Math.random()*.08;s.scale.set(2*k,2.6*k,1);l.intensity=5*k});
     u.clouds.forEach(c=>{c.position.x+=c.userData.v;if(c.position.x>75)c.position.x=-75})};
+  return g}},
+{name:'Wyrm Dunes',build(){const g=new THREE.Group(),u={}; // a burning desert where colossal sand wyrms breach the dunes
+  g.userData={bg:vgradTex(['#3a1a3a','#a8402a','#f08a3a','#ffd08a']),fog:new THREE.FogExp2(0xd0844a,.0085),env:envFrom('#5a2a30','#f0a060','#8a5a30',[['#fff0c0',-20,14,-40,14],['#ff8a3a',20,4,-20,6]])};
+  lights(g,{hemi:0xffd6a0,ground:0x7a4a20,key:0xfff0d0,keyI:2.1,rim:0xff9a5a,rimI:2,hemiI:.42});
+  const sandTex=ctex(512,512,x=>{x.fillStyle='#c8904e';x.fillRect(0,0,512,512);for(let k=0;k<40;k++){x.strokeStyle=`rgba(${k%2?120:240},${k%2?70:180},${k%2?30:110},.35)`;x.lineWidth=3+Math.random()*4;x.beginPath();x.moveTo(0,k*13);for(let i=0;i<=16;i++)x.lineTo(i*32,k*13+Math.sin(i*.9+k)*6);x.stroke()}
+    for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?'rgba(90,50,20,.25)':'rgba(255,230,180,.25)';x.fillRect(Math.random()*512,Math.random()*512,2,2)}},[18,9]);
+  g.add(floorMesh(sandTex,{roughness:.95,metalness:0},0));
+  const sandM=std('#c58a4a',{roughness:1});
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),sandM);ground.rotation.x=-PI/2;ground.position.y=-.03;g.add(ground); // the open desert all round
+  // rolling dunes: wide sine-swept hills that fill the horizon
+  for(const [z,amp,ph,col] of[[-38,3.2,0,'#c88a48'],[-70,6,1.7,'#b97a40'],[-115,10,3.1,'#a86a38'],[-170,15,.6,'#94603a']]){const geo=new THREE.PlaneGeometry(420,60,120,12),pa=geo.attributes.position;
+    for(let i=0;i<pa.count;i++){const x=pa.getX(i),yy=pa.getY(i),k=(yy+30)/60;pa.setZ(i,Math.max(0,(Math.sin(x*.045+ph)*.6+Math.sin(x*.017+ph*2)*.6+.6)*amp*Math.sin(k*PI)))}geo.computeVertexNormals();
+    const d=new THREE.Mesh(geo,std(col,{roughness:1}));d.rotation.x=-PI/2;d.position.set(0,-.05,z);g.add(d)}
+  // flat-topped rock mesas on the horizon
+  const mesaM=std('#7a3e2a',{roughness:1,flatShading:true});for(const [x,z,w,h] of[[-120,-230,40,30],[-40,-260,26,22],[70,-240,50,36],[160,-220,30,26]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(w*.42,w*.6,h,7),mesaM);m.position.set(x,h/2-2,z);g.add(m)}
+  const sun=new THREE.Sprite(spriteM('#fff2c8',.95));sun.scale.set(70,70,1);sun.position.set(-60,48,-260);g.add(sun);
+  // the wyrms: long ringed bodies of segments, a jaw of teeth; each arcs out of the sand and dives back under on its own clock
+  const hide=std('#8a5a3a',{roughness:.85}),ring=std('#5a3424',{roughness:.9}),maw=std('#1a0806',{roughness:1}),tooth=std('#f0e6cc',{roughness:.5});
+  u.worms=[];for(const [x0,z,len,R0,hgt,ang,per,off] of[[-40,-95,150,7.5,24,.25,1100,0],[60,-150,190,10,32,-.35,1500,520],[-10,-55,105,5.2,15,.1,900,300]]){
+    const N=46,segs=[],grp=new THREE.Group();
+    for(let i=0;i<N;i++){const r=R0*(i<4?.75+i*.06:1-Math.max(0,i-N*.75)/N*2.2),m=new THREE.Mesh(SPH,i%2?ring:hide);m.scale.set(r,r,r*1.15);grp.add(m);segs.push({m,r})}
+    const head=new THREE.Group();const mo=new THREE.Mesh(new THREE.CylinderGeometry(R0*.95,R0*.7,R0*.6,20),maw);mo.rotation.x=PI/2;head.add(mo);
+    for(let k=0;k<18;k++){const a=k/18*PI*2,t=new THREE.Mesh(new THREE.ConeGeometry(R0*.09,R0*.55,5),tooth);t.position.set(Math.cos(a)*R0*.8,Math.sin(a)*R0*.8,R0*.3);t.rotation.set(PI/2,0,0);t.lookAt(0,0,R0*1.4);head.add(t)}
+    grp.add(head);grp.position.set(x0,0,z);grp.rotation.y=ang;g.add(grp);
+    const dust=[];for(let k=0;k<2;k++){const sp=new THREE.Sprite(spriteM('#d8a868',.0));sp.material.blending=THREE.NormalBlending;sp.scale.set(R0*5,R0*3,1);g.add(sp);dust.push(sp)}
+    u.worms.push({grp,segs,head,len,R0,hgt,per,off,x0,z,ang,dust})}
+  u.clouds=[...cloudLayer(g,0xf0c090,8,30,-120,.35)];
+  g.userData.update=t=>{
+    for(const w of u.worms){const ph=((t+w.off)%w.per)/w.per,lead=ph*1.9-.25; // the head's run along the arc; segments trail behind it
+      const at=s=>{const sx=(s-.5)*w.len,sy=Math.sin(PI*s)*w.hgt-w.R0*1.2;return[sx,sy]};
+      w.segs.forEach((sg,i)=>{const s=lead-i*.019,[px,py]=at(s);sg.m.position.set(px,py,0);sg.m.visible=s>-.05&&s<1.05&&py>-sg.r*1.1;
+        const [qx,qy]=at(s+.01);sg.m.rotation.z=Math.atan2(qy-py,qx-px)});
+      const [hx,hy]=at(lead),[nx,ny]=at(lead+.01);w.head.position.set(hx,hy,0);w.head.visible=lead>-.02&&lead<1.02&&hy>-w.R0;w.head.rotation.set(0,PI/2,0);w.head.rotateX(-Math.atan2(ny-hy,nx-hx));
+      // dust where the body breaks the sand going up and coming down
+      const ca=Math.cos(w.ang),sa=Math.sin(w.ang);[[0,lead],[1,lead-45*.019]].forEach(([k,s])=>{const near=Math.max(0,1-Math.abs(s-.035)*9)+Math.max(0,1-Math.abs(s-.965)*9),sxp=(s<.5?-.5:.5)*w.len*.93;
+        const d=w.dust[k];d.position.set(w.x0+sxp*ca,w.R0*1.2,w.z-sxp*sa);d.material.opacity=Math.min(.85,near*.85);d.scale.set(w.R0*(5+near*3),w.R0*(3+near*2),1)})}
+    u.clouds.forEach(c=>{c.position.x+=c.userData.v*.5;if(c.position.x>140)c.position.x=-140})};
   return g}}];
 for(const s of STAGES)s.g=s.build();
 let curStage=-1;
@@ -1490,7 +1527,7 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
 const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
 const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core'};
-const ARENA_NOTE=['Storm-lashed sky fortress with a thunder shard','Neon rooftop under a plasma shard','Lava forge circling a fire shard','Misty shadow forest with a violet shard','Where the star broke, out in space'];
+const ARENA_NOTE=['Storm-lashed sky fortress with a thunder shard','Neon rooftop under a plasma shard','Lava forge circling a fire shard','Misty shadow forest with a violet shard','Where the star broke, out in space','Gilded halls of the gods above the rainbow bridge','Burning desert where colossal sand wyrms breach the dunes'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};
 function champInfo(ch){const box=$('pickInfo');box.style.setProperty('--c',ch.accent);box.textContent='';
@@ -1521,7 +1558,8 @@ async function portraits(){ // render each hero once into a picture for the sele
     const c=document.createElement('canvas');c.width=300;c.height=380;const cx=c.getContext('2d');const sw=glc.width,shh=glc.height,cw=shh*300/380;cx.drawImage(glc,(sw-cw)/2,0,cw,shh,0,0,300,380);
     ch.portrait=c.toDataURL();ch.img=new Image();ch.img.src=ch.portrait;disposeAvatar(av)}
   scene.remove(pl);scene.background=keepBg;scene.fog=keepFog;if(curStage>=0)scene.add(STAGES[curStage].g)}
-function stageThumb(i){useStage(i);placeCamera({x:0,y:2,z:11},[0,0]);composer.render();const c=document.createElement('canvas');c.width=480;c.height=270;c.getContext('2d').drawImage(glc,0,0,glc.width,glc.height,0,0,480,270);return c.toDataURL()}
+function stageThumb(i){useStage(i);STAGES[i].g?.userData?.update?.(420);placeCamera({x:0,y:2,z:11},[0,0]); // show the arena mid-animation (wyrms breaching)
+  composer.render();const c=document.createElement('canvas');c.width=480;c.height=270;c.getContext('2d').drawImage(glc,0,0,glc.width,glc.height,0,0,480,270);return c.toDataURL()}
 let sel={mode:'ai',diff:'normal',picks:[],stage:0};
 function pickScreen(){sel.picks=[];$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.toggle('show',sel.mode==='ai');document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));show('pick');champInfo(ROSTER[0]);voice('choose_your_character')}
 function pickChar(i){sfx('ui');document.querySelectorAll('#cards .card')[i].classList.add('sel');if(sel.mode==='online')return onlineChose(i);sel.picks.push(ROSTER[i]);if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}

@@ -40,7 +40,7 @@ Specials: forward + punch for your element's special, forward + kick for a heavy
 A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands. Esc pauses, M toggles music, N mutes everything.
 
 ## Arenas
-Skyshard Citadel, Prism City, Emberfall Forge, Umbral Grove, The Shatterpoint and Asgard (the Norse sagas' realm of the gods: gilded halls on floating cliffs, the rainbow bridge Bifröst, the world tree and the northern lights).
+Skyshard Citadel, Prism City, Emberfall Forge, Umbral Grove, The Shatterpoint, Asgard (the Norse sagas' realm of the gods: gilded halls on floating cliffs, the rainbow bridge Bifröst, the world tree and the northern lights) and Wyrm Dunes (a burning desert where colossal sand wyrms arc out of the dunes and dive back under).
 
 ## Online play
 In an online match each player sees themselves on the left: the joining player's view (and their left/right keys) is mirrored, so both of you always fight left to right.
