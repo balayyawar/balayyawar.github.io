@@ -53,6 +53,7 @@ One player chooses **Play online → Host a game** and shares the 6-letter code;
 ## Credits
 - Characters: *Universal Base Characters* by Quaternius (CC0)
 - Animations: *Universal Animation Library* 1 and 2 by Quaternius (CC0), retargeted
+- Fighting motion capture (stance, steps, punches, kicks, hit reactions, knockdowns, wins): Mixamo by Adobe, retargeted to the game skeleton; used under Mixamo's terms for use in games
 - Sounds: *Voiceover Pack: Fighter* by Kenney, *37 hits/punches* by independent.nu, *Punch* by qubodup, *10 impact/shield blocks* by StarNinjas, all CC0 via OpenGameArt
 - Music: generated live by the game
 - Libraries: three.js r147 (MIT), PeerJS 1.5.4 (MIT)

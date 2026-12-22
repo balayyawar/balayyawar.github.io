@@ -1,0 +1,9 @@
+Fighting animations in lib/fightanims.js
+Source: Mixamo (https://www.mixamo.com) by Adobe.
+Clips: Fighting Idle, Medium Boxing Step Forward/Backward, Low Crouching Idle, boxing jab/cross/hooks/uppercut and jab-cross combo,
+Muay Thai knee, stepping elbow, MMA roundhouse/side/high/low/spinning back kicks, front snap kick, flying hurricane and bicycle kicks,
+front leg sweep, over-the-shoulder throw, two-palm projectile throw, low center block, head and stomach hit reactions, rocked by an
+uppercut, knocked down, getting up, falling back death, boxing victory, flexing, boxing taunt.
+Retargeted from the Mixamo X Bot skeleton onto the game's skeleton and embedded in the game.
+Mixamo animations may be used royalty-free in games and other projects under Adobe's Mixamo terms; they are not
+redistributed here as standalone animation files.

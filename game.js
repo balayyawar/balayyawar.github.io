@@ -108,6 +108,16 @@ for(const c of ROSTER)c.mv={
   stomp:{s:6,a:14,r:12,dmg:58,reach:75,kb:8,stun:22,pose:'stomp',air:1,dive:1,name:'Dive Stomp',heavyish:1},
   special:{s:12,a:4,r:22,pose:'cast',clip:'Spell_Simple_Enter',...SPECIAL[c.special],sp:1,name:c.sname,heavyish:1}};
 for(const c of ROSTER)for(const k in c.mv)c.mv[k].key=k;
+// Motion-captured fighting clips (Mixamo) per move. Display only: the frame data above still decides every hit.
+// Weapon users keep their weapon swings; everything thrown with fists or feet uses the fight capture.
+const ARMED=c=>!['fists','palms','flame','silk','hex','shell'].includes(c.weapon);
+for(const c of ROSTER){const m=c.mv,armed=ARMED(c);
+  m.light.mx='jab';m.light2.mx='cross';
+  if(!armed||!/^Sword/.test(c.finClip||''))m.light3.mx=c.fin==='upper'?'uppercut':'hook_rear';
+  if(c.heavy.pose==='kick')m.heavy.mx='kick_high';else if(c.heavy.clip==='Melee_Hook')m.heavy.mx=c.weapon==='fists'?'hook':'hook_rear';else if(!armed&&/^Sword/.test(c.heavy.clip||''))m.heavy.mx='elbow';
+  m.fheavy.mx='kick_round';m.bheavy.mx='uppercut';m.sweep.mx='sweep';m.throw.mx='throw';m.air.mx='kick_bicycle';
+  if(!m.special.clip||m.special.clip==='Spell_Simple_Enter'){if(!['hammer','beacon','shock','leap'].includes(c.special))m.special.mx='cast'}}
+const MX_WIN={bulwark:'win_flex',brakka:'win_flex',dt:'win_flex',thunraz:'win_flex'};
 // how high above the feet each kind of attack hits (sim pixels, before scale)
 const HY={kick:95,round:118,upper:140,sweep:25,stomp:55,akick:95};
 // seconds into each animation where the blow lands (measured offline from the clips)
@@ -207,6 +217,19 @@ const assetBuf=k=>BUFS[k]||(BUFS[k]=(()=>{const s=atob(window.ASSETS[k]),u=new U
 const loader=new THREE.GLTFLoader();
 const loadModel=k=>new Promise((res,rej)=>loader.parse(assetBuf(k).slice(0),'',res,rej));
 // turn the compact retargeted animation data into clips for one body
+// adds the motion-capture clips, and for each strike finds its wind-up start, contact and settle times by tracking
+// which hand or foot travels furthest from where it started (contact = furthest point)
+const MX_AIR=new Set(['MX_kick_bicycle','MX_kick_hurricane','MX_launched']),MX_META={};
+function withFight(clips,body,root){const F=window.FIGHT_ANIMS?.[body];if(!F)return clips;
+  const data={fps:F.fps,clips:{}};for(const [k,c] of Object.entries(F.clips))data.clips[k]=MX_AIR.has(k)?{...c,pel:c.pel.map((v,i)=>i%3===1?0:v)}:c; // the jump arc comes from the game, not the clip
+  const mc=buildClips(data,root);Object.assign(clips,mc);
+  const by={};root.traverse(o=>{if(o.isBone)by[o.name]=o});const ends=['hand_l','hand_r','foot_l','foot_r'].map(n=>by[n]),mixer=new THREE.AnimationMixer(root),v=new THREE.Vector3(),pv=new THREE.Vector3();
+  for(const [k,clip] of Object.entries(mc)){if(MX_META[body+k])continue;const a=mixer.clipAction(clip);a.play();const n=Math.round(clip.duration*30)+1,tr=ends.map(()=>[]);
+    for(let f=0;f<n;f++){mixer.setTime(f/30);root.updateMatrixWorld(true);by.pelvis.getWorldPosition(pv);ends.forEach((b,i)=>tr[i].push(b.getWorldPosition(v.clone()).sub(pv)))}
+    let best=0,bi=0,bf=0;tr.forEach((t,i)=>t.forEach((p,f)=>{const d=p.distanceTo(t[0]);if(d>best){best=d;bi=i;bf=f}}));
+    const T=tr[bi],q=best*.18;let s0=bf;while(s0>0&&T[s0].distanceTo(T[0])>q)s0--;let e=bf;while(e<n-1&&T[e].distanceTo(T[0])>q)e++;
+    MX_META[body+k]={start:s0/30,imp:bf/30,end:Math.max(bf+3,e)/30};a.stop();mixer.uncacheAction(clip)}
+  mixer.stopAllAction();mixer.uncacheRoot(root);return clips}
 function buildClips(data,root){
   const by={};root.traverse(o=>{if(o.isBone)by[o.name]=o});const pel=by.pelvis;root.updateMatrixWorld(true);
   const pinv=new THREE.Matrix4().copy(pel.parent.matrixWorld).invert(),restW=pel.getWorldPosition(new THREE.Vector3()),clips={};
@@ -423,7 +446,7 @@ async function avatar(ch){
     const bm=gm.clone();if(ch.fat){const u=av.suitU;bm.onBeforeCompile=sh=>{for(const k of['uFat','uWaist','uChest','uNeck','uShoulder','uElbow'])sh.uniforms[k]=u[k];sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aBind;'+FAT_VERT).replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=objectNormal*fatK(aBind)*uFat;')};bm.customProgramCacheKey=()=>'ghostfat'}
     scn.traverse(o=>{if(o.isMesh){o.material=o===body?bm:gm;o.castShadow=false}});av.bodyM={emissive:new THREE.Color()};av.suitU={uGlowK:{},uTime:{}};av.mixer=new THREE.AnimationMixer(scn);av.clips={};av.rim={dispose(){}};return av}
   BUILD[ch.id](av,{add,seg,both,glow});
-  av.clips=clipCache[ch.body]||(clipCache[ch.body]=buildClips(window.ANIMS[ch.body],scn));
+  av.clips=clipCache[ch.body]||(clipCache[ch.body]=withFight(buildClips(window.ANIMS[ch.body],scn),ch.body,scn));
   av.mixer=new THREE.AnimationMixer(scn);
   // breathing: the idle loop layered additively on whatever stance is playing
   const br=THREE.AnimationUtils.makeClipAdditive(av.clips.Idle_Loop.clone());br.tracks=br.tracks.filter(t=>!t.name.startsWith('pelvis.position'));
@@ -615,6 +638,11 @@ const easeOut=u=>1-(1-u)**3,easeInOut=u=>u<.5?4*u*u*u:1-(-2*u+2)**3/2;
 // Attacks are posed from the move's own frame data: a slow coiling wind-up that holds at the peak, the contact pose on the
 // exact frame the hit box comes out (a snap, like the smear frames in 2D fighters), a short follow-through, then settle.
 // Because it reads the move timer, the pose also freezes on contact during hit-stop.
+function mxTime(f,av,M){const m=f.mv,t=f.mt+(av.frac||0),pre=M.start+(M.imp-M.start)*.8;
+  if(t<m.s)return M.start+(pre-M.start)*easeInOut(Math.min(1,t/m.s/.85));
+  if(t<m.s+m.a)return M.imp+(M.end-M.imp)*.15*easeOut((t-m.s)/m.a);
+  return M.imp+(M.end-M.imp)*(.15+.85*easeOut(Math.min(1,(t-m.s-m.a)/Math.max(1,m.r))))}
+const mxOk=(av,k)=>av.clips['MX_'+k]&&MX_META[av.ch.body+'MX_'+k];
 function attackTime(f,av){const m=f.mv,D=av.clips[m.clip].duration,imp=Math.min(IMPACT[m.clip]??D*.4,D*.9),t=f.mt+(av.frac||0);
   if(t<m.s)return imp*.8*easeInOut(Math.min(1,t/m.s/.8));
   if(t<m.s+m.a)return imp+(D-imp)*.2*easeOut((t-m.s)/m.a);
@@ -665,22 +693,26 @@ function bodyLayer(f,av,dt){const S=av.sp||(av.sp={lean:{x:0,v:0},hit:{x:0,v:0},
   // head tracks the nearest opponent (mostly up/down: the body already faces them); off while being hit or doing a special pose
   const o=game?.F?.length>1&&other(f),calm=o&&['idle','walk','block','crouch','jump'].includes(f.state);
   const want=calm?cl(Math.atan2((f.y-o.y)/100,Math.max(.6,Math.abs(o.x-f.x)/100)),-.45,.4):0;S.look=lerp(S.look,want,dk(.12,dt));B.Head.rotateX(-S.look*.7);B.Neck.rotateX(-S.look*.3);
-  av.inner.scale.set(1/Math.sqrt(1+sq),1+sq,1/Math.sqrt(1+sq)) // volume-preserving squash and stretch
+  av.inner.scale.set((f.dir<0&&av.clips.MX_fight_idle?-1:1)/Math.sqrt(1+sq),1+sq,1/Math.sqrt(1+sq)) // volume-preserving squash and stretch; mirrored when facing left so both fighters' side-on stance opens toward the camera
   ;av.inner.position.x=game?.hitstop>0&&f.state==='hurt'&&hit>.15?((game.hitstop&1)?1:-1)*.028*c.scale:0} // the classic victim shake while the hit freezes
-function animFor(f){const c=f.ch,m=f.mv,stance=[c.stance,{once:c.stanceOnce}];
+function animFor(f){const c=f.ch,m=f.mv,mx=!!f.av.clips.MX_fight_idle,stance=mx?['MX_fight_idle',{fade:.2}]:[c.stance,{once:c.stanceOnce}];
   switch(f.state){
-  case'walk':return[stanceWalk(f.av),{ts:(Math.sign(f.vx)===f.dir?1:-1)*c.spd/3.6,fade:.15}];
-  case'crouch':return['Crouch_Idle_Loop',{fade:.08}];
-  case'block':if(Math.abs(f.vx)>.5)return[stanceWalk(f.av),{ts:-c.spd/6.5,fade:.15}];break;
+  case'walk':if(mx){const fwd=Math.sign(f.vx)===f.dir;return[fwd?'MX_step_fwd':'MX_step_back',{ts:c.spd/4.4,fade:.15}]}
+    return[stanceWalk(f.av),{ts:(Math.sign(f.vx)===f.dir?1:-1)*c.spd/3.6,fade:.15}];
+  case'crouch':if(mx)return f.lowGuard?['MX_block_low',{once:1,ts:1.6,fade:.08}]:['MX_crouch_idle',{fade:.1}];return['Crouch_Idle_Loop',{fade:.08}];
+  case'block':if(Math.abs(f.vx)>.5&&mx)return['MX_step_back',{ts:c.spd/6,fade:.15}];if(Math.abs(f.vx)>.5)return[stanceWalk(f.av),{ts:-c.spd/6.5,fade:.15}];break;
   case'jump':return f.vy<-5?['NinjaJump_Start',{once:1,ts:1.6}]:['NinjaJump_Idle_Loop',{}];
   case'idle':if(f.landT>0)return['NinjaJump_Land',{once:1,ts:2.6,key:'l'+f.landId,fade:.05}];break;
-  case'hurt':return[f.hurtClip||'Hit_Chest',{once:1,key:'h'+f.hurtId,fade:.06}];
-  case'down':return f.downT>26||!f.ground?['Hit_Knockback',{once:1,ts:1.5,key:'d'+f.downId,fade:.06}]:['LayToIdle',{once:1,ts:3.3}];
-  case'ko':return['Death01',{once:1,ts:1.15,fade:.08}];
+  case'hurt':if(mx){const k=f.vy<-3&&!f.ground?'MX_launched':f.hurtClip==='Hit_Head'?(f.hurtId%2?'MX_hit_head_big':'MX_hit_head_med'):(f.hurtId%2?'MX_hit_body':'MX_hit_head_light');return[k,{once:1,ts:1.35,key:'h'+f.hurtId,fade:.04}]}
+    return[f.hurtClip||'Hit_Chest',{once:1,key:'h'+f.hurtId,fade:.06}];
+  case'down':if(mx&&(f.downT>26||!f.ground))return['MX_knockdown',{once:1,ts:1.5,key:'d'+f.downId,fade:.06}];
+    return f.downT>26||!f.ground?['Hit_Knockback',{once:1,ts:1.5,key:'d'+f.downId,fade:.06}]:['LayToIdle',{once:1,ts:3.3}];
+  case'ko':return mx?['MX_ko',{once:1,ts:1.1,fade:.08}]:['Death01',{once:1,ts:1.15,fade:.08}];
   case'ult':if(c.ult==='smash')return f.smashT?['Idle_Loop',{fade:.06}]:f.vy<0?['NinjaJump_Start',{once:1,ts:1.1}]:['NinjaJump_Idle_Loop',{}];
     return f.mt<20?['Spell_Simple_Enter',{once:1}]:['Spell_Simple_Idle_Loop',{}];
-  case'win':return[c.win,{}];
-  case'attack':if(m.clip)return[m.clip,{once:1,time:attackTime(f,f.av),key:'a'+f.mvId,fade:.05}];if(m.air)return['NinjaJump_Idle_Loop',{}];return stance}
+  case'win':return mx?['MX_'+(MX_WIN[c.id]||'win_box'),{once:1}]:[c.win,{}];
+  case'attack':if(m.mx&&mxOk(f.av,m.mx))return['MX_'+m.mx,{once:1,time:mxTime(f,f.av,MX_META[c.body+'MX_'+m.mx]),key:'a'+f.mvId,fade:.06}];
+    if(m.clip)return[m.clip,{once:1,time:attackTime(f,f.av),key:'a'+f.mvId,fade:.05}];if(m.air)return['NinjaJump_Idle_Loop',{}];return stance}
   return stance}
 // fighting-game footwork: a short stance shuffle (front foot steps, back foot follows; reversed when backing off), knees bent,
 // a lean into or away from the step and a dip on every step; standing still bounces lightly on bent knees
@@ -695,9 +727,9 @@ function idlePose(f){const q=(Math.sin((f.av.bph||0)*PI*2)+1)/2;
   return{RightUpLeg:nv(-.16,-1,.32),RightLeg:nv(-.08,-1,-.2),LeftUpLeg:nv(.16,-1,-.24),LeftLeg:nv(.08,-1,-.14),dy:-.045-.006*q}}
 function poseFor(f){switch(f.state){
   case'ult':if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
-  case'walk':return P3.none;case'block':return P3.block;case'crouch':return f.lowGuard?P3.cguard:P3.none;
-  case'idle':if(f.landT>0)break;return idlePose(f);
-  case'attack':{const m=f.mv;if(m.clip)return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
+  case'walk':return P3.none;case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;
+  case'idle':if(f.landT>0||f.av.clips.MX_fight_idle)break;return idlePose(f); // the captured stance already has its own legs
+  case'attack':{const m=f.mv;if(m.clip||(m.mx&&mxOk(f.av,m.mx)))return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
 
 // per-frame look of one fighter
 const _hp=new THREE.Vector3(),_ep=new THREE.Vector3();
@@ -726,7 +758,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   if(av.echo){const E=av.echo;if(!E.wrap.parent)scene.add(E.wrap);
     av.hist.push(av.echoBones.map(n=>av.bones[n].quaternion.clone()).concat([av.bones.pelvis.position.clone()]));if(av.hist.length>8)av.hist.shift();
     const h=av.hist[0];av.echoBones.forEach((n,i)=>E.bones[n].quaternion.copy(h[i]));E.bones.pelvis.position.copy(h[h.length-1]);
-    E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.model.scale.copy(av.model.scale)}
+    E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.inner.scale.copy(av.inner.scale);E.model.scale.copy(av.model.scale)}
   if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);
     e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(av.ch.scale);
     if(!e.weapon.parent)scene.add(e.weapon);e.weapon.updateMatrixWorld()}
@@ -1684,12 +1716,12 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     let av=this.cache.get(ch.id);if(!av){av=await avatar(ch);this.cache.set(ch.id,av)}if(this.want!==ch)return;
     if(this.av){this.scene.remove(this.av.wrap);if(this.av.extra.weapon)this.scene.remove(this.av.extra.weapon)}
     this.av=av;this.scene.add(av.wrap);av.wrap.position.set(0,0,0);av.wrap.rotation.y=0;this.rot=-.5;this.vel=0;this.t=0;this.cue=0;
-    this.rim.color.set(ch.accent);this.disc.material.color.set(ch.accent);playClip(av,ch.stance,{once:ch.stanceOnce,fade:.01});av.breath?.setEffectiveWeight(.3)},
+    this.rim.color.set(ch.accent);this.disc.material.color.set(ch.accent);this.st=av.clips.MX_fight_idle?['MX_fight_idle',{}]:[ch.stance,{once:ch.stanceOnce}];playClip(av,this.st[0],{...this.st[1],fade:.01});av.breath?.setEffectiveWeight(.3)},
   // the champion holds their stance and every few seconds shows off a strike, their finisher, then their special
   tick(dt){if(!this.r||!this.av)return;const av=this.av,ch=av.ch,cv=this.r.domElement,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
     if(cv.width!==Math.round(w*this.r.getPixelRatio())||cv.height!==Math.round(h*this.r.getPixelRatio())){this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix()}
-    this.t+=dt;if(this.t>3.6){this.t=0;const seq=[ch.heavy.clip||'Punch_Cross',ch.finClip||'Melee_Hook','Spell_Simple_Shoot'],name=seq[this.cue++%seq.length];if(av.clips[name]){playClip(av,name,{once:1,key:'pv'+this.cue,fade:.12});this.back=av.clips[name].duration*.95}}
-    if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,ch.stance,{once:ch.stanceOnce,key:'st'+this.cue,fade:.25})}
+    this.t+=dt;if(this.t>3.6){this.t=0;const seq=av.clips.MX_jabcross?['MX_jabcross',ch.mv.heavy.mx?'MX_'+ch.mv.heavy.mx:ch.heavy.clip||'MX_kick_high','MX_kick_round',ch.mv.special.mx?'MX_cast':'MX_uppercut']:[ch.heavy.clip||'Punch_Cross',ch.finClip||'Melee_Hook','Spell_Simple_Shoot'],name=seq[this.cue++%seq.length];if(av.clips[name]){playClip(av,name,{once:1,key:'pv'+this.cue,fade:.12});this.back=av.clips[name].duration*.95}}
+    if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,this.st[0],{...this.st[1],key:'st'+this.cue,fade:.25})}
     if(!this.drag){this.idle+=dt;this.rot+=this.vel;this.vel*=.92;if(this.idle>1.5)this.rot+=dt*.35}
     av.wrap.rotation.y=this.rot;av.mixer.update(dt);av.wrap.updateMatrixWorld(true);
     const e=av.extra;if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(ch.scale);if(e.weapon.parent!==this.scene)this.scene.add(e.weapon)}
