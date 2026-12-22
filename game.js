@@ -137,6 +137,10 @@ const P3={
  cguard:{RightArm:[-.35,-.4,.85],RightForeArm:[.4,.85,.3],LeftArm:[.35,-.4,.85],LeftForeArm:[-.4,.85,.3]},
  raise:mp(STANCE,{Spine:[0,1,-.14],Neck:[0,1,-.25],RightArm:[-.2,1,.06],RightForeArm:[-.04,1,.02],LeftArm:[.5,-.8,.15],LeftForeArm:[.3,-.85,.45]}),
  send:mp(STANCE,{Spine:[0,.96,.24],RightArm:[-.22,.06,1],RightForeArm:[-.08,.14,1],LeftArm:[.22,.06,1],LeftForeArm:[.08,.14,1]}),
+ sWind:mp(STANCE,{Spine:[-.12,1,-.04],LeftArm:[-.45,-.15,.55],LeftForeArm:[-.9,.15,.15],RightArm:[-.35,-.8,.45],RightForeArm:[-.15,.75,.65]}),
+ sThrow:mp(STANCE,{Spine:[.1,1,.18],LeftArm:[.55,.05,1],LeftForeArm:[.45,.08,1],RightArm:[-.4,-.85,.1],RightForeArm:[-.2,.4,.6]}),
+ sWait:mp(STANCE,{LeftArm:[.3,-.35,.9],LeftForeArm:[.12,.25,1],RightArm:[-.35,-.8,.45],RightForeArm:[-.15,.75,.65]}),
+ sCatch:mp(STANCE,{Spine:[0,1,.12],LeftArm:[.2,.15,1],LeftForeArm:[.06,.4,1],RightArm:[-.35,-.8,.45],RightForeArm:[-.15,.75,.65]}),
  fists:mp(STANCE,{Spine:[0,1,-.18],Neck:[0,1,-.2],RightArm:[-.18,1,.1],RightForeArm:[-.03,1,.12],LeftArm:[.18,1,.1],LeftForeArm:[.03,1,.12]}),
  pound:mp(STANCE,{Spine:[0,.9,.4],Neck:[0,.85,.5],RightArm:[-.25,-.75,.6],RightForeArm:[-.05,-1,.2],LeftArm:[.25,-.75,.6],LeftForeArm:[.05,-1,.2],dy:-.1}),
  slam:mp(STANCE,{Spine:[0,.82,.55],RightArm:[-.15,-.3,1],RightForeArm:[-.05,-.6,.85],LeftArm:[.4,-.7,.3],LeftForeArm:[.2,-.6,.7],dy:-.08}),
@@ -509,7 +513,8 @@ const BUILD={
   disc(25,2,brass);disc(22.4,3.2,teal);disc(22.4,3.8,coal,PI,PI);
   const pts=[];for(let i=0;i<=16;i++){const u=i/16;pts.push(new THREE.Vector3(Math.sin(u*PI*3)*3.4,0,-21+u*42))}
   sh.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,2.6,8),std('#ffb019',{roughness:.4,emissive:new THREE.Color('#ff9a00'),emissiveIntensity:.5})));
-  sh.traverse(o=>o.castShadow=true);av.extra.shield=add('LeftForeArm',sh,[12,4.5,0])},
+  sh.traverse(o=>o.castShadow=true);av.extra.shield=add('LeftForeArm',sh,[12,4.5,0]);
+  const tilt=new THREE.Group(),spin=new THREE.Group(),fly=sh.clone();fly.position.set(0,0,0);fly.rotation.set(0,0,0);fly.scale.set(1,1,1);spin.add(fly);tilt.add(spin);tilt.visible=false;av.extra.fly={tilt,spin}},
  kestrel(av,{add,both,glow}){
   const plate=std('#2a3346',{metalness:.9,roughness:.25}),silver=std('#b8c2d0',{metalness:1,roughness:.2}),amber=glow(av.ch.accent,3);
   add('Head',new THREE.Mesh(SPH,plate),[0,11,1],[9.6,11.4,10.6]);
@@ -581,7 +586,7 @@ function walkPose(f,guard){const av=f.av,fwd=Math.sign(f.vx)===f.dir,p=((av.wph|
 function idlePose(f){const av=f.av,q=(Math.sin((av.bph||0)*PI*2)+1)/2;
   return{RightUpLeg:nv(-.15,-1,.3+.1*q),RightLeg:nv(-.08,-1,-.14-.2*q),LeftUpLeg:nv(.15,-1,-.22+.1*q),LeftLeg:nv(.08,-1,-.06-.2*q),dy:-.03-.035*q}}
 function poseFor(f){switch(f.state){
-  case'ult':if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm')return P3.send;if(f.ch.ult==='discshot')return f.mt<22?P3.jab1:P3.none;break;
+  case'ult':if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm')return P3.send;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.n>=3&&Math.abs(d0.x-f.x)<260?P3.sCatch:P3.sWait}break;
   case'walk':return walkPose(f,false);case'block':return Math.abs(f.vx)>.5?{...walkPose(f,false),...P3.block}:P3.block;case'crouch':return f.lowGuard?P3.cguard:P3.none;
   case'idle':if(f.landT>0||(game?.phase==='intro'&&game.pt<70))break;return idlePose(f);
   case'attack':{const m=f.mv;if(m.clip)return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
@@ -610,7 +615,8 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   const e=av.extra;
   if(e.cape){const a=e.cape.mesh.geometry.attributes.position,b=e.cape.base,sw=Math.sin(t*.09)*5+Math.abs(f.vx)*2.5+(f.state==='jump'?8:0);
     for(let i=0;i<a.count;i++){const y=b[i*3+1],k=(-y/e.cape.h)**1.6;a.array[i*3+2]=b[i*3+2]-k*(sw+12)+Math.sin(t*.15+y*.08)*k*3}a.needsUpdate=true}
-  if(e.shield)e.shield.visible=!game?.proj?.some(p=>p.o===f&&(p.kind==='shield'||p.kind==='disc'));
+  if(e.shield){const fp=game?.proj?.find(p=>p.o===f&&p.kind==='disc'&&p.delay<=0);e.shield.visible=!fp&&!game?.proj?.some(p=>p.o===f&&p.kind==='shield');
+    if(e.fly){const T=e.fly.tilt;if(!T.parent)scene.add(T);T.visible=!!fp;if(fp){e.shield.getWorldScale(_ep);T.scale.copy(_ep);T.position.set(wx(fp.x),wy(fp.y),.15);T.rotation.set(.55,0,Math.sin(t*.12)*.18);e.fly.spin.rotation.y-=fp.dir*.55}}}
   if(e.flames)e.flames.forEach((m,i)=>m.scale.copy(m.userData.s).multiplyScalar(1+Math.sin(t*.4+i*1.9)*.2));
   if(av.echo){const E=av.echo;if(!E.wrap.parent)scene.add(E.wrap);
     av.hist.push(av.echoBones.map(n=>av.bones[n].quaternion.clone()).concat([av.bones.pelvis.position.clone()]));if(av.hist.length>8)av.hist.shift();
@@ -623,7 +629,7 @@ function handSim(f,side='Right'){f.av.B[side+'Hand'].getWorldPosition(_hp);retur
 const SHARED_GEO=new Set([SPH,DOD,CYL,BOX]);
 // free a fighter's GPU memory when a match ends; shared primitive shapes stay
 function disposeAvatar(av){if(!av)return;av.dead=true; // a late frame must not put its weapon back into the scene
-  if(av.echo){disposeAvatar(av.echo);av.echo=null}av.wrap.parent?.remove(av.wrap);av.extra.weapon?.parent?.remove(av.extra.weapon);av.mixer.stopAllAction();
+  if(av.echo){disposeAvatar(av.echo);av.echo=null}av.wrap.parent?.remove(av.wrap);av.extra.weapon?.parent?.remove(av.extra.weapon);av.extra.fly?.tilt.parent?.remove(av.extra.fly.tilt);av.mixer.stopAllAction();
   try{const seen=new Set();const free=o=>{if(o.isSkinnedMesh)o.skeleton?.dispose();if(o.geometry&&!SHARED_GEO.has(o.geometry))o.geometry.dispose();for(const m of[].concat(o.material||[])){if(seen.has(m))continue;seen.add(m);
     for(const k in m)if(m[k]?.isTexture)m[k].dispose();m.dispose()}};
   av.wrap.traverse(free);av.extra.weapon?.traverse(free);av.rim?.dispose?.()}catch(e){console.warn('cleanup',e)}} // a failed cleanup must never stop the next match
@@ -980,7 +986,7 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv
 function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;g.proj=[];g.phase='end';g.pt=0;g.slow=90;g.win=a.pi;g.wins[a.pi]++;g.endText='K.O.';sfx('ko',{x:d.x})}
 function timeUp(){const g=game,[a,b]=g.F,ra=a.hp/a.ch.hp,rb=b.hp/b.ch.hp;g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=ra===rb?-1:ra>rb?0:1;if(g.win>=0)g.wins[g.win]++}
 function upd(f,o){
-  f.t++;if(f.landT>0)f.landT--;if(f.cd>0)f.cd--;if(f.inv>0)f.inv--;if(f.comboT>0&&--f.comboT===0)f.combo=0;
+  f.t++;if(f.landT>0)f.landT--;if(f.catchT>0)f.catchT--;if(f.cd>0)f.cd--;if(f.inv>0)f.inv--;if(f.comboT>0&&--f.comboT===0)f.combo=0;
   if(f.state==='attack')updMove(f,o);
   else if(f.state==='hurt'){if(--f.stun<=0&&f.ground){f.state='idle';o.combo=0;f.juggle=0}}
   else if(f.state==='down'){if(f.ground){f.inv=Math.max(f.inv,2);if(--f.downT<=0){f.state='idle';f.inv=18;o.combo=0;f.juggle=0}}}
@@ -991,7 +997,7 @@ function upd(f,o){
         g.shake=34;g.flashV=.4;g.punch=.5;burst(x,G,f.ch.accent,34);for(let i=0;i<26;i++)addPart({x:x+R(-120,120),y:G,vx:R(-7,7),vy:R(-16,-6),g:.7,life:44,max:44,c:'#5a4a3a',sz:R(6,14),type:'rock'});
         flashLight(x,G-80,f.ch.accent,40);sfx('boom',{x});sfx('hhit',{x});sfx('boom',{x})}}
     else if(++f.smashT>34){f.state='idle';f.smashT=0}}
-  else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>45)f.state='idle'}
+  else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>45&&!(f.ch.ult==='discshot'&&(game.proj.some(p=>p.o===f&&p.kind==='disc')||f.catchT>0)))f.state='idle'}
   else if(f.state==='ko'&&f.ground)f.koT++;
   if(['idle','walk','block','jump','crouch'].includes(f.state))f.dir=o.x>f.x?1:-1;
   f.vy+=.9;f.x+=f.vx;f.y+=f.vy;
@@ -1022,7 +1028,7 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
     proj(f,{kind:'swarm',x:o.x,y:G-135,w:190,h:330,delay:14,life:72,dmg:11,kb:0,stun:18,tick:7,unb:1,follow:1});
     proj(f,{kind:'scatter',x:o.x,y:G-135,w:240,h:340,delay:88,life:12,dmg:62,kb:15,stun:44,unb:1,kd:1,pierce:1});break;
   case'discshot': // the round shield is thrown, finds the opponent, swings wide and comes back into them: three hits, then home to his arm
-    proj(f,{kind:'disc',x:f.x+d*70,y:f.y-120*s,vx:d*24,home:1,spd:24,w:84,h:84,dmg:64,kb:4,stun:38,life:420,unb:1,pierce:1,n:0,dir:d});sfx('whoosh',{heavy:1});sfx('steel',{x:f.x});break;
+    proj(f,{kind:'disc',x:f.x+d*55,y:f.y-125*s,vx:d*24,delay:10,home:1,spd:24,w:84,h:84,dmg:64,kb:4,stun:38,life:420,unb:1,pierce:1,n:0,dir:d});sfx('whoosh',{heavy:1});sfx('steel',{x:f.x});break;
   case'smash':{const tx=cl(o.x-f.dir*70,45,W-45);f.vy=-22;f.vx=(tx-f.x)/34;f.y-=1;f.ground=false;f.smashT=0;sfx('whoosh',{heavy:1});dust(f.x);break}
   case'clap':proj(f,{kind:'clap',x:f.x+d*90,y:f.y-120*s,vx:d*20,w:150,h:320,delay:12,life:70,dmg:190,kb:20,stun:50,unb:1,kd:1,pierce:1,dir:d});break;
   case'cocoon':proj(f,{kind:'cocoon',x:o.x,y:o.y-100,w:130,h:230,delay:8,life:90,pierce:1,dmg:30,kb:0,stun:95,unb:1,follow:1});
@@ -1031,7 +1037,7 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
 function updProj(){const g=game;
   for(const p of g.proj){if(p.delay>0){p.delay--;if(p.follow)p.x=cl(other(p.o).x,40,W-40);continue}
     if(p.kind==='disc'){if(p.away>0&&--p.away===0&&p.n<3)p.done=0; // swung wide: free to strike again
-      if(p.n>=3&&!(p.away>0)){const dx=p.o.x-p.x,dy=p.o.y-120*p.o.ch.scale-p.y,dl=Math.hypot(dx,dy)||1;p.vx+=(dx/dl*26-p.vx)*.2;p.vy+=(dy/dl*26-p.vy)*.2;if(dl<60){p.life=0;sfx('steel',{x:p.x})}}}
+      if(p.n>=3&&!(p.away>0)){const dx=p.o.x-p.x,dy=p.o.y-120*p.o.ch.scale-p.y,dl=Math.hypot(dx,dy)||1;p.vx+=(dx/dl*26-p.vx)*.2;p.vy+=(dy/dl*26-p.vy)*.2;if(dl<60){p.life=0;p.o.catchT=18;sfx('steel',{x:p.x});sfx('block',{x:p.x});burst(p.x,p.y,p.col,10)}}}
     if(p.home&&!(p.away>0)){const t=other(p.o),dx=t.x-p.x,dy=t.y-95*t.ch.scale-p.y,dl=Math.hypot(dx,dy)||1;p.vx+=(dx/dl*p.spd-p.vx)*.14;p.vy+=(dy/dl*p.spd-p.vy)*.14}
     if(p.dec){const was=Math.sign(p.vx);p.vx=cl(p.vx-p.dir*p.dec,-(p.vmax||24),p.vmax||24);if(Math.sign(p.vx)!==was&&!p.back){p.back=1;p.done=0}if(p.back&&Math.abs(p.x-p.o.x)<50)p.life=0} // boomerang: flies out, comes back, can hit on both passes
     if(p.bounce!==undefined&&((p.x<50&&p.vx<0)||(p.x>W-50&&p.vx>0))){if(p.bounce>0){p.vx*=-1;p.bounce--;p.done=0;sfx('steel',{x:p.x});g.shake=8;burst(p.x,p.y,p.col,12)}else{p.dec=1.3;p.dir=Math.sign(p.vx);p.bounce=undefined}}
@@ -1291,9 +1297,7 @@ function drawProj(p){const c=p.col,t=game.t;X.save();X.globalCompositeOperation=
     if(op>0)for(let i=0;i<14;i++){const q=(t*.03+i/14)%1,w=Math.sin(q*PI);X.globalAlpha=w*fade;X.fillStyle=i%2?c:'#fff';X.beginPath();X.arc(tx+(hx-tx)*q+Math.sin(i*3.1)*14*w,ty+(hy-ty)*q+60*w,2.4,0,7);X.fill()} // their strength flowing back to him
     X.globalAlpha=1;break}
   case'scatter':if(p.delay<=0){const k=p.life/12,e=1-k,cy=p.y+20;glow(p.x,cy,260*k,c,k);for(let i=0;i<150;i++){const a=i*2.399,rr=30+e*(150+i*53%330);bfly(p.x+Math.cos(a)*rr,cy+Math.sin(a)*rr*.85-e*40,5+i%5,Math.abs(Math.sin(t*.9+i)),BFLY[i%5],a,Math.min(1,k*1.6))}}break; // the swarm bursts apart
-  case'disc':{glow(p.x,p.y,60,c,.7);X.strokeStyle=c;X.lineWidth=3;for(let i=1;i<4;i++){X.globalAlpha=.5-i*.13;X.beginPath();X.arc(p.x-p.vx*i*1.4,p.y-p.vy*i*1.4,30-i*5,0,7);X.stroke()}X.globalAlpha=1; // the round shield spinning through the air
-    X.save();X.translate(p.x,p.y);X.scale(Math.cos(t*.5)*.3+.7,1);X.rotate(t*.55*p.dir);X.globalCompositeOperation='source-over';X.fillStyle='#c9a04a';X.beginPath();X.arc(0,0,36,0,7);X.fill();X.fillStyle='#128a8a';X.beginPath();X.arc(0,0,31,0,7);X.fill();
-    X.fillStyle='#2b2e33';X.beginPath();X.arc(0,0,31,0,PI);X.fill();X.strokeStyle='#ffb019';X.lineWidth=6;X.beginPath();X.moveTo(-30,0);X.quadraticCurveTo(-15,-12,0,0);X.quadraticCurveTo(15,12,30,0);X.stroke();X.restore();break}
+  case'disc':{if(p.delay>0)break;glow(p.x,p.y,48,c,.55);X.strokeStyle=c;X.lineWidth=3;for(let i=1;i<4;i++){X.globalAlpha=.45-i*.12;X.beginPath();X.arc(p.x-p.vx*i*1.4,p.y-p.vy*i*1.4,30-i*5,0,7);X.stroke()}X.globalAlpha=1;break}
   case'meteor':if(p.delay<=0){const g=X.createRadialGradient(p.x,p.y,0,p.x,p.y,40);g.addColorStop(0,'#fff6c0');g.addColorStop(.35,c);g.addColorStop(1,'rgba(255,40,0,0)');X.fillStyle=g;X.beginPath();X.arc(p.x,p.y,40,0,7);X.fill();
     X.globalCompositeOperation='source-over';X.fillStyle='#3a1a10';X.beginPath();X.arc(p.x,p.y,14,0,7);X.fill()}break}
   X.restore()}
