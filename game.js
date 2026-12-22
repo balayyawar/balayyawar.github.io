@@ -178,7 +178,8 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,W/H,.1,600);
 const pr=renderer.getPixelRatio(),rt=new THREE.WebGLRenderTarget(W*pr,H*pr,{samples:4,type:THREE.HalfFloatType}); // multisampled, so edges stay smooth through the post effects
-const composer=new THREE.EffectComposer(renderer,rt);composer.addPass(new THREE.RenderPass(scene,camera));
+const composer=new THREE.EffectComposer(renderer,rt);composer.renderTarget2.samples=0; // only the scene buffer needs anti-aliasing
+composer.addPass(new THREE.RenderPass(scene,camera));
 const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(W,H),.6,.45,.88);composer.addPass(bloom);
 // final grade: to sRGB, a touch of contrast and saturation, vignette, and a flash used on big hits
 const grade=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},uFlash:{value:0},uVig:{value:.9}},
@@ -603,12 +604,69 @@ function stanceWalk(av){const c=av.ch,S=av.clips[c.stance],W=av.clips.Walk_Loop,
 function act(av,name,twin){const k=twin?name+'#2':name;return av.acts[k]||(av.acts[k]=av.mixer.clipAction(twin?av.clips[name].clone():av.clips[name]))}
 function playClip(av,name,o={}){
   const cur=av.cur,restart=o.key!==undefined&&o.key!==av.key;
-  if(cur&&cur.name===name&&!restart){cur.a.timeScale=o.ts??1;return}
+  if(cur&&cur.name===name&&!restart){cur.a.timeScale=o.time!==undefined?0:o.ts??1;if(o.time!==undefined)cur.a.time=o.time;return}
   const prim=act(av,name),a=cur&&cur.a===prim?act(av,name,1):prim;
-  a.reset();a.setLoop(o.once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=!!o.once;a.timeScale=o.ts??1;a.setEffectiveWeight(1);a.play();
+  a.reset();a.setLoop(o.once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=!!o.once;a.timeScale=o.ts??1;if(o.time!==undefined){a.timeScale=0;a.time=o.time}a.setEffectiveWeight(1);a.play();
   if(cur&&cur.a!==a)a.crossFadeFrom(cur.a,o.fade??.12,false);
   av.cur={name,a};av.key=o.key}
-const clipTs=(m,av)=>IMPACT[m.clip]?cl(IMPACT[m.clip]/(m.s/60),.6,3):cl(av.clips[m.clip].duration/((m.s+m.a+m.r)/60),.6,3.4);
+// ----- AAA-style motion layer (render side only: never touches the simulation, so online play stays in sync)
+const dk=(k,dt)=>1-Math.pow(1-k,Math.min(dt,.1)*60); // a per-frame blend factor that feels the same at 60, 120 or 144 Hz
+const easeOut=u=>1-(1-u)**3,easeInOut=u=>u<.5?4*u*u*u:1-(-2*u+2)**3/2;
+// Attacks are posed from the move's own frame data: a slow coiling wind-up that holds at the peak, the contact pose on the
+// exact frame the hit box comes out (a snap, like the smear frames in 2D fighters), a short follow-through, then settle.
+// Because it reads the move timer, the pose also freezes on contact during hit-stop.
+function attackTime(f,av){const m=f.mv,D=av.clips[m.clip].duration,imp=Math.min(IMPACT[m.clip]??D*.4,D*.9),t=f.mt+(av.frac||0);
+  if(t<m.s)return imp*.8*easeInOut(Math.min(1,t/m.s/.8));
+  if(t<m.s+m.a)return imp+(D-imp)*.2*easeOut((t-m.s)/m.a);
+  return imp+(D-imp)*(.2+.8*easeOut(Math.min(1,(t-m.s-m.a)/Math.max(1,m.r))))}
+// one damped spring; underdamped, so a body overshoots a little and settles instead of easing like a UI element
+function spring(s,target,k,c,dt){const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const h=dt/n;s.v+=((target-s.x)*k-s.v*c)*h;s.x+=s.v*h}return s.x}
+// a glowing smear ribbon behind whichever limb (or weapon tip) is moving fastest while a blow is in its fast part
+const TRAIL_N=12,_tA=new THREE.Vector3(),_tB=new THREE.Vector3();
+function makeTrail(color){const g=new THREE.BufferGeometry(),pos=new Float32Array(TRAIL_N*6),al=new Float32Array(TRAIL_N*2),idx=[];
+  for(let i=0;i<TRAIL_N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(idx);
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('a',new THREE.BufferAttribute(al,1).setUsage(THREE.DynamicDrawUsage));
+  const mat=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(color)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+    vertexShader:'attribute float a;varying float vA;void main(){vA=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 c;varying float vA;void main(){gl_FragColor=vec4(mix(c,vec3(1.),vA*vA*.35)*(.7+vA*1.8),vA*.8);}'});
+  const mesh=new THREE.Mesh(g,mat);mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=5;return{mesh,pts:[],pos,al,g,end:null}}
+// the ends a blow can be thrown with: [tip bone, bone the ribbon reaches back toward]
+const LIMBS=[['RightHand','RightForeArm'],['LeftHand','LeftForeArm'],['RightFoot','RightLeg'],['LeftFoot','LeftLeg']];
+function limbEnds(av,i,tip,base){if(i===4){const w=av.extra.weapon,y=av.extra.tipY||.47;tip.set(0,y,0).applyMatrix4(w.matrixWorld);base.set(0,y*.35,0).applyMatrix4(w.matrixWorld);return}
+  av.B[LIMBS[i][0]].getWorldPosition(tip);av.B[LIMBS[i][1]].getWorldPosition(base);base.lerp(tip,.1)}
+function updTrail(f,av,dt){const T=av.trail||(av.trail=makeTrail(f.ch.accent));if(!T.mesh.parent)scene.add(T.mesh);
+  const m=f.mv,swing=f.state==='attack'&&m&&!m.proj&&f.mt>=m.s-4&&f.mt<m.s+m.a+3,n=av.extra.weapon?5:4;
+  if(dt>0){ // frozen frames (hit-stop) keep the smear on screen, which is exactly the look we want
+    if(swing&&T.mv!==f.mvId){T.mv=f.mvId;T.end=null;T.h=Array.from({length:n},()=>[]);T.dist=new Array(n).fill(0);T.pts=[]}
+    if(swing&&T.h){ // every limb keeps a short history; the one that travelled furthest by the contact frame is the striking end
+      for(let i=0;i<n;i++){limbEnds(av,i,_tA,_tB);const h=T.h[i];if(h.length)T.dist[i]+=_tA.distanceTo(h[0][0])*(i===4?1.6:1);h.unshift([_tA.clone(),_tB.clone()]);if(h.length>TRAIL_N)h.pop()}
+      if(T.end===null&&f.mt>=m.s){let bi=0;for(let i=1;i<n;i++)if(T.dist[i]>T.dist[bi])bi=i;T.end=bi}
+      T.pts=T.end===null?[]:T.h[T.end]}
+    else{if(T.h&&!swing)T.h=null;if(T.pts.length)T.pts.pop()}}
+  const N=T.pts.length;T.mesh.visible=N>1;if(N<2)return;
+  for(let i=0;i<TRAIL_N;i++){const p=T.pts[Math.min(i,N-1)],k=i<N?(1-i/(N-1))**1.4:0;p[0].toArray(T.pos,i*6);p[1].toArray(T.pos,i*6+3);T.al[i*2]=k;T.al[i*2+1]=k*.25}
+  T.g.attributes.position.needsUpdate=true;T.g.attributes.a.needsUpdate=true}
+// springs that give the body weight: lean into movement, recoil from hits (scaled by how hard), push off blocks, drive
+// through a connecting blow, squash on landing and stretch on take-off, plus the head tracking the opponent
+function bodyLayer(f,av,dt){const S=av.sp||(av.sp={lean:{x:0,v:0},hit:{x:0,v:0},tw:{x:0,v:0},sq:{x:0,v:0},look:0}),c=f.ch,m=f.mv;
+  if(f.hurtId!==av.lastHurt){av.lastHurt=f.hurtId;if(f.hurtId){const hard=f.hurtClip==='Hit_Head'?1.5:1,air=f.vy<0?1.3:1;S.hit.v+=11*hard*air;S.tw.v+=(f.hurtId%2?1:-1)*7*hard}}
+  if(f.state==='block'&&(f.lock||0)>(av.lastLock||0))S.hit.v+=4.5;av.lastLock=f.lock||0;
+  if(f.state==='attack'&&f.hitDone&&av.hitMv!==f.mvId){av.hitMv=f.mvId;S.lean.v+=2.5}
+  if(f.landId!==av.lastLand){if(av.lastLand!==undefined)S.sq.v-=3.2;av.lastLand=f.landId}
+  if(!f.ground&&av.wasGround&&f.vy<0)S.sq.v+=2.6;av.wasGround=f.ground;
+  const fwd=Math.sign(f.vx)===f.dir,mov=Math.abs(f.vx)/(c.spd||4);
+  let lt=0;switch(f.state){
+    case'walk':lt=fwd?.05*Math.min(1.4,mov):-.05;break;case'block':lt=-.04;break;
+    case'jump':lt=cl(f.vy/40,-.12,.12);break;case'hurt':case'down':lt=0;break;
+    case'attack':if(m)lt=f.mt<m.s?-.06*(f.mt/m.s):m.clip?0:f.mt<m.s+m.a+4?.06:.02;break; // clips already carry their own lunge
+    case'idle':lt=Math.sin(f.t*.031+c.id.length)*.012;break} // a faint weight shift so the guard is never a statue
+  const lean=cl(spring(S.lean,lt,120,13,dt),-.15,.15),hit=spring(S.hit,0,170,11,dt),tw=spring(S.tw,0,150,10,dt),sq=cl(spring(S.sq,0,260,14,dt),-.2,.15);
+  const B=av.B;B.Spine.rotateX(lean*.55-hit*.32);B.Spine1.rotateX(lean*.3-hit*.22);B.Spine2.rotateX(lean*.2-hit*.2);B.Spine1.rotateY(tw*.18);B.Neck.rotateX(-hit*.35);
+  // head tracks the nearest opponent (mostly up/down: the body already faces them); off while being hit or doing a special pose
+  const o=game?.F?.length>1&&other(f),calm=o&&['idle','walk','block','crouch','jump'].includes(f.state);
+  const want=calm?cl(Math.atan2((f.y-o.y)/100,Math.max(.6,Math.abs(o.x-f.x)/100)),-.45,.4):0;S.look=lerp(S.look,want,dk(.12,dt));B.Head.rotateX(-S.look*.7);B.Neck.rotateX(-S.look*.3);
+  av.inner.scale.set(1/Math.sqrt(1+sq),1+sq,1/Math.sqrt(1+sq)) // volume-preserving squash and stretch
+  ;av.inner.position.x=game?.hitstop>0&&f.state==='hurt'&&hit>.15?((game.hitstop&1)?1:-1)*.028*c.scale:0} // the classic victim shake while the hit freezes
 function animFor(f){const c=f.ch,m=f.mv,stance=[c.stance,{once:c.stanceOnce}];
   switch(f.state){
   case'walk':return[stanceWalk(f.av),{ts:(Math.sign(f.vx)===f.dir?1:-1)*c.spd/3.6,fade:.15}];
@@ -622,7 +680,7 @@ function animFor(f){const c=f.ch,m=f.mv,stance=[c.stance,{once:c.stanceOnce}];
   case'ult':if(c.ult==='smash')return f.smashT?['Idle_Loop',{fade:.06}]:f.vy<0?['NinjaJump_Start',{once:1,ts:1.1}]:['NinjaJump_Idle_Loop',{}];
     return f.mt<20?['Spell_Simple_Enter',{once:1}]:['Spell_Simple_Idle_Loop',{}];
   case'win':return[c.win,{}];
-  case'attack':if(m.clip)return[m.clip,{once:1,ts:clipTs(m,f.av),key:'a'+f.mvId,fade:.07}];if(m.air)return['NinjaJump_Idle_Loop',{}];return stance}
+  case'attack':if(m.clip)return[m.clip,{once:1,time:attackTime(f,f.av),key:'a'+f.mvId,fade:.05}];if(m.air)return['NinjaJump_Idle_Loop',{}];return stance}
   return stance}
 // fighting-game footwork: a short stance shuffle (front foot steps, back foot follows; reversed when backing off), knees bent,
 // a lean into or away from the step and a dip on every step; standing still bounces lightly on bent knees
@@ -641,24 +699,21 @@ function poseFor(f){switch(f.state){
   case'idle':if(f.landT>0)break;return idlePose(f);
   case'attack':{const m=f.mv;if(m.clip)return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
 
-// hit reaction on top of the clip: the torso snaps back and the body shudders during hit-stop
-function flinch(f,av,t){if(f.hurtId!==av.lastHurt){av.lastHurt=f.hurtId;if(f.hurtId)av.fl=1}
-  if(av.fl>.01){const k=av.fl*.45;av.B.Spine.rotateX(-k*.6);av.B.Spine2.rotateX(-k*.5);av.B.Neck.rotateX(-k*.4);av.fl*=game?.hitstop>0?.98:.82}
-  av.inner.position.x=game?.hitstop>0&&av.fl>.3?R(-.025,.025):0}
 // per-frame look of one fighter
 const _hp=new THREE.Vector3(),_ep=new THREE.Vector3();
 function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   av.wph=(av.wph||0)+Math.min(dt,.05)*60*Math.abs(f.vx)/(52*f.ch.scale);av.bph=(av.bph||0)+Math.min(dt,.05)*.45;
+  if(dt>0)av.frac=cl(acc*60,0,.999); // how far we are between two simulation frames, so frame-locked poses move smoothly on fast screens
   const [name,o]=animFor(f);playClip(av,name,o);
   const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,.1));
   av.mixer.update(dt);
-  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,strike?.7:f.state==='attack'?.32:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:.25);
-  flinch(f,av,t);
+  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:.25,dt));
+  bodyLayer(f,av,dt);
   av.wrap.position.set(wx(f.x),wy(f.y),0);
-  const ry=f.dir>0?PI/2:-PI/2;av.wrap.rotation.y=lerp(av.wrap.rotation.y,ry,.3);
+  const ry=f.dir>0?PI/2:-PI/2;av.wrap.rotation.y=lerp(av.wrap.rotation.y,ry,dk(.3,dt));
   av.wrap.updateMatrixWorld();av.rim.position.copy(av.wrap.worldToLocal(_hp.set(wx(f.x)-f.dir*.4,wy(f.y)+1.9*av.ch.scale,-1.3)));
-  av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,.25);
-  av.inner.position.z=lerp(av.inner.position.z,(strike&&!f.mv.roll?.13:f.state==='attack'&&f.mt<f.mv.s?-.04:0)*av.ch.scale,.3); // weight shifts back on wind-up and drives forward into every strike
+  av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,dk(.25,dt));
+  av.inner.position.z=lerp(av.inner.position.z,(strike&&!f.mv.roll?.13:f.state==='attack'&&f.mt<f.mv.s?-.04:0)*av.ch.scale,dk(.3,dt)); // weight shifts back on wind-up and drives forward into every strike
   av.bodyM.emissive.setScalar(f.flash>3?.18:0);if(f.flash>0)f.flash--;
   const gk=f.meter>=100||f.state==='ult'?1.7+Math.sin(t*.25)*.6:1;for(const [m,i] of av.glows)m.emissiveIntensity=i*gk;
   av.suitU.uGlowK.value=gk;av.suitU.uTime.value=t/60;
@@ -674,13 +729,14 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
     E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.model.scale.copy(av.model.scale)}
   if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);
     e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(av.ch.scale);
-    if(!e.weapon.parent)scene.add(e.weapon)}}
+    if(!e.weapon.parent)scene.add(e.weapon);e.weapon.updateMatrixWorld()}
+  if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt)}
 function wandTip(f){_hp.set(0,f.av.extra.tipY||.47,0).applyMatrix4(f.av.extra.weapon.matrixWorld);return[sx(_hp.x),sy(_hp.y)]}
 function handSim(f,side='Right'){f.av.B[side+'Hand'].getWorldPosition(_hp);return[sx(_hp.x),sy(_hp.y)]}
 const SHARED_GEO=new Set([SPH,DOD,CYL,BOX]);
 // free a fighter's GPU memory when a match ends; shared primitive shapes stay
 function disposeAvatar(av){if(!av)return;av.dead=true; // a late frame must not put its weapon back into the scene
-  if(av.echo){disposeAvatar(av.echo);av.echo=null}av.wrap.parent?.remove(av.wrap);av.extra.weapon?.parent?.remove(av.extra.weapon);av.extra.fly?.tilt.parent?.remove(av.extra.fly.tilt);av.mixer.stopAllAction();
+  if(av.echo){disposeAvatar(av.echo);av.echo=null}av.wrap.parent?.remove(av.wrap);av.extra.weapon?.parent?.remove(av.extra.weapon);av.extra.fly?.tilt.parent?.remove(av.extra.fly.tilt);if(av.trail){av.trail.mesh.parent?.remove(av.trail.mesh);av.trail.g.dispose();av.trail.mesh.material.dispose()}av.mixer.stopAllAction();
   try{const seen=new Set();const free=o=>{if(o.isSkinnedMesh)o.skeleton?.dispose();if(o.geometry&&!SHARED_GEO.has(o.geometry))o.geometry.dispose();for(const m of[].concat(o.material||[])){if(seen.has(m))continue;seen.add(m);
     for(const k in m)if(m[k]?.isTexture)m[k].dispose();m.dispose()}};
   av.wrap.traverse(free);av.extra.weapon?.traverse(free);av.rim?.dispose?.()}catch(e){console.warn('cleanup',e)}} // a failed cleanup must never stop the next match
@@ -1561,7 +1617,12 @@ const mirrored=()=>!!(game?.net&&NET.me===1&&game.F?.length===2); // the online 
 function upright(x,fn){if(!mirrored())return fn();X.save();X.translate(x,0);X.scale(-1,1);X.translate(-x,0);fn();X.restore()} // keep text readable inside the mirrored view
 function fxTransform(c,sh){const k=(H/2)/(TANH*c.z)/100,e=W/2-sx(c.x+sh[0])*k,f=H/2-(G-(c.y+sh[1])*100)*k;if(mirrored())X.setTransform(-k,0,0,k,W-e,f);else X.setTransform(k,0,0,k,e,f)}
 let last=0,acc=0;
-function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
+// adaptive resolution: if a match runs under ~48 fps for three seconds straight, render at a lower pixel ratio (never below 1)
+const perf={sum:0,n:0,bad:0,sec:0};
+function perfWatch(gap){if(!game||game.paused||game.over||gap>.1)return;perf.sum+=gap;perf.n++;perf.sec+=gap;if(perf.sec<1)return;
+  const avg=perf.sum/perf.n;perf.sum=perf.n=perf.sec=0;perf.bad=avg>.021?perf.bad+1:0;
+  const p=renderer.getPixelRatio();if(perf.bad>=3&&p>1){const np=Math.max(1,p-.25);renderer.setPixelRatio(np);renderer.setSize(W,H,false);composer.setSize(W*np,H*np);perf.bad=0}}
+function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=dt;perfWatch(gap);
   {const m=mirrored()?'translate(-50%,-50%) scaleX(-1)':'';if(renderer.domElement.style.transform!==m)renderer.domElement.style.transform=m} // keep the centring from the page's CSS
   if(game&&game.F&&!game.paused&&!game.over){if(game.net){acc=Math.min(acc,.25);while(acc>=1/60){if(!NET.tick(()=>{const i=readInput([SOLO]);if(mirrored())[i.L,i.R]=[i.R,i.L];const v=enc(i);pressed.clear();return v}))break;acc-=1/60}}else while(acc>=1/60){acc-=1/60;step()}}else acc=0;
   const t=ts/16.67;if(curStage>=0)STAGES[curStage].g.userData.update(t);
