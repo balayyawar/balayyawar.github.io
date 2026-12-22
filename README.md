@@ -41,7 +41,13 @@ Specials: forward + punch for your element's special, forward + kick for a heavy
 A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands. Esc pauses, M toggles music, N mutes everything.
 
 ## Arenas
-Skyshard Citadel, Prism City, Emberfall Forge, Umbral Grove, The Shatterpoint, Asgard (the Norse sagas' realm of the gods: gilded halls on floating cliffs, the rainbow bridge Bifröst, the world tree and the northern lights) and Wyrm Dunes (a burning desert where colossal sand wyrms arc out of the dunes and dive back under).
+- **Monsoon Ghat**: temple steps at dusk in a monsoon storm, oil lamps drifting on the river, temple spires across the water, lightning.
+- **Neon Bazaar**: a wet rooftop above a sleepless megacity, thousands of lit windows, billboards, string lights and a sky train.
+- **Himalayan Monastery**: a courtyard above a sea of clouds, snow peaks, prayer flags in the wind, turning prayer wheels.
+- **Jungle Falls**: golden-hour jungle ruins, a waterfall behind a colossal stone guardian, light shafts and fireflies.
+- **Orbital Ring**: a station deck above a living blue planet, a turning habitat ring and passing ships.
+- **Asgard**: a golden city of spires floating over a sea of clouds at sunset, waterfalls spilling off its cliffs, twin moons and the rainbow bridge.
+- **Wyrm Dunes**: a burning desert with a buried colossus, blowing sand and armoured sand wyrms breaching the dunes.
 
 ## Online play
 **3-player free-for-all:** choose *Host a 3-player room*, send the code to two friends, and everyone joins the same room. Everyone can hit everyone; a knocked-out fighter is eliminated and the last one standing wins the round (first to two rounds wins). Starting spots rotate each round so nobody is always stuck in the middle.
