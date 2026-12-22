@@ -27,7 +27,7 @@ A 3D fighting game that runs in the browser. A star shattered, thirteen fighters
 | Move / jump / crouch | A D or ← → / W or ↑ / S or ↓ |
 | Block | Hold back, away from your opponent (crouch + back blocks low hits) |
 | Punch / kick / grab | J / K / I (or J+K) |
-| Super (bar full) | L or Space |
+| Super (bar full) | L or Space (once it starts, both fighters are locked until it finishes) |
 | Dodge roll | Double-tap back |
 | Dash at opponent | Double-tap forward (attack out of it for a running strike) |
 
