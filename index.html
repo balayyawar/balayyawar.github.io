@@ -160,7 +160,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
           <div class="mrow"><span>Pause</span><em><kbd>Esc</kbd></em></div>
           <div class="mrow"><span>Music / mute all</span><em><kbd>M</kbd> / <kbd>N</kbd></em></div></div>
       </div>
-      <p class="note">Standing block stops everything except crouching attacks (grabs and supers included); crouch-block (S + ↑) stops crouching attacks but not jump-ins. Only 1% of the damage gets through. A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands.</p>
+      <p class="note">Standing block stops everything except crouching attacks (grabs and supers included); crouch-block (S + ↑) stops crouching attacks but not jump-ins. Blocking isn't free: normal attacks chip 5% through (specials 12%, supers 20%), blocking builds no super meter, and every blocked hit drains your guard meter (the thin blue bar under your super meter). Let it empty and your guard breaks, leaving you stunned and open. It refills while you're not blocking. A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands.</p>
     </div>
     <div id="mvSpecials" role="tabpanel" hidden>
       <div class="mgrid">
@@ -179,7 +179,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
           <div class="mrow"><span>Roundhouse into heavy</span><em><kbd>→</kbd> <kbd>→</kbd></em></div>
           <div class="mrow"><span>Launch, then juggle</span><em>down + <kbd>←</kbd>, then <kbd>←</kbd> or <kbd>→</kbd></em></div></div>
       </div>
-      <p class="note">A landed hit can flow straight into the next move. Juggles end in a knockdown after three air hits. Sweeps can only be blocked crouching.</p>
+      <p class="note">A landed hit can flow straight into the next move. Juggles end in a knockdown after three air hits. One attack per jump, and a jump attack has landing recovery, so a blocked jump-in can be punished. Sweeps can only be blocked crouching.</p>
     </div>
     <div id="mvChamps" role="tabpanel" hidden></div>
   </div>
@@ -204,19 +204,19 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=202612230055"></script>
-<script src="lib/three.min.js?v=202612230055"></script>
-<script src="lib/GLTFLoader.js?v=202612230055"></script>
-<script src="lib/CopyShader.js?v=202612230055"></script>
-<script src="lib/LuminosityHighPassShader.js?v=202612230055"></script>
-<script src="lib/GammaCorrectionShader.js?v=202612230055"></script>
-<script src="lib/EffectComposer.js?v=202612230055"></script>
-<script src="lib/RenderPass.js?v=202612230055"></script>
-<script src="lib/ShaderPass.js?v=202612230055"></script>
-<script src="lib/UnrealBloomPass.js?v=202612230055"></script>
-<script src="lib/Reflector.js?v=202612230055"></script>
-<script src="lib/assets.js?v=202612230055"></script>
-<script src="lib/audio.js?v=202612230055"></script>
-<script src="lib/fightanims.js?v=202612230055"></script>
-<script src="game.js?v=202612230055"></script>
+<script src="lib/peerjs.min.js?v=202612230159"></script>
+<script src="lib/three.min.js?v=202612230159"></script>
+<script src="lib/GLTFLoader.js?v=202612230159"></script>
+<script src="lib/CopyShader.js?v=202612230159"></script>
+<script src="lib/LuminosityHighPassShader.js?v=202612230159"></script>
+<script src="lib/GammaCorrectionShader.js?v=202612230159"></script>
+<script src="lib/EffectComposer.js?v=202612230159"></script>
+<script src="lib/RenderPass.js?v=202612230159"></script>
+<script src="lib/ShaderPass.js?v=202612230159"></script>
+<script src="lib/UnrealBloomPass.js?v=202612230159"></script>
+<script src="lib/Reflector.js?v=202612230159"></script>
+<script src="lib/assets.js?v=202612230159"></script>
+<script src="lib/audio.js?v=202612230159"></script>
+<script src="lib/fightanims.js?v=202612230159"></script>
+<script src="game.js?v=202612230159"></script>
 </body></html>

@@ -42,6 +42,14 @@ Specials: forward + punch for your element's special, forward + kick for a heavy
 
 A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands. Esc pauses, M toggles music, N mutes everything.
 
+## Fair play
+Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed or turtled to a win:
+- **Jump-ins:** one attack per jump, a slower start-up, and landing recovery, so a blocked or whiffed jump-in can be punished; the computer anti-airs (uppercut or block).
+- **Chip damage:** blocked normals still deal 5% (specials 12%, supers 20%).
+- **No meter for blocking:** only the attacker builds a little super meter on a blocked hit.
+- **Guard meter and guard break:** every blocked hit drains the guard; when it empties the guard breaks and the blocker is stunned and open. It refills only while you're not blocking.
+Simulated bots: jump-punch spam went from winning 72% against the hard computer to 0%; hit-once-then-block went from winning 29% to 0%.
+
 ## Arenas
 - **Monsoon Ghat**: temple steps at dusk in a monsoon storm, oil lamps drifting on the river, temple spires across the water, lightning.
 - **Neon Bazaar**: a wet rooftop above a sleepless megacity, thousands of lit windows, billboards, string lights and a sky train.
