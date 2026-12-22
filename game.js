@@ -883,6 +883,14 @@ function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOpe
       X.strokeStyle='#8a82a0';X.lineWidth=3;X.beginPath();X.moveTo(hx,hy);X.quadraticCurveTo(hx+f.dir*len*.5,hy+30*(1-k)+18,tx,ty);X.stroke();
       X.save();X.globalCompositeOperation='lighter';glow(tx,ty,18,c.accent,.9);X.restore()}
     else{X.strokeStyle='#6e6680';X.lineWidth=2.5;X.beginPath();X.arc(hx,hy+16,10,0,7);X.stroke()}}}
+// marker over each fighter's head: YOU / CPU against the AI and online, P1 / P2 on one keyboard
+function tagFor(f){const g=game;if(g.net)return f.pi===NET.me?['YOU','#ffd24a']:null;if(g.mode==='ai')return f.pi===0?['YOU','#ffd24a']:['CPU','#9aa3c7'];if(g.mode==='pvp')return f.pi===0?['P1','#5fd0ff']:['P2','#ff6a8a'];return null}
+function drawTag(f,t){const tg=tagFor(f);if(!tg||f.state==='ko')return;const [txt,col]=tg,s=f.ch.scale,x=f.x,y=f.y-205*s+Math.sin(t*.08)*4;
+  X.save();X.font=`${txt==='CPU'?20:26}px "Bebas Neue",Impact,sans-serif`;X.textAlign='center';X.textBaseline='bottom';
+  const w=X.measureText(txt).width+16,h=txt==='CPU'?22:28;X.globalAlpha=txt==='CPU'?.75:1;
+  X.fillStyle='rgba(6,8,20,.75)';X.beginPath();X.roundRect(x-w/2,y-h-6,w,h,6);X.fill();X.strokeStyle=col;X.lineWidth=2;X.stroke();
+  X.fillStyle=col;X.beginPath();X.moveTo(x-7,y-6);X.lineTo(x+7,y-6);X.lineTo(x,y+3);X.fill(); // pointer
+  X.fillText(txt,x,y-8);X.restore()}
 function drawParts(){for(const p of game.parts){const a=p.life/p.max;X.globalAlpha=cl(a,0,1);X.globalCompositeOperation=p.add?'lighter':'source-over';
   if(p.type==='spark'){X.strokeStyle=p.c;X.lineWidth=p.sz;X.beginPath();X.moveTo(p.x,p.y);X.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);X.stroke()}
   else if(p.type==='ring'){X.strokeStyle=p.c;X.lineWidth=3;X.beginPath();X.arc(p.x,p.y,(1-a)*p.sz+4,0,7);X.stroke()}
@@ -949,7 +957,7 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
     c.x=lerp(c.x,tx,.08);c.y=lerp(c.y,ty,.08);c.z=lerp(c.z,tz-(g.punch||0),.06+(g.punch||0)*.5);g.punch=(g.punch||0)*.9;
     const sh=g.shake>0?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=.88;if(g.shake<.5)g.shake=0}
     placeCamera(c,sh);composer.render();
-    fxTransform(c,sh);for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts();X.setTransform(1,0,0,1,0,0);
+    fxTransform(c,sh);for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts();if(!g.cine)g.F.forEach(f=>drawTag(f,t));X.setTransform(1,0,0,1,0,0);
     if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
       X.save();X.translate(W/2,H-150);X.rotate(-.06);X.fillStyle=cc.accent;X.globalAlpha=.9;X.fillRect(-W,-55,W*2,110);X.fillStyle='#000';X.globalAlpha=.2;for(let i=0;i<12;i++)X.fillRect(((i*170+k*2400)%(W*2))-W,-55,60,110);X.restore();
       bigText(cc.uname,H-160,96,'#ffffff');X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.fillStyle='#000';X.fillText(cc.name.toUpperCase()+' · ULTIMATE',W/2,H-108)}
