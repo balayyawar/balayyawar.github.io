@@ -51,9 +51,9 @@ const ROSTER=[
  hp:1010,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'},
 {id:'thunraz',name:'Thunraz',title:'Hammer of the North',style:'Red-bearded thunder god of the old Norse sagas, in mail, iron gauntlets and a belt of strength. His short-handled hammer flies out and comes back, and his super gathers a storm overhead and brings the thunder down on you.',
- body:'male',scale:1.14,bulk:1.14,hair:['Hair_Long','Hair_Beard'],hairColor:'#b0431c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
+ body:'male',scale:1.15,bulk:1.16,muscle:1.75,hair:['Hair_Long','Hair_Beard'],hairColor:'#b0431c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
  suit:{pat:7,base:'#3d2d22',sec:'#9aa3ad',trim:'#d4a843',glove:'#7d858e',boot:'#2a2019',rough:.72,metal:.2},
- hp:1030,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
+ hp:1060,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Thunder Uppercut',finClip:'Sword_Regular_A',special:'hammer',sname:'Hammer Throw',ult:'thunder',uname:'BRING THE THUNDER'},
 {id:'kestrel',name:'Kestrel',title:'The Sky Forge',style:'Armoured tech flyer. Palm repulsors from range, and her super takes off and rains homing micro-missiles.',
  body:'female',scale:1.02,hair:[],hairColor:'#222',skin:'#d9b08c',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
@@ -197,7 +197,21 @@ function buildClips(data,root){
 
 // The costume: everything below the neck becomes a suit, coloured and patterned per hero, with glowing shard veins.
 const FAT_VERT=`
-uniform float uFat,uWaist,uChest,uNeck,uShoulder,uElbow;
+uniform float uFat,uMus,uWaist,uChest,uNeck,uShoulder,uElbow,uWrist,uAnkle,uArmY;
+float gs(float x,float c,float w){return exp(-pow((x-c)/w,2.));}
+// muscle: pecs, traps, delts, lats, biceps, forearms, quads and calves pushed out; the waist is left alone for a V-taper
+float musK(vec3 b){float ax=abs(b.x),y=b.y,z=b.z,arm=smoothstep(uShoulder*.95,uShoulder*1.05,ax),body=1.-arm;
+ float pec=body*gs(y,uChest+.02,.07)*smoothstep(-.02,.06,z)*(1.-smoothstep(.13,.17,ax));
+ float trap=body*gs(y,uNeck-.03,.05)*smoothstep(.04,.09,ax)*(1.-smoothstep(uShoulder*.9,uShoulder,ax));
+ float delt=gs(ax,uShoulder+.02,.06)*gs(y,uArmY,.09);
+ float lat=body*gs(y,uChest-.1,.1)*smoothstep(.09,.14,ax)*(1.-smoothstep(-.06,.04,z));
+ float bi=arm*smoothstep(uShoulder+.04,uShoulder+.08,ax)*(1.-smoothstep(uElbow-.06,uElbow,ax));
+ float peak=bi*gs(ax,(uShoulder+uElbow)*.5+.02,.06)*smoothstep(-.02,.03,z);
+ float fore=arm*smoothstep(uElbow-.02,uElbow+.03,ax)*(1.-smoothstep(uWrist-.1,uWrist-.03,ax));
+ float quad=body*gs(y,uWaist-.25,.14)*(.7+.3*smoothstep(-.02,.05,z));
+ float calf=body*gs(y,uAnkle+.25,.08)*(1.-smoothstep(-.04,.04,z));
+ float neck=body*gs(y,uNeck-.06,.05)*(1.-smoothstep(.05,.08,ax));
+ return pec*.045+trap*.03+delt*.045+lat*.03+bi*.026+peak*.02+fore*.018+quad*.03+calf*.025+neck*.012;}
 float fatK(vec3 b){float ax=abs(b.x),y=b.y;
  float torso=smoothstep(uWaist-.22,uWaist-.02,y)*(1.-smoothstep(uNeck-.12,uNeck-.02,y))*(1.-smoothstep(uShoulder*.85,uShoulder*1.05,ax));
  float belly=exp(-pow((y-(uWaist+.08))/.2,2.))*smoothstep(-.06,.1,b.z);
@@ -262,7 +276,7 @@ void suit(){
   float torso=step(uWaist,y)*(1.-arm);c=uSuit*(.85+.25*n3(b*18.));
   float ring=smoothstep(.18,.32,abs(fract(b.x*70.+step(.5,fract(y*70.))*.5)-.5)+abs(fract(y*70.)-.5)*.6);
   float mail=torso*step(y,uChest+.02);c=mix(c,uSec*(.6+.5*ring),mail);m=mix(m,.85,mail);r=mix(r,.35,mail);
-  float fur=torso*smoothstep(uChest+.04,uChest+.09,y)*smoothstep(.04,.09,ax);c=mix(c,vec3(.42,.33,.24)*(.6+.7*n3(b*140.)),fur);r=mix(r,1.,fur);m=mix(m,0.,fur);
+  float fur=torso*smoothstep(uNeck-.09,uNeck-.05,y);c=mix(c,vec3(.42,.33,.24)*(.6+.7*n3(b*140.)),fur);r=mix(r,1.,fur);m=mix(m,0.,fur);
   float wrap=legs*(1.-boot)*line(fract((y+ax*.8)*16.)-.5,.08)*step(y,uAnkle+.4);c=mix(c,vec3(.55,.47,.36),wrap);
   float bracer=arm*step(uElbow+.03,ax);c=mix(c,uGlove*1.3,bracer);
   gMask=line(fract(y*5.+b.x*3.)-.5,.02)*bracer*.6; // faint runes on the bracers
@@ -308,10 +322,10 @@ function suitMaterial(src,ch,av,bones){
   const m=src.clone(),s=ch.suit,v=n=>bones[n].getWorldPosition(new THREE.Vector3());
   const U={uSuit:new THREE.Color(s.base),uSec:new THREE.Color(s.sec),uTrim:new THREE.Color(s.trim),uGlow:new THREE.Color(ch.accent),uGlove:new THREE.Color(s.glove),uBoot:new THREE.Color(s.boot),uSkin:new THREE.Color(ch.skin),
     uNeck:v('neck_01').y-.015,uShoulder:Math.abs(v('upperarm_r').x),uElbow:Math.abs(v('lowerarm_r').x),uWrist:Math.abs(v('hand_r').x),uWaist:v('pelvis').y,uChest:v('spine_03').y,uAnkle:v('foot_r').y,uArmY:v('upperarm_r').y,
-    uPat:s.pat,uTime:0,uGlowK:1,uRough:s.rough,uMetal:s.metal,uFat:ch.fat||0};
+    uPat:s.pat,uTime:0,uGlowK:1,uRough:s.rough,uMetal:s.metal,uFat:ch.fat||0,uMus:ch.muscle||0};
   for(const k in U)U[k]={value:U[k]};av.suitU=U;
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aBind;varying vec3 vBind;'+FAT_VERT).replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=aBind;if(uFat>0.)transformed+=objectNormal*fatK(aBind)*uFat;');
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aBind;varying vec3 vBind;'+FAT_VERT).replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=aBind;if(uFat>0.)transformed+=objectNormal*fatK(aBind)*uFat;if(uMus>0.)transformed+=objectNormal*musK(aBind)*uMus;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SUIT_FRAG)
       .replace('#include <map_fragment>','#include <map_fragment>\nsuit();diffuseColor.rgb=mix(diffuseColor.rgb*uSkin,sCol,sMask);')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,sRough,sMask);')
