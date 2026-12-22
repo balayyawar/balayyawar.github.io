@@ -707,7 +707,7 @@ function initAudio(){if(AC){AC.state==='suspended'&&AC.resume();return}
   const n=AC.sampleRate,b=AC.createBuffer(1,n,n),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;noiseBuf=b;
   for(const [k,b64] of Object.entries(window.SOUNDS||{})){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
     AC.decodeAudioData(u.buffer,buf=>SND[k]=buf,()=>{})}
-  Music.init();MYSND.decodeAll()}
+  Music.init()}
 addEventListener('pointerdown',initAudio);
 const pick=a=>a[Math.random()*a.length|0];
 function sample(k,{vol=1,rate=1,bus=sfxBus,pan=0,at=0}={}){const b=SND[k];if(!AC||!b)return;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate;
@@ -736,21 +736,12 @@ function sfx(k,o={}){if(!AC||quiet)return;const pan=o.x!==undefined?(o.x-640)/70
   case'steel':tone(2400,1800,.5,'triangle',.08);tone(3600,2900,.35,'sine',.05);noise(.15,6000,.25,{type:'highpass'});break;
   case'ui':tone(660,880,.06,'triangle',.08);break}}
 // super lines are spoken by the browser's own voice, if it has one, and always shown as a subtitle
-const MYSND={raw:{},db:null,
-  open(){return this.db||(this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('balayyawar-sounds',1);r.onupgradeneeded=()=>r.result.createObjectStore('super');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
-  async load(){try{const db=await this.open();const tx=db.transaction('super'),st=tx.objectStore('super');await new Promise(r=>{const q=st.openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r();this.raw[c.key]=c.value;c.continue()};q.onerror=r})}catch(e){}this.decodeAll()},
-  decodeAll(){if(!AC)return;for(const [id,buf] of Object.entries(this.raw))AC.decodeAudioData(buf.slice(0),b=>SND['my_'+id]=b,()=>{})},
-  async put(id,buf){this.raw[id]=buf;try{const db=await this.open();db.transaction('super','readwrite').objectStore('super').put(buf,id)}catch(e){}if(AC)return new Promise(r=>AC.decodeAudioData(buf.slice(0),b=>{SND['my_'+id]=b;r(true)},()=>{delete this.raw[id];r(false)}));return true},
-  async clear(id){delete this.raw[id];delete SND['my_'+id];try{const db=await this.open();db.transaction('super','readwrite').objectStore('super').delete(id)}catch(e){}}};
-MYSND.load();
-// which recorded sound a super uses: the fighter's owner's custom sound (sent over the connection when it is the opponent's), then the bundled recording
-function superSound(f){const id=f.ch.id,remote=game?.net&&f.pi!==NET.me;
-  if(remote&&SND['peer_'+id])return'peer_'+id;
-  if(SND['my_'+id])return'my_'+id;
-  if(SND['super_'+id])return'super_'+id;return null}
+try{indexedDB.deleteDatabase('balayyawar-sounds')}catch(e){} // custom super sounds were removed: clear any old saved files
+// a super's recorded voice line: shipped with the game, so both players hear the same one
+function superSound(f){return SND['super_'+f.ch.id]?'super_'+f.ch.id:null}
 let voicedKey='';
 function superAudio(){const c=game?.cine;if(!c||!AC)return;const key=c.f.pi+':'+(game.t-(80-c.t));if(key===voicedKey||c.t<40)return;voicedKey=key;
-  const k=superSound(c.f);if(!k)sfx('ult');if(master.gain.value===0)return;if(k)return sample(k,{bus:voxBus,vol:1.2});sayLine(c.f.ch)}
+  const k=superSound(c.f);if(!k&&c.f.ch.id!=='thunraz')sfx('ult');/* Odinson's super starts silent: his thunder is the sound */if(master.gain.value===0)return;if(k)return sample(k,{bus:voxBus,vol:1.2});sayLine(c.f.ch)}
 function sayLine(ch){if(!AC||master.gain.value===0)return;
   const line=SUPER_LINE[ch.id];if(!line||!window.speechSynthesis||!AC||master.gain.value===0)return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line),female=ch.body==='female',vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
@@ -819,7 +810,7 @@ const keys=new Set,pressed=new Set;
 const SOLO={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],U:['KeyW','ArrowUp'],D:['KeyS','ArrowDown'],P:'KeyJ',K:'KeyK',G:'KeyI',S:['KeyL','Space']};
 const MAP=[{L:'KeyA',R:'KeyD',U:'KeyW',D:'KeyS',P:'KeyJ',K:'KeyK',G:'KeyI',S:['KeyL','Space']},
            {L:'ArrowLeft',R:'ArrowRight',U:'ArrowUp',D:'ArrowDown',P:['Numpad1','Comma'],K:['Numpad2','Period'],G:['Numpad3','Slash'],S:['Numpad0','ShiftRight']}];
-addEventListener('pointerdown',()=>initAudio()); // a click also starts audio, so saved custom sounds are decoded before the first fight
+addEventListener('pointerdown',()=>initAudio()); // a click also starts audio, so sounds are ready before the first fight
 addEventListener('keydown',e=>{initAudio();if(e.target instanceof HTMLInputElement)return; // typing a room code is not gameplay
   if(e.code==='KeyM'&&!e.repeat)setMusicMuted(!musicMuted);if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);
   if(game&&!game.over&&/Arrow|Space|Slash/.test(e.code))e.preventDefault();if(e.code==='KeyN'&&!e.repeat&&master)master.gain.value=master.gain.value>0?0:.9;if(e.code==='Escape'&&game&&!game.over&&game.F&&!game.net)setPause(!game.paused)});
@@ -1076,7 +1067,6 @@ function onNet(m){switch(m.t){
   case'ping':NET.send({t:'pong',ts:m.ts});break;
   case'pong':ON.ping=Math.round(performance.now()-m.ts);break;
   case'pick':ON.theirPick=m.i;pickedCheck();break;
-  case'snd':for(const k of Object.keys(SND))if(k.startsWith('peer_'))delete SND[k];if(m.buf&&m.buf.byteLength<6.5e6&&AC)AC.decodeAudioData(m.buf instanceof ArrayBuffer?m.buf:new Uint8Array(m.buf).buffer,b=>SND['peer_'+m.id]=b,()=>{});break;
   case'start':netStart(m.picks,m.stage,m.seed);break;
   case'ready':ON.ready[ON.role==='host'?1:0]=true;readyCheck();break;
   case'rematch':ON.wantRematch[1]=true;rematchCheck();break;
@@ -1086,7 +1076,7 @@ function onlinePick(){ON.myPick=null;ON.theirPick=null;ON.wantRematch=[false,fal
 function pickedCheck(){if(ON.myPick===null){$('pickSub').textContent=ON.theirPick!==null?'Your opponent has picked. Your turn!':'Hover a champion to see their moves.';return}
   if(ON.theirPick===null){$('pickT').textContent='Waiting for your opponent to pick…';return}
   if(ON.role==='host')show('stg');else{$('pickT').textContent='The host is choosing the arena…';}}
-function onlineChose(i){ON.myPick=i;NET.send({t:'pick',i});const id=ROSTER[i].id,b=MYSND.raw[id];NET.send({t:'snd',id,buf:b?b.slice(0):null});pickedCheck()}
+function onlineChose(i){ON.myPick=i;NET.send({t:'pick',i});pickedCheck()}
 function onlineStage(i){const picks=ON.role==='host'?[ON.myPick,ON.theirPick]:[ON.theirPick,ON.myPick],seed=Math.random()*2**31|0;NET.send({t:'start',picks,stage:i,seed});netStart(picks,i,seed)}
 async function netStart(picks,stage,seed){ON.ready=[false,false];ON.picks=picks;ON.stage=stage;
   $('loadT').textContent='Loading fighters…';await newMatch('net',picks.map(i=>ROSTER[i]),stage,'');
@@ -1251,7 +1241,7 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
   requestAnimationFrame(frame)}
 
 // ================= menus =================
-const ovs=['loading','menu','pick','stg','end','pause','online','moves','sounds'];
+const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
 const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',holt:'Guard',brakka:'Rage',skein:'Silk'};
 const ARENA_NOTE=['Storm-lashed sky fortress with a thunder shard','Neon rooftop under a plasma shard','Lava forge circling a fire shard','Misty shadow forest with a violet shard','Where the star broke, out in space'];
@@ -1298,16 +1288,6 @@ $('back1').onclick=()=>show('menu');$('back2').onclick=pickScreen;
 $('again').onclick=()=>{if(game?.net){ON.wantRematch[0]=true;NET.send({t:'rematch'});$('endT').textContent='Waiting for opponent…';rematchCheck();return}go()};
 $('rechar').onclick=()=>{if(game?.net){NET.send({t:'repick'});if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();return}if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();pickScreen()};$('home').onclick=backToMenu;
 $('resume').onclick=()=>setPause(false);$('quit').onclick=backToMenu;
-$('bSounds').onclick=()=>{renderSounds();show('sounds')};$('back5').onclick=()=>show('menu');
-function renderSounds(){const box=$('soundList');box.textContent='';
-  for(const ch of ROSTER){const row=document.createElement('div');row.className='srow';row.style.setProperty('--c',ch.accent);
-    row.innerHTML='<img alt=""><div><b></b><small></small></div><label class="pickf"><input type="file" accept="audio/*"><span>Choose file</span></label><button class="ghost play">Play</button><button class="ghost clr">Clear</button>';
-    row.querySelector('img').src=ch.portrait;row.querySelector('b').textContent=ch.name;const st=row.querySelector('small'),has=!!MYSND.raw[ch.id];
-    st.textContent=has?'Your sound is set':(window.SOUNDS||{})['super_'+ch.id]?'Default: recorded voice line':SUPER_LINE[ch.id]?`Default: “${SUPER_LINE[ch.id]}”`:'Default: no voice, just the super sound';row.querySelector('.play').disabled=!has;row.querySelector('.clr').disabled=!has;
-    row.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>6e6){st.textContent='That file is over 6 MB. Pick a shorter clip.';return}
-      initAudio();st.textContent='Loading…';const ok=await MYSND.put(ch.id,await f.arrayBuffer());st.textContent=ok?'Your sound is set':'Could not read that file. Try an mp3, wav or m4a.';renderSounds()};
-    row.querySelector('.play').onclick=()=>{initAudio();if(SND['my_'+ch.id])sample('my_'+ch.id,{bus:voxBus,vol:1.2})};
-    row.querySelector('.clr').onclick=async()=>{await MYSND.clear(ch.id);renderSounds()};box.append(row)}}
 $('bMoves').onclick=()=>openMoves('menu');$('pMoves').onclick=()=>openMoves('pause');$('back4').onclick=()=>show(movesBack);
 
 // balance test hook: one CPU-vs-CPU match with no graphics, returns the winner's index

@@ -79,13 +79,6 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 .champ img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:2px solid var(--c)}
 .champ b{font:400 26px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px}.champ p{color:#cdd3f0;font-size:15px}
 .note{color:var(--muted);font-size:14px}
-.linkbtn{background:none;border:0;padding:0 2px;min-height:0;color:var(--gold);font:600 14px Barlow,sans-serif;text-decoration:underline;cursor:pointer}
-.srow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)}
-.srow img{width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid var(--c)}
-.srow b{display:block;font:400 24px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px}.srow small{color:var(--muted)}
-.srow button{min-height:40px;padding:8px 14px}.srow button:disabled{opacity:.35;cursor:default}
-.pickf{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(30,36,72,.7);font-weight:700;cursor:pointer}
-.pickf:focus-within{outline:3px solid var(--gold)}.pickf input{position:absolute;inset:0;opacity:0;cursor:pointer}
 /* online, loading, end, pause */
 .panel{width:min(560px,100%);background:var(--panel);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;gap:16px;text-align:center}
 .code{font:400 76px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:12px;color:var(--gold);user-select:all;min-height:0}
@@ -114,7 +107,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
     <button class="mbtn" id="bNet"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M6 20h28M20 6c5 4 5 24 0 28M20 6c-5 4-5 24 0 28" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span><b>Play Online</b><small>Host a room or join a friend with a code</small></span></button>
     <button class="mbtn" id="bMoves"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 10h24M8 20h24M8 30h16" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><span><b>Moves List</b><small>Controls, specials, combos and every champion</small></span></button>
   </nav>
-  <p class="foot"><kbd>↑</kbd> <kbd>↓</kbd> to choose · <kbd>Enter</kbd> to select · <kbd>M</kbd> music · <button class="linkbtn" id="bSounds">Custom super sounds</button></p>
+  <p class="foot"><kbd>↑</kbd> <kbd>↓</kbd> to choose · <kbd>Enter</kbd> to select · <kbd>M</kbd> music</p>
 </div>
 
 <div class="ov" id="pick">
@@ -189,9 +182,6 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
   </div>
   <button class="ghost" id="back3">← Back</button></div>
 
-<div class="ov" id="sounds"><div class="head"><h2>Custom super sounds</h2><p>Pick an audio file from your computer for any champion’s super. It stays in this browser and is never uploaded. In an online match, your opponent hears it too: it is sent straight to their game for that match only.</p></div>
-  <div class="mpanel" id="soundList"></div>
-  <button class="ghost" id="back5">← Back</button></div>
 <div class="ov dim" id="end"><h1 id="endT"></h1><div class="bar"><button class="primary" id="again">Rematch</button><button id="rechar">Change champions</button><button id="home">Main menu</button></div></div>
 <div class="ov dim" id="pause"><h2 class="display" style="font-size:64px">Paused</h2><div class="bar"><button class="primary" id="resume">Resume</button><button id="pMoves">Moves list</button><button id="quit">Quit to menu</button></div></div>
 
@@ -200,18 +190,18 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=202612221652"></script>
-<script src="lib/three.min.js?v=202612221652"></script>
-<script src="lib/GLTFLoader.js?v=202612221652"></script>
-<script src="lib/CopyShader.js?v=202612221652"></script>
-<script src="lib/LuminosityHighPassShader.js?v=202612221652"></script>
-<script src="lib/GammaCorrectionShader.js?v=202612221652"></script>
-<script src="lib/EffectComposer.js?v=202612221652"></script>
-<script src="lib/RenderPass.js?v=202612221652"></script>
-<script src="lib/ShaderPass.js?v=202612221652"></script>
-<script src="lib/UnrealBloomPass.js?v=202612221652"></script>
-<script src="lib/Reflector.js?v=202612221652"></script>
-<script src="lib/assets.js?v=202612221652"></script>
-<script src="lib/audio.js?v=202612221652"></script>
-<script src="game.js?v=202612221652"></script>
+<script src="lib/peerjs.min.js?v=202612221654"></script>
+<script src="lib/three.min.js?v=202612221654"></script>
+<script src="lib/GLTFLoader.js?v=202612221654"></script>
+<script src="lib/CopyShader.js?v=202612221654"></script>
+<script src="lib/LuminosityHighPassShader.js?v=202612221654"></script>
+<script src="lib/GammaCorrectionShader.js?v=202612221654"></script>
+<script src="lib/EffectComposer.js?v=202612221654"></script>
+<script src="lib/RenderPass.js?v=202612221654"></script>
+<script src="lib/ShaderPass.js?v=202612221654"></script>
+<script src="lib/UnrealBloomPass.js?v=202612221654"></script>
+<script src="lib/Reflector.js?v=202612221654"></script>
+<script src="lib/assets.js?v=202612221654"></script>
+<script src="lib/audio.js?v=202612221654"></script>
+<script src="game.js?v=202612221654"></script>
 </body></html>
