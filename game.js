@@ -94,9 +94,14 @@ const ROSTER=[
  body:'male',scale:1.04,hair:['Hair_Long'],hairColor:'#0c0c10',skin:'#e8c4a8',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:2,base:'#0e4a2a',sec:'#07110b',trim:'#e8b848',glove:'#0a0d0b',boot:'#0a0d0b',rough:.4,metal:.35},
  hp:1000,spd:5.1,jump:19,accent:'#3dff7a',weapon:'hex',light:{dmg:36,reach:84,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
- fin:'upper',finName:'Sleight of Hand',special:'daggers',sname:'Phantom Daggers',ult:'portal',uname:'TRAPDOOR OF ILLUSIONS'}];
+ fin:'upper',finName:'Sleight of Hand',special:'daggers',sname:'Phantom Daggers',ult:'portal',uname:'TRAPDOOR OF ILLUSIONS'},
+{id:'jamuni',name:'Jamuni',title:'The Prism Fist',style:'Purple-skinned giant with a golden war-gauntlet on his left hand. Shakes the ground with it; his super splits his power through the prism crystal into a rainbow beam.',
+ body:'male',scale:1.45,rscale:1.1,muscle:1.9,hair:['Hair_Buzzed'],hairColor:'#1a1420',skin:'#8a5cb8',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
+ suit:{pat:8,base:'#22263e',sec:'#141626',trim:'#e8b848',glove:'#8a5cb8',boot:'#8a5cb8',rough:.85,metal:.1},
+ hp:970,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:78,s:7,r:13},heavy:{dmg:80,reach:108,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
+ fin:'upper',finName:'Gauntlet Uppercut',special:'shock',sname:'Gauntlet Quake',ult:'prism',uname:'PRISM CANNON'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
-  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
+  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:10,a:2,r:36,pose:'swing',leap:1,clip:'NinjaJump_Start'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -122,7 +127,7 @@ for(const c of ROSTER){const m=c.mv,armed=ARMED(c);
   if(c.heavy.pose==='kick')m.heavy.mx='kick_high';else if(c.heavy.clip==='Melee_Hook')m.heavy.mx=c.weapon==='fists'?'hook':'hook_rear';else if(!armed&&/^Sword/.test(c.heavy.clip||''))m.heavy.mx='elbow';
   m.fheavy.mx='kick_round';m.bheavy.mx='uppercut';m.sweep.mx='sweep';m.throw.mx='throw';m.air.mx='kick_bicycle';
   if(!m.special.clip||m.special.clip==='Spell_Simple_Enter'){if(!['hammer','beacon','shock','leap'].includes(c.special))m.special.mx='cast'}}
-const MX_WIN={bulwark:'win_flex',brakka:'win_flex',dt:'win_flex',thunraz:'win_flex'};
+const MX_WIN={jamuni:'win_flex',bulwark:'win_flex',brakka:'win_flex',dt:'win_flex',thunraz:'win_flex'};
 // how high above the feet each kind of attack hits (sim pixels, before scale)
 const HY={kick:95,round:118,upper:140,sweep:25,stomp:55,akick:95};
 // seconds into each animation where the blow lands (measured offline from the clips)
@@ -171,6 +176,7 @@ const P3={
  fists:mp(STANCE,{Spine:[0,1,-.18],Neck:[0,1,-.2],RightArm:[-.18,1,.1],RightForeArm:[-.03,1,.12],LeftArm:[.18,1,.1],LeftForeArm:[.03,1,.12]}),
  pound:mp(STANCE,{Spine:[0,.9,.4],Neck:[0,.85,.5],RightArm:[-.25,-.75,.6],RightForeArm:[-.05,-1,.2],LeftArm:[.25,-.75,.6],LeftForeArm:[.05,-1,.2],dy:-.1}),
  slam:mp(STANCE,{Spine:[0,.82,.55],RightArm:[-.15,-.3,1],RightForeArm:[-.05,-.6,.85],LeftArm:[.4,-.7,.3],LeftForeArm:[.2,-.6,.7],dy:-.08}),
+ prismAim:mp(STANCE,{Spine:[0,1,.12],LeftArm:[.12,.06,1],LeftForeArm:[.05,.08,1],RightArm:[-.35,-.8,.45],RightForeArm:[-.15,.75,.65],dy:-.05}),
  none:{}};
 const CTRL=['Spine','Spine1','Spine2','Neck','RightArm','RightForeArm','LeftArm','LeftForeArm','RightUpLeg','RightLeg','LeftUpLeg','LeftLeg'];
 const _mq=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_wq=new THREE.Quaternion(),_dq=new THREE.Quaternion(),_v1=new THREE.Vector3(),_v2=new THREE.Vector3();
@@ -619,6 +625,16 @@ const BUILD={
   sh.traverse(o=>o.castShadow=true);
   av.extra.shield=add('LeftForeArm',sh,[12,4.5,0]);
   add('Head',new THREE.Mesh(SPH,std('#3d4630',{roughness:.8})),[0,17,0],[10.5,6,11])},
+ jamuni(av,{add,both,glow}){
+  const gold=std('#e8b848',{metalness:1,roughness:.2,emissive:new THREE.Color('#5a3a08'),emissiveIntensity:.35}),dark=std('#a8822a',{metalness:1,roughness:.35}),prism=glow('#ffffff',2.2),navy=std('#22263e',{roughness:.7});
+  add('LeftForeArm',new THREE.Mesh(new THREE.CylinderGeometry(4.6,5.4,22,14),gold),[-13,0,0],[1,1,1],[0,0,PI/2]); // vambrace
+  for(let k=0;k<3;k++)add('LeftForeArm',new THREE.Mesh(new THREE.TorusGeometry(5.2,.6,6,18),dark),[-6-k*7,0,0],[1,1,1],[0,PI/2,0]);
+  add('LeftHand',new THREE.Mesh(new THREE.SphereGeometry(5.4,16,12),gold),[-4,0,0],[1.25,.8,1.05]); // the glove over the fist
+  for(let k=0;k<4;k++)add('LeftHand',new THREE.Mesh(BOX,dark),[-8.5,-.5,(k-1.5)*2.4],[2.2,2.6,1.9]); // knuckle plates
+  add('LeftHand',new THREE.Mesh(new THREE.OctahedronGeometry(2.2),prism),[-4,3.8,0],[1,1.4,1]); // the prism crystal
+  add('LeftArm',new THREE.Mesh(SPH,gold),[1,5.5,0],[8.5,4.6,8.5]);add('LeftArm',new THREE.Mesh(new THREE.TorusGeometry(6,1,6,18),dark),[3,3,0],[1,1,1],[0,PI/2,0]); // shoulder plate
+  add('Spine',new THREE.Mesh(new THREE.TorusGeometry(15,1.8,6,22),gold),[0,2,0],[1,1,.8],[PI/2,0,0]); // belt
+  add('Spine',new THREE.Mesh(new THREE.CylinderGeometry(3,3,1.6,6),prism),[0,2,13],[1,1,1],[PI/2,0,0])}, // belt gem
  brakka(av,{add,both}){
   const ironM=std('#5e6268',{metalness:.85,roughness:.45});
   both((s,x)=>{add(s+'Hand',new THREE.Mesh(new THREE.TorusGeometry(4.6,1.6,8,16),ironM),[x*1.5,0,0],[1,1,1],[0,PI/2,0]);
@@ -746,7 +762,7 @@ function walkPose(f,guard){const av=f.av,fwd=Math.sign(f.vx)===f.dir,p=((av.wph|
 function idlePose(f){const q=(Math.sin((f.av.bph||0)*PI*2)+1)/2;
   return{RightUpLeg:nv(-.16,-1,.32),RightLeg:nv(-.08,-1,-.2),LeftUpLeg:nv(.16,-1,-.24),LeftLeg:nv(.08,-1,-.14),dy:-.045-.006*q}}
 function poseFor(f){switch(f.state){
-  case'ult':if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
+  case'ult':if(f.ch.ult==='prism')return P3.prismAim;if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'walk':return P3.none;case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;
   case'idle':if(f.landT>0||f.av.clips.MX_fight_idle)break;return idlePose(f); // the captured stance already has its own legs
   case'attack':{const m=f.mv;if(m.clip||(m.mx&&mxOk(f.av,m.mx)))return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
@@ -1345,7 +1361,7 @@ const foes=f=>game.F.filter(o=>o!==f&&o.state!=='ko').sort((p,q)=>Math.abs(p.x-f
 const hurtBox=o=>o.state==='crouch'?{x:o.x,y:o.y-60*o.ch.scale,w:66*o.ch.scale,h:120*o.ch.scale}:{x:o.x,y:o.y-90*o.ch.scale,w:60*o.ch.scale,h:180*o.ch.scale};
 const ov=(a,b)=>Math.abs(a.x-b.x)*2<a.w+b.w&&Math.abs(a.y-b.y)*2<a.h+b.h;
 // how much damage each champion takes in 3-player free-for-all (1 = normal); tuned from 2,400-match simulations, 1v1 is unaffected
-const FFA_TAKEN={mayavi:.9,dt:1.11,bulwark:1.07,dhamaka:1.04,chris:.96,ember:.98,skein:.84,viridia:.92,kade:.97,ravenna:.98,kestrel:.93,abra:.95,brakka:.95,volkar:1,mohan:1,onyx:1.04,thunraz:1};
+const FFA_TAKEN={mayavi:.9,jamuni:1.2,dt:1.11,bulwark:1.07,dhamaka:1.04,chris:.96,ember:.98,skein:.84,viridia:.92,kade:.97,ravenna:.98,kestrel:.93,abra:.95,brakka:.95,volkar:1,mohan:1,onyx:1.04,thunraz:1};
 function mkF(ch,x,dir,pi){return{juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0}}
 async function newMatch(mode,picks,stage,diff){
   show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
@@ -1497,6 +1513,7 @@ function proj(f,o){game.proj.push({o:f,vx:0,vy:0,delay:0,life:60,kb:6,stun:20,co
 function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   switch(c.ult){
   case'storm':for(let i=0;i<7;i++)proj(f,{kind:'column',x:cl(o.x+(i?SR(-170,170):0),40,W-40),y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:57,kb:4,stun:34,unb:1});break;
+  case'prism':{const x0=f.x+d*60,x1=d>0?W+300:-300;proj(f,{kind:'prism',x:(x0+x1)/2,x0,y:f.y-112*s,w:Math.abs(x1-x0),h:110,delay:20,life:60,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.25;break}
   case'portal':proj(f,{kind:'portal',x:o.x,y:G,vi:game.F.indexOf(o),w:1,h:1,life:400});game.flashV=.25;break;
   case'corebeam':{const x0=f.x+d*28,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:110,delay:16,life:62,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.3;break}
   case'beam':{const x0=f.x+d*55,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-118*s,w:Math.abs(x1-x0),h:120,delay:18,life:55,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});break}
@@ -1568,8 +1585,9 @@ function updProj(){const g=game;
     if(p.kind==='hammer'&&p.age%3===0)addPart({x:p.x+R(-20,20),y:p.y+R(-20,20),vx:R(-3,3),vy:R(-3,3),life:10,max:10,c:p.col,sz:2,type:'spark',add:1});
     if(p.kind==='hex'||p.kind==='hexbolt')addPart({x:p.x+R(-6,6),y:p.y+R(-6,6),vx:-p.vx*.15,vy:-p.vy*.15,life:16,max:16,c:p.col,sz:R(3,7),type:'dot',add:1});
     if(p.age===1&&p.kind==='cleave'){sfx('steel',{x:p.x});sfx('boom',{x:p.x});g.shake=22;g.flashV=.35}
-    if(p.age===1&&(p.kind==='column'||p.kind==='beam'||p.kind==='quake')){sfx(p.kind==='quake'?'boom':'zap');g.shake=p.kind==='quake'?24:12;if(p.kind==='column'){burst(p.x,G,p.col,16);flashLight(p.x,G-120,p.col,30)}}
+    if(p.age===1&&(p.kind==='column'||p.kind==='beam'||p.kind==='prism'||p.kind==='quake')){sfx(p.kind==='quake'?'boom':'zap');g.shake=p.kind==='quake'?24:12;if(p.kind==='column'){burst(p.x,G,p.col,16);flashLight(p.x,G-120,p.col,30)}}
     if(p.kind==='beam'&&p.age%4===0)flashLight(t0.x,p.y,p.col,14);
+    if(p.kind==='prism'&&p.age%4===0)flashLight(t0.x,p.y,['#ff4a4a','#ffd04a','#4aff7a','#4ab0ff','#c04aff'][(p.age/4|0)%5],18);
     if(p.kind==='quake'&&p.age%2)addPart({x:R(0,W),y:G,vx:R(-2,2),vy:R(-14,-6),g:.6,life:40,max:40,c:'#6a5a4a',sz:R(5,12),type:'rock'});
     if(p.kind==='fire'||p.kind==='meteor')addPart({x:p.x+R(-8,8),y:p.y+R(-8,8),vx:-p.vx*.2,vy:-p.vy*.2-1,life:18,max:18,c:p.col,sz:R(4,9),type:'dot',add:1});
     for(const t of(g.F.length>2?foes(p.o):[t0])){if(p.life<=0)break;
@@ -1802,6 +1820,11 @@ function drawProj(p){const c=p.col,t=game.t;X.save();X.globalCompositeOperation=
       for(let i=0;i<(B?3:1);i++){const y0=R(-60,G-260),x0=p.x+R(-30,30),sd=Math.random()<.5?-1:1;jag(x0,y0,x0+sd*R(90,260),y0+R(120,260),7,16,c,1.4)} // side branches
       glow(p.x,G,(B>1?210:B?160:80)*(.5+.5*k),c,k);X.strokeStyle='#fff';X.lineWidth=5*k+1;X.globalAlpha=k;X.beginPath();X.ellipse(p.x,G,(B?60:36)+(full-p.life)*(B?16:9),10+(full-p.life)*2,0,0,7);X.stroke();X.globalAlpha=1;
       if(B>1)for(const sd of[-1,1])for(let i=0;i<2;i++)jag(p.x,G-6,p.x+sd*R(160,460),G-R(0,34),8,12,c,2*k+.6)}break} // the last bolt crawls along the ground
+  case'prism':{const RB=['#ff3b3b','#ff9a2e','#ffe23b','#3bff6a','#3bc8ff','#5a6bff','#c43bff'];if(p.delay>0){const k=(20-p.delay)/20;for(let i=0;i<RB.length;i++)glow(p.x0+Math.cos(t*.3+i)*8*k,p.y+Math.sin(t*.3+i)*8*k,8+k*26,RB[i],.55);break}
+    const hh=p.h*(.85+Math.sin(t*.9)*.12)*Math.min(1,p.life/10),x=p.x-p.w/2,band=hh/RB.length,wob=Math.sin(t*.5);
+    RB.forEach((col,i)=>{X.globalAlpha=.85;X.fillStyle=col;X.fillRect(x,p.y-hh/2+i*band+wob*Math.sin(i+t*.3)*2,p.w,band+1)});
+    const g=X.createLinearGradient(0,p.y-hh*.28,0,p.y+hh*.28);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'rgba(255,255,255,0)');X.globalAlpha=1;X.fillStyle=g;X.fillRect(x,p.y-hh*.28,p.w,hh*.56);
+    glow(p.x0,p.y,70+Math.sin(t*.6)*8,'#ffffff',.9);break}
   case'beam':if(p.delay>0){glow(p.x0,p.y,10+(18-p.delay)*2.5,c)}
     else{const hh=p.h*(.85+Math.sin(t*.9)*.15)*Math.min(1,p.life/10),g=X.createLinearGradient(0,p.y-hh/2,0,p.y+hh/2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.3,c);g.addColorStop(.5,'#fff');g.addColorStop(.7,c);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(p.x-p.w/2,p.y-hh/2,p.w,hh)}break;
   case'slash':if(p.delay<=0){const d=Math.sign(p.vx);X.fillStyle='rgba(120,60,220,.55)';X.beginPath();X.ellipse(p.x,p.y,28,85,0,0,7);X.fill();
@@ -1968,7 +1991,7 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
 // ================= menus =================
 const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
-const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion'};
+const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion',jamuni:'Prism'};
 const ARENA_NOTE=['Temple steps at dusk in a monsoon storm, lamps drifting on the river','Rooftop above a sleepless neon city','Monastery courtyard above a sea of clouds','Waterfall jungle ruled by a stone colossus','Station deck in orbit above a living planet','Golden city of the gods at sunset, under twin moons','Burning desert where colossal sand wyrms breach the dunes'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};

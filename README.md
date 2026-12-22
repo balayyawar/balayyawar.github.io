@@ -24,6 +24,7 @@ A 3D fighting game that runs in the browser. A star shattered, sixteen fighters 
 | **Dr Dhamaka** | Fireworks | Mad festival-fireworks inventor in a dark green gown and a long grey cape: Chakri Spin sends a spinning ground firework along the floor; his super throws a bank of green smoke that swallows you whole. Ultimate: The Green Curtain |
 | **Vendiman** | Core | Black-armoured powerhouse with a red core in his chest: Twin Missiles home in on you; his super presses the core and burns a beam straight through you. Ultimate: Core Burn |
 | **Mayavi** | Illusion | Horned trickster in emerald and gold: Phantom Daggers throws a fan of spectral blades; his super opens a trapdoor portal under you, swallows you, and drops you out of a second portal in the sky. Only the landing hurts. Ultimate: Trapdoor of Illusions |
+| **Jamuni** | Prism | Purple-skinned giant (Bulky's build) with a golden war-gauntlet and prism crystal on his left hand: Gauntlet Quake sends a shockwave along the ground; his super fires a rainbow beam through the prism. Ultimate: Prism Cannon |
 
 ## Controls
 | Action | Keys |
