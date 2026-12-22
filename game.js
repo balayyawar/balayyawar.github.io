@@ -556,9 +556,9 @@ const clipTs=(m,av)=>IMPACT[m.clip]?cl(IMPACT[m.clip]/(m.s/60),.6,3):cl(av.clips
 function animFor(f){const c=f.ch,m=f.mv,stance=[c.stance,{once:c.stanceOnce}];
   if(game?.phase==='intro'&&game.pt<70&&f.state==='idle')return[c.win,{}]; // taunt while the round is announced
   switch(f.state){
-  case'walk':return['Walk_Loop',{ts:(Math.sign(f.vx)===f.dir?1:-1)*c.spd/3.4}];
+  case'walk':return stance;
   case'crouch':return['Crouch_Idle_Loop',{fade:.08}];
-  case'block':if(Math.abs(f.vx)>.5)return['Walk_Loop',{ts:-c.spd/6}];break;
+  case'block':return stance;
   case'jump':return f.vy<-5?['NinjaJump_Start',{once:1,ts:1.6}]:['NinjaJump_Idle_Loop',{}];
   case'idle':if(f.landT>0)return['NinjaJump_Land',{once:1,ts:2.6,key:'l'+f.landId,fade:.05}];break;
   case'hurt':return[f.hurtClip||'Hit_Chest',{once:1,key:'h'+f.hurtId,fade:.06}];
@@ -569,9 +569,21 @@ function animFor(f){const c=f.ch,m=f.mv,stance=[c.stance,{once:c.stanceOnce}];
   case'win':return[c.win,{}];
   case'attack':if(m.clip)return[m.clip,{once:1,ts:clipTs(m,f.av),key:'a'+f.mvId,fade:.07}];if(m.air)return['NinjaJump_Idle_Loop',{}];return stance}
   return stance}
+// fighting-game footwork: a short stance shuffle (front foot steps, back foot follows; reversed when backing off), knees bent,
+// a lean into or away from the step and a dip on every step; standing still bounces lightly on bent knees
+const nv=(x,y,z)=>{const l=Math.hypot(x,y,z);return[x/l,y/l,z/l]};
+function walkPose(f,guard){const av=f.av,fwd=Math.sign(f.vx)===f.dir,p=((av.wph||0)%1+1)%1,s=Math.sin((fwd?p:1-p)*PI*2),a=Math.max(0,s),b=Math.max(0,-s),k=fwd?1:.75;
+  const o={...(guard?GUARD:{}),
+    Spine:nv(0,1,fwd?.24:.02),
+    RightUpLeg:nv(-.15,-1+.3*a*k,.3+.42*a*k-.06*b),RightLeg:nv(-.08,-1,-.14-.6*a*k),
+    LeftUpLeg:nv(.15,-1+.28*b*k,-.24+.38*b*k-.05*a),LeftLeg:nv(.08,-1,-.08-.56*b*k),
+    dy:-.045-.04*(a+b)*k};return o}
+function idlePose(f){const av=f.av,q=(Math.sin((av.bph||0)*PI*2)+1)/2;
+  return{RightUpLeg:nv(-.15,-1,.3+.1*q),RightLeg:nv(-.08,-1,-.14-.2*q),LeftUpLeg:nv(.15,-1,-.22+.1*q),LeftLeg:nv(.08,-1,-.06-.2*q),dy:-.03-.035*q}}
 function poseFor(f){switch(f.state){
   case'ult':if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm')return P3.send;if(f.ch.ult==='discshot')return f.mt<22?P3.jab1:P3.none;break;
-  case'walk':return P3.walk;case'block':return P3.block;case'crouch':return f.lowGuard?P3.cguard:P3.none;
+  case'walk':return walkPose(f,false);case'block':return Math.abs(f.vx)>.5?{...walkPose(f,false),...P3.block}:P3.block;case'crouch':return f.lowGuard?P3.cguard:P3.none;
+  case'idle':if(f.landT>0||(game?.phase==='intro'&&game.pt<70))break;return idlePose(f);
   case'attack':{const m=f.mv;if(m.clip)return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
 
 // hit reaction on top of the clip: the torso snaps back and the body shudders during hit-stop
@@ -581,6 +593,7 @@ function flinch(f,av,t){if(f.hurtId!==av.lastHurt){av.lastHurt=f.hurtId;if(f.hur
 // per-frame look of one fighter
 const _hp=new THREE.Vector3(),_ep=new THREE.Vector3();
 function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
+  av.wph=(av.wph||0)+Math.min(dt,.05)*60*Math.abs(f.vx)/(52*f.ch.scale);av.bph=(av.bph||0)+Math.min(dt,.05)*(1.6+f.ch.spd*.12);
   const [name,o]=animFor(f);playClip(av,name,o);
   const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.55:0,.1));
   av.mixer.update(dt);
@@ -590,6 +603,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   const ry=f.dir>0?PI/2:-PI/2;av.wrap.rotation.y=lerp(av.wrap.rotation.y,ry,.3);
   av.wrap.updateMatrixWorld();av.rim.position.copy(av.wrap.worldToLocal(_hp.set(wx(f.x)-f.dir*.4,wy(f.y)+1.9*av.ch.scale,-1.3)));
   av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,.25);
+  av.inner.position.z=lerp(av.inner.position.z,(strike&&!f.mv.roll?.13:f.state==='attack'&&f.mt<f.mv.s?-.04:0)*av.ch.scale,.3); // weight shifts back on wind-up and drives forward into every strike
   av.bodyM.emissive.setScalar(f.flash>3?.18:0);if(f.flash>0)f.flash--;
   const gk=f.meter>=100||f.state==='ult'?1.7+Math.sin(t*.25)*.6:1;for(const [m,i] of av.glows)m.emissiveIntensity=i*gk;
   av.suitU.uGlowK.value=gk;av.suitU.uTime.value=t/60;
