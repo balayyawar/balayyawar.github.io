@@ -1,6 +1,6 @@
 # Balayya War
 
-A 3D fighting game that runs in the browser. A star shattered, thirteen fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
+A 3D fighting game that runs in the browser. A star shattered, fourteen fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
 
 **Play:** open `index.html` in Chrome, Edge, Firefox or Safari. No install, no build step.
 
@@ -20,6 +20,7 @@ A 3D fighting game that runs in the browser. A star shattered, thirteen fighters
 | **Holt** | Guard | Veteran soldier with a hexagonal shield: blocks almost everything, Shield Throw comes back. Ultimate: Ricochet |
 | **Brakka** | Rage | Giant green brute who broke his chains: hits harder the more he is hurt, Crater Leap smashes down; his super leaps high and smashes the ground with both fists. Ultimate: Ground Breaker |
 | **Skein** | Silk | Masked acrobat: Silk Yank pulls you in, highest jump; her super cocoons you. Ultimate: Caught in Silk |
+| **Dr Abracadabra** | Time | Moustached field magician in a long grey coat with orange lapels and a glowing bronze shell: Three Seconds throws spinning clock hands; his super buries you in butterflies that drain health and super meter. Ultimate: A Thousand Wings |
 
 ## Controls
 | Action | Keys |
