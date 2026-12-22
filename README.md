@@ -17,7 +17,7 @@ A 3D fighting game that runs in the browser. A star shattered, fourteen fighters
 | **Viridia** | Hex | Masked witch of green hex magic: Chaos Lift launches you, and her super has her levitate while homing hexes hunt you down. Ultimate: Emerald Ascension |
 | **Odinson** | Storm | Red-bearded thunder god of the Norse sagas in mail, iron gauntlets and a belt of strength: Hammer Throw flies out and comes back; his super gathers a storm and calls lightning down on you. Ultimate: Bring the Thunder |
 | **Kestrel** | Alloy | Armoured tech flyer: Repulsor Blast from range; her super takes off and fires homing micro-missiles. Ultimate: Sky Barrage |
-| **Holt** | Guard | Veteran soldier with a hexagonal shield: blocks almost everything, Shield Throw comes back. Ultimate: Ricochet |
+| **Captain Mohan** | Light | Coast guardian in charcoal armour with a round shield: Beacon Flash fires light from the shield; his super throws the shield so it boomerangs into you three times. Ultimate: Triple Return |
 | **Brakka** | Rage | Giant green brute who broke his chains: hits harder the more he is hurt, Crater Leap smashes down; his super leaps high and smashes the ground with both fists. Ultimate: Ground Breaker |
 | **Skein** | Silk | Masked acrobat: Silk Yank pulls you in, highest jump; her super cocoons you. Ultimate: Caught in Silk |
 | **Dr Abracadabra** | Time | Moustached field magician in a long grey coat with orange lapels and a glowing bronze shell: Three Seconds throws spinning clock hands; his super buries you in butterflies that drain health and super meter. Ultimate: A Thousand Wings |
