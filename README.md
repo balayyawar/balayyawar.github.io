@@ -23,6 +23,7 @@ A 3D fighting game that runs in the browser. A star shattered, seven fighters ca
 | Punch / kick / grab | J / K / I (or J+K) |
 | Super (bar full) | L or Space |
 | Dodge roll | Double-tap back |
+| Dash at opponent | Double-tap forward (attack out of it for a running strike) |
 
 Specials: forward + punch for your element's special, forward + kick for a heavy strike, down + kick to sweep, down + punch to launch. Combos: punch punch punch, punch punch kick, punch kick kick, kick kick. In the air, punch is a flying kick and kick a dive stomp.
 

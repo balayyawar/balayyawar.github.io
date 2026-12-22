@@ -18,7 +18,7 @@ const ROSTER=[
 {id:'kade',name:'Kade',title:'Plasma Ronin',style:'Fastest fighter. Plasma blades, rushes in and out.',
  body:'male',scale:1,hair:['Hair_Buzzed'],hairColor:'#1d1d24',skin:'#c48c68',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#eef2f6',sec:'#5a6b80',trim:'#2fd8e8',glove:'#3a4656',boot:'#3a4656',rough:.3,metal:.25},
- hp:1130,spd:6.2,jump:19,accent:'#5ff4ff',weapon:'blades',light:{dmg:42,reach:92,s:5,r:9},heavy:{dmg:70,reach:115,s:10,r:17,pose:'swing',clip:'Sword_Regular_B'},
+ hp:1100,spd:6.2,jump:19,accent:'#5ff4ff',weapon:'blades',light:{dmg:40,reach:92,s:5,r:9},heavy:{dmg:70,reach:115,s:10,r:17,pose:'swing',clip:'Sword_Regular_B'},
  fin:'hook',finName:'Plasma Hook',finClip:'Melee_Hook',special:'dash',sname:'Phase Rush',ult:'beam',uname:'ORBITAL LANCE'},
 {id:'ravenna',name:'Ravenna',title:'Umbral Veil',style:'Shadow assassin. Chain whip with huge reach, teleports behind you.',
  body:'female',scale:.98,hair:['Hair_Long'],hairColor:'#2c1c40',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
@@ -38,13 +38,15 @@ const ROSTER=[
 {id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Trishul warrior who fights beside his own echo. Every strike lands twice.',
  body:'male',scale:1.08,bulk:1.06,echo:true,hair:['Hair_Long'],hairColor:'#15110f',skin:'#b4b3b8',stance:'Sword_Idle',win:'Yes',
  suit:{pat:6,base:'#e3741c',sec:'#15110f',trim:'#c9a04a',glove:'#b4b3b8',boot:'#b4b3b8',rough:.75,metal:.02},
- hp:915,spd:4.6,jump:18,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
+ hp:950,spd:4.6,jump:18,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
  body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#ff6a2a',hairGlow:.35,skin:'#d9a07c',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
  suit:{pat:4,base:'#4a0c10',sec:'#ffb020',trim:'#ffb020',glove:'#2a0608',boot:'#2a0608',rough:.4,metal:.3},
- hp:1135,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
+ hp:1170,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
  fin:'round',finName:'Flame Kick',special:'fireball',sname:'Phoenix Orb',ult:'meteor',uname:'CINDERFALL'}];
+const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
+  chris:'Meeting adjourned.',dt:'You asked for trouble? Now you\u2019ve got double!',ember:'Burn, little star!'};
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -56,6 +58,7 @@ for(const c of ROSTER)c.mv={
   sweep:{low:1,s:9,a:5,r:22,dmg:42,reach:115,kb:3,stun:20,pose:'sweep',kd:1,name:'Slide Sweep',heavyish:1,clip:'Slide_Start'},
   throw:{s:6,a:3,r:28,dmg:72,reach:55,kb:6,stun:20,pose:'grab',throwIt:1,unb:1,kd:1,name:'Throw',heavyish:1,clip:'OverhandThrow'},
   roll:{s:2,a:0,r:24,roll:1,clip:'Roll',name:'Roll'},
+  fdash:{s:1,a:0,r:14,fdash:1,clip:'Sprint_Loop',name:'Dash'},
   air:{s:4,a:10,r:8,dmg:42,reach:90,kb:6,stun:18,pose:'akick',air:1,name:'Flying Kick'},
   stomp:{s:6,a:14,r:12,dmg:58,reach:75,kb:8,stun:22,pose:'stomp',air:1,dive:1,name:'Dive Stomp',heavyish:1},
   special:{s:12,a:4,r:22,pose:'cast',clip:'Spell_Simple_Enter',...SPECIAL[c.special],sp:1,name:c.sname,heavyish:1}};
@@ -596,6 +599,11 @@ function sfx(k,o={}){if(!AC||quiet)return;const pan=o.x!==undefined?(o.x-640)/70
   case'drum':tone(140,70,.16,'sine',.45);tone(210,120,.08,'triangle',.12,{at:.09});noise(.05,2500,.12);break;
   case'steel':tone(2400,1800,.5,'triangle',.08);tone(3600,2900,.35,'sine',.05);noise(.15,6000,.25,{type:'highpass'});break;
   case'ui':tone(660,880,.06,'triangle',.08);break}}
+// super lines are spoken by the browser's own voice, if it has one, and always shown as a subtitle
+function sayLine(ch){const line=SUPER_LINE[ch.id];if(!line||!window.speechSynthesis||!AC||master.gain.value===0)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line),female=ch.body==='female',vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+    const pick=vs.find(v=>female?/female|samantha|zira|karen|victoria|google uk english female/i.test(v.name):/male|daniel|david|alex|fred|google uk english male/i.test(v.name)&&!/female/i.test(v.name))||vs[0];
+    if(pick)u.voice=pick;u.pitch=female?1.1:.6;u.rate=.95;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
 let lastVox=0;function voice(k,at=0){if(!AC||quiet||performance.now()-lastVox<250&&!at)return;lastVox=performance.now();sample('v_'+k,{bus:voxBus,at})}
 
 // ---- original music, composed live: drums, bass, arpeggio and pads over a chord progression per arena
@@ -687,12 +695,13 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
 
 // ----- fighter logic
 function startMv(f,k){f.mvId=(f.mvId||0)+1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=75;if(f.ground)f.vx*=.3}
-function startUlt(f){f.meter=0;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80};sfx('ult');Music.intensity=1}
+function startUlt(f){f.meter=0;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80};sfx('ult');Music.intensity=1;if(!quiet)sayLine(f.ch)}
 function control(f,o,i){
   const fwd=f.dir>0?i.R:i.L,back=f.dir>0?i.L:i.R;
   if(i.P&&i.K){i.G=true;i.P=i.K=false} // J+K together is a grab
-  const tapBack=back&&!f.prevBack;f.prevBack=back;
+  const tapBack=back&&!f.prevBack,tapFwd=fwd&&!f.prevFwd;f.prevBack=back;f.prevFwd=fwd;
   if(f.state==='attack'){const m=f.mv;
+    if(m.fdash&&f.mt>=3&&(i.P||i.K||i.G))return startMv(f,i.G?'throw':i.K?(i.D?'sweep':'heavy'):'light'); // attack straight out of a dash
     if(i.P)f.buf={k:'P',t:12};else if(i.K)f.buf={k:'K',t:12,mv:i.D?'sweep':fwd?'heavy':'fheavy'};else if(i.G)f.buf={k:'G',t:12};
     if(f.buf&&--f.buf.t<0)f.buf=null;
     if(f.hitDone&&f.buf&&f.mt>=m.s+m.a-1&&f.ground){const b=f.buf; // cancel a landed hit into the next move of the combo
@@ -709,6 +718,7 @@ function control(f,o,i){
     if(i.K)return startMv(f,i.D?'sweep':fwd?'heavy':'fheavy')}
   const mx=(i.R?1:0)-(i.L?1:0);
   if(!f.ground){f.vx=lerp(f.vx,mx*f.ch.spd,.08);return}
+  if(tapFwd){if(f.t-(f.fwdT??-99)<14){f.fwdT=-99;startMv(f,'fdash');sfx('whoosh',{heavy:1});dust(f.x);return}f.fwdT=f.t}
   if(tapBack){if(f.t-(f.backT??-99)<14){f.backT=-99;startMv(f,'roll');sfx('roll',{x:f.x});return}f.backT=f.t}
   if(i.U){f.vy=-f.ch.jump;f.vx=mx*f.ch.spd;f.ground=false;f.state='jump';sfx('jump');return}
   if(i.D){f.state='crouch';f.vx=0;f.lowGuard=back;return}
@@ -725,6 +735,7 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(t===m.s){if(!m.roll)sfx('whoosh',{heavy:m.heavyish});if(f.ch.echo)sfx('drum',{x:f.x});if(m.sp)special(f,o,m)}
   if(m.dash&&t>=m.s&&t<m.s+m.a){f.vx=f.dir*19;if(t%2)addPart({x:f.x,y:f.y-90*s,vx:0,vy:0,life:10,max:10,c:f.ch.accent,sz:50,type:'ghost'})}
   if(m.roll){if(t<18){f.vx=-f.dir*9;f.inv=Math.max(f.inv,2)}}
+  if(m.fdash&&t<12){f.vx=f.dir*15;if(t%3===0)addPart({x:f.x,y:f.y-90*s,vx:0,vy:0,life:10,max:10,c:f.ch.accent,sz:50,type:'ghost'})}
   if(m.dive&&t>=m.s){f.vy=Math.max(f.vy,13);f.vx=f.dir*6}
   if(m.dmg&&!f.hitDone&&t>=m.s&&t<m.s+m.a&&!(m.throwIt&&(!o.ground||o.state==='down'))){const box={x:f.x+f.dir*(18+m.reach/2)*s,y:f.y-(HY[m.pose]??125)*s,w:m.reach*s,h:70*s};
     if(ov(box,hurtBox(o))){f.hitDone=true;if(hit(f,o,m.dmg,m.kb,m.stun,o.x-f.dir*20,box.y,m.unb,m)&&f.ch.echo&&!m.throwIt)proj(f,{kind:'echohit',x:o.x,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9})}}
@@ -760,13 +771,13 @@ function upd(f,o){
 function proj(f,o){game.proj.push({o:f,vx:0,vy:0,delay:0,life:60,kb:6,stun:20,col:f.ch.accent,age:0,...o})}
 function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   switch(c.ult){
-  case'storm':for(let i=0;i<7;i++)proj(f,{kind:'column',x:cl(o.x+(i?SR(-170,170):0),40,W-40),y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:42,kb:4,stun:34,unb:1});break;
-  case'beam':{const x0=f.x+d*55,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-118*s,w:Math.abs(x1-x0),h:120,delay:18,life:55,dmg:14,kb:2,stun:16,tick:5,unb:1,dir:d});break}
-  case'clones':for(let i=0;i<7;i++){const r=i%2;proj(f,{kind:'slash',x:r?W+150:-150,y:G-95,vx:r?-34:34,w:100,h:180,delay:i*9,life:70,dmg:27,kb:3,stun:30,unb:1,pierce:1})}break;
-  case'quake':proj(f,{kind:'quake',x:W/2,y:G-30,w:W*2,h:60,delay:24,life:26,dmg:160,kb:16,stun:50,unb:1});break;
-  case'quartet':[-170,-60,60,170].forEach((dx,i)=>proj(f,{kind:'slam',x:cl(o.x+dx,40,W-40),y:G-45,w:130,h:110,delay:16+i*6,life:8,dmg:38,kb:7,stun:32,unb:1,kd:i===3?1:0}));break;
-  case'verdict':proj(f,{kind:'cleave',x:f.x+d*80,y:f.y-100*s,vx:d*30,w:150,h:240,delay:12,life:46,dmg:150,kb:18,stun:46,unb:1,kd:1,pierce:1,dir:d});break;
-  case'meteor':for(let i=0;i<9;i++)proj(f,{kind:'meteor',x:o.x+SR(-110,110),y:-80-i*70,vx:SR(-2,2),vy:14,w:80,h:80,dmg:38,life:200,kb:6,stun:24,delay:i*7,unb:1});break}}
+  case'storm':for(let i=0;i<7;i++)proj(f,{kind:'column',x:cl(o.x+(i?SR(-170,170):0),40,W-40),y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:57,kb:4,stun:34,unb:1});break;
+  case'beam':{const x0=f.x+d*55,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-118*s,w:Math.abs(x1-x0),h:120,delay:18,life:55,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});break}
+  case'clones':for(let i=0;i<7;i++){const r=i%2;proj(f,{kind:'slash',x:r?W+150:-150,y:G-95,vx:r?-34:34,w:100,h:180,delay:i*9,life:70,dmg:36,kb:3,stun:30,unb:1,pierce:1})}break;
+  case'quake':proj(f,{kind:'quake',x:W/2,y:G-30,w:W*2,h:60,delay:24,life:26,dmg:215,kb:16,stun:50,unb:1});break;
+  case'quartet':[-170,-60,60,170].forEach((dx,i)=>proj(f,{kind:'slam',x:cl(o.x+dx,40,W-40),y:G-45,w:130,h:110,delay:16+i*6,life:8,dmg:51,kb:7,stun:32,unb:1,kd:i===3?1:0}));break;
+  case'verdict':proj(f,{kind:'cleave',x:f.x+d*80,y:f.y-100*s,vx:d*30,w:150,h:240,delay:12,life:46,dmg:200,kb:18,stun:46,unb:1,kd:1,pierce:1,dir:d});break;
+  case'meteor':for(let i=0;i<9;i++)proj(f,{kind:'meteor',x:o.x+SR(-110,110),y:-80-i*70,vx:SR(-2,2),vy:14,w:80,h:80,dmg:51,life:200,kb:6,stun:24,delay:i*7,unb:1});break}}
 function updProj(){const g=game;
   for(const p of g.proj){if(p.delay>0){p.delay--;continue}
     p.age++;p.x+=p.vx;p.y+=p.vy;p.life--;const t=other(p.o);
@@ -797,7 +808,7 @@ function step(){const g=game;g.t++;updParts();
   if(!g.net)pressed.clear();
   const [a,b]=g.F;if(a.state!=='ko'&&b.state!=='ko'&&Math.abs(a.y-b.y)<110){const dx=b.x-a.x,min=52*(a.ch.scale+b.ch.scale)/2;if(Math.abs(dx)<min){const push=(min-Math.abs(dx))/2*(Math.sign(dx)||1);a.x=cl(a.x-push,45,W-45);b.x=cl(b.x+push,45,W-45)}}
   updProj();
-  for(const f of g.F)if(f.chip>f.hp)f.chip=Math.max(f.hp,f.chip-(f.state==='hurt'?0:5));
+  for(const f of g.F)if(f.chip>f.hp)f.chip=f.hp<=0?0:Math.max(f.hp,f.chip-(f.state==='hurt'?0:5));
   Music.intensity*=.995;
   if(g.phase==='fight'&&++g.ft%60===0&&--g.timer<=0)timeUp()}
 function nextRound(){const g=game;g.meters=g.F.map(f=>f.meter);if(g.wins[0]>=2||g.wins[1]>=2){g.over=true;const w=g.wins[0]>=2?0:1;$('endT').textContent=g.picks[w].name+' wins';show('end');
@@ -961,7 +972,7 @@ function drawProj(p){const c=p.col,t=game.t;X.save();X.globalCompositeOperation=
 // ================= HUD =================
 function bigText(txt,y,size,col,alpha=1){X.save();X.globalAlpha=alpha;X.font=`${size}px "Bebas Neue",Impact,sans-serif`;X.textAlign='center';X.textBaseline='middle';X.lineWidth=10;X.strokeStyle='#000';X.strokeText(txt,W/2,y);
   const g=X.createLinearGradient(0,y-size/2,0,y+size/2);g.addColorStop(0,'#fff');g.addColorStop(.55,col);g.addColorStop(1,shade(col.length===7?col:'#ffffff',-.4));X.fillStyle=g;X.fillText(txt,W/2,y);X.restore()}
-function skew(x,y,w,h,k){X.beginPath();X.moveTo(x+k,y);X.lineTo(x+w,y);X.lineTo(x+w-k,y+h);X.lineTo(x,y+h);X.closePath()}
+function skew(x,y,w,h,k){X.beginPath();if(w<.5)return;k=Math.min(k,w);X.moveTo(x+k,y);X.lineTo(x+w,y);X.lineTo(x+w-k,y+h);X.lineTo(x,y+h);X.closePath()}
 function hud(){const g=game;X.save();
   for(const f of g.F){const L=!f.pi,ww=470,pw=64,x0=L?40+pw+10:W-40-pw-10-ww,hr=f.hp/f.ch.hp,cr=f.chip/f.ch.hp,px=L?40:W-40-pw;
     X.fillStyle='rgba(0,0,0,.6)';X.fillRect(px-3,17,pw+6,pw+6);if(f.ch.img?.complete)X.drawImage(f.ch.img,40,20,220,220,px,20,pw,pw);X.strokeStyle=f.ch.accent;X.lineWidth=3;X.strokeRect(px,20,pw,pw);
@@ -1000,7 +1011,8 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
     fxTransform(c,sh);for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts();if(!g.cine)g.F.forEach(f=>drawTag(f,t));X.setTransform(1,0,0,1,0,0);
     if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
       X.save();X.translate(W/2,H-150);X.rotate(-.06);X.fillStyle=cc.accent;X.globalAlpha=.9;X.fillRect(-W,-55,W*2,110);X.fillStyle='#000';X.globalAlpha=.2;for(let i=0;i<12;i++)X.fillRect(((i*170+k*2400)%(W*2))-W,-55,60,110);X.restore();
-      bigText(cc.uname,H-160,96,'#ffffff');X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.fillStyle='#000';X.fillText(cc.name.toUpperCase()+' · ULTIMATE',W/2,H-108)}
+      bigText(cc.uname,H-160,96,'#ffffff');X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.fillStyle='#000';X.fillText(cc.name.toUpperCase()+' · ULTIMATE',W/2,H-108);
+      if(SUPER_LINE[cc.id]){X.font='italic 600 26px Barlow,sans-serif';X.fillStyle='#fff';X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=5;X.strokeText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268);X.fillText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268)}}
     hud();
     if(g.phase==='intro')g.pt<55?bigText(`ROUND ${g.round}`,H/2-80,120,'#ffd24a',Math.min(1,g.pt/10)):bigText('FIGHT!',H/2-80,150,'#ff5a1f');
     if(g.phase==='end'&&g.pt<160){bigText(g.endText,H/2-100,g.endText==='K.O.'?190:150,'#ff3a2a');if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS THE ROUND`,H/2+20,56,'#ffd24a')}}
