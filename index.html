@@ -41,8 +41,8 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 /* champion select */
 #pick{justify-content:flex-start;padding-top:3vh;gap:min(18px,2.2vh)}
 .pickwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;width:min(1180px,100%);align-items:start}
-#cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
-#cards .card{padding:6px 6px 9px;gap:4px}#cards .card b{font-size:19px;line-height:1}#cards .card small{font-size:11px}
+#cards{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#cards .card{padding:6px 6px 9px;gap:4px}#cards .card b{font-size:16px;line-height:1;overflow-wrap:anywhere}#cards .card small{font-size:11px}
 .card b{font-size:min(28px,2vw)!important}
 .card{display:grid;padding:8px 8px 12px;gap:6px;text-align:left;background:rgba(14,18,42,.75);border-radius:16px;border:1px solid var(--line);--c:#8fdcff}
 .card img{width:100%;max-height:17vh;aspect-ratio:3/4;object-fit:cover;object-position:50% 8%;border-radius:10px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 35%,#10142e),#0a0c1c)}
@@ -100,7 +100,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 
 <div class="ov" id="menu">
   <h1 class="logo">Balayya<br>War</h1>
-  <p class="tag">A star shattered. Fourteen fighters caught the shards. Now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint.</p>
+  <p class="tag">A star shattered. Fifteen fighters caught the shards. Now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint.</p>
   <nav class="mlist" aria-label="Main menu">
     <button class="mbtn primary" id="bAI"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 30 20 20 37 10 20Z" fill="currentColor"/></svg><span><b>Fight the AI</b><small>Pick a champion, choose how tough the computer is</small></span></button>
     <button class="mbtn" id="bPVP"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 6 19 20 12 34 5 20Z" fill="currentColor"/><path d="M28 6 35 20 28 34 21 20Z" fill="currentColor" opacity=".6"/></svg><span><b>2 Players</b><small>Two friends, one keyboard</small></span></button>
@@ -190,18 +190,18 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=202612221748"></script>
-<script src="lib/three.min.js?v=202612221748"></script>
-<script src="lib/GLTFLoader.js?v=202612221748"></script>
-<script src="lib/CopyShader.js?v=202612221748"></script>
-<script src="lib/LuminosityHighPassShader.js?v=202612221748"></script>
-<script src="lib/GammaCorrectionShader.js?v=202612221748"></script>
-<script src="lib/EffectComposer.js?v=202612221748"></script>
-<script src="lib/RenderPass.js?v=202612221748"></script>
-<script src="lib/ShaderPass.js?v=202612221748"></script>
-<script src="lib/UnrealBloomPass.js?v=202612221748"></script>
-<script src="lib/Reflector.js?v=202612221748"></script>
-<script src="lib/assets.js?v=202612221748"></script>
-<script src="lib/audio.js?v=202612221748"></script>
-<script src="game.js?v=202612221748"></script>
+<script src="lib/peerjs.min.js?v=202612221758"></script>
+<script src="lib/three.min.js?v=202612221758"></script>
+<script src="lib/GLTFLoader.js?v=202612221758"></script>
+<script src="lib/CopyShader.js?v=202612221758"></script>
+<script src="lib/LuminosityHighPassShader.js?v=202612221758"></script>
+<script src="lib/GammaCorrectionShader.js?v=202612221758"></script>
+<script src="lib/EffectComposer.js?v=202612221758"></script>
+<script src="lib/RenderPass.js?v=202612221758"></script>
+<script src="lib/ShaderPass.js?v=202612221758"></script>
+<script src="lib/UnrealBloomPass.js?v=202612221758"></script>
+<script src="lib/Reflector.js?v=202612221758"></script>
+<script src="lib/assets.js?v=202612221758"></script>
+<script src="lib/audio.js?v=202612221758"></script>
+<script src="game.js?v=202612221758"></script>
 </body></html>

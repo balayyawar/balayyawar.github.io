@@ -8,3 +8,4 @@ Music is generated in code by the game itself.
 - Viridia super voice (lib/audio.js "super_viridia"): the game creator's own AI-generated voice, used with permission.
 - Brakka super voice (lib/audio.js "super_brakka"): the game creator's own voice, used with permission.
 - Odinson super voice (lib/audio.js "super_thunraz"): the game creator's own voice, used with permission.
+- Dr Dhamaka super voice (lib/audio.js "super_dhamaka"): the game creator's own voice, used with permission.
