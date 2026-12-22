@@ -66,7 +66,7 @@ const ROSTER=[
  hp:1180,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Shield Breaker',finClip:'Melee_Hook',special:'beacon',sname:'Beacon Flash',ult:'discshot',uname:'TRIPLE RETURN'},
 {id:'brakka',name:'Bulky',title:'The Unchained',style:'Giant green brute who broke his own chains. Slow, huge, and the more you hurt him the harder he hits.',
- body:'male',scale:1.45,rscale:.93,bulk:1.56,muscle:2.3,boneScale:{spine_03:1.16,spine_02:1.08,Head:.8,neck_01:1.06,hand_l:1.18,hand_r:1.18,lowerarm_l:1.06,lowerarm_r:1.06},hair:['Hair_Buzzed'],hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
+ body:'male',scale:1.45,rscale:1.1,muscle:1.9,hair:['Hair_Buzzed'],hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
  suit:{pat:8,base:'#4a3826',sec:'#2a2018',trim:'#5a4630',glove:'#5fa83a',boot:'#5fa83a',rough:.9,metal:.05},
  hp:1160,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:77,s:7,r:13},heavy:{dmg:91,reach:107,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Chain Breaker',finClip:'Melee_Hook',special:'leap',sname:'Crater Leap',ult:'smash',uname:'GROUND BREAKER'},
@@ -89,9 +89,14 @@ const ROSTER=[
  body:'male',scale:1.1,bulk:1.12,muscle:.6,hair:[],hairColor:'#111',skin:'#c9906a',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#141519',sec:'#2c2f36',trim:'#ff3355',glove:'#1c1e24',boot:'#1c1e24',rough:.35,metal:.8},
  hp:1020,spd:4.6,jump:18,accent:'#ff3355',weapon:'fists',light:{dmg:38,reach:80,s:6,r:11},heavy:{dmg:80,reach:112,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
- fin:'hook',finName:'Piston Hook',finClip:'Melee_Hook',special:'micro',sname:'Twin Missiles',ult:'corebeam',uname:'CORE BURN'}];
+ fin:'hook',finName:'Piston Hook',finClip:'Melee_Hook',special:'micro',sname:'Twin Missiles',ult:'corebeam',uname:'CORE BURN'},
+{id:'mayavi',name:'Mayavi',title:'The Trickster',style:'Horned illusionist in emerald and gold. Throws a fan of phantom daggers; his super opens a trapdoor under you and drops you out of the sky.',
+ body:'male',scale:1.04,hair:['Hair_Long'],hairColor:'#0c0c10',skin:'#e8c4a8',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
+ suit:{pat:2,base:'#0e4a2a',sec:'#07110b',trim:'#e8b848',glove:'#0a0d0b',boot:'#0a0d0b',rough:.4,metal:.35},
+ hp:1000,spd:5.1,jump:19,accent:'#3dff7a',weapon:'hex',light:{dmg:36,reach:84,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
+ fin:'upper',finName:'Sleight of Hand',special:'daggers',sname:'Phantom Daggers',ult:'portal',uname:'TRAPDOOR OF ILLUSIONS'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
-  ember:'Burn, little star!',onyx:'Core at full burn!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
+  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:10,a:2,r:36,pose:'swing',leap:1,clip:'NinjaJump_Start'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -517,6 +522,17 @@ const BUILD={
   const gem=glow(av.ch.accent,3);for(const sd of[-1,1]){const [gx,gz]=bend(sd*12,.6);add('Head',new THREE.Mesh(SPH,gem),[gx,11.2+5.2,11+gz],[.6,.6,.6])}
   both((s,x)=>add(s+'Hand',new THREE.Mesh(SPH,glow(av.ch.accent,2.4)),[x*-3,0,0],[2.6,2.6,2.6]));
   cape(av,add,'#0b1a12',40,82,[0,14,-4])},
+ mayavi(av,{add,both,glow}){
+  const horn=std('#16191c',{roughness:.3,metalness:.45}),gold=std('#e8b848',{metalness:1,roughness:.22}),gem=glow(av.ch.accent,2.6),leather=std('#0b2a19',{roughness:.55,side:THREE.DoubleSide}),Z=new THREE.Vector3(0,0,1);
+  for(const sd of[-1,1]){const crv=new THREE.CatmullRomCurve3([[6.5,15,3],[13,18,1.5],[19,25,0],[20,33,2],[16.5,39.5,6],[11,43,10]].map(([x,y,z])=>new THREE.Vector3(sd*x,y,z))),N=14;
+    for(let i=0;i<N;i++){const a=crv.getPoint(i/N),b=crv.getPoint((i+1)/N),dir=b.clone().sub(a).normalize(),r0=3.6*(1-i/N)+.35,r1=3.6*(1-(i+1)/N)+.35,mid=a.clone().add(b).multiplyScalar(.5);
+      const e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP,dir));add('Head',new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,a.distanceTo(b)*1.1,10),i>=N-2?gold:horn),[mid.x,mid.y,mid.z],[1,1,1],[e.x,e.y,e.z]);
+      if(i===2||i===7){const er=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(Z,dir));add('Head',new THREE.Mesh(new THREE.TorusGeometry(r0*1.05,.3,6,18),gold),[mid.x,mid.y,mid.z],[1,1,1],[er.x,er.y,er.z])}}} // gold bands
+  add('Head',new THREE.Mesh(new THREE.TorusGeometry(9.2,.55,8,32),gold),[0,14.5,1],[1,1,1.15],[PI/2,0,0]); // circlet
+  add('Head',new THREE.Mesh(new THREE.OctahedronGeometry(1.3),gem),[0,15.2,11.6],[1,1.5,.6]); // brow gem
+  add('Neck',new THREE.Mesh(new THREE.CylinderGeometry(11,14.5,14,16,1,true,.9,PI*2-1.8),leather),[0,5,-1]); // high open collar
+  both((s,x)=>{add(s+'Arm',new THREE.Mesh(SPH,gold),[x*-1,5.5,0],[7.5,4,7.5]);add(s+'Arm',new THREE.Mesh(new THREE.ConeGeometry(1.4,5,6),gold),[x*-1.6,9.5,0],[1,1,1],[0,0,x*.5])}); // pauldrons with a spike
+  cape(av,add,'#0d3a22',46,100,[0,14,-4])},
  dhamaka(av,{add,both,glow}){
   const white=std('#f2f2f4',{roughness:.9}),gold=std('#e6b93e',{metalness:1,roughness:.3}),clay=std('#b5562e',{roughness:.95}),hide=std('#3a2416',{roughness:.8}),mag=std('#7d8088',{roughness:.6,side:THREE.DoubleSide}),lens=glow('#ffb019',1.3),spark=glow(av.ch.accent,2.8);
   for(let i=0;i<13;i++){const a=(i-6)*.27,zz=i%2?3.5:-2.5,cn=new THREE.Mesh(new THREE.ConeGeometry(2.7,13+(i%3)*3,7),white);add('Head',cn,[Math.sin(a)*8.5,17.5+Math.cos(a)*5.5,zz],[1,1,1],[zz*-.06,0,-a*.95])} // white hair blown upward like a burst
@@ -745,7 +761,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   av.mixer.update(dt);
   const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:.25,dt));
   bodyLayer(f,av,dt);
-  av.wrap.position.set(wx(f.x),wy(f.y),0);
+  av.wrap.position.set(wx(f.x),wy(f.y),0);av.wrap.visible=f.y<G+60; // hidden while swallowed by a portal
   const ry=f.dir>0?PI/2:-PI/2;av.wrap.rotation.y=lerp(av.wrap.rotation.y,ry,dk(.3,dt));
   av.wrap.updateMatrixWorld();av.rim.position.copy(av.wrap.worldToLocal(_hp.set(wx(f.x)-f.dir*.4,wy(f.y)+1.9*av.ch.scale,-1.3)));
   av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,dk(.25,dt));
@@ -1329,7 +1345,7 @@ const foes=f=>game.F.filter(o=>o!==f&&o.state!=='ko').sort((p,q)=>Math.abs(p.x-f
 const hurtBox=o=>o.state==='crouch'?{x:o.x,y:o.y-60*o.ch.scale,w:66*o.ch.scale,h:120*o.ch.scale}:{x:o.x,y:o.y-90*o.ch.scale,w:60*o.ch.scale,h:180*o.ch.scale};
 const ov=(a,b)=>Math.abs(a.x-b.x)*2<a.w+b.w&&Math.abs(a.y-b.y)*2<a.h+b.h;
 // how much damage each champion takes in 3-player free-for-all (1 = normal); tuned from 2,400-match simulations, 1v1 is unaffected
-const FFA_TAKEN={dt:1.11,bulwark:1.07,dhamaka:1.04,chris:.96,ember:.98,skein:.84,viridia:.92,kade:.97,ravenna:.98,kestrel:.93,abra:.95,brakka:.95,volkar:1,mohan:1,onyx:1.04,thunraz:1};
+const FFA_TAKEN={mayavi:.9,dt:1.11,bulwark:1.07,dhamaka:1.04,chris:.96,ember:.98,skein:.84,viridia:.92,kade:.97,ravenna:.98,kestrel:.93,abra:.95,brakka:.95,volkar:1,mohan:1,onyx:1.04,thunraz:1};
 function mkF(ch,x,dir,pi){return{juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0}}
 async function newMatch(mode,picks,stage,diff){
   show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
@@ -1414,6 +1430,7 @@ function special(f,o,m){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'seconds':for(let i=0;i<3;i++)proj(f,{kind:'second',x:f.x+d*60,y:y+i*16-8,vx:d*23,w:60,h:20,dmg:i<2?22:28,kb:i<2?2:9,stun:20,life:70,delay:i*5,dir:d});sfx('steel',{x:f.x});sfx('whoosh',{});break;
   case'beacon':proj(f,{kind:'pulse',x:f.x+d*70,y:y+10,vx:d*23,w:80,h:40,dmg:79,kb:10,stun:22,life:62});sfx('zap',{x:f.x});flashLight(f.x+d*60,y,c.accent,14);break;
   case'chakri':proj(f,{kind:'chakri',x:f.x+d*70,y:G-30,vx:d*12,w:74,h:60,dmg:80,kb:8,stun:26,life:90,dir:d});sfx('fire',{x:f.x});sfx('whoosh',{});break;
+  case'daggers':for(const k of[-1,0,1])proj(f,{kind:'dagger',x:f.x+d*40,y:f.y-118*s+k*6,vx:d*17,vy:k*2.3,w:46,h:26,life:46,dmg:23,kb:3,stun:14,dir:d});sfx('whoosh',{heavy:1});sfx('shadow',{x:f.x});break;
   case'micro':for(const k of[0,1])proj(f,{kind:'missile',x:f.x-d*10,y:f.y-150*s,vx:d*6,vy:-7-k*3,home:1,spd:15,w:40,h:40,delay:k*6,life:110,dmg:36,kb:6,stun:22});sfx('whoosh',{heavy:1});break;
   case'charge':sfx('steel',{x:f.x});break;
   case'hammer':proj(f,{kind:'hammer',x:f.x+d*60,y,vx:d*20,dec:.7,vmax:20,w:58,h:58,dmg:56,kb:7,stun:24,life:80,pierce:1,dir:d});sfx('whoosh',{heavy:1});sfx('zap',{x:f.x});break;
@@ -1480,6 +1497,7 @@ function proj(f,o){game.proj.push({o:f,vx:0,vy:0,delay:0,life:60,kb:6,stun:20,co
 function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   switch(c.ult){
   case'storm':for(let i=0;i<7;i++)proj(f,{kind:'column',x:cl(o.x+(i?SR(-170,170):0),40,W-40),y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:57,kb:4,stun:34,unb:1});break;
+  case'portal':proj(f,{kind:'portal',x:o.x,y:G,vi:game.F.indexOf(o),w:1,h:1,life:400});game.flashV=.25;break;
   case'corebeam':{const x0=f.x+d*28,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:110,delay:16,life:62,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.3;break}
   case'beam':{const x0=f.x+d*55,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-118*s,w:Math.abs(x1-x0),h:120,delay:18,life:55,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});break}
   case'clones':for(let i=0;i<7;i++){const r=i%2;proj(f,{kind:'slash',x:r?W+150:-150,y:G-95,vx:r?-34:34,w:100,h:180,delay:i*9,life:70,dmg:36,kb:3,stun:30,unb:1,pierce:1})}break;
@@ -1507,8 +1525,20 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   case'cocoon':proj(f,{kind:'cocoon',x:o.x,y:o.y-100,w:130,h:230,delay:8,life:90,pierce:1,dmg:30,kb:0,stun:95,unb:1,follow:1});
     for(let i=0;i<6;i++){const r=i%2;proj(f,{kind:'swing',x:r?W+150:-150,y:G-110,vx:r?-36:36,w:100,h:200,delay:26+i*9,life:70,dmg:34,kb:3,stun:30,unb:1,pierce:1})}break;
   case'meteor':for(let i=0;i<9;i++)proj(f,{kind:'meteor',x:o.x+SR(-110,110),y:-80-i*70,vx:SR(-2,2),vy:14,w:80,h:80,dmg:51,life:200,kb:6,stun:24,delay:i*7,unb:1});break}}
+// Mayavi's super: a portal swallows the opponent where they stand, a second one tears open in the sky and drops them;
+// only the landing hurts. Everything lives on the projectile (numbers only), so rollback and online play stay in sync.
+function portalStep(g,p){const v=g.F[p.vi];p.age++;if(!v||v.state==='ko'){p.life=0;return}
+  if(p.age===1){sfx('shadow',{x:p.x});sfx('whoosh',{heavy:1});g.shake=10;flashLight(p.x,G-20,p.col,24)}
+  if(p.age<=60){const k=Math.min(1,p.age/38);v.state='hurt';v.mv=null;v.stun=Math.max(v.stun,30);v.vx=0;v.vy=0;v.x+=(p.x-v.x)*.2;v.y=G+k*k*420;v.ground=true;
+    if(p.age%3===0)addPart({x:p.x+R(-70,70),y:G-R(0,10),vx:R(-1,1),vy:R(-6,-1),life:22,max:22,c:p.col,sz:R(3,6),type:'spark',add:1});
+    if(p.age===34){sfx('boom',{x:p.x});g.shake=14}return}
+  if(p.age===61){v.x=p.x;v.y=70;v.vy=9;v.vx=0;v.ground=false;v.state='hurt';v.stun=60;sfx('whoosh',{heavy:1});sfx('shadow',{x:p.x});g.flashV=.2;burst(p.x,60,p.col,22);return}
+  v.state='hurt';v.stun=Math.max(v.stun,20);v.vx=0;
+  if(v.ground||v.y>=G){p.life=0;v.inv=0;g.shake=34;g.flashV=.4;dust(v.x);dust(v.x);burst(v.x,G,p.col,32);flashLight(v.x,G-30,p.col,44);sfx('boom',{x:v.x});sfx('hhit',{x:v.x});hit(p.o,v,240,6,50,v.x,G-60,1,{kd:1})}
+  if(p.age>220)p.life=0}
 function updProj(){const g=game;
   for(const p of g.proj){if(p.delay>0){p.delay--;if(p.follow)p.x=cl(other(p.o).x,40,W-40);continue}
+    if(p.kind==='portal'){portalStep(g,p);continue}
     if(p.loop){const ox=p.x,oy=p.y;p.th+=p.om;p.trav+=Math.abs(p.om);const nx=p.cx+p.ra*Math.cos(p.th),ny=p.cy+p.rb*Math.sin(p.th);p.vx=nx-ox;p.vy=ny-oy;
       if(p.trav>=PI&&!p.half){p.half=1;p.done=0;p.dmg=115;p.kb=14;p.stun=44;p.kd=1} // back over the top: free to strike once more
       if(p.trav>=PI*2){p.life=0;p.o.catchT=18;sfx('steel',{x:p.x});sfx('block',{x:p.x});burst(p.x,p.y,p.col,10)}}
@@ -1753,6 +1783,13 @@ function drawParts(){for(const p of game.parts){const a=p.life/p.max;X.globalAlp
 function drawProj(p){const c=p.col,t=game.t;X.save();X.globalCompositeOperation='lighter';
   switch(p.kind){
   case'bolt':jag(p.x-p.vx*3,p.y,p.x+p.vx*1.5,p.y,6,9,c,3);glow(p.x,p.y,34,c);break;
+  case'dagger':{X.save();X.translate(p.x,p.y);X.rotate(Math.atan2(p.vy,p.vx));glow(-18,0,30,c,.55);X.fillStyle='#eafff0';X.beginPath();X.moveTo(26,0);X.lineTo(-4,-5);X.lineTo(-4,5);X.closePath();X.fill();
+    X.fillStyle='#e8b848';X.fillRect(-10,-7,5,14);X.fillRect(-18,-2.5,9,5);X.globalAlpha=.35;X.fillStyle=c;X.fillRect(-60,-3,56,6);X.restore();break}
+  case'portal':{const a=p.age,ring=(x,y,r,sq)=>{X.save();X.globalCompositeOperation='source-over';const hg=X.createRadialGradient(x,y,0,x,y,r);hg.addColorStop(0,'rgba(0,0,0,.97)');hg.addColorStop(.75,'rgba(4,22,12,.92)');hg.addColorStop(1,'rgba(10,60,30,0)');
+      X.fillStyle=hg;X.beginPath();X.ellipse(x,y,r,r*sq,0,0,7);X.fill();X.restore();for(let i=0;i<5;i++){const s2=t*.09*(i%2?1:-1)+i;X.strokeStyle=i%2?'#ffd870':c;X.globalAlpha=.85-i*.13;X.lineWidth=5-i*.7;X.beginPath();X.ellipse(x,y,r*(1-i*.1),r*sq*(1-i*.1),0,s2,s2+PI*1.6);X.stroke()}
+      X.globalAlpha=1;glow(x,y,r*1.25,c,.55)};
+    const og=a<=60?Math.min(1,a/9)*(a>50?Math.max(0,(60-a)/10):1):0;if(og>0)ring(p.x,G,125*og,.24);
+    const os=a>=48&&a<=96?Math.min(1,(a-48)/9)*Math.min(1,(96-a)/12):0;if(os>0)ring(p.x,46,115*os,.3);break}
   case'fire':for(let i=0;i<3;i++){const r=28-i*6+Math.sin(t*.5+i)*3,g=X.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,'#fff6c0');g.addColorStop(.4,c);g.addColorStop(1,'rgba(255,40,0,0)');X.fillStyle=g;X.beginPath();X.arc(p.x-p.vx*i*.8,p.y,r,0,7);X.fill()}break;
   case'shock':X.fillStyle=c;X.shadowColor=c;X.shadowBlur=20;for(let i=0;i<4;i++){const x=p.x-p.vx*i*1.8,h=(60-i*12)*(1+Math.sin(t*.6+i)*.15);X.globalAlpha=1-i*.22;X.beginPath();X.moveTo(x-16,G);X.lineTo(x-4,G-h);X.lineTo(x+4,G-h*.7);X.lineTo(x+16,G);X.fill()}break;
   case'column':if(p.delay>0){X.strokeStyle=c;X.globalAlpha=.4+.4*Math.sin(t*.5);X.lineWidth=3;X.beginPath();X.ellipse(p.x,G,40,10,0,0,7);X.stroke()}
@@ -1931,7 +1968,7 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
 // ================= menus =================
 const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
-const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core'};
+const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion'};
 const ARENA_NOTE=['Temple steps at dusk in a monsoon storm, lamps drifting on the river','Rooftop above a sleepless neon city','Monastery courtyard above a sea of clouds','Waterfall jungle ruled by a stone colossus','Station deck in orbit above a living planet','Golden city of the gods at sunset, under twin moons','Burning desert where colossal sand wyrms breach the dunes'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};

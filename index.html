@@ -48,7 +48,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 #pickInfo{max-height:calc(100vh - 196px);overflow-y:auto;scrollbar-width:thin}#pickText.swap>*{animation:infoIn .35s cubic-bezier(.2,.9,.3,1.2) both}
 #pickText h3{font-size:min(38px,5vh)}#pickText .t{color:var(--muted);margin-top:-6px}#pickText>p{font-size:13.5px;line-height:1.35}
 #pickText .mv{padding:5px 10px}#pickText .mv span{font-size:12.5px}#pickText .stat{font-size:12.5px}
-#cards{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#cards{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
 #cards .card{padding:6px 6px 9px;gap:4px}#cards .card b{font-size:min(17px,1.12vw)!important;line-height:1.02;overflow-wrap:normal;word-break:keep-all}#cards .card small{font-size:11px}
 .card b{font-size:min(28px,2vw)!important}
 .card{position:relative;overflow:hidden;display:grid;padding:8px 8px 12px;gap:6px;text-align:left;background:linear-gradient(160deg,rgba(24,30,66,.85),rgba(10,12,30,.9));border-radius:16px;border:1px solid var(--line);--c:#8fdcff;
@@ -204,19 +204,19 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=202612230008"></script>
-<script src="lib/three.min.js?v=202612230008"></script>
-<script src="lib/GLTFLoader.js?v=202612230008"></script>
-<script src="lib/CopyShader.js?v=202612230008"></script>
-<script src="lib/LuminosityHighPassShader.js?v=202612230008"></script>
-<script src="lib/GammaCorrectionShader.js?v=202612230008"></script>
-<script src="lib/EffectComposer.js?v=202612230008"></script>
-<script src="lib/RenderPass.js?v=202612230008"></script>
-<script src="lib/ShaderPass.js?v=202612230008"></script>
-<script src="lib/UnrealBloomPass.js?v=202612230008"></script>
-<script src="lib/Reflector.js?v=202612230008"></script>
-<script src="lib/assets.js?v=202612230008"></script>
-<script src="lib/audio.js?v=202612230008"></script>
-<script src="lib/fightanims.js?v=202612230008"></script>
-<script src="game.js?v=202612230008"></script>
+<script src="lib/peerjs.min.js?v=202612230036"></script>
+<script src="lib/three.min.js?v=202612230036"></script>
+<script src="lib/GLTFLoader.js?v=202612230036"></script>
+<script src="lib/CopyShader.js?v=202612230036"></script>
+<script src="lib/LuminosityHighPassShader.js?v=202612230036"></script>
+<script src="lib/GammaCorrectionShader.js?v=202612230036"></script>
+<script src="lib/EffectComposer.js?v=202612230036"></script>
+<script src="lib/RenderPass.js?v=202612230036"></script>
+<script src="lib/ShaderPass.js?v=202612230036"></script>
+<script src="lib/UnrealBloomPass.js?v=202612230036"></script>
+<script src="lib/Reflector.js?v=202612230036"></script>
+<script src="lib/assets.js?v=202612230036"></script>
+<script src="lib/audio.js?v=202612230036"></script>
+<script src="lib/fightanims.js?v=202612230036"></script>
+<script src="game.js?v=202612230036"></script>
 </body></html>
