@@ -1586,6 +1586,7 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
     if(g.phase==='intro')g.pt<55?bigText(`ROUND ${g.round}`,H/2-80,120,'#ffd24a',Math.min(1,g.pt/10)):bigText('FIGHT!',H/2-80,150,'#ff5a1f');
     if(g.phase==='end'&&g.pt<160){bigText(g.endText,H/2-100,g.endText==='K.O.'?190:150,'#ff3a2a');if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS THE ROUND`,H/2+20,56,'#ffd24a')}}
   else if(showcase){showcase.F.forEach(f=>{f.t++;updAvatar(f,dt,t)});const c={x:Math.sin(t*.004)*.8,y:1.3,z:7.2};placeCamera(c,[0,0]);composer.render()}
+  if($('pick').classList.contains('on'))Preview.tick(dt);
   requestAnimationFrame(frame)}
 
 // ================= menus =================
@@ -1595,7 +1596,37 @@ const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',c
 const ARENA_NOTE=['Storm-lashed sky fortress with a thunder shard','Neon rooftop under a plasma shard','Lava forge circling a fire shard','Misty shadow forest with a violet shard','Where the star broke, out in space','Golden city of the gods at sunset, under twin moons','Burning desert where colossal sand wyrms breach the dunes'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};
-function champInfo(ch){const box=$('pickInfo');if(box.dataset.id===ch.id)return;box.dataset.id=ch.id;box.style.setProperty('--c',ch.accent);box.textContent='';box.classList.remove('swap');void box.offsetWidth;box.classList.add('swap');
+// ---- select screen: a live 3D model of the champion; drag to spin 360 degrees, scroll to zoom
+const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,tilt:.1,zoom:4.3,drag:null,idle:0,t:0,cue:0,want:null,
+  init(){if(this.r)return;const cv=$('prev3d');this.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});this.r.setPixelRatio(Math.min(2,devicePixelRatio||1));
+    this.r.outputEncoding=THREE.sRGBEncoding;this.r.toneMapping=THREE.ACESFilmicToneMapping;this.r.toneMappingExposure=1.05;
+    const S=this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(30,1,.05,50);
+    const pm=new THREE.PMREMGenerator(this.r),es=new THREE.Scene(),sky=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,map:vgradTex(['#2a3a6a','#8a8aa8','#2a2430'])}));es.add(sky);
+    for(const [c,x,y,z,sz] of[['#fff2d8',-8,10,8,14],['#9ad8ff',10,6,-6,10]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)}
+    S.environment=pm.fromScene(es,.03).texture;
+    S.add(new THREE.HemisphereLight(0xd8e0ff,0x302838,1.1));const k=new THREE.DirectionalLight(0xffffff,2.6);k.position.set(2,4,4);S.add(k);
+    this.rim=new THREE.PointLight(0xffffff,9,8);this.rim.position.set(-1.6,2.2,-1.8);S.add(this.rim);
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(.85,48),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,opacity:.65,depthWrite:false}));disc.rotation.x=-PI/2;disc.position.y=.005;S.add(this.disc=disc);
+    cv.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY};this.vel=0;cv.setPointerCapture(e.pointerId)});
+    cv.addEventListener('pointermove',e=>{if(!this.drag)return;const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;this.drag={x:e.clientX,y:e.clientY};this.vel=dx*.012;this.rot+=dx*.012;this.tilt=cl(this.tilt+dy*.004,-.25,.45);this.idle=0});
+    const up=()=>{this.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    cv.addEventListener('wheel',e=>{e.preventDefault();this.zoom=cl(this.zoom+e.deltaY*.0025,2.6,8)},{passive:false})},
+  async show(ch){this.init();this.want=ch;await new Promise(r=>setTimeout(r,70));if(this.want!==ch)return; // hovering quickly across cards only builds the last one
+    let av=this.cache.get(ch.id);if(!av){av=await avatar(ch);this.cache.set(ch.id,av)}if(this.want!==ch)return;
+    if(this.av){this.scene.remove(this.av.wrap);if(this.av.extra.weapon)this.scene.remove(this.av.extra.weapon)}
+    this.av=av;this.scene.add(av.wrap);av.wrap.position.set(0,0,0);av.wrap.rotation.y=0;this.rot=-.5;this.vel=0;this.t=0;this.cue=0;
+    this.rim.color.set(ch.accent);this.disc.material.color.set(ch.accent);playClip(av,ch.stance,{once:ch.stanceOnce,fade:.01});av.breath?.setEffectiveWeight(.3)},
+  // the champion holds their stance and every few seconds shows off a strike, their finisher, then their special
+  tick(dt){if(!this.r||!this.av)return;const av=this.av,ch=av.ch,cv=this.r.domElement,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+    if(cv.width!==Math.round(w*this.r.getPixelRatio())||cv.height!==Math.round(h*this.r.getPixelRatio())){this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix()}
+    this.t+=dt;if(this.t>3.6){this.t=0;const seq=[ch.heavy.clip||'Punch_Cross',ch.finClip||'Melee_Hook','Spell_Simple_Shoot'],name=seq[this.cue++%seq.length];if(av.clips[name]){playClip(av,name,{once:1,key:'pv'+this.cue,fade:.12});this.back=av.clips[name].duration*.95}}
+    if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,ch.stance,{once:ch.stanceOnce,key:'st'+this.cue,fade:.25})}
+    if(!this.drag){this.idle+=dt;this.rot+=this.vel;this.vel*=.92;if(this.idle>1.5)this.rot+=dt*.35}
+    av.wrap.rotation.y=this.rot;av.mixer.update(dt);av.wrap.updateMatrixWorld(true);
+    const e=av.extra;if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(ch.scale);if(e.weapon.parent!==this.scene)this.scene.add(e.weapon)}
+    if(e.flames)e.flames.forEach((m,i)=>m.scale.copy(m.userData.s).multiplyScalar(1+Math.sin(this.t*7+i*1.9)*.2));
+    const H=1.8*ch.scale,cy=H*.5,z=this.zoom*Math.max(1,ch.scale*.95);this.cam.position.set(0,cy+Math.sin(this.tilt)*z,Math.cos(this.tilt)*z);this.cam.lookAt(0,cy,0);this.r.render(this.scene,this.cam)}};
+function champInfo(ch){const panel=$('pickInfo'),box=$('pickText');if(panel.dataset.id===ch.id)return;panel.dataset.id=ch.id;panel.style.setProperty('--c',ch.accent);Preview.show(ch);box.textContent='';box.classList.remove('swap');void box.offsetWidth;box.classList.add('swap');
   const h=document.createElement('h3');h.textContent=ch.name;const t=document.createElement('p');t.className='t';t.textContent=`${ch.title} · ${ELEMENT[ch.id]}`;
   const st=document.createElement('p');st.textContent=ch.style;box.append(h,t,st);
   for(const [k,v] of STATS(ch)){const row=document.createElement('div');row.className='stat';row.innerHTML='<span></span><i><u></u></i>';row.firstChild.textContent=k;row.querySelector('u').style.setProperty('--v',v+'%');row.style.setProperty('--d',box.children.length*.04+'s');box.append(row)}
