@@ -22,7 +22,7 @@ A 3D fighting game that runs in the browser. A star shattered, sixteen fighters 
 | **Chipkali** | Silk | Masked acrobat: Silk Yank pulls you in, highest jump; her super cocoons you. Ultimate: Caught in Silk |
 | **Dr Abracadabra** | Time | Moustached field magician in a long grey coat with orange lapels and a glowing bronze shell: Three Seconds throws spinning clock hands; his super buries you in butterflies. Ultimate: A Thousand Wings |
 | **Dr Dhamaka** | Fireworks | Mad festival-fireworks inventor in a dark green gown and a long grey cape: Chakri Spin sends a spinning ground firework along the floor; his super throws a bank of green smoke that swallows you whole. Ultimate: The Green Curtain |
-| **Onyx** | Core | Black-armoured powerhouse with a red core in his chest: Twin Missiles home in on you; his super presses the core and burns a beam straight through you. Ultimate: Core Burn |
+| **Vendiman** | Core | Black-armoured powerhouse with a red core in his chest: Twin Missiles home in on you; his super presses the core and burns a beam straight through you. Ultimate: Core Burn |
 
 ## Controls
 | Action | Keys |
@@ -44,6 +44,8 @@ A block held when your opponent's super starts holds for the whole super; if the
 Skyshard Citadel, Prism City, Emberfall Forge, Umbral Grove, The Shatterpoint, Asgard (the Norse sagas' realm of the gods: gilded halls on floating cliffs, the rainbow bridge Bifröst, the world tree and the northern lights) and Wyrm Dunes (a burning desert where colossal sand wyrms arc out of the dunes and dive back under).
 
 ## Online play
+**3-player free-for-all:** choose *Host a 3-player room*, send the code to two friends, and everyone joins the same room. Everyone can hit everyone; a knocked-out fighter is eliminated and the last one standing wins the round (first to two rounds wins). Starting spots rotate each round so nobody is always stuck in the middle.
+
 In an online match each player sees themselves on the left: the joining player's view (and their left/right keys) is mirrored, so both of you always fight left to right.
 
 One player chooses **Play online → Host a game** and shares the 6-letter code; the other types it in and presses **Join**. The browsers connect directly to each other (WebRTC via PeerJS's public broker), with rollback netcode so your own inputs never wait for the network. Some strict networks block direct connections.

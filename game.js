@@ -85,7 +85,7 @@ const ROSTER=[
  suit:{pat:12,base:'#0f3d24',sec:'#06200f',trim:'#e6b93e',glove:'#a8734a',boot:'#6a3f22',rough:.5,metal:.08},
  hp:1150,spd:3.9,jump:15,accent:'#ffd34a',weapon:'baton',light:{dmg:41,reach:84,s:7,r:13},heavy:{dmg:88,reach:124,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Crescendo',finClip:'Sword_Regular_A',special:'chakri',sname:'Chakri Spin',ult:'smog',uname:'THE GREEN CURTAIN'},
-{id:'onyx',name:'Onyx',title:'Heart of the Furnace',style:'Black-armoured powerhouse with a red core in his chest. Twin homing micro-missiles; his super burns a beam straight out of the core.',
+{id:'onyx',name:'Vendiman',title:'Heart of the Furnace',style:'Black-armoured powerhouse with a red core in his chest. Twin homing micro-missiles; his super burns a beam straight out of the core.',
  body:'male',scale:1.1,bulk:1.12,muscle:.6,hair:[],hairColor:'#111',skin:'#c9906a',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#141519',sec:'#2c2f36',trim:'#ff3355',glove:'#1c1e24',boot:'#1c1e24',rough:.35,metal:.8},
  hp:1020,spd:4.6,jump:18,accent:'#ff3355',weapon:'fists',light:{dmg:38,reach:80,s:6,r:11},heavy:{dmg:80,reach:112,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
@@ -998,17 +998,18 @@ function setMusicMuted(m){musicMuted=m;try{localStorage.setItem('balayyawar.musi
 
 // ================= game simulation (2D logic, 3D look) =================
 let game=null;
-const other=f=>game.F[f===game.F[0]?1:0];
+const other=f=>{const F=game.F;if(F.length===2)return F[f===F[0]?1:0];let b=null,bd=1e9;for(const o of F)if(o!==f&&o.state!=='ko'){const d=Math.abs(o.x-f.x);if(d<bd){bd=d;b=o}}return b||F.find(o=>o!==f)};
+const foes=f=>game.F.filter(o=>o!==f&&o.state!=='ko').sort((p,q)=>Math.abs(p.x-f.x)-Math.abs(q.x-f.x));
 const hurtBox=o=>o.state==='crouch'?{x:o.x,y:o.y-60*o.ch.scale,w:66*o.ch.scale,h:120*o.ch.scale}:{x:o.x,y:o.y-90*o.ch.scale,w:60*o.ch.scale,h:180*o.ch.scale};
 const ov=(a,b)=>Math.abs(a.x-b.x)*2<a.w+b.w&&Math.abs(a.y-b.y)*2<a.h+b.h;
 function mkF(ch,x,dir,pi){return{juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0}}
 async function newMatch(mode,picks,stage,diff){
   show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
   const avs=await Promise.all(picks.map(avatar));
-  game={mode,picks,stage,diff,wins:[0,0],round:1,t:0,proj:[],parts:[],meters:[0,0],avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
-  avs.forEach(a=>scene.add(a.wrap));useStage(stage);startRound();game.vsT=VS_T;show(null);Music.play(stage)}
+  game={mode,picks,stage,diff,wins:picks.map(()=>0),round:1,t:0,proj:[],parts:[],meters:picks.map(()=>0),avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
+  avs.forEach(a=>scene.add(a.wrap));useStage(stage);startRound();game.vsT=picks.length===2?VS_T:0;show(null);Music.play(stage)}
 const VS_T=150;
-function startRound(){const g=game;g.F=[mkF(g.picks[0],420,1,0),mkF(g.picks[1],860,-1,1)];g.F.forEach((f,i)=>{f.meter=g.meters[i];f.av=g.avs[i];if(f.av){f.av.wrap.rotation.y=f.dir*PI/2;f.av.prev={}}});
+function startRound(){const g=game;g.F=g.picks.length>2?[0,1,2].map(i=>{const seat=(i+g.round-1)%3,x=[260,640,1020][seat];return mkF(g.picks[i],x,seat===2?-1:1,i)}):[mkF(g.picks[0],420,1,0),mkF(g.picks[1],860,-1,1)];g.F.forEach((f,i)=>{f.meter=g.meters[i];f.av=g.avs[i];if(f.av){f.av.wrap.rotation.y=f.dir*PI/2;f.av.prev={}}});
   Object.assign(g,{proj:[],phase:'intro',pt:0,timer:60,ft:0,shake:0,hitstop:0,cine:null,slow:0,endText:''})}
 
 // ----- input
@@ -1098,8 +1099,8 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(m.fdash&&t<12){f.vx=f.dir*15;if(t%3===0)addPart({x:f.x,y:f.y-90*s,vx:0,vy:0,life:10,max:10,c:f.ch.accent,sz:50,type:'ghost'})}
   if(m.dive&&t>=m.s){f.vy=Math.max(f.vy,13);f.vx=f.dir*6}
   if(m.leap){if(t===m.s){f.vy=-15;f.vx=f.dir*10;f.ground=false;f.y-=1;f.leapHit=0}else if(t>m.s+3&&f.ground&&!f.leapHit){f.leapHit=1;proj(f,{kind:'slam',x:f.x+f.dir*30,y:G-45,w:170,h:110,life:8,dmg:74,kb:10,stun:28,kd:1});dust(f.x)}}
-  if(m.dmg&&!f.hitDone&&t>=m.s&&t<m.s+m.a&&!(m.throwIt&&(!o.ground||o.state==='down'))){const box={x:f.x+f.dir*(18+m.reach/2)*s,y:f.y-(HY[m.pose]??125)*s,w:m.reach*s,h:70*s};
-    if(ov(box,hurtBox(o))){f.hitDone=true;if(hit(f,o,m.dmg,m.kb,m.stun,o.x-f.dir*20,box.y,m.unb,m)&&f.ch.echo&&!m.throwIt)proj(f,{kind:'echohit',x:o.x,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9})}}
+  if(m.dmg&&!f.hitDone&&t>=m.s&&t<m.s+m.a){const box={x:f.x+f.dir*(18+m.reach/2)*s,y:f.y-(HY[m.pose]??125)*s,w:m.reach*s,h:70*s};
+    for(const o of(game.F.length>2?foes(f):[other(f)])){if(m.throwIt&&(!o.ground||o.state==='down'))continue;if(ov(box,hurtBox(o))){f.hitDone=true;if(hit(f,o,m.dmg,m.kb,m.stun,o.x-f.dir*20,box.y,m.unb,m)&&f.ch.echo&&!m.throwIt)proj(f,{kind:'echohit',x:o.x,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9});break}}}
   if(t>=m.s+m.a+m.r){f.state=f.ground?'idle':'jump';f.mv=null}}
 function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv>0)return false;
   const sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a),m0=[a.meter,d.meter]; // hits from a super never change either super meter
@@ -1116,8 +1117,10 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv
     sfx(dmg>=70?'hhit':'hit',{x});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.22;g.punch=.35}g.hitstop=Math.min(9,3+dmg/14|0);g.shake=Math.min(16,dmg/7);a.meter=Math.min(100,a.meter+dmg*.14);d.meter=Math.min(100,d.meter+dmg*.09)}
   if(sup){a.meter=m0[0];d.meter=m0[1]}
   if(d.hp<=0){d.hp=0;ko(d,a)}return true}
-function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;g.proj=[];g.phase='end';g.pt=0;g.slow=90;g.win=a.pi;g.wins[a.pi]++;g.endText='K.O.';sfx('ko',{x:d.x})}
-function timeUp(){const g=game,[a,b]=g.F,ra=a.hp/a.ch.hp,rb=b.hp/b.ch.hp;g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=ra===rb?-1:ra>rb?0:1;if(g.win>=0)g.wins[g.win]++}
+function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;sfx('ko',{x:d.x});
+  const alive=g.F.filter(f=>f.state!=='ko');if(g.F.length>2&&alive.length>1){g.slow=40;g.shake=18;addPart({x:d.x,y:d.y-170,vx:0,vy:-.6,life:80,max:80,c:'#ff5a4a',txt:'ELIMINATED',type:'text'});return}
+  const w=g.F.length>2?(alive[0]||a):a;g.proj=[];g.phase='end';g.pt=0;g.slow=90;g.win=w.pi;g.wins[w.pi]++;g.endText='K.O.'}
+function timeUp(){const g=game,r=g.F.map(f=>f.state==='ko'?-1:f.hp/f.ch.hp),mx=Math.max(...r);g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=r.filter(v=>v===mx).length>1?-1:r.indexOf(mx);if(g.win>=0)g.wins[g.win]++}
 function upd(f,o){
   f.t++;if(f.landT>0)f.landT--;if(f.catchT>0)f.catchT--;if(f.cd>0)f.cd--;if(f.inv>0)f.inv--;if(f.comboT>0&&--f.comboT===0)f.combo=0;
   if(f.state==='attack')updMove(f,o);
@@ -1181,7 +1184,7 @@ function updProj(){const g=game;
     if(p.home&&!(p.away>0)){const t=other(p.o),dx=t.x-p.x,dy=t.y-95*t.ch.scale-p.y,dl=Math.hypot(dx,dy)||1;p.vx+=(dx/dl*p.spd-p.vx)*.14;p.vy+=(dy/dl*p.spd-p.vy)*.14}
     if(p.dec){const was=Math.sign(p.vx);p.vx=cl(p.vx-p.dir*p.dec,-(p.vmax||24),p.vmax||24);if(Math.sign(p.vx)!==was&&!p.back){p.back=1;p.done=0}if(p.back&&Math.abs(p.x-p.o.x)<50)p.life=0} // boomerang: flies out, comes back, can hit on both passes
     if(p.bounce!==undefined&&((p.x<50&&p.vx<0)||(p.x>W-50&&p.vx>0))){if(p.bounce>0){p.vx*=-1;p.bounce--;p.done=0;sfx('steel',{x:p.x});g.shake=8;burst(p.x,p.y,p.col,12)}else{p.dec=1.3;p.dir=Math.sign(p.vx);p.bounce=undefined}}
-    p.age++;p.x+=p.vx;p.y+=p.vy;p.life--;const t=other(p.o);
+    p.age++;p.x+=p.vx;p.y+=p.vy;p.life--;const t0=other(p.o);
     if(p.age===1&&p.kind==='slam'){sfx('drum',{x:p.x});sfx('boom',{x:p.x});g.shake=14;burst(p.x,G,p.col,14)}
     if(p.age===1&&p.kind==='hexburst'){sfx('zap',{x:p.x});sfx('boom',{x:p.x});g.shake=18;g.flashV=.25;burst(p.x,G,p.col,24);flashLight(p.x,G-120,p.col,30)}
     if(p.age===1&&p.kind==='hexbolt')sfx('shadow',{x:p.x});
@@ -1203,11 +1206,13 @@ function updProj(){const g=game;
     if(p.kind==='hex'||p.kind==='hexbolt')addPart({x:p.x+R(-6,6),y:p.y+R(-6,6),vx:-p.vx*.15,vy:-p.vy*.15,life:16,max:16,c:p.col,sz:R(3,7),type:'dot',add:1});
     if(p.age===1&&p.kind==='cleave'){sfx('steel',{x:p.x});sfx('boom',{x:p.x});g.shake=22;g.flashV=.35}
     if(p.age===1&&(p.kind==='column'||p.kind==='beam'||p.kind==='quake')){sfx(p.kind==='quake'?'boom':'zap');g.shake=p.kind==='quake'?24:12;if(p.kind==='column'){burst(p.x,G,p.col,16);flashLight(p.x,G-120,p.col,30)}}
-    if(p.kind==='beam'&&p.age%4===0)flashLight(t.x,p.y,p.col,14);
+    if(p.kind==='beam'&&p.age%4===0)flashLight(t0.x,p.y,p.col,14);
     if(p.kind==='quake'&&p.age%2)addPart({x:R(0,W),y:G,vx:R(-2,2),vy:R(-14,-6),g:.6,life:40,max:40,c:'#6a5a4a',sz:R(5,12),type:'rock'});
     if(p.kind==='fire'||p.kind==='meteor')addPart({x:p.x+R(-8,8),y:p.y+R(-8,8),vx:-p.vx*.2,vy:-p.vy*.2-1,life:18,max:18,c:p.col,sz:R(4,9),type:'dot',add:1});
+    for(const t of(g.F.length>2?foes(p.o):[t0])){if(p.life<=0)break;
     if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0&&!(p.n>=p.max)){p.n=(p.n||0)+1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb);if(p.kind==='smog')t.vx=0;if(p.kind==='swarm')t.vx=cl((p.x-t.x)*.15,-6,6)}}else if(!p.done){p.done=1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb,p.kd||p.launch?{kd:p.kd,launch:p.launch}:undefined);if(p.kind==='disc'&&p.loop){p.n++;sfx('steel',{x:p.x});g.shake=p.half?24:12;if(p.half)g.flashV=.35;burst(p.x,p.y,p.col,p.half?26:14);flashLight(p.x,p.y,p.col,p.half?32:16)}
     if(p.kind==='disc'&&!p.loop){const sd=Math.sign(p.vx)||p.dir;p.n++;p.away=15;p.vx=-sd*15;p.vy=p.n%2?-13:-7;sfx('steel',{x:p.x});g.shake=p.n>2?24:12;if(p.n>2)g.flashV=.35;burst(p.x,p.y,p.col,p.n>2?26:12);flashLight(p.x,p.y,p.col,p.n>2?32:16);if(p.n===2){p.dmg=90;p.kb=15;p.kd=1}if(p.n>=3)p.home=0}if(p.pull&&t.state==='hurt')t.vx=(Math.sign(p.o.x-t.x)||1)*13;if(p.kind==='missile'){sfx('boom',{x:p.x});g.shake=6;flashLight(p.x,p.y,p.col,10)}if(!p.pierce&&p.kind!=='column'&&p.kind!=='thunder'){p.life=0;burst(p.x,p.y,p.col,16)}}}
+    }
     if(p.kind==='meteor'&&p.y>G-30&&p.life>0){p.life=0;burst(p.x,G,p.col,20);flashLight(p.x,G-40,p.col,20);g.shake=8;sfx('boom')}}
   g.proj=g.proj.filter(p=>p.life>0&&p.x>-400&&p.x<W+400)}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=R(0,PI*2),v=R(3,12);addPart({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:R(12,24)|0,max:24,c,sz:R(2,4),type:'spark',add:1})}}
@@ -1230,12 +1235,12 @@ function step(){const g=game;g.t++;updParts();
     else if(['walk','block','crouch'].includes(f.state))f.state='idle',f.vx=0;
     upd(f,o)}
   if(!g.net)pressed.clear();
-  const [a,b]=g.F;if(a.state!=='ko'&&b.state!=='ko'&&Math.abs(a.y-b.y)<110){const dx=b.x-a.x,min=52*(a.ch.scale+b.ch.scale)/2;if(Math.abs(dx)<min){const push=(min-Math.abs(dx))/2*(Math.sign(dx)||1);a.x=cl(a.x-push,45,W-45);b.x=cl(b.x+push,45,W-45)}}
+  for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state!=='ko'&&b.state!=='ko'&&Math.abs(a.y-b.y)<110){const dx=b.x-a.x,min=52*(a.ch.scale+b.ch.scale)/2;if(Math.abs(dx)<min){const push=(min-Math.abs(dx))/2*(Math.sign(dx)||1);a.x=cl(a.x-push,45,W-45);b.x=cl(b.x+push,45,W-45)}}}
   updProj();
   for(const f of g.F)if(f.chip>f.hp)f.chip=f.hp<=0?0:Math.max(f.hp,f.chip-(f.state==='hurt'?0:5));
   Music.intensity*=.995;
   if(g.phase==='fight'&&++g.ft%60===0&&--g.timer<=0)timeUp()}
-function nextRound(){const g=game;g.meters=g.F.map(f=>f.meter);if(g.wins[0]>=2||g.wins[1]>=2){g.over=true;const w=g.wins[0]>=2?0:1;$('endT').textContent=g.picks[w].name+' wins';show('end');
+function nextRound(){const g=game;g.meters=g.F.map(f=>f.meter);const w0=g.wins.findIndex(v=>v>=2);if(w0>=0){g.over=true;const w=w0;$('endT').textContent=g.picks[w].name+' wins';show('end');
     const wf=g.F[w];voice(wf.hp>=wf.ch.hp?'flawless_victory':g.mode==='ai'?(w===0?'you_win':'you_lose'):g.net?(w===NET.me?'you_win':'you_lose'):'winner');if(g.net)$('endT').textContent=w===NET.me?'You win':'You lose';Music.play('menu')}else{g.round++;startRound()}}
 
 // ================= online play: peer-to-peer with rollback =================
@@ -1257,82 +1262,101 @@ function restore(g,s){Object.assign(g,s.g);g.wins=[...s.wins];g.meters=[...s.met
 function stateHash(g){const s=JSON.stringify([g.F.map(f=>[f.x,f.y,f.vx,f.vy,f.hp,f.meter,f.state,f.mt,f.dir]),g.proj.map(p=>[p.x,p.y,p.life]),g.timer,g.rng,g.wins,g.phase,g.pt]);
   let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return h}
 const NET={SN:48,delay:2,maxPred:12,
-  reset(me,delay=2){this.delay=delay;Object.assign(this,{me,frame:0,local:[],remote:[],used:[],snaps:[],lastRemote:-1,rollFrom:Infinity,hashes:{},theirHashes:{},desyncs:0,resyncs:0,rollbacks:0,maxRoll:0,stalls:0});
-    for(let f=0;f<this.delay;f++)this.local[f]=0;this.send({t:'i',l:this.local.map((v,f)=>[f,v])})},
-  send(o){this.transport?.send(o)},
-  predict(f){for(let k=f;k>=0&&k>f-60;k--)if(this.remote[k]!==undefined)return this.remote[k]&(15|256);return 0}, // keep holding directions and block, no new button presses
-  onInput(list){for(const [f,v] of list){if(this.remote[f]!==undefined)continue;this.remote[f]=v;if(f>this.lastRemote)this.lastRemote=f;
-    if(f<this.frame&&this.used[f]!==v)this.rollFrom=Math.min(this.rollFrom,f)}},
-  simFrame(f){this.snaps[f%this.SN]=snap(game);const li=this.local[f]??0,ri=this.remote[f]??this.predict(f);this.used[f]=ri;
-    game.netIn=(this.me===0?[li,ri]:[ri,li]).map(dec);step()},
-  // one real frame: replay if a late input changed the past, then advance (or wait if too far ahead of the opponent)
+  reset(me,delay=2,n=2){this.delay=delay;this.maxPred=n>2?24:12;Object.assign(this,{me,n,frame:0,local:[],remote:{},used:{},lastR:{},snaps:[],rollFrom:Infinity,hashes:{},theirHashes:{},desyncs:0,resyncs:0,rollbacks:0,maxRoll:0,stalls:0});
+    for(let p=0;p<n;p++)if(p!==me){this.remote[p]=[];this.used[p]=[];this.lastR[p]=-1}
+    for(let f=0;f<this.delay;f++)this.local[f]=0;this.send({t:'i',p:me,l:this.local.map((v,f)=>[f,v])});
+    const early=this.pending||[];this.pending=[];for(const [m,from] of early)this.handle(m,from)}, // inputs that arrived while this machine was still loading the fighters
+  get lastRemote(){let m=Infinity;for(const p in this.lastR)m=Math.min(m,this.lastR[p]);return m===Infinity?-1:m},
+  send(o,opt){this.transport?.send(o,opt)},
+  // every net message lands here; the host passes each player's inputs on to the others
+  handle(m,from){if(!this.remote){(this.pending=this.pending||[]).push([m,from]);return}switch(m.t){
+    case'i':{const p=m.p??(this.me===0?1:0);this.onInput(m.l,p);if(this.me===0&&this.n>2)this.send(m,{except:p});break}
+    case'h':if(this.me===0)this.onHash(m.f,m.h,m.p??from??1);break;
+    case'sync':if(m.to===undefined||m.to===this.me)this.onSync(m.f,m.s);break}},
+  predict(p,f){const r=this.remote[p];for(let k=f;k>=0&&k>f-60;k--)if(r[k]!==undefined)return r[k]&(15|256);return 0}, // keep holding directions and block, no new button presses
+  onInput(list,p){const r=this.remote[p];if(!r)return;for(const [f,v] of list){if(r[f]!==undefined)continue;r[f]=v;
+    if(f<this.frame&&this.used[p][f]!==v)this.rollFrom=Math.min(this.rollFrom,f)}
+    while(r[this.lastR[p]+1]!==undefined)this.lastR[p]++}, // confirmed only up to the first missing input, so late packets can't break a drift check
+  simFrame(f){this.snaps[f%this.SN]=snap(game);const ins=[];
+    for(let p=0;p<this.n;p++){if(p===this.me){ins.push(this.local[f]??0);continue}const v=this.remote[p][f]??this.predict(p,f);this.used[p][f]=v;ins.push(v)}
+    game.netIn=ins.map(dec);step()},
+  // one real frame: replay if a late input changed the past, then advance (or wait if too far ahead of anyone)
   tick(readLocal){const g=game;
     if(this.rollFrom<this.frame){const f0=this.rollFrom;this.rollbacks++;this.maxRoll=Math.max(this.maxRoll,this.frame-f0);restore(g,this.snaps[f0%this.SN]);quiet=true;
       for(let f=f0;f<this.frame;f++)this.simFrame(f);quiet=false}
     this.rollFrom=Infinity;
     if(this.frame-this.lastRemote>this.maxPred){this.stalls++;return false}
     const fi=this.frame+this.delay;if(this.local[fi]===undefined){this.local[fi]=readLocal();
-      const list=[];for(let k=Math.max(0,fi-4);k<=fi;k++)list.push([k,this.local[k]]);this.send({t:'i',l:list})}
+      const list=[];for(let k=Math.max(0,fi-4);k<=fi;k++)list.push([k,this.local[k]]);this.send({t:'i',p:this.me,l:list})}
     this.simFrame(this.frame);this.frame++;
-    // desync check on frames both sides have fully confirmed
+    // drift check on frames everyone has confirmed; guests report to the host, whose copy wins
     const c=Math.floor((Math.min(this.frame-1,this.lastRemote))/60)*60;
-    if(c>0&&this.hashes[c]===undefined&&this.frame-c<this.SN-2){this.hashes[c]=stateHash(this.snapAsGame(c));this.send({t:'h',f:c,h:this.hashes[c]});this.compare(c)}
+    if(c>0&&this.hashes[c]===undefined&&this.frame-c<this.SN-2){this.hashes[c]=stateHash(this.snapAsGame(c));if(this.me!==0)this.send({t:'h',p:this.me,f:c,h:this.hashes[c]});else for(const p in this.theirHashes)this.compare(c,+p)}
     return true},
   snapAsGame(f){const s=this.snaps[f%this.SN];return{F:s.F,proj:s.proj.map(p=>({...p})),timer:s.g.timer,rng:s.g.rng,wins:s.wins,phase:s.g.phase,pt:s.g.pt}},
-  onHash(f,h){this.theirHashes[f]=h;this.compare(f)},
-  compare(f){const a=this.hashes[f],b=this.theirHashes[f];if(a===undefined||b===undefined||a===b)return;this.desyncs++;
-    if(this.me===0&&this.frame-f<this.SN-2)this.send({t:'sync',f,s:this.snaps[f%this.SN]})}, // host's copy wins
+  onHash(f,h,p){(this.theirHashes[p]=this.theirHashes[p]||{})[f]=h;this.compare(f,p)},
+  compare(f,p){const a=this.hashes[f],b=this.theirHashes[p]?.[f];if(a===undefined||b===undefined||a===b)return;this.desyncs++;
+    if(this.frame-f<this.SN-2)this.send({t:'sync',f,s:this.snaps[f%this.SN],to:p},{to:p})}, // the host's copy wins
   onSync(f,s){if(this.frame-f>=this.SN-2)return;this.resyncs++;restore(game,JSON.parse(JSON.stringify(s)));quiet=true;for(let k=f;k<this.frame;k++)this.simFrame(k);quiet=false;this.hashes[f]=undefined}};
 
 // ----- connection, lobby and match flow (PeerJS: a public broker only introduces the two browsers)
-const ON={peer:null,conn:null,role:null,myPick:null,theirPick:null,stage:0,ready:[false,false],wantRematch:[false,false],ping:0,timer:null};
+const ON={peer:null,conns:[],role:null,me:0,n:2,picks:[],stage:0,ready:[],want:[],ping:0,pings:{},timer:null};
 const CODECHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function onlineStatus(t){$('netStatus').textContent=t}
-function onlineReset(){clearInterval(ON.timer);try{ON.conn?.close()}catch(e){}try{ON.peer?.destroy()}catch(e){}Object.assign(ON,{peer:null,conn:null,role:null,myPick:null,theirPick:null,ready:[false,false],wantRematch:[false,false]});NET.transport=null}
-function onlineHost(){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');onlineReset();
+function onlineReset(){clearInterval(ON.timer);for(const c of ON.conns)try{c.c.close()}catch(e){}try{ON.peer?.destroy()}catch(e){}Object.assign(ON,{peer:null,conns:[],role:null,me:0,n:2,picks:[],ready:[],want:[],pings:{}});NET.transport=null}
+const playersLeft=()=>ON.n-1-ON.conns.filter(c=>c.open).length;
+function onlineHost(n=2){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');onlineReset();ON.n=n;ON.me=0;
   const code=Array.from({length:6},()=>CODECHARS[Math.random()*CODECHARS.length|0]).join('');
   ON.role='host';ON.peer=new Peer('balayyawar-'+code);onlineStatus('Creating room…');
-  ON.peer.on('open',()=>{$('hostCode').textContent=code;onlineStatus('Send this code to your friend. Waiting for them to join…')});
-  ON.peer.on('connection',c=>{if(ON.conn){c.close();return}wire(c)});
+  ON.peer.on('open',()=>{$('hostCode').textContent=code;onlineStatus(n>2?'Send this code to two friends. Waiting for them to join…':'Send this code to your friend. Waiting for them to join…')});
+  ON.peer.on('connection',c=>{if(ON.conns.length>=ON.n-1||game?.net){c.close();return}const pi=ON.conns.length+1;wire(c,pi)});
   ON.peer.on('error',e=>onlineStatus(e.type==='unavailable-id'?'That room code is taken, press Host again.':'Connection problem: '+e.type))}
 function onlineJoin(){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');
   const code=$('joinCode').value.trim().toUpperCase();if(code.length!==6)return onlineStatus('Room codes are 6 characters.');onlineReset();
   ON.role='guest';ON.peer=new Peer();onlineStatus('Connecting…');
-  ON.peer.on('open',()=>wire(ON.peer.connect('balayyawar-'+code,{reliable:true})));
+  ON.peer.on('open',()=>wire(ON.peer.connect('balayyawar-'+code,{reliable:true}),0));
   ON.peer.on('error',e=>onlineStatus(e.type==='peer-unavailable'?'No room with that code. Check it and try again.':'Connection problem: '+e.type))}
-function wire(c){ON.conn=c;
-  c.on('open',()=>{NET.transport={send:o=>{try{c.open&&c.send(o)}catch(e){}}};onlineStatus('Connected!');
-    ON.timer=setInterval(()=>NET.send({t:'ping',ts:performance.now()}),1000);onlinePick()});
-  c.on('data',onNet);
-  c.on('close',()=>{if(!ON.conn)return;ON.conn=null;clearInterval(ON.timer);if(game?.net&&!game.over){game.over=true;$('endT').textContent='Opponent left';show('end');$('again').hidden=true;$('rechar').hidden=true}
-    else if($('pick').classList.contains('on')||$('stg').classList.contains('on')){backToMenu();show('online');onlineStatus('Your opponent disconnected.')}})}
-function onNet(m){switch(m.t){
-  case'i':NET.onInput(m.l);break;
-  case'h':NET.onHash(m.f,m.h);break;
-  case'sync':NET.onSync(m.f,m.s);break;
-  case'ping':NET.send({t:'pong',ts:m.ts});break;
-  case'pong':ON.ping=Math.round(performance.now()-m.ts);break;
-  case'pick':ON.theirPick=m.i;pickedCheck();break;
+// the host talks to every guest; a guest only to the host
+function netSend(o,opt){for(const c of ON.conns){if(!c.open)continue;if(opt?.to!==undefined&&c.pi!==opt.to)continue;if(opt?.except!==undefined&&c.pi===opt.except)continue;try{c.c.send(o)}catch(e){}}}
+function wire(c,pi){const rec={c,pi,open:false};ON.conns.push(rec);
+  c.on('open',()=>{rec.open=true;NET.transport={send:netSend};
+    if(!ON.timer)ON.timer=setInterval(()=>netSend({t:'ping',ts:performance.now()}),1000);
+    if(ON.role==='host'){netSend({t:'hello',me:pi,n:ON.n},{to:pi});const left=playersLeft();
+      if(left>0)onlineStatus(`Connected ${ON.n-1-left} of ${ON.n-1}. Waiting for ${left} more…`);else{netSend({t:'lobby'});onlinePick()}}
+    else onlineStatus('Connected! Waiting for the room to fill…')});
+  c.on('data',m=>onNet(m,pi));
+  c.on('close',()=>{if(!rec.open)return;rec.open=false;clearInterval(ON.timer);ON.timer=null;
+    if(game?.net&&!game.over){game.over=true;$('endT').textContent='A player left';show('end');$('again').hidden=true;$('rechar').hidden=true}
+    else if($('pick').classList.contains('on')||$('stg').classList.contains('on')||$('online').classList.contains('on')){backToMenu();show('online');onlineStatus('A player disconnected.')}})}
+function relay(m,from){if(ON.role==='host'&&ON.n>2)netSend(m,{except:from})}
+function onNet(m,from){switch(m.t){
+  case'i':case'h':case'sync':NET.handle(m,from);break;
+  case'ping':netSend({t:'pong',ts:m.ts},ON.role==='host'?{to:from}:undefined);break;
+  case'pong':ON.pings[from]=Math.round(performance.now()-m.ts);ON.ping=Math.max(...Object.values(ON.pings));break;
+  case'hello':ON.me=m.me;ON.n=m.n;onlineStatus(`Connected as Player ${m.me+1} of ${m.n}. Waiting for the room to fill…`);break;
+  case'lobby':onlinePick();break;
+  case'pick':ON.picks[m.p]=m.i;relay(m,from);pickedCheck();break;
   case'start':netStart(m.picks,m.stage,m.seed);break;
-  case'ready':ON.ready[ON.role==='host'?1:0]=true;readyCheck();break;
-  case'rematch':ON.wantRematch[1]=true;rematchCheck();break;
-  case'repick':if(game)game.F?.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();break}}
-function onlinePick(){ON.myPick=null;ON.theirPick=null;ON.wantRematch=[false,false];$('again').hidden=false;$('rechar').hidden=false;
-  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.role==='host'?1:2}`;$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.remove('show');document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));show('pick');champInfo(ROSTER[0])}
-function pickedCheck(){if(ON.myPick===null){$('pickSub').textContent=ON.theirPick!==null?'Your opponent has picked. Your turn!':'Hover a champion to see their moves.';return}
-  if(ON.theirPick===null){$('pickT').textContent='Waiting for your opponent to pick…';return}
-  if(ON.role==='host')show('stg');else{$('pickT').textContent='The host is choosing the arena…';}}
-function onlineChose(i){ON.myPick=i;NET.send({t:'pick',i});pickedCheck()}
-function onlineStage(i){const picks=ON.role==='host'?[ON.myPick,ON.theirPick]:[ON.theirPick,ON.myPick],seed=Math.random()*2**31|0;NET.send({t:'start',picks,stage:i,seed});netStart(picks,i,seed)}
-async function netStart(picks,stage,seed){ON.ready=[false,false];ON.picks=picks;ON.stage=stage;
+  case'ready':ON.ready[m.p]=true;relay(m,from);readyCheck();break;
+  case'rematch':ON.want[m.p]=true;relay(m,from);rematchCheck();break;
+  case'repick':relay(m,from);if(game)game.F?.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();break}}
+function onlinePick(){ON.picks=Array(ON.n).fill(null);ON.want=Array(ON.n).fill(false);$('again').hidden=false;$('rechar').hidden=false;
+  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.remove('show');document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));show('pick');champInfo(ROSTER[0])}
+function pickedCheck(){const others=ON.picks.filter((v,i)=>i!==ON.me&&v!==null).length,need=ON.n-1;
+  if(ON.picks[ON.me]===null){$('pickSub').textContent=others?`${others} of ${need} opponent${need>1?'s':''} picked. Your turn!`:'Hover a champion to see their moves.';return}
+  if(ON.picks.some(v=>v===null)){$('pickT').textContent=`Waiting for ${ON.picks.filter(v=>v===null).length} more pick${ON.picks.filter(v=>v===null).length>1?'s':''}…`;return}
+  if(ON.role==='host')show('stg');else{$('pickT').textContent='The host is choosing the arena…'}}
+function onlineChose(i){ON.picks[ON.me]=i;netSend({t:'pick',p:ON.me,i});pickedCheck()}
+function onlineStage(i){const picks=[...ON.picks],seed=Math.random()*2**31|0;netSend({t:'start',picks,stage:i,seed});netStart(picks,i,seed)}
+async function netStart(picks,stage,seed){ON.ready=Array(picks.length).fill(false);ON.stage=stage;NET.remote=null;NET.pending=[];
   $('loadT').textContent='Loading fighters…';await newMatch('net',picks.map(i=>ROSTER[i]),stage,'');
-  const g=game;g.paused=true;g.rng=seed;NET.reset(ON.role==='host'?0:1,cl(Math.round(ON.ping/2/16.7)-3,2,6));g.net=true;
-  ON.ready[ON.role==='host'?0:1]=true;NET.send({t:'ready'});$('loadT').textContent='Waiting for your opponent…';show('loading');readyCheck()}
-function readyCheck(){if(ON.ready[0]&&ON.ready[1]&&game?.net){game.paused=false;show(null)}}
-function rematchCheck(){if(!(ON.wantRematch[0]&&ON.wantRematch[1]))return;ON.wantRematch=[false,false];if(ON.role==='host')onlineStage(ON.stage)}
+  const g=game;g.paused=true;g.rng=seed;NET.reset(ON.me,picks.length>2?cl(Math.round(ON.ping/16.7)-4,2,8):cl(Math.round(ON.ping/2/16.7)-3,2,6),picks.length);g.net=true;
+  ON.ready[ON.me]=true;netSend({t:'ready',p:ON.me});$('loadT').textContent='Waiting for the other players…';show('loading');readyCheck()}
+function readyCheck(){if(ON.ready.length&&ON.ready.every(Boolean)&&game?.net){game.paused=false;show(null)}}
+function rematchCheck(){if(!(ON.want.length&&ON.want.every(Boolean)))return;ON.want=Array(ON.n).fill(false);if(ON.role==='host')onlineStage(ON.stage)}
 // test hook: a sim-only online match driven by an injected transport (used by the two-instance lag test)
-window.__netSim={start(picks,stage,seed,me,transport,delay=2){game={mode:'net',picks:picks.map(i=>ROSTER[i]),stage,diff:'',wins:[0,0],round:1,t:0,proj:[],parts:[],meters:[0,0],avs:[null,null],net:true,rng:seed};startRound();NET.transport=transport;NET.reset(me,delay)},
-  tick:readLocal=>NET.tick(readLocal),recv:m=>onNet(m),get net(){return NET},get game(){return game},hash:()=>stateHash(game)};
+window.__netSim={start(picks,stage,seed,me,transport,delay=2){game={mode:'net',picks:picks.map(i=>ROSTER[i]),stage,diff:'',wins:picks.map(()=>0),round:1,t:0,proj:[],parts:[],meters:picks.map(()=>0),avs:picks.map(()=>null),net:true,rng:seed};startRound();NET.transport=transport;NET.reset(me,delay,picks.length)},
+  tick:readLocal=>NET.tick(readLocal),recv:(m,from)=>NET.handle(m,from),get net(){return NET},get game(){return game},hash:()=>stateHash(game)};
 
 // ================= 2D effects layer (drawn in the same coordinates as the fight) =================
 function jag(x1,y1,x2,y2,n,j,col,w){
@@ -1376,7 +1400,7 @@ function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOpe
       X.save();X.globalCompositeOperation='lighter';glow(tx,ty,18,c.accent,.9);X.restore()}
     else{X.strokeStyle='#6e6680';X.lineWidth=2.5;X.beginPath();X.arc(hx,hy+16,10,0,7);X.stroke()}}}
 // marker over each fighter's head: YOU / CPU against the AI and online, P1 / P2 on one keyboard
-function tagFor(f){const g=game;if(g.net)return f.pi===NET.me?['YOU','#ffd24a']:null;if(g.mode==='ai')return f.pi===0?['YOU','#ffd24a']:['CPU','#9aa3c7'];if(g.mode==='pvp')return f.pi===0?['P1','#5fd0ff']:['P2','#ff6a8a'];return null}
+function tagFor(f){const g=game;if(g.net)return f.pi===NET.me?['YOU','#ffd24a']:g.F.length>2?['P'+(f.pi+1),['#5fd0ff','#ff6a8a','#9dff6a'][f.pi]]:null;if(g.mode==='ai')return f.pi===0?['YOU','#ffd24a']:['CPU','#9aa3c7'];if(g.mode==='pvp')return f.pi===0?['P1','#5fd0ff']:['P2','#ff6a8a'];return null}
 function drawTag(f,t){if(mirrored())return upright(f.x,()=>drawTag0(f,t));drawTag0(f,t)}
 function drawTag0(f,t){const tg=tagFor(f);if(!tg||f.state==='ko')return;const [txt,col]=tg,s=f.ch.scale,x=f.x,y=f.y-205*s+Math.sin(t*.08)*4;
   X.save();X.font=`${txt==='CPU'?20:26}px "Bebas Neue",Impact,sans-serif`;X.textAlign='center';X.textBaseline='bottom';
@@ -1494,7 +1518,21 @@ function drawVS(g,t){const k=1-g.vsT/VS_T,e=x=>1-Math.pow(1-cl(x,0,1),3),out=cl(
     if(vk<1){X.globalAlpha=(1-vk)*(1-out);X.fillStyle='#fff';X.fillRect(0,0,W,H)}}
   X.globalAlpha=(1-out)*cl((k-.4)*4,0,1);X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.fillStyle='#fff';X.fillText((STAGES[g.stage]?.name||'').toUpperCase(),W/2,H*.93);
   X.restore()}
-function hud(){const g=game;X.save();
+// three fighters: three compact panels across the top, the timer above the middle one
+function hud3(){const g=game;X.save();const pw=396,gap=14,x00=(W-(pw*3+gap*2))/2;
+  g.F.forEach((f,i)=>{const x0=x00+i*(pw+gap),y0=76,hr=Math.max(0,f.hp/f.ch.hp),cr=f.chip/f.ch.hp,me=g.net&&f.pi===NET.me,ko=f.state==='ko';
+    X.fillStyle=me?'rgba(255,210,74,.16)':'rgba(0,0,0,.5)';X.fillRect(x0,y0-4,pw,70);X.strokeStyle=me?'#ffd24a':f.ch.accent;X.lineWidth=me?2.5:1.5;X.strokeRect(x0,y0-4,pw,70);
+    if(f.ch.img?.complete){X.globalAlpha=ko?.35:1;X.drawImage(f.ch.img,40,20,220,220,x0+6,y0+2,56,56);X.globalAlpha=1}X.strokeStyle=f.ch.accent;X.strokeRect(x0+6,y0+2,56,56);
+    X.font='22px "Bebas Neue",Impact,sans-serif';X.textAlign='left';X.fillStyle=ko?'#888':'#fff';X.fillText((me?'YOU · ':'')+f.ch.name.toUpperCase()+(ko?' · OUT':''),x0+72,y0+18);
+    const bx=x0+72,bw=pw-84;X.fillStyle='rgba(0,0,0,.6)';X.fillRect(bx,y0+24,bw,16);X.fillStyle='#c0182e';X.fillRect(bx,y0+24,bw*cr,16);
+    const gr=X.createLinearGradient(0,y0+24,0,y0+40);gr.addColorStop(0,hr>.3?'#fff7a0':'#ffb0a0');gr.addColorStop(1,hr>.3?'#e88a10':'#c01818');X.fillStyle=gr;X.fillRect(bx,y0+24,bw*hr,16);
+    for(let k=0;k<4;k++){const sg=(bw-6)/4,fill=cl((f.meter-k*25)/25,0,1);X.fillStyle='rgba(255,255,255,.1)';X.fillRect(bx+k*(sg+2),y0+46,sg,7);if(fill>0){X.fillStyle=f.meter>=100&&g.t%16<8?'#fff':f.ch.accent;X.fillRect(bx+k*(sg+2),y0+46,sg*fill,7)}}
+    for(let k=0;k<2;k++){X.save();X.translate(x0+pw-16-k*18,y0+10);X.rotate(PI/4);X.fillStyle=g.wins[f.pi]>k?'#ffd24a':'rgba(255,255,255,.18)';X.fillRect(-5,-5,10,10);X.restore()}
+    if(f.combo>=2&&f.comboT>0){X.font='30px "Bebas Neue",Impact,sans-serif';X.fillStyle=f.ch.accent;X.strokeStyle='#000';X.lineWidth=5;X.strokeText(`${f.combo} HITS`,x0+8,y0+96);X.fillText(`${f.combo} HITS`,x0+8,y0+96)}});
+  X.fillStyle='rgba(0,0,0,.7)';X.beginPath();X.arc(W/2,36,28,0,7);X.fill();X.strokeStyle='#ffd24a';X.lineWidth=2;X.stroke();
+  X.font='36px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillStyle=g.timer<=10?'#ff5a4a':'#fff';X.fillText(Math.max(0,g.timer),W/2,38);
+  if(g.net){X.font='500 13px Barlow,sans-serif';X.fillStyle=ON.ping>150?'#ff8a6a':'#9fe8b0';X.fillText(`ONLINE · 3 PLAYERS · ${ON.ping} ms`,W/2,62)}X.restore()}
+function hud(){const g=game;if(g.F.length>2)return hud3();X.save();
   for(const f of g.F){const L=mirrored()?!!f.pi:!f.pi,ww=470,pw=64,x0=L?40+pw+10:W-40-pw-10-ww,hr=f.hp/f.ch.hp,cr=f.chip/f.ch.hp,px=L?40:W-40-pw;
     const hf=hudFx[f.pi]||(hudFx[f.pi]={hp:f.hp,flash:0,from:1});if(f.hp<hf.hp-.5){hf.from=Math.max(hf.from,hf.hp/f.ch.hp);hf.flash=16}hf.hp=f.hp;if(hf.flash>0)hf.flash--;else hf.from=f.hp/f.ch.hp;
     X.save();X.shadowColor=f.ch.accent;X.shadowBlur=18;X.fillStyle='rgba(0,0,0,.7)';X.fillRect(px-4,16,pw+8,pw+8);X.restore();if(f.ch.img?.complete)X.drawImage(f.ch.img,40,20,220,220,px,20,pw,pw);X.strokeStyle=f.ch.accent;X.lineWidth=3;X.strokeRect(px,20,pw,pw);
@@ -1519,7 +1557,7 @@ function hud(){const g=game;X.save();
 const TANH=Math.tan(camera.fov*PI/360);
 function placeCamera(c,sh){camera.position.set(c.x+sh[0],c.y+sh[1],c.z);camera.lookAt(c.x+sh[0],c.y+sh[1],0)}
 // one transform maps fight coordinates onto the screen, because the camera looks straight at the fight plane
-const mirrored=()=>!!(game?.net&&NET.me===1); // the online guest sees the fight mirrored, so they stand on the left like the host
+const mirrored=()=>!!(game?.net&&NET.me===1&&game.F?.length===2); // the online guest sees the fight mirrored, so they stand on the left like the host
 function upright(x,fn){if(!mirrored())return fn();X.save();X.translate(x,0);X.scale(-1,1);X.translate(-x,0);fn();X.restore()} // keep text readable inside the mirrored view
 function fxTransform(c,sh){const k=(H/2)/(TANH*c.z)/100,e=W/2-sx(c.x+sh[0])*k,f=H/2-(G-(c.y+sh[1])*100)*k;if(mirrored())X.setTransform(-k,0,0,k,W-e,f);else X.setTransform(k,0,0,k,e,f)}
 let last=0,acc=0;
@@ -1534,7 +1572,7 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
     const c=g.cam,[a,b]=g.F;let tx,ty,tz;
     if(g.cine){const f=g.cine.f;tx=wx(f.x)+f.dir*.5;ty=1.35;tz=3.6+g.cine.t/80*1.4}
     else if(g.phase==='end'&&g.endText==='K.O.'&&g.pt<110){const l=g.F.find(f=>f.state==='ko')||a;tx=wx(l.x);ty=.9;tz=5.2}
-    else{tx=(wx(a.x)+wx(b.x))/2;const sep=Math.abs(a.x-b.x)/100,air=Math.max(G-a.y,G-b.y)/100;tz=cl(sep*1.1+6.4,8.6,17);ty=1.5+air*.55}
+    else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.1+6.4,8.6,17);ty=1.5+air*.55}
     c.x=lerp(c.x,tx,.08);c.y=lerp(c.y,ty,.08);c.z=lerp(c.z,tz-(g.punch||0),.06+(g.punch||0)*.5);g.punch=(g.punch||0)*.9;
     const sh=g.shake>0?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=.88;if(g.shake<.5)g.shake=0}
     placeCamera(c,sh);composer.render();
@@ -1591,19 +1629,21 @@ let sel={mode:'ai',diff:'normal',picks:[],stage:0};
 function pickScreen(){sel.picks=[];$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.toggle('show',sel.mode==='ai');document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));show('pick');champInfo(ROSTER[0]);voice('choose_your_character')}
 function pickChar(i){sfx('ui');document.querySelectorAll('#cards .card')[i].classList.add('sel');if(sel.mode==='online')return onlineChose(i);sel.picks.push(ROSTER[i]);if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
-function backToMenu(){Music.play('menu');if(game?.net||ON.conn){onlineReset()}$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();show('menu')}
+function backToMenu(){Music.play('menu');if(game?.net||ON.conns.length){onlineReset()}$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();show('menu')}
 $('bAI').onclick=()=>{sel.mode='ai';pickScreen()};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
-$('hostBtn').onclick=onlineHost;$('joinBtn').onclick=onlineJoin;$('joinCode').onkeydown=e=>{if(e.key==='Enter')onlineJoin()};$('back3').onclick=()=>{onlineReset();show('menu')};$('bPVP').onclick=()=>{sel.mode='pvp';pickScreen()};
+$('hostBtn').onclick=()=>onlineHost(2);$('host3Btn').onclick=()=>onlineHost(3);$('joinBtn').onclick=onlineJoin;$('joinCode').onkeydown=e=>{if(e.key==='Enter')onlineJoin()};$('back3').onclick=()=>{onlineReset();show('menu')};$('bPVP').onclick=()=>{sel.mode='pvp';pickScreen()};
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sel.diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('sel',x===b))});
 $('back1').onclick=()=>show('menu');$('back2').onclick=pickScreen;
-$('again').onclick=()=>{if(game?.net){ON.wantRematch[0]=true;NET.send({t:'rematch'});$('endT').textContent='Waiting for opponent…';rematchCheck();return}go()};
-$('rechar').onclick=()=>{if(game?.net){NET.send({t:'repick'});if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();return}if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();pickScreen()};$('home').onclick=backToMenu;
+$('again').onclick=()=>{if(game?.net){ON.want[ON.me]=true;netSend({t:'rematch',p:ON.me});$('endT').textContent='Waiting for the other players…';rematchCheck();return}go()};
+$('rechar').onclick=()=>{if(game?.net){netSend({t:'repick'});if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();return}if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();pickScreen()};$('home').onclick=backToMenu;
 $('resume').onclick=()=>setPause(false);$('quit').onclick=backToMenu;
 $('bMoves').onclick=()=>openMoves('menu');$('pMoves').onclick=()=>openMoves('pause');$('back4').onclick=()=>show(movesBack);
 
 // balance test hook: one CPU-vs-CPU match with no graphics, returns the winner's index
 window.__simMatch=(a,b,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b]],stage:0,diff,wins:[0,0],round:1,t:0,proj:[],parts:[],meters:[0,0],avs:[null,null]};startRound();
   for(let i=0;i<60*60*6&&!game.over;i++)step();const w=game.wins[0]>=2?0:game.wins[1]>=2?1:-1;game=null;return w};
+window.__simMatch3=(a,b,c,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b],ROSTER[c]],stage:0,diff,wins:[0,0,0],round:1,t:0,proj:[],parts:[],meters:[0,0,0],avs:[null,null,null]};startRound();
+  for(let i=0;i<60*60*9&&!game.over;i++)step();const w=game.wins.findIndex(v=>v>=2),r=game.round;game=null;return[w,r]};
 window.__ROSTER=ROSTER;
 window.__dbg={avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},STAGES,useStage,watch:(a,b,st=0)=>newMatch('cpu',[ROSTER[a],ROSTER[b]],st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),get audio(){return{state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
 if(!window.__NOBOOT)(async()=>{

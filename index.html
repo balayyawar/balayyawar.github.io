@@ -179,9 +179,9 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
   <button class="ghost" id="back4">← Back</button>
 </div>
 
-<div class="ov" id="online"><div class="head"><h2>Play Online</h2><p>Your browsers connect directly. Share the code with one friend.</p></div>
+<div class="ov" id="online"><div class="head"><h2>Play Online</h2><p>Your browsers connect directly. 1 v 1 with a friend, or a 3-player free-for-all: share the code and everyone joins the same room.</p></div>
   <div class="panel">
-    <button class="primary" id="hostBtn">Host a room</button>
+    <div class="bar"><button class="primary" id="hostBtn">Host a 1 v 1 room</button><button class="primary" id="host3Btn">Host a 3-player room</button></div>
     <p id="hostCode" class="code" aria-live="polite"></p>
     <p class="or">or join a friend</p>
     <div class="join"><label for="joinCode" class="note">Room code</label><input id="joinCode" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ABC123"><button id="joinBtn">Join</button></div>
@@ -197,18 +197,18 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=202612221929"></script>
-<script src="lib/three.min.js?v=202612221929"></script>
-<script src="lib/GLTFLoader.js?v=202612221929"></script>
-<script src="lib/CopyShader.js?v=202612221929"></script>
-<script src="lib/LuminosityHighPassShader.js?v=202612221929"></script>
-<script src="lib/GammaCorrectionShader.js?v=202612221929"></script>
-<script src="lib/EffectComposer.js?v=202612221929"></script>
-<script src="lib/RenderPass.js?v=202612221929"></script>
-<script src="lib/ShaderPass.js?v=202612221929"></script>
-<script src="lib/UnrealBloomPass.js?v=202612221929"></script>
-<script src="lib/Reflector.js?v=202612221929"></script>
-<script src="lib/assets.js?v=202612221929"></script>
-<script src="lib/audio.js?v=202612221929"></script>
-<script src="game.js?v=202612221929"></script>
+<script src="lib/peerjs.min.js?v=202612221940"></script>
+<script src="lib/three.min.js?v=202612221940"></script>
+<script src="lib/GLTFLoader.js?v=202612221940"></script>
+<script src="lib/CopyShader.js?v=202612221940"></script>
+<script src="lib/LuminosityHighPassShader.js?v=202612221940"></script>
+<script src="lib/GammaCorrectionShader.js?v=202612221940"></script>
+<script src="lib/EffectComposer.js?v=202612221940"></script>
+<script src="lib/RenderPass.js?v=202612221940"></script>
+<script src="lib/ShaderPass.js?v=202612221940"></script>
+<script src="lib/UnrealBloomPass.js?v=202612221940"></script>
+<script src="lib/Reflector.js?v=202612221940"></script>
+<script src="lib/assets.js?v=202612221940"></script>
+<script src="lib/audio.js?v=202612221940"></script>
+<script src="game.js?v=202612221940"></script>
 </body></html>
