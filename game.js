@@ -65,7 +65,7 @@ const ROSTER=[
  suit:{pat:11,base:'#33363c',sec:'#128a8a',trim:'#c9a04a',glove:'#c9a04a',boot:'#0f7474',rough:.85,metal:.1},
  hp:1160,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Shield Breaker',finClip:'Melee_Hook',special:'beacon',sname:'Beacon Flash',ult:'discshot',uname:'TRIPLE RETURN'},
-{id:'brakka',name:'Brakka',title:'The Unchained',style:'Giant green brute who broke his own chains. Slow, huge, and the more you hurt him the harder he hits.',
+{id:'brakka',name:'Bulky',title:'The Unchained',style:'Giant green brute who broke his own chains. Slow, huge, and the more you hurt him the harder he hits.',
  body:'male',scale:1.45,bulk:1.38,muscle:2.1,hair:['Hair_Buzzed'],hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
  suit:{pat:8,base:'#4a3826',sec:'#2a2018',trim:'#5a4630',glove:'#5fa83a',boot:'#5fa83a',rough:.9,metal:.05},
  hp:1170,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:77,s:7,r:13},heavy:{dmg:91,reach:107,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
@@ -78,7 +78,7 @@ const ROSTER=[
 {id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Moustached field magician with a glowing bronze shell. Throws spinning seconds; his super buries you in butterflies.',
  body:'male',scale:1.08,hair:['Hair_Buzzed'],hairColor:'#2a2624',skin:'#a8714f',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:10,base:'#5a5854',sec:'#d9733a',trim:'#a8843e',glove:'#26221f',boot:'#2b2724',rough:.75,metal:.05},
- hp:1010,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:980,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Pendulum Swing',finClip:'Sword_Regular_A',special:'seconds',sname:'Three Seconds',ult:'swarm',uname:'A THOUSAND WINGS'},
 {id:'dhamaka',name:'Dr Dhamaka',title:'Maestro of Mayhem',style:'Mad fireworks inventor with a sparking baton. Sends spinning chakris down the floor; his super buries you in green smoke.',
  body:'male',scale:1.15,bulk:1.2,fat:.45,hair:['Hair_Buzzed'],hairColor:'#f2f2f4',skin:'#a8734a',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
@@ -99,7 +99,7 @@ for(const c of ROSTER)c.mv={
   light3:{lunge:6,s:8,a:5,r:20,dmg:Math.round(c.light.dmg*1.4),reach:c.light.reach+15,kb:11,stun:26,pose:c.fin,name:c.finName,heavyish:1,clip:c.finClip},
   heavy:{s:c.heavy.s,a:5,r:c.heavy.r,dmg:c.heavy.dmg,reach:c.heavy.reach,kb:11,stun:24,pose:c.heavy.pose,name:'Heavy '+(c.weapon==='glaive'?'cleave':c.weapon==='whip'?'lash':'strike'),heavyish:1,clip:c.heavy.clip},
   fheavy:{kchain:'heavy',lunge:3,s:13,a:5,r:22,dmg:Math.round(64+(c.heavy.dmg-80)*.3),reach:110,kb:15,stun:26,pose:'round',name:'Roundhouse',heavyish:1},
-  bheavy:{chain:'light',kchain:'fheavy',s:10,a:5,r:24,dmg:50,reach:80,kb:2,stun:34,pose:'upper',launch:15,name:'Launcher',heavyish:1},
+  bheavy:{low:1,chain:'light',kchain:'fheavy',s:10,a:5,r:24,dmg:50,reach:80,kb:2,stun:34,pose:'upper',launch:15,name:'Launcher',heavyish:1},
   sweep:{low:1,s:9,a:5,r:22,dmg:42,reach:115,kb:3,stun:20,pose:'sweep',kd:1,name:'Slide Sweep',heavyish:1,clip:'Slide_Start'},
   throw:{s:6,a:3,r:28,dmg:72,reach:55,kb:6,stun:20,pose:'grab',throwIt:1,unb:1,kd:1,name:'Throw',heavyish:1,clip:'OverhandThrow'},
   roll:{s:2,a:0,r:24,roll:1,clip:'Roll',name:'Roll'},
@@ -1037,7 +1037,7 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
   if(f.ground&&game.proj.some(p=>p.o===o&&p.kind==='quake'&&p.delay<12)&&Math.random()<D.block)i.U=1;
   else if(f.meter>=100&&rnd<D.ult)i.S=1;
   else if(threat&&Math.random()<D.block){if(near&&near.kind!=='bolt'&&near.kind!=='fire'&&Math.random()<.6)i.U=1;
-    else i.B=1} // block
+    else{i.B=1;if(o.mv?.low)i.D=1}} // block; crouch-block a crouching attack
   else if(d>260){if(f.cd<=0&&rnd<.3){fw(i);i.P=1}else{fw(i);if(rnd>.93)i.U=1}}
   else if(d>f.ch.mv.heavy.reach*f.ch.scale*.95){fw(i);if(rnd<.08)i.U=1;else if(rnd<.2&&f.cd<=0)i.P=1}
   else{if(rnd<D.agg*.45)i.P=1;else if(rnd<D.agg*.58){i.D=1;i.K=1}else if(rnd<D.agg*.7)i.K=1;else if(rnd<D.agg*.8){i.D=1;i.P=1}
@@ -1104,7 +1104,7 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
 function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv>0)return false;
   const sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a),m0=[a.meter,d.meter]; // hits from a super never change either super meter
   if(a.ch.rage)dmg=Math.round(dmg*(1+.25*(1-Math.max(0,a.hp)/a.ch.hp))); // Brakka hits harder the more hurt he is
-  const blk=d.state==='block'; // a block stops every hit: grabs and supers included
+  const blk=d.state==='block'&&(d.lowGuard?!m.air:!m.low); // standing block: everything but crouching attacks; crouch-block (down + block): crouching and ground attacks, but not jump-ins
   if(blk){d.hp-=m.throwIt?0:dmg*.01;d.lock=10;d.vx=-d.dir*kb*.6;burst(x,y,'#bfe0ff',8);flashLight(x,y,'#bfe0ff',5);sfx('block',{x});g.hitstop=3;d.meter=Math.min(100,d.meter+dmg*.1)}
   else{d.hp-=dmg;d.state='hurt';d.hurtId=(d.hurtId||0)+1;d.hurtClip=dmg>=60?'Hit_Head':'Hit_Chest';d.mv=null;d.stun=stun;d.vx=(Math.sign(d.x-a.x)||1)*kb;if(dmg>=70||!d.ground)d.vy=-7;d.flash=6;d.ai&&(d.ai.t=0);
     if(!d.ground&&++d.juggle>3)m={...m,kd:1};              // juggles end in a knockdown

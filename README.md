@@ -18,7 +18,7 @@ A 3D fighting game that runs in the browser. A star shattered, sixteen fighters 
 | **Odinson** | Storm | Red-bearded thunder god of the Norse sagas in mail, iron gauntlets and a belt of strength: Hammer Throw flies out and comes back; his super gathers a storm and calls lightning down on you. Ultimate: Bring the Thunder |
 | **Kestrel** | Alloy | Armoured tech flyer: Repulsor Blast from range; her super takes off and fires homing micro-missiles. Ultimate: Sky Barrage |
 | **Captain Mohan** | Light | Coast guardian in charcoal armour with a round shield: Beacon Flash fires light from the shield; his super flings the shield like a spinning frisbee in a full 360° loop around you: it cuts through you on the way out and again on the way back, and he catches it. Ultimate: Triple Return |
-| **Brakka** | Rage | Giant green brute who broke his chains: hits harder the more he is hurt, Crater Leap smashes down; his super leaps high and smashes the ground with both fists. Ultimate: Ground Breaker |
+| **Bulky** | Rage | Giant green brute who broke his chains: hits harder the more he is hurt, Crater Leap smashes down; his super leaps high and smashes the ground with both fists. Ultimate: Ground Breaker |
 | **Chipkali** | Silk | Masked acrobat: Silk Yank pulls you in, highest jump; her super cocoons you. Ultimate: Caught in Silk |
 | **Dr Abracadabra** | Time | Moustached field magician in a long grey coat with orange lapels and a glowing bronze shell: Three Seconds throws spinning clock hands; his super buries you in butterflies. Ultimate: A Thousand Wings |
 | **Dr Dhamaka** | Fireworks | Mad festival-fireworks inventor in a dark green gown and a long grey cape: Chakri Spin sends a spinning ground firework along the floor; his super throws a bank of green smoke that swallows you whole. Ultimate: The Green Curtain |
@@ -29,7 +29,8 @@ A 3D fighting game that runs in the browser. A star shattered, sixteen fighters 
 |---|---|
 | Move / jump / crouch | A D / W / S |
 | Punch / kick | ← / → |
-| Block | ↑ (blocks everything: jump-ins, lows, grabs and supers; 1% of the damage gets through) |
+| Block | ↑ (stops everything except crouching attacks, grabs and supers included; 1% of the damage gets through) |
+| Crouch-block | S + ↑ (stops crouching attacks like the sweep and launcher, but not jump-ins) |
 | Grab | Left Shift |
 | Super (bar full) | Space (once it starts, both fighters are locked until it finishes) |
 | Dodge roll | Double-tap back |
