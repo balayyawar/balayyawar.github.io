@@ -43,6 +43,8 @@ A block held when your opponent's super starts holds for the whole super; if the
 Skyshard Citadel, Prism City, Emberfall Forge, Umbral Grove, The Shatterpoint and Asgard (the Norse sagas' realm of the gods: gilded halls on floating cliffs, the rainbow bridge Bifröst, the world tree and the northern lights).
 
 ## Online play
+In an online match each player sees themselves on the left: the joining player's view (and their left/right keys) is mirrored, so both of you always fight left to right.
+
 One player chooses **Play online → Host a game** and shares the 6-letter code; the other types it in and presses **Join**. The browsers connect directly to each other (WebRTC via PeerJS's public broker), with rollback netcode so your own inputs never wait for the network. Some strict networks block direct connections.
 
 ## Credits

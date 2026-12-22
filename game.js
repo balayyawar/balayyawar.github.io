@@ -1336,7 +1336,8 @@ function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOpe
     else{X.strokeStyle='#6e6680';X.lineWidth=2.5;X.beginPath();X.arc(hx,hy+16,10,0,7);X.stroke()}}}
 // marker over each fighter's head: YOU / CPU against the AI and online, P1 / P2 on one keyboard
 function tagFor(f){const g=game;if(g.net)return f.pi===NET.me?['YOU','#ffd24a']:null;if(g.mode==='ai')return f.pi===0?['YOU','#ffd24a']:['CPU','#9aa3c7'];if(g.mode==='pvp')return f.pi===0?['P1','#5fd0ff']:['P2','#ff6a8a'];return null}
-function drawTag(f,t){const tg=tagFor(f);if(!tg||f.state==='ko')return;const [txt,col]=tg,s=f.ch.scale,x=f.x,y=f.y-205*s+Math.sin(t*.08)*4;
+function drawTag(f,t){if(mirrored())return upright(f.x,()=>drawTag0(f,t));drawTag0(f,t)}
+function drawTag0(f,t){const tg=tagFor(f);if(!tg||f.state==='ko')return;const [txt,col]=tg,s=f.ch.scale,x=f.x,y=f.y-205*s+Math.sin(t*.08)*4;
   X.save();X.font=`${txt==='CPU'?20:26}px "Bebas Neue",Impact,sans-serif`;X.textAlign='center';X.textBaseline='bottom';
   const w=X.measureText(txt).width+16,h=txt==='CPU'?22:28;X.globalAlpha=txt==='CPU'?.75:1;
   X.fillStyle='rgba(6,8,20,.75)';X.beginPath();X.roundRect(x-w/2,y-h-6,w,h,6);X.fill();X.strokeStyle=col;X.lineWidth=2;X.stroke();
@@ -1345,7 +1346,7 @@ function drawTag(f,t){const tg=tagFor(f);if(!tg||f.state==='ko')return;const [tx
 function drawParts(){for(const p of game.parts){const a=p.life/p.max;X.globalAlpha=cl(a,0,1);X.globalCompositeOperation=p.add?'lighter':'source-over';
   if(p.type==='spark'){X.strokeStyle=p.c;X.lineWidth=p.sz;X.beginPath();X.moveTo(p.x,p.y);X.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);X.stroke()}
   else if(p.type==='ring'){X.strokeStyle=p.c;X.lineWidth=3;X.beginPath();X.arc(p.x,p.y,(1-a)*p.sz+4,0,7);X.stroke()}
-  else if(p.type==='text'){X.globalCompositeOperation='source-over';X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.lineWidth=5;X.strokeStyle='#000';X.strokeText(p.txt,p.x,p.y);X.fillStyle=p.c;X.fillText(p.txt,p.x,p.y)}
+  else if(p.type==='text')upright(p.x,()=>{X.globalCompositeOperation='source-over';X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.lineWidth=5;X.strokeStyle='#000';X.strokeText(p.txt,p.x,p.y);X.fillStyle=p.c;X.fillText(p.txt,p.x,p.y)})
   else if(p.type==='ghost'){X.globalCompositeOperation='lighter';X.fillStyle=p.c;X.globalAlpha=a*.35;X.beginPath();X.ellipse(p.x,p.y,22,p.sz*1.6,0,0,7);X.fill()}
   else{X.fillStyle=p.c;X.beginPath();X.arc(p.x,p.y,p.sz*(p.type==='rock'?1:a),0,7);X.fill()}}
   X.globalAlpha=1;X.globalCompositeOperation='source-over'}
@@ -1436,7 +1437,7 @@ function bigText(txt,y,size,col,alpha=1){X.save();X.globalAlpha=alpha;X.font=`${
   const g=X.createLinearGradient(0,y-size/2,0,y+size/2);g.addColorStop(0,'#fff');g.addColorStop(.55,col);g.addColorStop(1,shade(col.length===7?col:'#ffffff',-.4));X.fillStyle=g;X.fillText(txt,W/2,y);X.restore()}
 function skew(x,y,w,h,k){X.beginPath();if(w<.5)return;k=Math.min(k,w);X.moveTo(x+k,y);X.lineTo(x+w,y);X.lineTo(x+w-k,y+h);X.lineTo(x,y+h);X.closePath()}
 function hud(){const g=game;X.save();
-  for(const f of g.F){const L=!f.pi,ww=470,pw=64,x0=L?40+pw+10:W-40-pw-10-ww,hr=f.hp/f.ch.hp,cr=f.chip/f.ch.hp,px=L?40:W-40-pw;
+  for(const f of g.F){const L=mirrored()?!!f.pi:!f.pi,ww=470,pw=64,x0=L?40+pw+10:W-40-pw-10-ww,hr=f.hp/f.ch.hp,cr=f.chip/f.ch.hp,px=L?40:W-40-pw;
     X.fillStyle='rgba(0,0,0,.6)';X.fillRect(px-3,17,pw+6,pw+6);if(f.ch.img?.complete)X.drawImage(f.ch.img,40,20,220,220,px,20,pw,pw);X.strokeStyle=f.ch.accent;X.lineWidth=3;X.strokeRect(px,20,pw,pw);
     X.fillStyle='rgba(0,0,0,.6)';skew(x0-5,24,ww+10,34,10);X.fill();
     X.fillStyle='#c0182e';const cw=ww*cr;skew(L?x0:x0+ww-cw,28,cw,26,8);X.fill();
@@ -1454,10 +1455,13 @@ function hud(){const g=game;X.save();
 const TANH=Math.tan(camera.fov*PI/360);
 function placeCamera(c,sh){camera.position.set(c.x+sh[0],c.y+sh[1],c.z);camera.lookAt(c.x+sh[0],c.y+sh[1],0)}
 // one transform maps fight coordinates onto the screen, because the camera looks straight at the fight plane
-function fxTransform(c,sh){const k=(H/2)/(TANH*c.z)/100;X.setTransform(k,0,0,k,W/2-sx(c.x+sh[0])*k,H/2-(G-(c.y+sh[1])*100)*k)}
+const mirrored=()=>!!(game?.net&&NET.me===1); // the online guest sees the fight mirrored, so they stand on the left like the host
+function upright(x,fn){if(!mirrored())return fn();X.save();X.translate(x,0);X.scale(-1,1);X.translate(-x,0);fn();X.restore()} // keep text readable inside the mirrored view
+function fxTransform(c,sh){const k=(H/2)/(TANH*c.z)/100,e=W/2-sx(c.x+sh[0])*k,f=H/2-(G-(c.y+sh[1])*100)*k;if(mirrored())X.setTransform(-k,0,0,k,W-e,f);else X.setTransform(k,0,0,k,e,f)}
 let last=0,acc=0;
 function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
-  if(game&&game.F&&!game.paused&&!game.over){if(game.net){acc=Math.min(acc,.25);while(acc>=1/60){if(!NET.tick(()=>{const v=enc(readInput([SOLO]));pressed.clear();return v}))break;acc-=1/60}}else while(acc>=1/60){acc-=1/60;step()}}else acc=0;
+  {const m=mirrored()?'translate(-50%,-50%) scaleX(-1)':'';if(renderer.domElement.style.transform!==m)renderer.domElement.style.transform=m} // keep the centring from the page's CSS
+  if(game&&game.F&&!game.paused&&!game.over){if(game.net){acc=Math.min(acc,.25);while(acc>=1/60){if(!NET.tick(()=>{const i=readInput([SOLO]);if(mirrored())[i.L,i.R]=[i.R,i.L];const v=enc(i);pressed.clear();return v}))break;acc-=1/60}}else while(acc>=1/60){acc-=1/60;step()}}else acc=0;
   const t=ts/16.67;if(curStage>=0)STAGES[curStage].g.userData.update(t);
   hitLights.forEach(l=>l.intensity*=.85);if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*.8}else grade.uniforms.uFlash.value=0;
   X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,W,H);
