@@ -1,6 +1,6 @@
 # Balayya War
 
-A 3D fighting game that runs in the browser. A star shattered, fifteen fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
+A 3D fighting game that runs in the browser. A star shattered, sixteen fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
 
 **Play:** open `index.html` in Chrome, Edge, Firefox or Safari. No install, no build step.
 
@@ -22,13 +22,14 @@ A 3D fighting game that runs in the browser. A star shattered, fifteen fighters 
 | **Skein** | Silk | Masked acrobat: Silk Yank pulls you in, highest jump; her super cocoons you. Ultimate: Caught in Silk |
 | **Dr Abracadabra** | Time | Moustached field magician in a long grey coat with orange lapels and a glowing bronze shell: Three Seconds throws spinning clock hands; his super buries you in butterflies. Ultimate: A Thousand Wings |
 | **Dr Dhamaka** | Fireworks | Mad festival-fireworks inventor in a dark green gown and a long grey cape: Chakri Spin sends a spinning ground firework along the floor; his super throws a bank of green smoke that swallows you whole. Ultimate: The Green Curtain |
+| **Onyx** | Core | Black-armoured powerhouse with a red core in his chest: Twin Missiles home in on you; his super presses the core and burns a beam straight through you. Ultimate: Core Burn |
 
 ## Controls
 | Action | Keys |
 |---|---|
-| Move / jump / crouch | ← → / ↑ / ↓ |
-| Punch / kick | A / D |
-| Block | W (blocks everything, jump-ins, lows and supers; 1% of the damage gets through) |
+| Move / jump / crouch | A D / W / S |
+| Punch / kick | ← / → |
+| Block | ↑ (blocks everything, jump-ins, lows and supers; 1% of the damage gets through) |
 | Grab (beats block) | Left Shift |
 | Super (bar full) | Space (once it starts, both fighters are locked until it finishes) |
 | Dodge roll | Double-tap back |

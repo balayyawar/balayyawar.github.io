@@ -84,9 +84,14 @@ const ROSTER=[
  body:'male',scale:1.15,bulk:1.2,fat:.45,hair:['Hair_Buzzed'],hairColor:'#f2f2f4',skin:'#a8734a',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:12,base:'#0f3d24',sec:'#06200f',trim:'#e6b93e',glove:'#a8734a',boot:'#6a3f22',rough:.5,metal:.08},
  hp:1150,spd:3.9,jump:15,accent:'#ffd34a',weapon:'baton',light:{dmg:41,reach:84,s:7,r:13},heavy:{dmg:88,reach:124,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
- fin:'upper',finName:'Crescendo',finClip:'Sword_Regular_A',special:'chakri',sname:'Chakri Spin',ult:'smog',uname:'THE GREEN CURTAIN'}];
+ fin:'upper',finName:'Crescendo',finClip:'Sword_Regular_A',special:'chakri',sname:'Chakri Spin',ult:'smog',uname:'THE GREEN CURTAIN'},
+{id:'onyx',name:'Onyx',title:'Heart of the Furnace',style:'Black-armoured powerhouse with a red core in his chest. Twin homing micro-missiles; his super burns a beam straight out of the core.',
+ body:'male',scale:1.1,bulk:1.12,muscle:.6,hair:[],hairColor:'#111',skin:'#c9906a',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
+ suit:{pat:1,base:'#141519',sec:'#2c2f36',trim:'#ff3355',glove:'#1c1e24',boot:'#1c1e24',rough:.35,metal:.8},
+ hp:1020,spd:4.6,jump:18,accent:'#ff3355',weapon:'fists',light:{dmg:38,reach:80,s:6,r:11},heavy:{dmg:80,reach:112,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
+ fin:'hook',finName:'Piston Hook',finClip:'Melee_Hook',special:'micro',sname:'Twin Missiles',ult:'corebeam',uname:'CORE BURN'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
-  ember:'Burn, little star!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
+  ember:'Burn, little star!',onyx:'Core at full burn!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:10,a:2,r:36,pose:'swing',leap:1,clip:'NinjaJump_Start'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -146,6 +151,8 @@ const P3={
  sThrow:mp(STANCE,{Spine:[.1,1,.18],LeftArm:[.55,.05,1],LeftForeArm:[.45,.08,1],RightArm:[-.4,-.85,.1],RightForeArm:[-.2,.4,.6]}),
  sWait:mp(STANCE,{LeftArm:[.3,-.35,.9],LeftForeArm:[.12,.25,1],RightArm:[-.35,-.8,.45],RightForeArm:[-.15,.75,.65]}),
  sCatch:mp(STANCE,{Spine:[0,1,.12],LeftArm:[.2,.15,1],LeftForeArm:[.06,.4,1],RightArm:[-.35,-.8,.45],RightForeArm:[-.15,.75,.65]}),
+ corePress:mp(STANCE,{Spine:[0,1,-.05],RightArm:[-.3,-.75,.45],RightForeArm:[.55,.35,.75],LeftArm:[.35,-.85,.25],LeftForeArm:[.2,.6,.6]}),
+ coreBrace:mp(STANCE,{Spine:[0,1,-.28],Neck:[0,1,.1],RightArm:[-.85,-.35,-.25],RightForeArm:[-.8,-.25,-.2],LeftArm:[.85,-.35,-.25],LeftForeArm:[.8,-.25,-.2],dy:-.05}),
  fists:mp(STANCE,{Spine:[0,1,-.18],Neck:[0,1,-.2],RightArm:[-.18,1,.1],RightForeArm:[-.03,1,.12],LeftArm:[.18,1,.1],LeftForeArm:[.03,1,.12]}),
  pound:mp(STANCE,{Spine:[0,.9,.4],Neck:[0,.85,.5],RightArm:[-.25,-.75,.6],RightForeArm:[-.05,-1,.2],LeftArm:[.25,-.75,.6],LeftForeArm:[.05,-1,.2],dy:-.1}),
  slam:mp(STANCE,{Spine:[0,.82,.55],RightArm:[-.15,-.3,1],RightForeArm:[-.05,-.6,.85],LeftArm:[.4,-.7,.3],LeftForeArm:[.2,-.6,.7],dy:-.08}),
@@ -498,6 +505,19 @@ const BUILD={
   both((s,x)=>add(s+'Foot',new THREE.Mesh(new THREE.TorusGeometry(2.2,.9,6,12,PI*1.2),std('#6a3f22',{roughness:.7})),[0,-5.5,15.5],[1,1,1],[0,PI/2,.4])); // curled toes
   const g=new THREE.Group(),rod=new THREE.Mesh(CYL,white);rod.scale.set(.009,.5,.009);rod.position.y=.22;g.add(rod);const grip=new THREE.Mesh(SPH,std('#5a3a22',{roughness:.6}));grip.scale.set(.022,.04,.022);grip.position.y=-.02;g.add(grip);
   const tip=new THREE.Mesh(SPH,spark);tip.scale.setScalar(.02);tip.position.y=.48;g.add(tip);g.traverse(o=>o.castShadow=true);av.extra.weapon=g},
+ onyx(av,{add,both,glow}){
+  const plate=std('#16171c',{metalness:.9,roughness:.32}),edge=std('#34373f',{metalness:1,roughness:.25}),red=glow(av.ch.accent,3);
+  const helm=new THREE.Mesh(DOD,std('#16171c',{metalness:.9,roughness:.32,flatShading:true}));add('Head',helm,[0,11.5,1.5],[11.6,13,13.2]);
+  add('Head',new THREE.Mesh(BOX,edge),[0,5.6,12.6],[8.4,5,2.6]); // jaw plate
+  add('Head',new THREE.Mesh(BOX,plate),[0,21,1],[3,2.4,18]); // crest ridge
+  for(const sd of[-1,1]){const shp=new THREE.Shape();shp.moveTo(0,0);shp.lineTo(sd*4.6,1.4);shp.lineTo(sd*4.2,-.5);shp.lineTo(sd*.6,-1.1);shp.closePath();
+    add('Head',new THREE.Mesh(new THREE.ExtrudeGeometry(shp,{depth:.6,bevelEnabled:false}),red),[sd*.7,12,14.2],[1.45,1.45,1.45],[0,sd*.45,0])}
+  add('Neck',new THREE.Mesh(new THREE.CylinderGeometry(9.5,13,11,10),edge),[0,1,1.5]); // armoured collar
+  add('Spine2',new THREE.Mesh(new THREE.CylinderGeometry(15,19,12,10),plate),[0,13,1],[1.25,1,.95]); // armour yoke over the shoulders
+  both((s,x)=>{add(s+'Arm',new THREE.Mesh(BOX,plate),[x*-1,6,0],[13,5,12],[0,0,x*.32]);add(s+'Arm',new THREE.Mesh(BOX,edge),[x*-1,8.6,0],[13.5,1,12.5],[0,0,x*.32]);
+    for(let k=0;k<3;k++)add(s+'ForeArm',new THREE.Mesh(BOX,red),[x*(9+k*4),4.5,0],[2.2,.6,3.4])});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,1.1,8,24),edge);add('Spine2',ring,[0,3,13]);
+  const core=new THREE.Mesh(new THREE.OctahedronGeometry(1),red);add('Spine2',core,[0,3,13.4],[3.2,4,1.6]);av.extra.core=core},
  abra(av,{add,both,glow}){
   const coatM=std('#5a5854',{roughness:.8,side:THREE.DoubleSide}),skirt=new THREE.CylinderGeometry(18,25,56,16,6,true,PI*.2,PI*1.6);skirt.translate(0,-28,0);
   add('Hips',new THREE.Mesh(skirt,coatM),[0,6,-1],[1,1,.82]); // the coat hangs open from the hips to below the knee
@@ -616,7 +636,7 @@ function walkPose(f,guard){const av=f.av,fwd=Math.sign(f.vx)===f.dir,p=((av.wph|
 function idlePose(f){const q=(Math.sin((f.av.bph||0)*PI*2)+1)/2;
   return{RightUpLeg:nv(-.16,-1,.32),RightLeg:nv(-.08,-1,-.2),LeftUpLeg:nv(.16,-1,-.24),LeftLeg:nv(.08,-1,-.14),dy:-.045-.006*q}}
 function poseFor(f){switch(f.state){
-  case'ult':if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog')return P3.send;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
+  case'ult':if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'walk':return P3.none;case'block':return P3.block;case'crouch':return f.lowGuard?P3.cguard:P3.none;
   case'idle':if(f.landT>0)break;return idlePose(f);
   case'attack':{const m=f.mv;if(m.clip)return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
@@ -953,8 +973,8 @@ function startRound(){const g=game;g.F=[mkF(g.picks[0],420,1,0),mkF(g.picks[1],8
 
 // ----- input
 const keys=new Set,pressed=new Set;
-// Arrows move (up jumps, down crouches), A punch, D kick, W block, left Shift grab, Space super.
-const SOLO={L:'ArrowLeft',R:'ArrowRight',U:'ArrowUp',D:'ArrowDown',P:'KeyA',K:'KeyD',G:'ShiftLeft',S:'Space',B:'KeyW'};
+// WASD moves (W jumps, S crouches), left arrow punch, right arrow kick, up arrow block, left Shift grab, Space super.
+const SOLO={L:'KeyA',R:'KeyD',U:'KeyW',D:'KeyS',P:'ArrowLeft',K:'ArrowRight',G:'ShiftLeft',S:'Space',B:'ArrowUp'};
 const MAP=[SOLO,
            {L:'ArrowLeft',R:'ArrowRight',U:'ArrowUp',D:'ArrowDown',P:['Numpad1','Comma'],K:['Numpad2','Period'],G:['Numpad3','Slash'],S:['Numpad0','ShiftRight']}];
 addEventListener('pointerdown',()=>initAudio()); // a click also starts audio, so sounds are ready before the first fight
@@ -1023,6 +1043,7 @@ function special(f,o,m){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'seconds':for(let i=0;i<3;i++)proj(f,{kind:'second',x:f.x+d*60,y:y+i*16-8,vx:d*23,w:60,h:20,dmg:i<2?22:28,kb:i<2?2:9,stun:20,life:70,delay:i*5,dir:d});sfx('steel',{x:f.x});sfx('whoosh',{});break;
   case'beacon':proj(f,{kind:'pulse',x:f.x+d*70,y:y+10,vx:d*23,w:80,h:40,dmg:79,kb:10,stun:22,life:62});sfx('zap',{x:f.x});flashLight(f.x+d*60,y,c.accent,14);break;
   case'chakri':proj(f,{kind:'chakri',x:f.x+d*70,y:G-30,vx:d*12,w:74,h:60,dmg:80,kb:8,stun:26,life:90,dir:d});sfx('fire',{x:f.x});sfx('whoosh',{});break;
+  case'micro':for(const k of[0,1])proj(f,{kind:'missile',x:f.x-d*10,y:f.y-150*s,vx:d*6,vy:-7-k*3,home:1,spd:15,w:40,h:40,delay:k*6,life:110,dmg:36,kb:6,stun:22});sfx('whoosh',{heavy:1});break;
   case'charge':sfx('steel',{x:f.x});break;
   case'hammer':proj(f,{kind:'hammer',x:f.x+d*60,y,vx:d*20,dec:.7,vmax:20,w:58,h:58,dmg:56,kb:7,stun:24,life:80,pierce:1,dir:d});sfx('whoosh',{heavy:1});sfx('zap',{x:f.x});break;
   case'shield':proj(f,{kind:'shield',x:f.x+d*60,y:y+15,vx:d*18,dec:.65,vmax:18,w:62,h:62,dmg:41,kb:6,stun:26,life:95,pierce:1,dir:d});sfx('steel',{x:f.x});break;
@@ -1083,6 +1104,7 @@ function proj(f,o){game.proj.push({o:f,vx:0,vy:0,delay:0,life:60,kb:6,stun:20,co
 function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   switch(c.ult){
   case'storm':for(let i=0;i<7;i++)proj(f,{kind:'column',x:cl(o.x+(i?SR(-170,170):0),40,W-40),y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:57,kb:4,stun:34,unb:1});break;
+  case'corebeam':{const x0=f.x+d*28,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:110,delay:16,life:62,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.3;break}
   case'beam':{const x0=f.x+d*55,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-118*s,w:Math.abs(x1-x0),h:120,delay:18,life:55,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});break}
   case'clones':for(let i=0;i<7;i++){const r=i%2;proj(f,{kind:'slash',x:r?W+150:-150,y:G-95,vx:r?-34:34,w:100,h:180,delay:i*9,life:70,dmg:36,kb:3,stun:30,unb:1,pierce:1})}break;
   case'quake':proj(f,{kind:'quake',x:W/2,y:G-30,w:W*2,h:60,delay:24,life:26,dmg:165,kb:16,stun:50,unb:1});break;
@@ -1288,6 +1310,7 @@ function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOpe
   if(c.id==='kestrel'&&!f.ground)for(let i=0;i<2;i++)glow(f.x+(i?8:-8),f.y+6,16+Math.sin(t*.9+i)*4,'rgba(255,170,60,.85)',.9);
   if(f.meter>=100||f.state==='ult')glow(f.x,f.y-95*s,120*s+Math.sin(t*.2)*8,c.accent+'55',.6);
   if(c.weapon==='flame')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side);for(let i=0;i<3;i++)glow(hx,hy-i*8-4,(side==='Right'?16:12)+Math.sin(t*.4+i*2)*4,'rgba(255,120,30,.8)',.9)}
+  if(c.id==='onyx'){const ch=f.state==='ult',k=ch&&game.cine?.f===f?1-game.cine.t/80:ch?1:0,cx=f.x+f.dir*16*s,cy=f.y-132*s;glow(cx,cy,(12+40*k)+Math.sin(t*.4)*2,'rgba(255,60,90,.9)',.9);if(k>.3)for(let i=0;i<3;i++)jag(cx,cy,cx+R(-60,60)*k,cy+R(-60,60)*k,4,8,c.accent,1.5)}
   if(c.weapon==='palms')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side),hot=f.state==='attack'||f.state==='ult';glow(hx,hy,(hot?20:9)+Math.sin(t*.5)*2,'rgba(255,190,80,.85)',.9)}
   if(c.ult==='thunder'&&f.state==='ult'&&f.mt<9){const [hx,hy]=handSim(f),k=game.cine?1-game.cine.t/80:1,ty=hy-46*s; // the storm pours into the raised hammer
     glow(hx,ty,(30+70*k)*(.85+Math.sin(t*.9)*.15),c.accent,.9);if(Math.random()<.25+.5*k){jag(hx+R(-160,160),ty-760,hx+R(-6,6),ty,13,26,c.accent,2+3*k);flashLight(hx,ty,c.accent,6+10*k)}
@@ -1462,7 +1485,7 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
 // ================= menus =================
 const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
-const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks'};
+const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core'};
 const ARENA_NOTE=['Storm-lashed sky fortress with a thunder shard','Neon rooftop under a plasma shard','Lava forge circling a fire shard','Misty shadow forest with a violet shard','Where the star broke, out in space'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};
@@ -1470,7 +1493,7 @@ function champInfo(ch){const box=$('pickInfo');box.style.setProperty('--c',ch.ac
   const h=document.createElement('h3');h.textContent=ch.name;const t=document.createElement('p');t.className='t';t.textContent=`${ch.title} · ${ELEMENT[ch.id]}`;
   const st=document.createElement('p');st.textContent=ch.style;box.append(h,t,st);
   for(const [k,v] of STATS(ch)){const row=document.createElement('div');row.className='stat';row.innerHTML='<span></span><i></i>';row.firstChild.textContent=k;row.lastChild.style.setProperty('--v',v+'%');row.lastChild.style.setProperty('--c',ch.accent);box.append(row)}
-  for(const [n,k] of[[ch.sname,'Special · forward + A'],[ch.finName,'Combo finisher · A A A'],[ch.uname,'Super · Space']]){const d=document.createElement('div');d.className='mv';d.innerHTML='<b></b><span></span>';d.firstChild.textContent=n;d.lastChild.textContent=k;box.append(d)}}
+  for(const [n,k] of[[ch.sname,'Special · forward + ←'],[ch.finName,'Combo finisher · ← ← ←'],[ch.uname,'Super · Space']]){const d=document.createElement('div');d.className='mv';d.innerHTML='<b></b><span></span>';d.firstChild.textContent=n;d.lastChild.textContent=k;box.append(d)}}
 let movesBack='menu';
 function openMoves(from){movesBack=from;show('moves');document.querySelector('#moves .tabs button[aria-selected=true]').focus()}
 document.querySelectorAll('#moves .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#moves .tabs button').forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.t).hidden=x!==b})});
@@ -1522,7 +1545,7 @@ if(!window.__NOBOOT)(async()=>{
   // champions tab of the moves list
   for(const ch of ROSTER){const d=document.createElement('div');d.className='champ';d.style.setProperty('--c',ch.accent);d.innerHTML='<img alt=""><div><b></b><p></p><p class="note"></p></div>';
     d.querySelector('img').src=ch.portrait;d.querySelector('b').textContent=`${ch.name} · ${ELEMENT[ch.id]}`;d.querySelector('p').textContent=ch.style;
-    d.querySelector('.note').textContent=`Special (forward + A): ${ch.sname} · Finisher (A A A): ${ch.finName} · Super (Space): ${ch.uname}`;$('mvChamps').append(d)}
+    d.querySelector('.note').textContent=`Special (forward + ←): ${ch.sname} · Finisher (← ← ←): ${ch.finName} · Super (Space): ${ch.uname}`;$('mvChamps').append(d)}
   STAGES.forEach((s,i)=>{const b=document.createElement('button');b.className='stage';b.innerHTML=`<img alt=""><b></b><small></small>`;b.querySelector('img').src=stageThumb(i);b.querySelector('b').textContent=s.name;b.querySelector('small').textContent=ARENA_NOTE[i];b.onclick=()=>{if(sel.mode==='online')return onlineStage(i);sel.stage=i;go()};$('stages').append(b)});
   {const b=document.createElement('button');b.className='stage rand';b.innerHTML='<i aria-hidden="true">?</i><b>Random arena</b><small>Let the shards decide</small>';b.onclick=()=>{const r=Math.random()*STAGES.length|0;if(sel.mode==='online')return onlineStage(r);sel.stage=r;go()};$('stages').append(b)}
   await startShowcase();show('menu');requestAnimationFrame(frame);
