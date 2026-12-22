@@ -583,7 +583,7 @@ function initAudio(){if(AC){AC.state==='suspended'&&AC.resume();return}
   const n=AC.sampleRate,b=AC.createBuffer(1,n,n),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;noiseBuf=b;
   for(const [k,b64] of Object.entries(window.SOUNDS||{})){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
     AC.decodeAudioData(u.buffer,buf=>SND[k]=buf,()=>{})}
-  Music.init()}
+  Music.init();MYSND.decodeAll()}
 addEventListener('pointerdown',initAudio);
 const pick=a=>a[Math.random()*a.length|0];
 function sample(k,{vol=1,rate=1,bus=sfxBus,pan=0,at=0}={}){const b=SND[k];if(!AC||!b)return;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate;
@@ -612,7 +612,15 @@ function sfx(k,o={}){if(!AC||quiet)return;const pan=o.x!==undefined?(o.x-640)/70
   case'steel':tone(2400,1800,.5,'triangle',.08);tone(3600,2900,.35,'sine',.05);noise(.15,6000,.25,{type:'highpass'});break;
   case'ui':tone(660,880,.06,'triangle',.08);break}}
 // super lines are spoken by the browser's own voice, if it has one, and always shown as a subtitle
-function sayLine(ch){const line=SUPER_LINE[ch.id];if(!line||!window.speechSynthesis||!AC||master.gain.value===0)return;
+const MYSND={raw:{},db:null,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('balayyawar-sounds',1);r.onupgradeneeded=()=>r.result.createObjectStore('super');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
+  async load(){try{const db=await this.open();const tx=db.transaction('super'),st=tx.objectStore('super');await new Promise(r=>{const q=st.openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r();this.raw[c.key]=c.value;c.continue()};q.onerror=r})}catch(e){}this.decodeAll()},
+  decodeAll(){if(!AC)return;for(const [id,buf] of Object.entries(this.raw))AC.decodeAudioData(buf.slice(0),b=>SND['my_'+id]=b,()=>{})},
+  async put(id,buf){this.raw[id]=buf;try{const db=await this.open();db.transaction('super','readwrite').objectStore('super').put(buf,id)}catch(e){}if(AC)return new Promise(r=>AC.decodeAudioData(buf.slice(0),b=>{SND['my_'+id]=b;r(true)},()=>{delete this.raw[id];r(false)}));return true},
+  async clear(id){delete this.raw[id];delete SND['my_'+id];try{const db=await this.open();db.transaction('super','readwrite').objectStore('super').delete(id)}catch(e){}}};
+MYSND.load();
+function sayLine(ch){if(SND['my_'+ch.id]&&AC&&master.gain.value>0)return sample('my_'+ch.id,{bus:voxBus,vol:1.2}); // the player's own sound wins
+  const line=SUPER_LINE[ch.id];if(!line||!window.speechSynthesis||!AC||master.gain.value===0)return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line),female=ch.body==='female',vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
     const pick=vs.find(v=>female?/female|samantha|zira|karen|victoria|google uk english female/i.test(v.name):/male|daniel|david|alex|fred|google uk english male/i.test(v.name)&&!/female/i.test(v.name))||vs[0];
     if(pick)u.voice=pick;u.pitch=female?1.1:.6;u.rate=.95;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
@@ -1032,7 +1040,7 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
   requestAnimationFrame(frame)}
 
 // ================= menus =================
-const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
+const ovs=['loading','menu','pick','stg','end','pause','online','moves','sounds'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
 const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire'};
 const ARENA_NOTE=['Storm-lashed sky fortress with a thunder shard','Neon rooftop under a plasma shard','Lava forge circling a fire shard','Misty shadow forest with a violet shard','Where the star broke, out in space'];
@@ -1079,6 +1087,16 @@ $('back1').onclick=()=>show('menu');$('back2').onclick=pickScreen;
 $('again').onclick=()=>{if(game?.net){ON.wantRematch[0]=true;NET.send({t:'rematch'});$('endT').textContent='Waiting for opponent…';rematchCheck();return}go()};
 $('rechar').onclick=()=>{if(game?.net){NET.send({t:'repick'});if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();return}if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();pickScreen()};$('home').onclick=backToMenu;
 $('resume').onclick=()=>setPause(false);$('quit').onclick=backToMenu;
+$('bSounds').onclick=()=>{renderSounds();show('sounds')};$('back5').onclick=()=>show('menu');
+function renderSounds(){const box=$('soundList');box.textContent='';
+  for(const ch of ROSTER){const row=document.createElement('div');row.className='srow';row.style.setProperty('--c',ch.accent);
+    row.innerHTML='<img alt=""><div><b></b><small></small></div><label class="pickf"><input type="file" accept="audio/*"><span>Choose file</span></label><button class="ghost play">Play</button><button class="ghost clr">Clear</button>';
+    row.querySelector('img').src=ch.portrait;row.querySelector('b').textContent=ch.name;const st=row.querySelector('small'),has=!!MYSND.raw[ch.id];
+    st.textContent=has?'Your sound is set':`Default: “${SUPER_LINE[ch.id]}”`;row.querySelector('.play').disabled=!has;row.querySelector('.clr').disabled=!has;
+    row.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>6e6){st.textContent='That file is over 6 MB. Pick a shorter clip.';return}
+      initAudio();st.textContent='Loading…';const ok=await MYSND.put(ch.id,await f.arrayBuffer());st.textContent=ok?'Your sound is set':'Could not read that file. Try an mp3, wav or m4a.';renderSounds()};
+    row.querySelector('.play').onclick=()=>{initAudio();if(SND['my_'+ch.id])sample('my_'+ch.id,{bus:voxBus,vol:1.2})};
+    row.querySelector('.clr').onclick=async()=>{await MYSND.clear(ch.id);renderSounds()};box.append(row)}}
 $('bMoves').onclick=()=>openMoves('menu');$('pMoves').onclick=()=>openMoves('pause');$('back4').onclick=()=>show(movesBack);
 
 // balance test hook: one CPU-vs-CPU match with no graphics, returns the winner's index
