@@ -4,3 +4,4 @@ CC0 1.0 sound effects from OpenGameArt.org:
 - "10 impact/shield blocks" by StarNinjas (https://opengameart.org/content/10-impactshield-blocks)
 - "Voiceover Pack: Fighter" by Kenney (https://opengameart.org/content/voiceover-pack-fighter-40-taunts)
 Music is generated in code by the game itself.
+- Double Trouble super voice (lib/audio.js "super_dt"): recorded by the game creator, used with permission.

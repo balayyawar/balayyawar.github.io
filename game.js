@@ -619,7 +619,8 @@ const MYSND={raw:{},db:null,
   async put(id,buf){this.raw[id]=buf;try{const db=await this.open();db.transaction('super','readwrite').objectStore('super').put(buf,id)}catch(e){}if(AC)return new Promise(r=>AC.decodeAudioData(buf.slice(0),b=>{SND['my_'+id]=b;r(true)},()=>{delete this.raw[id];r(false)}));return true},
   async clear(id){delete this.raw[id];delete SND['my_'+id];try{const db=await this.open();db.transaction('super','readwrite').objectStore('super').delete(id)}catch(e){}}};
 MYSND.load();
-function sayLine(ch){if(SND['my_'+ch.id]&&AC&&master.gain.value>0)return sample('my_'+ch.id,{bus:voxBus,vol:1.2}); // the player's own sound wins
+function sayLine(ch){if(!AC||master.gain.value===0)return;if(SND['my_'+ch.id])return sample('my_'+ch.id,{bus:voxBus,vol:1.2}); // the player's own sound wins
+  if(SND['super_'+ch.id])return sample('super_'+ch.id,{bus:voxBus,vol:1.15}); // recorded default line
   const line=SUPER_LINE[ch.id];if(!line||!window.speechSynthesis||!AC||master.gain.value===0)return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line),female=ch.body==='female',vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
     const pick=vs.find(v=>female?/female|samantha|zira|karen|victoria|google uk english female/i.test(v.name):/male|daniel|david|alex|fred|google uk english male/i.test(v.name)&&!/female/i.test(v.name))||vs[0];
@@ -1032,7 +1033,7 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
     if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
       X.save();X.translate(W/2,H-150);X.rotate(-.06);X.fillStyle=cc.accent;X.globalAlpha=.9;X.fillRect(-W,-55,W*2,110);X.fillStyle='#000';X.globalAlpha=.2;for(let i=0;i<12;i++)X.fillRect(((i*170+k*2400)%(W*2))-W,-55,60,110);X.restore();
       bigText(cc.uname,H-160,96,'#ffffff');X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.fillStyle='#000';X.fillText(cc.name.toUpperCase()+' · ULTIMATE',W/2,H-108);
-      if(SUPER_LINE[cc.id]){X.font='italic 600 26px Barlow,sans-serif';X.fillStyle='#fff';X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=5;X.strokeText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268);X.fillText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268)}}
+      if(SUPER_LINE[cc.id]&&!(window.SOUNDS||{})['super_'+cc.id]){X.font='italic 600 26px Barlow,sans-serif';X.fillStyle='#fff';X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=5;X.strokeText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268);X.fillText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268)}}
     hud();
     if(g.phase==='intro')g.pt<55?bigText(`ROUND ${g.round}`,H/2-80,120,'#ffd24a',Math.min(1,g.pt/10)):bigText('FIGHT!',H/2-80,150,'#ff5a1f');
     if(g.phase==='end'&&g.pt<160){bigText(g.endText,H/2-100,g.endText==='K.O.'?190:150,'#ff3a2a');if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS THE ROUND`,H/2+20,56,'#ffd24a')}}
@@ -1092,7 +1093,7 @@ function renderSounds(){const box=$('soundList');box.textContent='';
   for(const ch of ROSTER){const row=document.createElement('div');row.className='srow';row.style.setProperty('--c',ch.accent);
     row.innerHTML='<img alt=""><div><b></b><small></small></div><label class="pickf"><input type="file" accept="audio/*"><span>Choose file</span></label><button class="ghost play">Play</button><button class="ghost clr">Clear</button>';
     row.querySelector('img').src=ch.portrait;row.querySelector('b').textContent=ch.name;const st=row.querySelector('small'),has=!!MYSND.raw[ch.id];
-    st.textContent=has?'Your sound is set':`Default: “${SUPER_LINE[ch.id]}”`;row.querySelector('.play').disabled=!has;row.querySelector('.clr').disabled=!has;
+    st.textContent=has?'Your sound is set':(window.SOUNDS||{})['super_'+ch.id]?'Default: recorded voice line':`Default: “${SUPER_LINE[ch.id]}”`;row.querySelector('.play').disabled=!has;row.querySelector('.clr').disabled=!has;
     row.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>6e6){st.textContent='That file is over 6 MB. Pick a shorter clip.';return}
       initAudio();st.textContent='Loading…';const ok=await MYSND.put(ch.id,await f.arrayBuffer());st.textContent=ok?'Your sound is set':'Could not read that file. Try an mp3, wav or m4a.';renderSounds()};
     row.querySelector('.play').onclick=()=>{initAudio();if(SND['my_'+ch.id])sample('my_'+ch.id,{bus:voxBus,vol:1.2})};
