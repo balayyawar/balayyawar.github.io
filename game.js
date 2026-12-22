@@ -13,32 +13,32 @@ const ROSTER=[
 {id:'volkar',name:'Volkar',title:'Stormshard Warden',style:'Glaive warrior of the thunder shard. Slow, longest reach, hits like a storm.',
  body:'male',scale:1.08,hair:['Hair_Long','Hair_Beard'],hairColor:'#dfe3ea',skin:'#f0c8a8',stance:'Sword_Idle',win:'Yes',
  suit:{pat:0,base:'#22304e',sec:'#d4a843',trim:'#e8c060',glove:'#2a2630',boot:'#3a2a1c',rough:.45,metal:.35},
- hp:990,spd:4.2,jump:17,accent:'#8fdcff',weapon:'glaive',light:{dmg:35,reach:80,s:6,r:12},heavy:{dmg:68,reach:140,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
+ hp:1000,spd:4.2,jump:17,accent:'#8fdcff',weapon:'glaive',light:{dmg:35,reach:80,s:6,r:12},heavy:{dmg:68,reach:140,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Storm Cleave',finClip:'Sword_Regular_A',special:'bolt',sname:'Thunder Spear',ult:'storm',uname:'SKYFALL'},
 {id:'kade',name:'Kade',title:'Plasma Ronin',style:'Fastest fighter. Plasma blades, rushes in and out.',
  body:'male',scale:1,hair:['Hair_Buzzed'],hairColor:'#1d1d24',skin:'#c48c68',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#eef2f6',sec:'#5a6b80',trim:'#2fd8e8',glove:'#3a4656',boot:'#3a4656',rough:.3,metal:.25},
- hp:1150,spd:6.2,jump:19,accent:'#5ff4ff',weapon:'blades',light:{dmg:40,reach:92,s:5,r:9},heavy:{dmg:70,reach:115,s:10,r:17,pose:'swing',clip:'Sword_Regular_B'},
+ hp:1180,spd:6.2,jump:19,accent:'#5ff4ff',weapon:'blades',light:{dmg:40,reach:92,s:5,r:9},heavy:{dmg:70,reach:115,s:10,r:17,pose:'swing',clip:'Sword_Regular_B'},
  fin:'hook',finName:'Plasma Hook',finClip:'Melee_Hook',special:'dash',sname:'Phase Rush',ult:'beam',uname:'ORBITAL LANCE'},
 {id:'ravenna',name:'Ravenna',title:'Umbral Veil',style:'Shadow assassin. Chain whip with huge reach, teleports behind you.',
  body:'female',scale:.98,hair:['Hair_Long'],hairColor:'#2c1c40',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#1a1026',sec:'#3a2a52',trim:'#8a4dff',glove:'#120a1a',boot:'#120a1a',rough:.55,metal:.15},
- hp:1015,spd:5.6,jump:20,accent:'#c693ff',weapon:'whip',light:{dmg:30,reach:78,s:5,r:10},heavy:{dmg:46,reach:150,s:18,r:28,pose:'swing',clip:'Sword_Regular_A'},
+ hp:1035,spd:5.6,jump:20,accent:'#c693ff',weapon:'whip',light:{dmg:30,reach:78,s:5,r:10},heavy:{dmg:46,reach:150,s:18,r:28,pose:'swing',clip:'Sword_Regular_A'},
  fin:'kick',finName:'Shadow Kick',special:'blink',sname:'Shade Step',ult:'clones',uname:'HUNDRED SHADOWS'},
 {id:'bulwark',name:'Bulwark',title:'Living Mountain',style:'Stone giant. Most health, ground shockwaves.',
  body:'male',scale:1.16,hair:['Hair_Beard'],hairColor:'#3a3430',skin:'#a8998a',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:3,base:'#5d564f',sec:'#3b3530',trim:'#ff8a2a',glove:'#4a433c',boot:'#3b3530',rough:.95,metal:.05},
- hp:1200,spd:3.7,jump:15,accent:'#ffae4a',weapon:'fists',light:{dmg:46,reach:75,s:6,r:11},heavy:{dmg:95,reach:110,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
+ hp:1195,spd:3.7,jump:15,accent:'#ffae4a',weapon:'fists',light:{dmg:46,reach:75,s:6,r:11},heavy:{dmg:95,reach:110,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
  fin:'hook',finName:'Boulder Hook',finClip:'Melee_Hook',special:'shock',sname:'Rift Slam',ult:'quake',uname:'TECTONIC RAGE'},
 {id:'chris',name:'Prajwalas Chris',title:'The Executive',style:'Shirtless, extra-muscular swordsman who kept only the suit trousers and the tie. Slow, huge reach, every slash a board decision.',
  body:'male',scale:1.15,bulk:1.16,hair:['Hair_Buzzed','Hair_Beard'],hairColor:'#3a2a1e',skin:'#d9a27a',stance:'Sword_Idle',win:'Idle_FoldArms_Loop',
  suit:{pat:5,base:'#2b2f36',sec:'#7a1620',trim:'#3a3f48',glove:'#e2b18c',boot:'#0e0f12',rough:.55,metal:.05},
- hp:1030,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
+ hp:1005,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Hostile Takeover',finClip:'Sword_Regular_A',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
 {id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior who fights beside his own echo. Slow, tough, and every strike lands twice.',
  body:'male',scale:1.1,bulk:1.1,fat:1,echo:true,hair:['Hair_Long'],hairColor:'#15110f',skin:'#b4b3b8',stance:'Sword_Idle',win:'Yes',
  suit:{pat:6,base:'#e3741c',sec:'#15110f',trim:'#c9a04a',glove:'#b4b3b8',boot:'#b4b3b8',rough:.75,metal:.02},
- hp:1000,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
+ hp:990,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
  body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#ff6a2a',hairGlow:.35,skin:'#d9a07c',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
@@ -53,37 +53,37 @@ const ROSTER=[
 {id:'thunraz',name:'Odinson',title:'Hammer of the North',style:'Red-bearded thunder god of the old Norse sagas, in mail, iron gauntlets and a belt of strength. His short-handled hammer flies out and comes back, and his super gathers a storm overhead and brings the thunder down on you.',
  body:'male',scale:1.15,bulk:1.16,muscle:1.75,hair:['Hair_Long','Hair_Beard'],hairColor:'#b0431c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
  suit:{pat:7,base:'#3d2d22',sec:'#9aa3ad',trim:'#d4a843',glove:'#7d858e',boot:'#2a2019',rough:.72,metal:.2},
- hp:960,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
+ hp:975,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Thunder Uppercut',finClip:'Sword_Regular_A',special:'hammer',sname:'Hammer Throw',ult:'thunder',uname:'BRING THE THUNDER'},
 {id:'kestrel',name:'Kestrel',title:'The Sky Forge',style:'Armoured tech flyer. Palm repulsors from range, and her super takes off and rains homing micro-missiles.',
  body:'female',scale:1.02,hair:[],hairColor:'#222',skin:'#d9b08c',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#2a3346',sec:'#9aa6b8',trim:'#ffb43a',glove:'#5a6474',boot:'#3a4252',rough:.3,metal:.75},
- hp:1050,spd:5.3,jump:19,accent:'#ffb43a',weapon:'palms',light:{dmg:37,reach:82,s:5,r:9},heavy:{dmg:78,reach:132,s:11,r:20,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:1025,spd:5.3,jump:19,accent:'#ffb43a',weapon:'palms',light:{dmg:37,reach:82,s:5,r:9},heavy:{dmg:78,reach:132,s:11,r:20,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'hook',finName:'Thruster Hook',finClip:'Melee_Hook',special:'repulsor',sname:'Repulsor Blast',ult:'barrage',uname:'SKY BARRAGE'},
 {id:'mohan',name:'Captain Mohan',title:'The Lighthouse',style:'Veteran guardian of the coast in charcoal armour with a round shield that never leaves his arm. Hits like a breakwater, fires a beacon from his shield, and for his super hurls the shield so it boomerangs into you three times before it flies back to his arm.',
  body:'male',scale:1.12,bulk:1.1,hair:['Hair_Long'],hairColor:'#e0bf62',skin:'#fff3ea',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:11,base:'#33363c',sec:'#128a8a',trim:'#c9a04a',glove:'#c9a04a',boot:'#0f7474',rough:.85,metal:.1},
- hp:1160,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
+ hp:1180,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Shield Breaker',finClip:'Melee_Hook',special:'beacon',sname:'Beacon Flash',ult:'discshot',uname:'TRIPLE RETURN'},
 {id:'brakka',name:'Bulky',title:'The Unchained',style:'Giant green brute who broke his own chains. Slow, huge, and the more you hurt him the harder he hits.',
  body:'male',scale:1.45,bulk:1.38,muscle:2.1,hair:['Hair_Buzzed'],hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
  suit:{pat:8,base:'#4a3826',sec:'#2a2018',trim:'#5a4630',glove:'#5fa83a',boot:'#5fa83a',rough:.9,metal:.05},
- hp:1170,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:77,s:7,r:13},heavy:{dmg:91,reach:107,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
+ hp:1160,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:77,s:7,r:13},heavy:{dmg:91,reach:107,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Chain Breaker',finClip:'Melee_Hook',special:'leap',sname:'Crater Leap',ult:'smash',uname:'GROUND BREAKER'},
 {id:'skein',name:'Chipkali',title:'Silk Striker',style:'Masked acrobat who shoots silk lines. Yanks you in, jumps highest, and cocoons you for her super.',
  body:'female',scale:.97,hair:[],hairColor:'#222',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:9,base:'#111216',sec:'#ffd21a',trim:'#ffd21a',glove:'#111216',boot:'#111216',rough:.45,metal:.15},
- hp:1075,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
+ hp:1065,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
  fin:'round',finName:'Silk Spin Kick',special:'silk',sname:'Silk Yank',ult:'cocoon',uname:'CAUGHT IN SILK'},
 {id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Moustached field magician with a glowing bronze shell. Throws spinning seconds; his super buries you in butterflies.',
  body:'male',scale:1.08,hair:['Hair_Buzzed'],hairColor:'#2a2624',skin:'#a8714f',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:10,base:'#5a5854',sec:'#d9733a',trim:'#a8843e',glove:'#26221f',boot:'#2b2724',rough:.75,metal:.05},
- hp:980,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:985,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Pendulum Swing',finClip:'Sword_Regular_A',special:'seconds',sname:'Three Seconds',ult:'swarm',uname:'A THOUSAND WINGS'},
 {id:'dhamaka',name:'Dr Dhamaka',title:'Maestro of Mayhem',style:'Mad fireworks inventor with a sparking baton. Sends spinning chakris down the floor; his super buries you in green smoke.',
  body:'male',scale:1.15,bulk:1.2,fat:.45,hair:['Hair_Buzzed'],hairColor:'#f2f2f4',skin:'#a8734a',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:12,base:'#0f3d24',sec:'#06200f',trim:'#e6b93e',glove:'#a8734a',boot:'#6a3f22',rough:.5,metal:.08},
- hp:1150,spd:3.9,jump:15,accent:'#ffd34a',weapon:'baton',light:{dmg:41,reach:84,s:7,r:13},heavy:{dmg:88,reach:124,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
+ hp:1135,spd:3.9,jump:15,accent:'#ffd34a',weapon:'baton',light:{dmg:41,reach:84,s:7,r:13},heavy:{dmg:88,reach:124,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Crescendo',finClip:'Sword_Regular_A',special:'chakri',sname:'Chakri Spin',ult:'smog',uname:'THE GREEN CURTAIN'},
 {id:'onyx',name:'Vendiman',title:'Heart of the Furnace',style:'Black-armoured powerhouse with a red core in his chest. Twin homing micro-missiles; his super burns a beam straight out of the core.',
  body:'male',scale:1.1,bulk:1.12,muscle:.6,hair:[],hairColor:'#111',skin:'#c9906a',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
@@ -1054,10 +1054,12 @@ function setMusicMuted(m){musicMuted=m;try{localStorage.setItem('balayyawar.musi
 
 // ================= game simulation (2D logic, 3D look) =================
 let game=null;
-const other=f=>{const F=game.F;if(F.length===2)return F[f===F[0]?1:0];let b=null,bd=1e9;for(const o of F)if(o!==f&&o.state!=='ko'){const d=Math.abs(o.x-f.x);if(d<bd){bd=d;b=o}}return b||F.find(o=>o!==f)};
+const other=f=>{const F=game.F;if(F.length===2)return F[f===F[0]?1:0];let b=null,bd=1e9;for(const o of F)if(o!==f&&o.state!=='ko'){const d=Math.abs(o.x-f.x)-((Math.sign(o.x-f.x)||f.dir)===f.dir?30:0);if(d<bd){bd=d;b=o}}return b||F.find(o=>o!==f)};
 const foes=f=>game.F.filter(o=>o!==f&&o.state!=='ko').sort((p,q)=>Math.abs(p.x-f.x)-Math.abs(q.x-f.x));
 const hurtBox=o=>o.state==='crouch'?{x:o.x,y:o.y-60*o.ch.scale,w:66*o.ch.scale,h:120*o.ch.scale}:{x:o.x,y:o.y-90*o.ch.scale,w:60*o.ch.scale,h:180*o.ch.scale};
 const ov=(a,b)=>Math.abs(a.x-b.x)*2<a.w+b.w&&Math.abs(a.y-b.y)*2<a.h+b.h;
+// how much damage each champion takes in 3-player free-for-all (1 = normal); tuned from 2,400-match simulations, 1v1 is unaffected
+const FFA_TAKEN={dt:1.11,bulwark:1.07,dhamaka:1.04,chris:.96,ember:.98,skein:.84,viridia:.92,kade:.97,ravenna:.98,kestrel:.93,abra:.95,brakka:.95,volkar:1,mohan:1,onyx:1.04,thunraz:1};
 function mkF(ch,x,dir,pi){return{juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0}}
 async function newMatch(mode,picks,stage,diff){
   show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
@@ -1065,7 +1067,8 @@ async function newMatch(mode,picks,stage,diff){
   game={mode,picks,stage,diff,wins:picks.map(()=>0),round:1,t:0,proj:[],parts:[],meters:picks.map(()=>0),avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
   avs.forEach(a=>scene.add(a.wrap));useStage(stage);startRound();game.vsT=picks.length===2?VS_T:0;show(null);Music.play(stage)}
 const VS_T=150;
-function startRound(){const g=game;g.F=g.picks.length>2?[0,1,2].map(i=>{const seat=(i+g.round-1)%3,x=[260,640,1020][seat];return mkF(g.picks[i],x,seat===2?-1:1,i)}):[mkF(g.picks[0],420,1,0),mkF(g.picks[1],860,-1,1)];g.F.forEach((f,i)=>{f.meter=g.meters[i];f.av=g.avs[i];if(f.av){f.av.wrap.rotation.y=f.dir*PI/2;f.av.prev={}}});
+function startRound(){const g=game;if(g.picks.length>2&&g.round===1)g.seatOff=Math.floor(rnd()*3); // who starts in the middle spot is drawn from the synced seed, so no player slot is favoured
+  g.F=g.picks.length>2?[0,1,2].map(i=>{const seat=(i+g.seatOff+g.round-1)%3,x=[260,640,1020][seat];return mkF(g.picks[i],x,seat===2?-1:1,i)}):[mkF(g.picks[0],420,1,0),mkF(g.picks[1],860,-1,1)];g.F.forEach((f,i)=>{f.meter=g.meters[i];f.av=g.avs[i];if(f.av){f.av.wrap.rotation.y=f.dir*PI/2;f.av.prev={}}});
   Object.assign(g,{proj:[],phase:'intro',pt:0,timer:60,ft:0,shake:0,hitstop:0,cine:null,slow:0,endText:''})}
 
 // ----- input
@@ -1077,7 +1080,8 @@ const MAP=[SOLO,
 addEventListener('pointerdown',()=>initAudio()); // a click also starts audio, so sounds are ready before the first fight
 addEventListener('keydown',e=>{initAudio();if(e.target instanceof HTMLInputElement)return; // typing a room code is not gameplay
   if(e.code==='KeyM'&&!e.repeat)setMusicMuted(!musicMuted);if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);
-  if(game&&!game.over&&/Arrow|Space|Slash|Shift/.test(e.code))e.preventDefault();if(e.code==='KeyN'&&!e.repeat&&master)master.gain.value=master.gain.value>0?0:.9;if(e.code==='Escape'&&game&&!game.over&&game.F&&!game.net)setPause(!game.paused)});
+  if(game&&!game.over&&/Arrow|Space|Slash|Shift/.test(e.code))e.preventDefault();if(e.code==='KeyN'&&!e.repeat&&master)master.gain.value=master.gain.value>0?0:.9;if(e.code==='Escape'&&$('moves').classList.contains('on')){show(movesBack);return} // Escape closes the moves list back to where it was opened
+  if(e.code==='Escape'&&game&&!game.over&&game.F&&!game.net)setPause(!game.paused)});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 function readInput(maps){const h=v=>maps.some(m=>[].concat(m[v]).some(k=>keys.has(k))),p=v=>maps.some(m=>[].concat(m[v]).some(k=>pressed.has(k)));
   return{L:h('L'),R:h('R'),U:h('U'),D:h('D'),P:p('P'),K:p('K'),G:p('G'),S:p('S'),B:h('B')}}
@@ -1147,7 +1151,9 @@ function special(f,o,m){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'repulsor':proj(f,{kind:'pulse',x:f.x+d*70,y:y+10,vx:d*24,w:80,h:40,dmg:72,kb:11,stun:22,life:60});sfx('zap',{x:f.x});break;
   case'silk':proj(f,{kind:'silk',x:f.x+d*60,y:y+10,vx:d*21,w:46,h:40,dmg:40,kb:0,stun:32,life:32,pull:1,dir:d});sfx('whoosh',{});break;
   case'lift':proj(f,{kind:'hex',x:f.x+d*60,y,vx:d*11,w:60,h:60,dmg:72,kb:2,stun:34,launch:15,life:110});sfx('shadow',{x:f.x});sfx('zap',{x:f.x});break;
-  case'blink':{sfx('shadow',{x:f.x});burst(f.x,f.y-90*s,c.accent,18);const side=Math.sign(o.x-f.x)||1;f.x=cl(o.x+side*90,45,W-45);if(Math.abs(f.x-o.x)<60)f.x=cl(o.x-side*90,45,W-45);f.dir=o.x>f.x?1:-1;burst(f.x,f.y-90*s,c.accent,18);break}}}
+  case'blink':{sfx('shadow',{x:f.x});burst(f.x,f.y-90*s,c.accent,18);let side=Math.sign(o.x-f.x)||1;
+    if(game.F.length>2){const rest=foes(f).filter(q=>q!==o),gap=x=>Math.min(...rest.map(q=>Math.abs(q.x-x)));if(gap(cl(o.x-side*90,45,W-45))>gap(cl(o.x+side*90,45,W-45)))side=-side} // in free-for-all, land on the side away from the third fighter instead of between two enemies
+    f.x=cl(o.x+side*90,45,W-45);if(Math.abs(f.x-o.x)<60)f.x=cl(o.x-side*90,45,W-45);f.dir=o.x>f.x?1:-1;burst(f.x,f.y-90*s,c.accent,18);break}}}
 function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(t===m.s){if(!m.roll)sfx('whoosh',{heavy:m.heavyish});if(f.ch.echo)sfx('drum',{x:f.x});if(m.sp)special(f,o,m)}
   if(m.dash&&t>=m.s&&t<m.s+m.a){f.vx=f.dir*19;if(t%2)addPart({x:f.x,y:f.y-90*s,vx:0,vy:0,life:10,max:10,c:f.ch.accent,sz:50,type:'ghost'})}
@@ -1162,6 +1168,7 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv
   const sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a),m0=[a.meter,d.meter]; // hits from a super never change either super meter
   if(a.ch.rage)dmg=Math.round(dmg*(1+.25*(1-Math.max(0,a.hp)/a.ch.hp))); // Brakka hits harder the more hurt he is
   const blk=d.state==='block'&&(d.lowGuard?!m.air:!m.low); // standing block: everything but crouching attacks; crouch-block (down + block): crouching and ground attacks, but not jump-ins
+  if(g.F.length>2)dmg=Math.round(dmg*(FFA_TAKEN[d.ch.id]||1)); // free-for-all only: area supers shine with two targets, so damage taken is evened out per champion
   if(blk){d.hp-=m.throwIt?0:dmg*.01;d.lock=10;d.vx=-d.dir*kb*.6;burst(x,y,'#bfe0ff',8);flashLight(x,y,'#bfe0ff',5);sfx('block',{x});g.hitstop=3;d.meter=Math.min(100,d.meter+dmg*.1)}
   else{d.hp-=dmg;d.state='hurt';d.hurtId=(d.hurtId||0)+1;d.hurtClip=dmg>=60?'Hit_Head':'Hit_Chest';d.mv=null;d.stun=stun;d.vx=(Math.sign(d.x-a.x)||1)*kb;if(dmg>=70||!d.ground)d.vy=-7;d.flash=6;d.ai&&(d.ai.t=0);
     if(!d.ground&&++d.juggle>3)m={...m,kd:1};              // juggles end in a knockdown
@@ -1406,7 +1413,8 @@ function onlineChose(i){ON.picks[ON.me]=i;netSend({t:'pick',p:ON.me,i});pickedCh
 function onlineStage(i){const picks=[...ON.picks],seed=Math.random()*2**31|0;netSend({t:'start',picks,stage:i,seed});netStart(picks,i,seed)}
 async function netStart(picks,stage,seed){ON.ready=Array(picks.length).fill(false);ON.stage=stage;NET.remote=null;NET.pending=[];
   $('loadT').textContent='Loading fighters…';await newMatch('net',picks.map(i=>ROSTER[i]),stage,'');
-  const g=game;g.paused=true;g.rng=seed;NET.reset(ON.me,picks.length>2?cl(Math.round(ON.ping/16.7)-4,2,8):cl(Math.round(ON.ping/2/16.7)-3,2,6),picks.length);g.net=true;
+  const g=game;g.paused=true;g.rng=seed;if(picks.length>2)startRound(); // re-seat round one from the shared seed
+  NET.reset(ON.me,picks.length>2?cl(Math.round(ON.ping/16.7)-4,2,8):cl(Math.round(ON.ping/2/16.7)-3,2,6),picks.length);g.net=true;
   ON.ready[ON.me]=true;netSend({t:'ready',p:ON.me});$('loadT').textContent='Waiting for the other players…';show('loading');readyCheck()}
 function readyCheck(){if(ON.ready.length&&ON.ready.every(Boolean)&&game?.net){game.paused=false;show(null)}}
 function rematchCheck(){if(!(ON.want.length&&ON.want.every(Boolean)))return;ON.want=Array(ON.n).fill(false);if(ON.role==='host')onlineStage(ON.stage)}
@@ -1734,7 +1742,7 @@ $('bMoves').onclick=()=>openMoves('menu');$('pMoves').onclick=()=>openMoves('pau
 // balance test hook: one CPU-vs-CPU match with no graphics, returns the winner's index
 window.__simMatch=(a,b,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b]],stage:0,diff,wins:[0,0],round:1,t:0,proj:[],parts:[],meters:[0,0],avs:[null,null]};startRound();
   for(let i=0;i<60*60*6&&!game.over;i++)step();const w=game.wins[0]>=2?0:game.wins[1]>=2?1:-1;game=null;return w};
-window.__simMatch3=(a,b,c,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b],ROSTER[c]],stage:0,diff,wins:[0,0,0],round:1,t:0,proj:[],parts:[],meters:[0,0,0],avs:[null,null,null]};startRound();
+window.__simMatch3=(a,b,c,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b],ROSTER[c]],stage:0,diff,wins:[0,0,0],round:1,t:0,proj:[],parts:[],meters:[0,0,0],avs:[null,null,null],rng:Math.random()*2**31|0};startRound();
   for(let i=0;i<60*60*9&&!game.over;i++)step();const w=game.wins.findIndex(v=>v>=2),r=game.round;game=null;return[w,r]};
 window.__ROSTER=ROSTER;
 window.__dbg={avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},STAGES,useStage,watch:(a,b,st=0)=>newMatch('cpu',[ROSTER[a],ROSTER[b]],st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),get audio(){return{state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
