@@ -50,11 +50,11 @@ const ROSTER=[
  suit:{pat:2,base:'#0c0d10',sec:'#16261c',trim:'#39ff88',glove:'#08090b',boot:'#08090b',rough:.4,metal:.25},
  hp:1010,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'},
-{id:'thunraz',name:'Thunraz',title:'Hammer of the North',style:'Red-bearded thunder god of the old sagas. His stubby hammer flies out and comes back, and his super walks a storm across the arena.',
- body:'male',scale:1.12,bulk:1.12,hair:['Hair_Long','Hair_Beard'],hairColor:'#b0431c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
- suit:{pat:7,base:'#4a3424',sec:'#8a9098',trim:'#c9a24a',glove:'#3a2a1e',boot:'#2e2218',rough:.8,metal:.1},
- hp:1100,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
- fin:'upper',finName:'Thunder Uppercut',finClip:'Sword_Regular_A',special:'hammer',sname:'Hammer Throw',ult:'tempest',uname:'STORMWALK'},
+{id:'thunraz',name:'Thunraz',title:'Hammer of the North',style:'Red-bearded thunder god of the old Norse sagas, in mail, iron gauntlets and a belt of strength. His short-handled hammer flies out and comes back, and his super gathers a storm overhead and brings the thunder down on you.',
+ body:'male',scale:1.14,bulk:1.14,hair:['Hair_Long','Hair_Beard'],hairColor:'#b0431c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
+ suit:{pat:7,base:'#3d2d22',sec:'#9aa3ad',trim:'#d4a843',glove:'#7d858e',boot:'#2a2019',rough:.72,metal:.2},
+ hp:1030,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
+ fin:'upper',finName:'Thunder Uppercut',finClip:'Sword_Regular_A',special:'hammer',sname:'Hammer Throw',ult:'thunder',uname:'BRING THE THUNDER'},
 {id:'kestrel',name:'Kestrel',title:'The Sky Forge',style:'Armoured tech flyer. Palm repulsors from range, and her super takes off and rains homing micro-missiles.',
  body:'female',scale:1.02,hair:[],hairColor:'#222',skin:'#d9b08c',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#2a3346',sec:'#9aa6b8',trim:'#ffb43a',glove:'#5a6474',boot:'#3a4252',rough:.3,metal:.75},
@@ -76,7 +76,7 @@ const ROSTER=[
  hp:935,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
  fin:'round',finName:'Silk Spin Kick',special:'silk',sname:'Silk Yank',ult:'cocoon',uname:'CAUGHT IN SILK'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
-  ember:'Burn, little star!',viridia:'Hex marks the spot!',thunraz:'Hear the thunder roll!',kestrel:'Targets painted. Firing everything!',holt:'Nothing gets past this shield!',brakka:'Feel the ground split!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris has no spoken line
+  ember:'Burn, little star!',viridia:'Hex marks the spot!',kestrel:'Targets painted. Firing everything!',holt:'Nothing gets past this shield!',brakka:'Feel the ground split!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Thunraz have no spoken line
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:10,a:2,r:36,pose:'swing',leap:1,clip:'NinjaJump_Start'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -130,6 +130,8 @@ const P3={
  upper2:mp(GUARD,{Spine:[0,1,-.05],RightArm:[-.2,.3,.9],RightForeArm:[-.1,.9,.4]}),
  stomp2:{Spine:[0,.85,.45],RightUpLeg:[-.15,-.4,.9],RightLeg:[-.1,-1,-.1],LeftUpLeg:[.15,-.5,.85],LeftLeg:[.1,-1,-.15],dy:-.25},
  cguard:{RightArm:[-.35,-.4,.85],RightForeArm:[.4,.85,.3],LeftArm:[.35,-.4,.85],LeftForeArm:[-.4,.85,.3]},
+ raise:mp(STANCE,{Spine:[0,1,-.14],Neck:[0,1,-.25],RightArm:[-.2,1,.06],RightForeArm:[-.04,1,.02],LeftArm:[.5,-.8,.15],LeftForeArm:[.3,-.85,.45]}),
+ slam:mp(STANCE,{Spine:[0,.82,.55],RightArm:[-.15,-.3,1],RightForeArm:[-.05,-.6,.85],LeftArm:[.4,-.7,.3],LeftForeArm:[.2,-.6,.7],dy:-.08}),
  none:{}};
 const CTRL=['Spine','Spine1','Spine2','Neck','RightArm','RightForeArm','LeftArm','LeftForeArm','RightUpLeg','RightLeg','LeftUpLeg','LeftLeg'];
 const _mq=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_wq=new THREE.Quaternion(),_dq=new THREE.Quaternion(),_v1=new THREE.Vector3(),_v2=new THREE.Vector3();
@@ -416,14 +418,23 @@ const BUILD={
   const gem=glow(av.ch.accent,3);for(const sd of[-1,1]){const [gx,gz]=bend(sd*12,.6);add('Head',new THREE.Mesh(SPH,gem),[gx,11.2+5.2,11+gz],[.6,.6,.6])}
   both((s,x)=>add(s+'Hand',new THREE.Mesh(SPH,glow(av.ch.accent,2.4)),[x*-3,0,0],[2.6,2.6,2.6]));
   cape(av,add,'#0b1a12',40,82,[0,14,-4])},
- thunraz(av,{add,both,glow}){
-  cape(av,add,'#5a4632',50,96,[0,14,-4]);
-  const iron=std('#8a929c',{metalness:.9,roughness:.35});both((s,x)=>add(s+'Arm',new THREE.Mesh(DOD,std('#6a5038',{roughness:1,flatShading:true})),[x*-1,5,-1],[9,4.5,9]));
-  const g=new THREE.Group(),wood=std('#4a3020',{roughness:.7}),head=std('#7e868f',{metalness:.95,roughness:.3,emissive:new THREE.Color(av.ch.accent),emissiveIntensity:.25});
-  const h=new THREE.Mesh(CYL,wood);h.scale.set(.022,.36,.022);h.position.y=.05;g.add(h);
-  const hd=new THREE.Mesh(BOX,head);hd.scale.set(.26,.15,.15);hd.position.y=.3;g.add(hd);
-  for(const sd of[-1,1]){const cap=new THREE.Mesh(BOX,iron);cap.scale.set(.03,.17,.17);cap.position.set(sd*.13,.3,0);g.add(cap)}
-  const rune=new THREE.Mesh(BOX,glow(av.ch.accent,2.5));rune.scale.set(.1,.02,.155);rune.position.y=.3;g.add(rune);
+ thunraz(av,{add,seg,both,glow}){
+  const iron=std('#8a929c',{metalness:.9,roughness:.32}),dark=std('#4c535c',{metalness:.85,roughness:.45}),gold=std('#d4a843',{metalness:1,roughness:.28}),fur=std('#4e3d2e',{roughness:1,flatShading:true}),hide=std('#3a2616',{roughness:.85}),rune=glow(av.ch.accent,2.6);
+  cape(av,add,'#26344c',54,104,[0,14,-4]); // storm-blue cloak under a fur mantle
+  both((s,x)=>{add(s+'Arm',new THREE.Mesh(DOD,fur),[x*-1,5,-1],[10,5.2,10],[.4,x*.6,0]);add(s+'Arm',new THREE.Mesh(DOD,fur),[x*-5,3,-4],[7,4.2,7],[1.1,x*.3,.5]);
+    seg(s+'ForeArm',5.3,iron,{geo:CYL,from:.3,to:.97,k:1});seg(s+'ForeArm',6,gold,{geo:CYL,from:.24,to:.33,k:1});seg(s+'ForeArm',5.8,dark,{geo:CYL,from:.6,to:.68,k:1}); // iron gauntlets
+    seg(s+'Arm',6.6,gold,{geo:CYL,from:.6,to:.7,k:1})}); // arm rings
+  add('Spine2',new THREE.Mesh(DOD,fur),[0,13,-9],[15,6,7],[.3,0,0]);
+  const belt=new THREE.Mesh(new THREE.TorusGeometry(1,.17,8,28),hide);add('Hips',belt,[0,7.5,.5],[17.2,13.4,17.2],[PI/2,0,0]); // belt of strength
+  add('Hips',new THREE.Mesh(CYL,gold),[0,7.5,13.6],[5.6,1.6,5.6],[PI/2,0,0]);add('Hips',new THREE.Mesh(BOX,rune),[0,7.5,14.6],[1.1,6,.6]);add('Hips',new THREE.Mesh(BOX,rune),[0,7.5,14.6],[5.4,1.1,.6]);
+  const g=new THREE.Group(),wood=std('#3a2618',{roughness:.7}),head=std('#8a929c',{metalness:.9,roughness:.34,emissive:new THREE.Color(av.ch.accent),emissiveIntensity:.22});
+  const part=(geo,mat,sc,pos)=>{const m=new THREE.Mesh(geo,mat);m.scale.set(...sc);m.position.set(...pos);g.add(m);return m};
+  part(CYL,wood,[.024,.4,.024],[0,.06,0]);for(let i=0;i<5;i++)part(CYL,hide,[.029,.022,.029],[0,-.07+i*.045,0]); // short leather-wrapped handle
+  part(CYL,iron,[.036,.03,.036],[0,-.15,0]);part(SPH,rune,[.02,.02,.02],[0,-.18,0]);part(CYL,gold,[.034,.03,.034],[0,.235,0]);
+  part(BOX,head,[.32,.2,.19],[0,.36,0]);
+  for(const sd of[-1,1]){part(BOX,iron,[.035,.225,.215],[sd*.15,.36,0]);part(BOX,dark,[.02,.17,.16],[sd*.175,.36,0])}
+  part(BOX,gold,[.325,.02,.195],[0,.455,0]);part(BOX,gold,[.325,.02,.195],[0,.265,0]);
+  for(const fz of[-1,1]){part(BOX,rune,[.02,.13,.01],[0,.36,fz*.097]);part(BOX,rune,[.085,.016,.01],[.04,.385,fz*.097]).rotation.z=-.7;part(BOX,rune,[.085,.016,.01],[.04,.335,fz*.097]).rotation.z=.7} // thorn rune on both faces
   g.traverse(o=>o.castShadow=true);av.extra.weapon=g},
  kestrel(av,{add,both,glow}){
   const plate=std('#2a3346',{metalness:.9,roughness:.25}),silver=std('#b8c2d0',{metalness:1,roughness:.2}),amber=glow(av.ch.accent,3);
@@ -484,6 +495,7 @@ function animFor(f){const c=f.ch,m=f.mv,stance=[c.stance,{once:c.stanceOnce}];
   case'attack':if(m.clip)return[m.clip,{once:1,ts:clipTs(m,f.av),key:'a'+f.mvId,fade:.07}];if(m.air)return['NinjaJump_Idle_Loop',{}];return stance}
   return stance}
 function poseFor(f){switch(f.state){
+  case'ult':if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;break;
   case'walk':return P3.walk;case'block':return P3.block;case'crouch':return f.lowGuard?P3.cguard:P3.none;
   case'attack':{const m=f.mv;if(m.clip)return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
 
@@ -497,7 +509,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   const [name,o]=animFor(f);playClip(av,name,o);
   const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.55:0,.1));
   av.mixer.update(dt);
-  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,strike?.7:f.state==='attack'?.32:.25);
+  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,strike?.7:f.state==='attack'?.32:pz===P3.slam?.5:.25);
   flinch(f,av,t);
   av.wrap.position.set(wx(f.x),wy(f.y),0);
   const ry=f.dir>0?PI/2:-PI/2;av.wrap.rotation.y=lerp(av.wrap.rotation.y,ry,.3);
@@ -714,8 +726,15 @@ const MYSND={raw:{},db:null,
   async put(id,buf){this.raw[id]=buf;try{const db=await this.open();db.transaction('super','readwrite').objectStore('super').put(buf,id)}catch(e){}if(AC)return new Promise(r=>AC.decodeAudioData(buf.slice(0),b=>{SND['my_'+id]=b;r(true)},()=>{delete this.raw[id];r(false)}));return true},
   async clear(id){delete this.raw[id];delete SND['my_'+id];try{const db=await this.open();db.transaction('super','readwrite').objectStore('super').delete(id)}catch(e){}}};
 MYSND.load();
-function sayLine(ch){if(!AC||master.gain.value===0)return;if(SND['my_'+ch.id])return sample('my_'+ch.id,{bus:voxBus,vol:1.2}); // the player's own sound wins
-  if(SND['super_'+ch.id])return sample('super_'+ch.id,{bus:voxBus,vol:1.15}); // recorded default line
+// which recorded sound a super uses: the fighter's owner's custom sound (sent over the connection when it is the opponent's), then the bundled recording
+function superSound(f){const id=f.ch.id,remote=game?.net&&f.pi!==NET.me;
+  if(remote&&SND['peer_'+id])return'peer_'+id;
+  if(SND['my_'+id])return'my_'+id;
+  if(SND['super_'+id])return'super_'+id;return null}
+let voicedKey='';
+function superAudio(){const c=game?.cine;if(!c||!AC)return;const key=c.f.pi+':'+(game.t-(80-c.t));if(key===voicedKey||c.t<40)return;voicedKey=key;
+  const k=superSound(c.f);if(!k)sfx('ult');if(master.gain.value===0)return;if(k)return sample(k,{bus:voxBus,vol:1.2});sayLine(c.f.ch)}
+function sayLine(ch){if(!AC||master.gain.value===0)return;
   const line=SUPER_LINE[ch.id];if(!line||!window.speechSynthesis||!AC||master.gain.value===0)return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line),female=ch.body==='female',vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
     const pick=vs.find(v=>female?/female|samantha|zira|karen|victoria|google uk english female/i.test(v.name):/male|daniel|david|alex|fred|google uk english male/i.test(v.name)&&!/female/i.test(v.name))||vs[0];
@@ -811,7 +830,7 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
 
 // ----- fighter logic
 function startMv(f,k){f.mvId=(f.mvId||0)+1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=75;if(f.ground)f.vx*=.3}
-function startUlt(f){f.meter=0;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80};if(!(SND['super_'+f.ch.id]||SND['my_'+f.ch.id]))sfx('ult');Music.intensity=1;if(!quiet)sayLine(f.ch)} // a recorded line plays on its own
+function startUlt(f){f.meter=0;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80};Music.intensity=1} // a recorded line plays on its own
 function control(f,o,i){
   const fwd=f.dir>0?i.R:i.L,back=f.dir>0?i.L:i.R;
   if(i.P&&i.K){i.G=true;i.P=i.K=false} // J+K together is a grab
@@ -903,8 +922,10 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   case'verdict':proj(f,{kind:'cleave',x:f.x+d*80,y:f.y-100*s,vx:d*30,w:150,h:240,delay:12,life:46,dmg:200,kb:18,stun:46,unb:1,kd:1,pierce:1,dir:d});break;
   case'hex':for(let i=0;i<8;i++){const a=-PI/2+(i-3.5)*.42;proj(f,{kind:'hexbolt',x:f.x+Math.cos(a)*70,y:f.y-110*s+Math.sin(a)*60,vx:Math.cos(a)*7,vy:Math.sin(a)*7,home:1,spd:15,w:44,h:44,delay:4+i*6,life:150,dmg:22,kb:3,stun:26,unb:1})}
     proj(f,{kind:'hexburst',x:o.x,y:G-130,w:150,h:260,delay:72,life:22,dmg:66,kb:9,stun:40,unb:1,kd:1,follow:1});break;
-  case'tempest':for(let i=0;i<6;i++)proj(f,{kind:'column',x:cl(f.x+d*(100+i*120),40,W-40),y:G/2,w:130,h:G,delay:6+i*8,life:12,dmg:40,kb:4,stun:34,unb:1});
-    proj(f,{kind:'column',x:o.x,y:G/2,w:150,h:G,delay:64,life:14,dmg:96,kb:12,stun:40,unb:1,kd:1,follow:1});break;
+  case'thunder': // the storm he called answers: one great bolt, four forks while you are held in it, then the thunderclap
+    proj(f,{kind:'thunder',x:o.x,y:G/2,w:150,h:G,delay:10,life:14,dmg:72,kb:5,stun:44,unb:1,follow:1,big:1});
+    for(let i=0;i<4;i++)proj(f,{kind:'thunder',x:o.x,y:G/2,w:110,h:G,delay:27+i*8,life:10,dmg:18,kb:2,stun:30,unb:1,follow:1,big:0});
+    proj(f,{kind:'thunder',x:o.x,y:G/2,w:190,h:G,delay:64,life:16,dmg:50,kb:14,stun:40,unb:1,kd:1,follow:1,big:2});break;
   case'barrage':for(let i=0;i<10;i++){const a=-PI/2+(i-4.5)*.3;proj(f,{kind:'missile',x:f.x,y:f.y-120*s,vx:Math.cos(a)*9,vy:Math.sin(a)*9,home:1,spd:17,w:40,h:40,delay:3+i*5,life:150,dmg:22,kb:4,stun:24,unb:1})}break;
   case'ricochet':proj(f,{kind:'shield',x:f.x+d*70,y:f.y-110*s,vx:d*26,w:96,h:96,dmg:55,kb:8,stun:30,life:300,pierce:1,unb:1,bounce:3,dir:d,big:1});break;
   case'clap':proj(f,{kind:'clap',x:f.x+d*90,y:f.y-120*s,vx:d*20,w:150,h:320,delay:12,life:70,dmg:215,kb:20,stun:50,unb:1,kd:1,pierce:1,dir:d});break;
@@ -921,6 +942,7 @@ function updProj(){const g=game;
     if(p.age===1&&p.kind==='hexburst'){sfx('zap',{x:p.x});sfx('boom',{x:p.x});g.shake=18;g.flashV=.25;burst(p.x,G,p.col,24);flashLight(p.x,G-120,p.col,30)}
     if(p.age===1&&p.kind==='hexbolt')sfx('shadow',{x:p.x});
     if(p.age===1&&p.kind==='missile')sfx('whoosh',{});
+    if(p.age===1&&p.kind==='thunder'){sfx('zap',{x:p.x});if(p.big){sfx('boom',{x:p.x});sfx('drum',{x:p.x});g.flashV=p.big>1?.5:.35}g.shake=p.big>1?30:p.big?22:10;burst(p.x,G,p.col,p.big?30:10);flashLight(p.x,G-120,p.col,p.big?40:18)}
     if(p.age===1&&p.kind==='clap'){sfx('boom',{x:p.x});sfx('hhit',{x:p.x});g.shake=28;g.flashV=.35}
     if(p.age===1&&p.kind==='cocoon')sfx('shadow',{x:p.x});
     if(p.kind==='missile')addPart({x:p.x,y:p.y,vx:-p.vx*.1,vy:-p.vy*.1-.3,life:22,max:22,c:'rgba(190,190,200,.5)',sz:R(4,8),type:'dot'});
@@ -931,7 +953,7 @@ function updProj(){const g=game;
     if(p.kind==='beam'&&p.age%4===0)flashLight(t.x,p.y,p.col,14);
     if(p.kind==='quake'&&p.age%2)addPart({x:R(0,W),y:G,vx:R(-2,2),vy:R(-14,-6),g:.6,life:40,max:40,c:'#6a5a4a',sz:R(5,12),type:'rock'});
     if(p.kind==='fire'||p.kind==='meteor')addPart({x:p.x+R(-8,8),y:p.y+R(-8,8),vx:-p.vx*.2,vy:-p.vy*.2-1,life:18,max:18,c:p.col,sz:R(4,9),type:'dot',add:1});
-    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0)hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb)}else if(!p.done){p.done=1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb,p.kd||p.launch?{kd:p.kd,launch:p.launch}:undefined);if(p.pull&&t.state==='hurt')t.vx=(Math.sign(p.o.x-t.x)||1)*13;if(p.kind==='missile'){sfx('boom',{x:p.x});g.shake=6;flashLight(p.x,p.y,p.col,10)}if(!p.pierce&&p.kind!=='column'){p.life=0;burst(p.x,p.y,p.col,16)}}}
+    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0)hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb)}else if(!p.done){p.done=1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb,p.kd||p.launch?{kd:p.kd,launch:p.launch}:undefined);if(p.pull&&t.state==='hurt')t.vx=(Math.sign(p.o.x-t.x)||1)*13;if(p.kind==='missile'){sfx('boom',{x:p.x});g.shake=6;flashLight(p.x,p.y,p.col,10)}if(!p.pierce&&p.kind!=='column'&&p.kind!=='thunder'){p.life=0;burst(p.x,p.y,p.col,16)}}}
     if(p.kind==='meteor'&&p.y>G-30&&p.life>0){p.life=0;burst(p.x,G,p.col,20);flashLight(p.x,G-40,p.col,20);g.shake=8;sfx('boom')}}
   g.proj=g.proj.filter(p=>p.life>0&&p.x>-400&&p.x<W+400)}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=R(0,PI*2),v=R(3,12);addPart({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:R(12,24)|0,max:24,c,sz:R(2,4),type:'spark',add:1})}}
@@ -1034,6 +1056,7 @@ function onNet(m){switch(m.t){
   case'ping':NET.send({t:'pong',ts:m.ts});break;
   case'pong':ON.ping=Math.round(performance.now()-m.ts);break;
   case'pick':ON.theirPick=m.i;pickedCheck();break;
+  case'snd':for(const k of Object.keys(SND))if(k.startsWith('peer_'))delete SND[k];if(m.buf&&m.buf.byteLength<6.5e6&&AC)AC.decodeAudioData(m.buf instanceof ArrayBuffer?m.buf:new Uint8Array(m.buf).buffer,b=>SND['peer_'+m.id]=b,()=>{});break;
   case'start':netStart(m.picks,m.stage,m.seed);break;
   case'ready':ON.ready[ON.role==='host'?1:0]=true;readyCheck();break;
   case'rematch':ON.wantRematch[1]=true;rematchCheck();break;
@@ -1043,7 +1066,7 @@ function onlinePick(){ON.myPick=null;ON.theirPick=null;ON.wantRematch=[false,fal
 function pickedCheck(){if(ON.myPick===null){$('pickSub').textContent=ON.theirPick!==null?'Your opponent has picked. Your turn!':'Hover a champion to see their moves.';return}
   if(ON.theirPick===null){$('pickT').textContent='Waiting for your opponent to pick…';return}
   if(ON.role==='host')show('stg');else{$('pickT').textContent='The host is choosing the arena…';}}
-function onlineChose(i){ON.myPick=i;NET.send({t:'pick',i});pickedCheck()}
+function onlineChose(i){ON.myPick=i;NET.send({t:'pick',i});const id=ROSTER[i].id,b=MYSND.raw[id];NET.send({t:'snd',id,buf:b?b.slice(0):null});pickedCheck()}
 function onlineStage(i){const picks=ON.role==='host'?[ON.myPick,ON.theirPick]:[ON.theirPick,ON.myPick],seed=Math.random()*2**31|0;NET.send({t:'start',picks,stage:i,seed});netStart(picks,i,seed)}
 async function netStart(picks,stage,seed){ON.ready=[false,false];ON.picks=picks;ON.stage=stage;
   $('loadT').textContent='Loading fighters…';await newMatch('net',picks.map(i=>ROSTER[i]),stage,'');
@@ -1061,12 +1084,21 @@ function jag(x1,y1,x2,y2,n,j,col,w){
   const pts=[[x1,y1]];for(let i=1;i<n;i++){const t=i/n;pts.push([lerp(x1,x2,t)+R(-j,j),lerp(y1,y2,t)+R(-j,j)])}pts.push([x2,y2]);
   for(const [lw,c,bl] of [[w*2.4,col,24],[w,'#fff',8]]){X.strokeStyle=c;X.lineWidth=lw;X.shadowColor=col;X.shadowBlur=bl;X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.stroke()}
   X.restore()}
+// storm clouds that gather across the top of the screen while Thunraz's super is running (screen space)
+let stormA=0;
+function stormSky(a,t,col){X.save();const g=X.createLinearGradient(0,0,0,330);g.addColorStop(0,`rgba(6,8,20,${.9*a})`);g.addColorStop(.5,`rgba(12,14,32,${.5*a})`);g.addColorStop(1,'rgba(12,14,32,0)');X.fillStyle=g;X.fillRect(0,0,W,330);
+  for(let i=0;i<18;i++){const x=((i*97+t*(.5+i%3*.3))%(W+400))-200,y=10+i*53%80-(1-a)*150,r=120+i*37%80,v=30+i%4*7,cg=X.createRadialGradient(x,y,0,x,y,r);cg.addColorStop(0,`rgba(${v},${v+4},${v+26},${.85*a})`);cg.addColorStop(1,'rgba(16,18,36,0)');X.fillStyle=cg;X.fillRect(x-r,y-r,r*2,r*2)}
+  if(Math.random()<.2*a){X.globalCompositeOperation='lighter';const x=R(0,W),cg=X.createRadialGradient(x,50,0,x,50,280);cg.addColorStop(0,col);cg.addColorStop(1,'rgba(0,0,0,0)');X.globalAlpha=.4*a;X.fillStyle=cg;X.fillRect(x-280,-230,560,560)} // sheet lightning inside the clouds
+  X.restore()}
 function glow(x,y,r,col,a=1){const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.35,col);g.addColorStop(1,'rgba(0,0,0,0)');X.globalAlpha=a;X.fillStyle=g;X.fillRect(x-r,y-r,r*2,r*2);X.globalAlpha=1}
 function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOperation='lighter';
   if(c.id==='kestrel'&&!f.ground)for(let i=0;i<2;i++)glow(f.x+(i?8:-8),f.y+6,16+Math.sin(t*.9+i)*4,'rgba(255,170,60,.85)',.9);
   if(f.meter>=100||f.state==='ult')glow(f.x,f.y-95*s,120*s+Math.sin(t*.2)*8,c.accent+'55',.6);
   if(c.weapon==='flame')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side);for(let i=0;i<3;i++)glow(hx,hy-i*8-4,(side==='Right'?16:12)+Math.sin(t*.4+i*2)*4,'rgba(255,120,30,.8)',.9)}
   if(c.weapon==='palms')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side),hot=f.state==='attack'||f.state==='ult';glow(hx,hy,(hot?20:9)+Math.sin(t*.5)*2,'rgba(255,190,80,.85)',.9)}
+  if(c.ult==='thunder'&&f.state==='ult'&&f.mt<9){const [hx,hy]=handSim(f),k=game.cine?1-game.cine.t/80:1,ty=hy-46*s; // the storm pours into the raised hammer
+    glow(hx,ty,(30+70*k)*(.85+Math.sin(t*.9)*.15),c.accent,.9);if(Math.random()<.25+.5*k){jag(hx+R(-160,160),ty-760,hx+R(-6,6),ty,13,26,c.accent,2+3*k);flashLight(hx,ty,c.accent,6+10*k)}
+    for(let i=0;i<3;i++)jag(hx,ty,hx+R(-70,70)*(.4+k),ty+R(-70,50)*(.4+k),4,9,c.accent,1.4)}
   if(c.weapon==='hammer'&&(f.state==='attack'||f.state==='ult'||t%40<6)){const [hx,hy]=handSim(f);jag(hx,hy,hx+R(-40,40),hy-R(20,60),4,7,c.accent,2)}
   if(c.weapon==='silk'&&f.state==='attack'&&f.mv?.pose==='kick'){const [hx,hy]=handSim(f);X.strokeStyle='rgba(255,250,220,.6)';X.lineWidth=1.5;X.beginPath();X.moveTo(hx,hy);X.lineTo(hx+f.dir*40,-40);X.stroke()}
   if(c.weapon==='hex')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side),hot=f.state==='attack'||f.state==='ult';for(let i=0;i<3;i++)glow(hx+Math.sin(t*.2+i*2.1)*5,hy+Math.cos(t*.23+i*2.1)*5,(hot?18:11)+Math.sin(t*.4+i*2)*3,'rgba(60,255,140,.75)',.9)}
@@ -1102,6 +1134,14 @@ function drawProj(p){const c=p.col,t=game.t;X.save();X.globalCompositeOperation=
   case'shock':X.fillStyle=c;X.shadowColor=c;X.shadowBlur=20;for(let i=0;i<4;i++){const x=p.x-p.vx*i*1.8,h=(60-i*12)*(1+Math.sin(t*.6+i)*.15);X.globalAlpha=1-i*.22;X.beginPath();X.moveTo(x-16,G);X.lineTo(x-4,G-h);X.lineTo(x+4,G-h*.7);X.lineTo(x+16,G);X.fill()}break;
   case'column':if(p.delay>0){X.strokeStyle=c;X.globalAlpha=.4+.4*Math.sin(t*.5);X.lineWidth=3;X.beginPath();X.ellipse(p.x,G,40,10,0,0,7);X.stroke()}
     else{jag(p.x+R(-40,40),-300,p.x,G,14,22,c,5);X.fillStyle=c;X.globalAlpha=.3;X.fillRect(p.x-40,-300,80,G+300)}break;
+  case'thunder':{const B=p.big,full=B>1?16:B?14:10;
+    if(p.delay>0){if(p.delay<14){X.strokeStyle=c;X.globalAlpha=.5+.4*Math.sin(t*.7);X.lineWidth=3;X.beginPath();X.ellipse(p.x,G,B?70:44,B?14:10,0,0,7);X.stroke();X.globalAlpha=1;if(B&&Math.random()<.5)jag(p.x+R(-50,50),-320,p.x+R(-20,20),G-R(260,460),8,18,c,1)}}
+    else{const k=p.life/full,hw=(B>1?120:B?90:40)*(.4+.6*k),gr=X.createLinearGradient(p.x-hw,0,p.x+hw,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.35,c);gr.addColorStop(.5,'#fff');gr.addColorStop(.65,c);gr.addColorStop(1,'rgba(0,0,0,0)');
+      X.globalAlpha=.55*k;X.fillStyle=gr;X.fillRect(p.x-hw,-320,hw*2,G+320);X.globalAlpha=1;
+      const top=p.x+R(-70,70);jag(top,-320,p.x+R(-8,8),G,16,B?34:22,c,(B>1?10:B?8:3.5)*k+1);if(B)jag(top+R(-30,30),-320,p.x+R(-14,14),G,14,40,c,3*k+1);
+      for(let i=0;i<(B?3:1);i++){const y0=R(-60,G-260),x0=p.x+R(-30,30),sd=Math.random()<.5?-1:1;jag(x0,y0,x0+sd*R(90,260),y0+R(120,260),7,16,c,1.4)} // side branches
+      glow(p.x,G,(B>1?210:B?160:80)*(.5+.5*k),c,k);X.strokeStyle='#fff';X.lineWidth=5*k+1;X.globalAlpha=k;X.beginPath();X.ellipse(p.x,G,(B?60:36)+(full-p.life)*(B?16:9),10+(full-p.life)*2,0,0,7);X.stroke();X.globalAlpha=1;
+      if(B>1)for(const sd of[-1,1])for(let i=0;i<2;i++)jag(p.x,G-6,p.x+sd*R(160,460),G-R(0,34),8,12,c,2*k+.6)}break} // the last bolt crawls along the ground
   case'beam':if(p.delay>0){glow(p.x0,p.y,10+(18-p.delay)*2.5,c)}
     else{const hh=p.h*(.85+Math.sin(t*.9)*.15)*Math.min(1,p.life/10),g=X.createLinearGradient(0,p.y-hh/2,0,p.y+hh/2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.3,c);g.addColorStop(.5,'#fff');g.addColorStop(.7,c);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(p.x-p.w/2,p.y-hh/2,p.w,hh)}break;
   case'slash':if(p.delay<=0){const d=Math.sign(p.vx);X.fillStyle='rgba(120,60,220,.55)';X.beginPath();X.ellipse(p.x,p.y,28,85,0,0,7);X.fill();
@@ -1179,11 +1219,12 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
     const sh=g.shake>0?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=.88;if(g.shake<.5)g.shake=0}
     placeCamera(c,sh);composer.render();
     fxTransform(c,sh);for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts();if(!g.cine)g.F.forEach(f=>drawTag(f,t));X.setTransform(1,0,0,1,0,0);
+    {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,sp?.07:.05);if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}
     if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
       X.save();X.translate(W/2,H-150);X.rotate(-.06);X.fillStyle=cc.accent;X.globalAlpha=.9;X.fillRect(-W,-55,W*2,110);X.fillStyle='#000';X.globalAlpha=.2;for(let i=0;i<12;i++)X.fillRect(((i*170+k*2400)%(W*2))-W,-55,60,110);X.restore();
       bigText(cc.uname,H-160,96,'#ffffff');X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.fillStyle='#000';X.fillText(cc.name.toUpperCase()+' · ULTIMATE',W/2,H-108);
       if(SUPER_LINE[cc.id]&&!(window.SOUNDS||{})['super_'+cc.id]){X.font='italic 600 26px Barlow,sans-serif';X.fillStyle='#fff';X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=5;X.strokeText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268);X.fillText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268)}}
-    hud();
+    superAudio();hud();
     if(g.phase==='intro')g.pt<55?bigText(`ROUND ${g.round}`,H/2-80,120,'#ffd24a',Math.min(1,g.pt/10)):bigText('FIGHT!',H/2-80,150,'#ff5a1f');
     if(g.phase==='end'&&g.pt<160){bigText(g.endText,H/2-100,g.endText==='K.O.'?190:150,'#ff3a2a');if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS THE ROUND`,H/2+20,56,'#ffd24a')}}
   else if(showcase){showcase.F.forEach(f=>{f.t++;updAvatar(f,dt,t)});const c={x:Math.sin(t*.004)*.8,y:1.3,z:7.2};placeCamera(c,[0,0]);composer.render()}
