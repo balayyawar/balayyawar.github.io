@@ -41,12 +41,12 @@ const ROSTER=[
  hp:870,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
- body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#ff6a2a',hairGlow:.35,skin:'#d9a07c',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
+ body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#ff6a2a',hairGlow:.35,skin:'#d9a07c',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:4,base:'#4a0c10',sec:'#ffb020',trim:'#ffb020',glove:'#2a0608',boot:'#2a0608',rough:.4,metal:.3},
  hp:1280,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
  fin:'round',finName:'Flame Kick',special:'fireball',sname:'Phoenix Orb',ult:'meteor',uname:'CINDERFALL'},
 {id:'viridia',name:'Viridia',title:'The Emerald Hex',style:'Masked witch of green hex magic. Lifts you off your feet, then floats above the fight and hunts you with homing hexes.',
- body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#e9c76a',skin:'#efc6a6',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
+ body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#e9c76a',skin:'#efc6a6',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#0c0d10',sec:'#16261c',trim:'#39ff88',glove:'#08090b',boot:'#08090b',rough:.4,metal:.25},
  hp:1000,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'},
@@ -81,7 +81,7 @@ const ROSTER=[
  hp:1010,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Pendulum Swing',finClip:'Sword_Regular_A',special:'seconds',sname:'Three Seconds',ult:'swarm',uname:'A THOUSAND WINGS'},
 {id:'dhamaka',name:'Dr Dhamaka',title:'Maestro of Mayhem',style:'Mad fireworks inventor with a sparking baton. Sends spinning chakris down the floor; his super buries you in green smoke.',
- body:'male',scale:1.15,bulk:1.2,fat:.45,hair:['Hair_Buzzed'],hairColor:'#f2f2f4',skin:'#a8734a',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
+ body:'male',scale:1.15,bulk:1.2,fat:.45,hair:['Hair_Buzzed'],hairColor:'#f2f2f4',skin:'#a8734a',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:12,base:'#0f3d24',sec:'#06200f',trim:'#e6b93e',glove:'#a8734a',boot:'#6a3f22',rough:.5,metal:.08},
  hp:1150,spd:3.9,jump:15,accent:'#ffd34a',weapon:'baton',light:{dmg:41,reach:84,s:7,r:13},heavy:{dmg:88,reach:124,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Crescendo',finClip:'Sword_Regular_A',special:'chakri',sname:'Chakri Spin',ult:'smog',uname:'THE GREEN CURTAIN'}];
@@ -590,7 +590,6 @@ function playClip(av,name,o={}){
   av.cur={name,a};av.key=o.key}
 const clipTs=(m,av)=>IMPACT[m.clip]?cl(IMPACT[m.clip]/(m.s/60),.6,3):cl(av.clips[m.clip].duration/((m.s+m.a+m.r)/60),.6,3.4);
 function animFor(f){const c=f.ch,m=f.mv,stance=[c.stance,{once:c.stanceOnce}];
-  if(game?.phase==='intro'&&game.pt<70&&f.state==='idle')return[c.win,{}]; // taunt while the round is announced
   switch(f.state){
   case'walk':return[stanceWalk(f.av),{ts:(Math.sign(f.vx)===f.dir?1:-1)*c.spd/3.6,fade:.15}];
   case'crouch':return['Crouch_Idle_Loop',{fade:.08}];
@@ -614,12 +613,12 @@ function walkPose(f,guard){const av=f.av,fwd=Math.sign(f.vx)===f.dir,p=((av.wph|
     RightUpLeg:nv(-.15,-1+.3*a*k,.3+.42*a*k-.06*b),RightLeg:nv(-.08,-1,-.14-.6*a*k),
     LeftUpLeg:nv(.15,-1+.28*b*k,-.24+.38*b*k-.05*a),LeftLeg:nv(.08,-1,-.08-.56*b*k),
     dy:-.045-.04*(a+b)*k};return o}
-function idlePose(f){const av=f.av,q=(Math.sin((av.bph||0)*PI*2)+1)/2;
-  return{RightUpLeg:nv(-.15,-1,.3+.1*q),RightLeg:nv(-.08,-1,-.14-.2*q),LeftUpLeg:nv(.15,-1,-.22+.1*q),LeftLeg:nv(.08,-1,-.06-.2*q),dy:-.03-.035*q}}
+function idlePose(f){const q=(Math.sin((f.av.bph||0)*PI*2)+1)/2;
+  return{RightUpLeg:nv(-.16,-1,.32),RightLeg:nv(-.08,-1,-.2),LeftUpLeg:nv(.16,-1,-.24),LeftLeg:nv(.08,-1,-.14),dy:-.045-.006*q}}
 function poseFor(f){switch(f.state){
   case'ult':if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog')return P3.send;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'walk':return P3.none;case'block':return P3.block;case'crouch':return f.lowGuard?P3.cguard:P3.none;
-  case'idle':if(f.landT>0||(game?.phase==='intro'&&game.pt<70))break;return idlePose(f);
+  case'idle':if(f.landT>0)break;return idlePose(f);
   case'attack':{const m=f.mv;if(m.clip)return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
 
 // hit reaction on top of the clip: the torso snaps back and the body shudders during hit-stop
@@ -629,9 +628,9 @@ function flinch(f,av,t){if(f.hurtId!==av.lastHurt){av.lastHurt=f.hurtId;if(f.hur
 // per-frame look of one fighter
 const _hp=new THREE.Vector3(),_ep=new THREE.Vector3();
 function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
-  av.wph=(av.wph||0)+Math.min(dt,.05)*60*Math.abs(f.vx)/(52*f.ch.scale);av.bph=(av.bph||0)+Math.min(dt,.05)*(1.6+f.ch.spd*.12);
+  av.wph=(av.wph||0)+Math.min(dt,.05)*60*Math.abs(f.vx)/(52*f.ch.scale);av.bph=(av.bph||0)+Math.min(dt,.05)*.45;
   const [name,o]=animFor(f);playClip(av,name,o);
-  const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.55:0,.1));
+  const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,.1));
   av.mixer.update(dt);
   const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,strike?.7:f.state==='attack'?.32:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:.25);
   flinch(f,av,t);
