@@ -20,7 +20,7 @@ A 3D fighting game that runs in the browser. A star shattered, fifteen fighters 
 | **Captain Mohan** | Light | Coast guardian in charcoal armour with a round shield: Beacon Flash fires light from the shield; his super flings the shield like a spinning frisbee in a full 360° loop around you: it cuts through you on the way out and again on the way back, and he catches it. Ultimate: Triple Return |
 | **Brakka** | Rage | Giant green brute who broke his chains: hits harder the more he is hurt, Crater Leap smashes down; his super leaps high and smashes the ground with both fists. Ultimate: Ground Breaker |
 | **Skein** | Silk | Masked acrobat: Silk Yank pulls you in, highest jump; her super cocoons you. Ultimate: Caught in Silk |
-| **Dr Abracadabra** | Time | Moustached field magician in a long grey coat with orange lapels and a glowing bronze shell: Three Seconds throws spinning clock hands; his super buries you in butterflies that drain health and super meter. Ultimate: A Thousand Wings |
+| **Dr Abracadabra** | Time | Moustached field magician in a long grey coat with orange lapels and a glowing bronze shell: Three Seconds throws spinning clock hands; his super buries you in butterflies. Ultimate: A Thousand Wings |
 | **Dr Dhamaka** | Fireworks | Mad festival-fireworks inventor in a dark green gown and a long grey cape: Chakri Spin sends a spinning ground firework along the floor; his super throws a bank of green smoke that swallows you whole. Ultimate: The Green Curtain |
 
 ## Controls

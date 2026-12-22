@@ -78,7 +78,7 @@ const ROSTER=[
 {id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Moustached field magician with a glowing bronze shell. Throws spinning seconds; his super buries you in butterflies.',
  body:'male',scale:1.08,hair:['Hair_Buzzed'],hairColor:'#2a2624',skin:'#a8714f',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:10,base:'#5a5854',sec:'#d9733a',trim:'#a8843e',glove:'#26221f',boot:'#2b2724',rough:.75,metal:.05},
- hp:900,spd:5.1,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:34,reach:84,s:5,r:10},heavy:{dmg:68,reach:126,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:1010,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Pendulum Swing',finClip:'Sword_Regular_A',special:'seconds',sname:'Three Seconds',ult:'swarm',uname:'A THOUSAND WINGS'},
 {id:'dhamaka',name:'Dr Dhamaka',title:'Maestro of Mayhem',style:'Mad fireworks inventor with a sparking baton. Sends spinning chakris down the floor; his super buries you in green smoke.',
  body:'male',scale:1.15,bulk:1.2,fat:.45,hair:['Hair_Buzzed'],hairColor:'#f2f2f4',skin:'#a8734a',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
@@ -983,7 +983,7 @@ function special(f,o,m){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'bolt':proj(f,{kind:'bolt',x:f.x+d*70,y,vx:d*17,w:90,h:26,dmg:80,kb:9,stun:22,life:90});sfx('zap',{x:f.x});break;
   case'fireball':proj(f,{kind:'fire',x:f.x+d*60,y,vx:d*13,w:52,h:52,dmg:86,kb:8,stun:22,life:120});sfx('fire',{x:f.x});break;
   case'shock':proj(f,{kind:'shock',x:f.x+d*70,y:G-30,vx:d*11,w:60,h:60,dmg:82,kb:8,stun:28,life:90});game.shake=8;sfx('boom',{x:f.x});break;
-  case'seconds':for(let i=0;i<3;i++)proj(f,{kind:'second',x:f.x+d*60,y:y+i*16-8,vx:d*23,w:60,h:20,dmg:i<2?18:24,kb:i<2?2:9,stun:20,life:70,delay:i*5,dir:d});sfx('steel',{x:f.x});sfx('whoosh',{});break;
+  case'seconds':for(let i=0;i<3;i++)proj(f,{kind:'second',x:f.x+d*60,y:y+i*16-8,vx:d*23,w:60,h:20,dmg:i<2?22:28,kb:i<2?2:9,stun:20,life:70,delay:i*5,dir:d});sfx('steel',{x:f.x});sfx('whoosh',{});break;
   case'beacon':proj(f,{kind:'pulse',x:f.x+d*70,y:y+10,vx:d*23,w:80,h:40,dmg:79,kb:10,stun:22,life:62});sfx('zap',{x:f.x});flashLight(f.x+d*60,y,c.accent,14);break;
   case'chakri':proj(f,{kind:'chakri',x:f.x+d*70,y:G-30,vx:d*12,w:74,h:60,dmg:80,kb:8,stun:26,life:90,dir:d});sfx('fire',{x:f.x});sfx('whoosh',{});break;
   case'charge':sfx('steel',{x:f.x});break;
@@ -1057,9 +1057,9 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
     proj(f,{kind:'thunder',x:o.x,y:G/2,w:190,h:G,delay:64,life:16,dmg:50,kb:14,stun:40,unb:1,kd:1,follow:1,big:2});break;
   case'barrage':for(let i=0;i<10;i++){const a=-PI/2+(i-4.5)*.3;proj(f,{kind:'missile',x:f.x,y:f.y-120*s,vx:Math.cos(a)*9,vy:Math.sin(a)*9,home:1,spd:17,w:40,h:40,delay:3+i*5,life:150,dmg:19,kb:4,stun:24,unb:1})}break;
   case'ricochet':proj(f,{kind:'shield',x:f.x+d*70,y:f.y-110*s,vx:d*26,w:96,h:96,dmg:66,kb:8,stun:30,life:300,pierce:1,unb:1,bounce:3,dir:d,big:1});break;
-  case'swarm': // butterflies pour from both hands, cover the opponent and drain health and super meter; then the swarm bursts apart
-    proj(f,{kind:'swarm',x:o.x,y:G-135,w:190,h:330,delay:14,life:72,dmg:11,kb:0,stun:18,tick:7,unb:1,follow:1});
-    proj(f,{kind:'scatter',x:o.x,y:G-135,w:240,h:340,delay:88,life:12,dmg:62,kb:15,stun:44,unb:1,kd:1,pierce:1});break;
+  case'swarm': // butterflies pour from both hands, cover the opponent and wear them down; then the swarm bursts apart
+    proj(f,{kind:'swarm',x:o.x,y:G-135,w:190,h:330,delay:14,life:72,dmg:14,kb:0,stun:18,tick:7,unb:1,follow:1});
+    proj(f,{kind:'scatter',x:o.x,y:G-135,w:240,h:340,delay:88,life:12,dmg:72,kb:15,stun:44,unb:1,kd:1,pierce:1});break;
   case'discshot': // the round shield is thrown, finds the opponent, swings wide and comes back into them: three hits, then home to his arm
     {const x0=f.x+d*55,far=cl(o.x+d*140,40,W-40),a=Math.max(150,Math.abs(far-x0)/2),cx=x0+d*a,cy=G-140;proj(f,{kind:'disc',x:x0,y:cy,delay:10,loop:1,cx,cy,ra:a,rb:95,th:d>0?PI:0,om:(d>0?-1:1)*PI*2/90,trav:0,w:84,h:84,dmg:95,kb:1,stun:60,life:200,unb:1,pierce:1,n:0,dir:d})}sfx('whoosh',{heavy:1});sfx('steel',{x:f.x});break;
   case'smog': // green smoke thrown from both hands: it rolls to the opponent, swallows them and chokes them, then blows apart
@@ -1105,7 +1105,7 @@ function updProj(){const g=game;
     if(p.kind==='beam'&&p.age%4===0)flashLight(t.x,p.y,p.col,14);
     if(p.kind==='quake'&&p.age%2)addPart({x:R(0,W),y:G,vx:R(-2,2),vy:R(-14,-6),g:.6,life:40,max:40,c:'#6a5a4a',sz:R(5,12),type:'rock'});
     if(p.kind==='fire'||p.kind==='meteor')addPart({x:p.x+R(-8,8),y:p.y+R(-8,8),vx:-p.vx*.2,vy:-p.vy*.2-1,life:18,max:18,c:p.col,sz:R(4,9),type:'dot',add:1});
-    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0&&!(p.n>=p.max)){p.n=(p.n||0)+1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb);if(p.kind==='smog')t.vx=0;if(p.kind==='swarm'){t.vx=cl((p.x-t.x)*.15,-6,6);t.meter=Math.max(0,t.meter-8)}}}else if(!p.done){p.done=1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb,p.kd||p.launch?{kd:p.kd,launch:p.launch}:undefined);if(p.kind==='disc'&&p.loop){p.n++;sfx('steel',{x:p.x});g.shake=p.half?24:12;if(p.half)g.flashV=.35;burst(p.x,p.y,p.col,p.half?26:14);flashLight(p.x,p.y,p.col,p.half?32:16)}
+    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0&&!(p.n>=p.max)){p.n=(p.n||0)+1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb);if(p.kind==='smog')t.vx=0;if(p.kind==='swarm')t.vx=cl((p.x-t.x)*.15,-6,6)}}else if(!p.done){p.done=1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb,p.kd||p.launch?{kd:p.kd,launch:p.launch}:undefined);if(p.kind==='disc'&&p.loop){p.n++;sfx('steel',{x:p.x});g.shake=p.half?24:12;if(p.half)g.flashV=.35;burst(p.x,p.y,p.col,p.half?26:14);flashLight(p.x,p.y,p.col,p.half?32:16)}
     if(p.kind==='disc'&&!p.loop){const sd=Math.sign(p.vx)||p.dir;p.n++;p.away=15;p.vx=-sd*15;p.vy=p.n%2?-13:-7;sfx('steel',{x:p.x});g.shake=p.n>2?24:12;if(p.n>2)g.flashV=.35;burst(p.x,p.y,p.col,p.n>2?26:12);flashLight(p.x,p.y,p.col,p.n>2?32:16);if(p.n===2){p.dmg=90;p.kb=15;p.kd=1}if(p.n>=3)p.home=0}if(p.pull&&t.state==='hurt')t.vx=(Math.sign(p.o.x-t.x)||1)*13;if(p.kind==='missile'){sfx('boom',{x:p.x});g.shake=6;flashLight(p.x,p.y,p.col,10)}if(!p.pierce&&p.kind!=='column'&&p.kind!=='thunder'){p.life=0;burst(p.x,p.y,p.col,16)}}}
     if(p.kind==='meteor'&&p.y>G-30&&p.life>0){p.life=0;burst(p.x,G,p.col,20);flashLight(p.x,G-40,p.col,20);g.shake=8;sfx('boom')}}
   g.proj=g.proj.filter(p=>p.life>0&&p.x>-400&&p.x<W+400)}
