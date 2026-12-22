@@ -70,7 +70,7 @@ const ROSTER=[
  suit:{pat:8,base:'#4a3826',sec:'#2a2018',trim:'#5a4630',glove:'#5fa83a',boot:'#5fa83a',rough:.9,metal:.05},
  hp:1170,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:77,s:7,r:13},heavy:{dmg:91,reach:107,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Chain Breaker',finClip:'Melee_Hook',special:'leap',sname:'Crater Leap',ult:'smash',uname:'GROUND BREAKER'},
-{id:'skein',name:'Skein',title:'Silk Striker',style:'Masked acrobat who shoots silk lines. Yanks you in, jumps highest, and cocoons you for her super.',
+{id:'skein',name:'Chipkali',title:'Silk Striker',style:'Masked acrobat who shoots silk lines. Yanks you in, jumps highest, and cocoons you for her super.',
  body:'female',scale:.97,hair:[],hairColor:'#222',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:9,base:'#111216',sec:'#ffd21a',trim:'#ffd21a',glove:'#111216',boot:'#111216',rough:.45,metal:.15},
  hp:1075,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
