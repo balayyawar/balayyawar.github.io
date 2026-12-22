@@ -10,3 +10,4 @@ Music is generated in code by the game itself.
 - Odinson super voice (lib/audio.js "super_thunraz"): the game creator's own voice, used with permission.
 - Dr Dhamaka super voice (lib/audio.js "super_dhamaka"): the game creator's own voice, used with permission.
 - Captain Mohan super voice (lib/audio.js "super_mohan"): the game creator's own voice, used with permission.
+- Dr Abracadabra super voice (lib/audio.js "super_abra"): the game creator's own voice, used with permission.
