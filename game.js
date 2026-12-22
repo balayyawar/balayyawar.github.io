@@ -38,15 +38,20 @@ const ROSTER=[
 {id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior who fights beside his own echo. Slow, tough, and every strike lands twice.',
  body:'male',scale:1.1,bulk:1.1,fat:1,echo:true,hair:['Hair_Long'],hairColor:'#15110f',skin:'#b4b3b8',stance:'Sword_Idle',win:'Yes',
  suit:{pat:6,base:'#e3741c',sec:'#15110f',trim:'#c9a04a',glove:'#b4b3b8',boot:'#b4b3b8',rough:.75,metal:.02},
- hp:955,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
+ hp:935,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
  body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#ff6a2a',hairGlow:.35,skin:'#d9a07c',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
  suit:{pat:4,base:'#4a0c10',sec:'#ffb020',trim:'#ffb020',glove:'#2a0608',boot:'#2a0608',rough:.4,metal:.3},
  hp:1170,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
- fin:'round',finName:'Flame Kick',special:'fireball',sname:'Phoenix Orb',ult:'meteor',uname:'CINDERFALL'}];
+ fin:'round',finName:'Flame Kick',special:'fireball',sname:'Phoenix Orb',ult:'meteor',uname:'CINDERFALL'},
+{id:'viridia',name:'Viridia',title:'The Emerald Hex',style:'Masked witch of green hex magic. Lifts you off your feet, then floats above the fight and hunts you with homing hexes.',
+ body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#e9c76a',skin:'#efc6a6',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
+ suit:{pat:2,base:'#0c0d10',sec:'#16261c',trim:'#39ff88',glove:'#08090b',boot:'#08090b',rough:.4,metal:.25},
+ hp:1045,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
+ fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
-  ember:'Burn, little star!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris has no spoken line
+  ember:'Burn, little star!',viridia:'Hex marks the spot!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris has no spoken line
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -357,6 +362,18 @@ const BUILD={
     add(s+'Hand',new THREE.Mesh(DOD,rock),[x*-4,0,0],[9.5,8.5,9.5],[R(0,3),R(0,3),0]);seg(s+'ForeArm',1.2,lava,{geo:BOX,from:.3,to:.8,k:1,d:9})});
   add('Spine2',new THREE.Mesh(DOD,rock),[0,4,-15],[20,17,9]);
   for(const [x,y] of[[-8,10],[9,15],[0,22]])add('Spine2',new THREE.Mesh(new THREE.ConeGeometry(4,12,5),rock),[x,y,-18],[1,1,1],[-.6,0,0])},
+ viridia(av,{add,both,glow}){
+  const sh=new THREE.Shape(),P=[[-12.5,6],[-9,3],[-4,2.1],[-1.2,1.7],[0,1.1],[1.2,1.7],[4,2.1],[9,3],[12.5,6],[10,1.2],[7,-1.6],[3.6,-2.6],[1.4,-1.6],[0,-.7],[-1.4,-1.6],[-3.6,-2.6],[-7,-1.6],[-10,1.2]];
+  sh.moveTo(...P[0]);for(const q of P.slice(1))sh.lineTo(...q);sh.closePath();
+  for(const sd of[-1,1]){const e=new THREE.Path(),E=[[1.2,.2],[2.6,.95],[4.4,1.05],[6.1,1.6],[5.6,.1],[4,-.95],[2.2,-.8]];e.moveTo(sd*E[0][0],E[0][1]);for(const q of E.slice(1))e.lineTo(sd*q[0],q[1]);e.closePath();sh.holes.push(e)}
+  const mg=new THREE.ExtrudeGeometry(sh,{depth:.5,bevelEnabled:true,bevelThickness:.2,bevelSize:.2,bevelSegments:1,curveSegments:4}),pa=mg.attributes.position,rr=7.6;
+  const bend=(x,z)=>{const th=x/rr,t0=1.02,sg=Math.sign(x)||1;if(Math.abs(th)<=t0)return[(rr+z)*Math.sin(th),(rr+z)*Math.cos(th)-rr];const ex=Math.abs(x)-t0*rr; // past the cheekbones the wings flare out instead of wrapping into the hair
+    return[sg*((rr+z)*Math.sin(t0)+Math.cos(t0)*ex*1.1),(rr+z)*Math.cos(t0)-rr-Math.sin(t0)*ex*.45]};
+  for(let i=0;i<pa.count;i++){const [X2,Z2]=bend(pa.getX(i),pa.getZ(i));pa.setXYZ(i,X2,pa.getY(i),Z2)}mg.computeVertexNormals();
+  const mask=add('Head',new THREE.Mesh(mg,std('#09090b',{metalness:.5,roughness:.22})),[0,11.2,11]);mask.castShadow=true;
+  const gem=glow(av.ch.accent,3);for(const sd of[-1,1]){const [gx,gz]=bend(sd*12,.6);add('Head',new THREE.Mesh(SPH,gem),[gx,11.2+5.2,11+gz],[.6,.6,.6])}
+  both((s,x)=>add(s+'Hand',new THREE.Mesh(SPH,glow(av.ch.accent,2.4)),[x*-3,0,0],[2.6,2.6,2.6]));
+  cape(av,add,'#0b1a12',40,82,[0,14,-4])},
  ember(av,{add,both,glow}){
   const gold=std('#ffb020',{metalness:1,roughness:.25}),fire=glow('#ff6a1a',3),fire2=glow('#ffd27a',3);
   const flames=[];for(let i=0;i<7;i++)flames.push(add('Head',new THREE.Mesh(new THREE.ConeGeometry(2.6,18,6),i%2?fire:fire2),[(i-3)*2.4,21-Math.abs(i-3)*1.3,-3-Math.abs(i-3)],[1,1,1],[-.7,0,(i-3)*.14]));
@@ -751,6 +768,7 @@ function special(f,o,m){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'fireball':proj(f,{kind:'fire',x:f.x+d*60,y,vx:d*13,w:52,h:52,dmg:86,kb:8,stun:22,life:120});sfx('fire',{x:f.x});break;
   case'shock':proj(f,{kind:'shock',x:f.x+d*70,y:G-30,vx:d*11,w:60,h:60,dmg:82,kb:8,stun:28,life:90});game.shake=8;sfx('boom',{x:f.x});break;
   case'charge':sfx('steel',{x:f.x});break;
+  case'lift':proj(f,{kind:'hex',x:f.x+d*60,y,vx:d*11,w:60,h:60,dmg:72,kb:2,stun:34,launch:15,life:110});sfx('shadow',{x:f.x});sfx('zap',{x:f.x});break;
   case'blink':{sfx('shadow',{x:f.x});burst(f.x,f.y-90*s,c.accent,18);const side=Math.sign(o.x-f.x)||1;f.x=cl(o.x+side*90,45,W-45);if(Math.abs(f.x-o.x)<60)f.x=cl(o.x-side*90,45,W-45);f.dir=o.x>f.x?1:-1;burst(f.x,f.y-90*s,c.accent,18);break}}}
 function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(t===m.s){if(!m.roll)sfx('whoosh',{heavy:m.heavyish});if(f.ch.echo)sfx('drum',{x:f.x});if(m.sp)special(f,o,m)}
@@ -780,7 +798,7 @@ function upd(f,o){
   if(f.state==='attack')updMove(f,o);
   else if(f.state==='hurt'){if(--f.stun<=0&&f.ground){f.state='idle';o.combo=0;f.juggle=0}}
   else if(f.state==='down'){if(f.ground){f.inv=Math.max(f.inv,2);if(--f.downT<=0){f.state='idle';f.inv=18;o.combo=0;f.juggle=0}}}
-  else if(f.state==='ult'){if(++f.mt>45)f.state='idle'}
+  else if(f.state==='ult'){++f.mt;if(f.ch.ult==='hex'){const ty=G-150+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>45)f.state='idle'}
   else if(f.state==='ko'&&f.ground)f.koT++;
   if(['idle','walk','block','jump','crouch'].includes(f.state))f.dir=o.x>f.x?1:-1;
   f.vy+=.9;f.x+=f.vx;f.y+=f.vy;
@@ -798,17 +816,23 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   case'quake':proj(f,{kind:'quake',x:W/2,y:G-30,w:W*2,h:60,delay:24,life:26,dmg:215,kb:16,stun:50,unb:1});break;
   case'quartet':[-170,-60,60,170].forEach((dx,i)=>proj(f,{kind:'slam',x:cl(o.x+dx,40,W-40),y:G-45,w:130,h:110,delay:16+i*6,life:8,dmg:51,kb:7,stun:32,unb:1,kd:i===3?1:0}));break;
   case'verdict':proj(f,{kind:'cleave',x:f.x+d*80,y:f.y-100*s,vx:d*30,w:150,h:240,delay:12,life:46,dmg:200,kb:18,stun:46,unb:1,kd:1,pierce:1,dir:d});break;
+  case'hex':for(let i=0;i<8;i++){const a=-PI/2+(i-3.5)*.42;proj(f,{kind:'hexbolt',x:f.x+Math.cos(a)*70,y:f.y-110*s+Math.sin(a)*60,vx:Math.cos(a)*7,vy:Math.sin(a)*7,home:1,spd:15,w:44,h:44,delay:4+i*6,life:150,dmg:22,kb:3,stun:26,unb:1})}
+    proj(f,{kind:'hexburst',x:o.x,y:G-130,w:150,h:260,delay:72,life:22,dmg:66,kb:9,stun:40,unb:1,kd:1,follow:1});break;
   case'meteor':for(let i=0;i<9;i++)proj(f,{kind:'meteor',x:o.x+SR(-110,110),y:-80-i*70,vx:SR(-2,2),vy:14,w:80,h:80,dmg:51,life:200,kb:6,stun:24,delay:i*7,unb:1});break}}
 function updProj(){const g=game;
-  for(const p of g.proj){if(p.delay>0){p.delay--;continue}
+  for(const p of g.proj){if(p.delay>0){p.delay--;if(p.follow)p.x=cl(other(p.o).x,40,W-40);continue}
+    if(p.home){const t=other(p.o),dx=t.x-p.x,dy=t.y-95*t.ch.scale-p.y,dl=Math.hypot(dx,dy)||1;p.vx+=(dx/dl*p.spd-p.vx)*.14;p.vy+=(dy/dl*p.spd-p.vy)*.14}
     p.age++;p.x+=p.vx;p.y+=p.vy;p.life--;const t=other(p.o);
     if(p.age===1&&p.kind==='slam'){sfx('drum',{x:p.x});sfx('boom',{x:p.x});g.shake=14;burst(p.x,G,p.col,14)}
+    if(p.age===1&&p.kind==='hexburst'){sfx('zap',{x:p.x});sfx('boom',{x:p.x});g.shake=18;g.flashV=.25;burst(p.x,G,p.col,24);flashLight(p.x,G-120,p.col,30)}
+    if(p.age===1&&p.kind==='hexbolt')sfx('shadow',{x:p.x});
+    if(p.kind==='hex'||p.kind==='hexbolt')addPart({x:p.x+R(-6,6),y:p.y+R(-6,6),vx:-p.vx*.15,vy:-p.vy*.15,life:16,max:16,c:p.col,sz:R(3,7),type:'dot',add:1});
     if(p.age===1&&p.kind==='cleave'){sfx('steel',{x:p.x});sfx('boom',{x:p.x});g.shake=22;g.flashV=.35}
     if(p.age===1&&(p.kind==='column'||p.kind==='beam'||p.kind==='quake')){sfx(p.kind==='quake'?'boom':'zap');g.shake=p.kind==='quake'?24:12;if(p.kind==='column'){burst(p.x,G,p.col,16);flashLight(p.x,G-120,p.col,30)}}
     if(p.kind==='beam'&&p.age%4===0)flashLight(t.x,p.y,p.col,14);
     if(p.kind==='quake'&&p.age%2)addPart({x:R(0,W),y:G,vx:R(-2,2),vy:R(-14,-6),g:.6,life:40,max:40,c:'#6a5a4a',sz:R(5,12),type:'rock'});
     if(p.kind==='fire'||p.kind==='meteor')addPart({x:p.x+R(-8,8),y:p.y+R(-8,8),vx:-p.vx*.2,vy:-p.vy*.2-1,life:18,max:18,c:p.col,sz:R(4,9),type:'dot',add:1});
-    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0)hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb)}else if(!p.done){p.done=1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb,p.kd?{kd:1}:undefined);if(!p.pierce&&p.kind!=='column'){p.life=0;burst(p.x,p.y,p.col,16)}}}
+    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0)hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb)}else if(!p.done){p.done=1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb,p.kd||p.launch?{kd:p.kd,launch:p.launch}:undefined);if(!p.pierce&&p.kind!=='column'){p.life=0;burst(p.x,p.y,p.col,16)}}}
     if(p.kind==='meteor'&&p.y>G-30&&p.life>0){p.life=0;burst(p.x,G,p.col,20);flashLight(p.x,G-40,p.col,20);g.shake=8;sfx('boom')}}
   g.proj=g.proj.filter(p=>p.life>0&&p.x>-400&&p.x<W+400)}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=R(0,PI*2),v=R(3,12);addPart({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:R(12,24)|0,max:24,c,sz:R(2,4),type:'spark',add:1})}}
@@ -817,7 +841,8 @@ function updParts(){for(const p of game.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g||0;
 
 // ----- main step (60 per second)
 function step(){const g=game;g.t++;updParts();
-  if(g.cine){if(--g.cine.t<=0){const f=g.cine.f;ultFx(f,other(f));g.cine=null}return}
+  if(g.cine){const cf=g.cine.f;if(cf.ch.ult==='hex'){cf.y+=(G-150-cf.y)*.05;cf.vy=0;cf.ground=false;if(g.t%3===0)addPart({x:cf.x+R(-30,30),y:cf.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:cf.ch.accent,sz:R(3,6),type:'dot',add:1})}
+    if(--g.cine.t<=0){const f=g.cine.f;ultFx(f,other(f));g.cine=null}return}
   if(g.hitstop>0){g.hitstop--;return}
   if(g.slow>0){g.slow--;if(g.t%3)return}
   if(g.phase==='intro'){g.pt++;if(g.pt===8)voice(g.wins[0]===1&&g.wins[1]===1?'final_round':'round_'+Math.min(3,g.round));if(g.pt===62)voice('fight');if(g.pt>=100)g.phase='fight'}
@@ -941,6 +966,7 @@ function glow(x,y,r,col,a=1){const g=X.createRadialGradient(x,y,0,x,y,r);g.addCo
 function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOperation='lighter';
   if(f.meter>=100||f.state==='ult')glow(f.x,f.y-95*s,120*s+Math.sin(t*.2)*8,c.accent+'55',.6);
   if(c.weapon==='flame')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side);for(let i=0;i<3;i++)glow(hx,hy-i*8-4,(side==='Right'?16:12)+Math.sin(t*.4+i*2)*4,'rgba(255,120,30,.8)',.9)}
+  if(c.weapon==='hex')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side),hot=f.state==='attack'||f.state==='ult';for(let i=0;i<3;i++)glow(hx+Math.sin(t*.2+i*2.1)*5,hy+Math.cos(t*.23+i*2.1)*5,(hot?18:11)+Math.sin(t*.4+i*2)*3,'rgba(60,255,140,.75)',.9)}
   if(c.weapon==='sword'){const w=f.av.extra.weapon,tr=f.av.extra.trail;_hp.set(0,1.25,0).applyMatrix4(w.matrixWorld);_ep.set(0,.25,0).applyMatrix4(w.matrixWorld);
     if(f.state==='attack'||f.state==='ult'){tr.push([sx(_hp.x),sy(_hp.y),sx(_ep.x),sy(_ep.y)]);if(tr.length>7)tr.shift()}else tr.length=0;
     for(let i=1;i<tr.length;i++){const a=tr[i-1],b=tr[i];X.globalAlpha=i/tr.length*.55;X.fillStyle=c.accent;X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.lineTo(b[2],b[3]);X.lineTo(a[2],a[3]);X.fill()}X.globalAlpha=1}
@@ -986,6 +1012,12 @@ function drawProj(p){const c=p.col,t=game.t;X.save();X.globalCompositeOperation=
   case'cleave':if(p.delay<=0){const d=p.dir;X.shadowColor=c;X.shadowBlur=30;X.lineCap='round';
     for(const [lw,col,a] of[[30,c,.35],[12,'#fff',.95]]){X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=lw;X.beginPath();X.arc(p.x-d*40,p.y,120,d>0?-1.2:PI-1.2+2.4,d>0?1.2:PI+1.2,d<0);X.stroke()}
     X.globalAlpha=.35;X.fillStyle=c;X.fillRect(Math.min(p.x,p.x-d*900),p.y-6,900,12)}break;
+  case'hex':case'hexbolt':if(p.delay<=0){const big=p.kind==='hex',r=big?30:20;glow(p.x,p.y,r*1.9,c);X.strokeStyle='#d8ffe6';X.lineWidth=big?3:2;X.shadowColor=c;X.shadowBlur=16;
+    X.beginPath();for(let k=0;k<7;k++){const a=t*.15+k*PI/3,rr=r*(.75+.1*Math.sin(t*.4));k?X.lineTo(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr):X.moveTo(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr)}X.stroke();
+    X.strokeStyle=c;X.lineWidth=big?6:4;X.globalAlpha=.6;X.beginPath();X.moveTo(p.x,p.y);X.lineTo(p.x-p.vx*4,p.y-p.vy*4);X.stroke()}else glow(p.x,p.y,10,c);break;
+  case'hexburst':{const sig=(r,rot,a)=>{X.globalAlpha=a;X.strokeStyle=c;X.lineWidth=3;X.shadowColor=c;X.shadowBlur=18;X.beginPath();for(let k=0;k<7;k++){const q=rot+k*PI/3;k?X.lineTo(p.x+Math.cos(q)*r,G+Math.sin(q)*r*.25):X.moveTo(p.x+Math.cos(q)*r,G+Math.sin(q)*r*.25)}X.stroke();X.beginPath();X.ellipse(p.x,G,r*1.1,r*.28,0,0,7);X.stroke()};
+    if(p.delay>0)sig(70-p.delay*.3,t*.08,.45+.35*Math.sin(t*.5));
+    else{const k=p.life/22,gr=X.createLinearGradient(0,G-460,0,G);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,c);gr.addColorStop(1,'#eafff2');X.fillStyle=gr;X.globalAlpha=k;X.fillRect(p.x-60*k,G-460,120*k,460);sig(80+(22-p.life)*8,t*.2,k)}break}
   case'meteor':if(p.delay<=0){const g=X.createRadialGradient(p.x,p.y,0,p.x,p.y,40);g.addColorStop(0,'#fff6c0');g.addColorStop(.35,c);g.addColorStop(1,'rgba(255,40,0,0)');X.fillStyle=g;X.beginPath();X.arc(p.x,p.y,40,0,7);X.fill();
     X.globalCompositeOperation='source-over';X.fillStyle='#3a1a10';X.beginPath();X.arc(p.x,p.y,14,0,7);X.fill()}break}
   X.restore()}
@@ -1043,7 +1075,7 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
 // ================= menus =================
 const ovs=['loading','menu','pick','stg','end','pause','online','moves','sounds'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
-const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire'};
+const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex'};
 const ARENA_NOTE=['Storm-lashed sky fortress with a thunder shard','Neon rooftop under a plasma shard','Lava forge circling a fire shard','Misty shadow forest with a violet shard','Where the star broke, out in space'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};

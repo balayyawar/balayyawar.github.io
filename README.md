@@ -1,6 +1,6 @@
 # Balayya War
 
-A 3D fighting game that runs in the browser. A star shattered, seven fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
+A 3D fighting game that runs in the browser. A star shattered, eight fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
 
 **Play:** open `index.html` in Chrome, Edge, Firefox or Safari. No install, no build step.
 
@@ -14,6 +14,7 @@ A 3D fighting game that runs in the browser. A star shattered, seven fighters ca
 | **Prajwalas Chris** | Steel | Shirtless, extra-muscular swordsman in suit trousers and a loose tie. Ultimate: Executive Decision |
 | **Double Trouble** | Echo | Big-bellied trishul warrior who fights beside his own echo; slow, tough, every strike lands twice. Ultimate: Twice the Problem |
 | **Ember** | Fire | Fireballs, then burns you up close. Ultimate: Cinderfall |
+| **Viridia** | Hex | Masked witch of green hex magic: Chaos Lift launches you, and her super has her levitate while homing hexes hunt you down. Ultimate: Emerald Ascension |
 
 ## Controls
 | Action | Keys |
