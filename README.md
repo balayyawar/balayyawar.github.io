@@ -26,16 +26,20 @@ A 3D fighting game that runs in the browser. A star shattered, fifteen fighters 
 ## Controls
 | Action | Keys |
 |---|---|
-| Move / jump / crouch | A D or ← → / W or ↑ / S or ↓ |
-| Block | Hold back, away from your opponent (crouch + back blocks low hits) |
-| Punch / kick / grab | J / K / I (or J+K) |
-| Super (bar full) | L or Space (once it starts, both fighters are locked until it finishes) |
+| Move / jump / crouch | ← → / ↑ / ↓ |
+| Punch / kick | A / D |
+| Block | W (blocks everything, jump-ins, lows and supers; 1% of the damage gets through) |
+| Grab (beats block) | Left Shift |
+| Super (bar full) | Space (once it starts, both fighters are locked until it finishes) |
 | Dodge roll | Double-tap back |
 | Dash at opponent | Double-tap forward (attack out of it for a running strike) |
 
 Specials: forward + punch for your element's special, forward + kick for a heavy strike, down + kick to sweep, down + punch to launch. Combos: punch punch punch, punch punch kick, punch kick kick, kick kick. In the air, punch is a flying kick and kick a dive stomp.
 
-Two players on one keyboard: Player 1 uses WASD with J K I L; Player 2 uses the arrows with numpad 1 2 3 0 (or , . / and right Shift). Esc pauses, M toggles music, N mutes everything.
+A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands. Esc pauses, M toggles music, N mutes everything.
+
+## Arenas
+Skyshard Citadel, Prism City, Emberfall Forge, Umbral Grove, The Shatterpoint and Asgard (the Norse sagas' realm of the gods: gilded halls on floating cliffs, the rainbow bridge Bifröst, the world tree and the northern lights).
 
 ## Online play
 One player chooses **Play online → Host a game** and shares the 6-letter code; the other types it in and presses **Join**. The browsers connect directly to each other (WebRTC via PeerJS's public broker), with rollback netcode so your own inputs never wait for the network. Some strict networks block direct connections.

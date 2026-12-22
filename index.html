@@ -103,7 +103,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
   <p class="tag">A star shattered. Fifteen fighters caught the shards. Now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint.</p>
   <nav class="mlist" aria-label="Main menu">
     <button class="mbtn primary" id="bAI"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 30 20 20 37 10 20Z" fill="currentColor"/></svg><span><b>Fight the AI</b><small>Pick a champion, choose how tough the computer is</small></span></button>
-    <button class="mbtn" id="bPVP"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 6 19 20 12 34 5 20Z" fill="currentColor"/><path d="M28 6 35 20 28 34 21 20Z" fill="currentColor" opacity=".6"/></svg><span><b>2 Players</b><small>Two friends, one keyboard</small></span></button>
+    <button class="mbtn" id="bPVP" hidden style="display:none"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 6 19 20 12 34 5 20Z" fill="currentColor"/><path d="M28 6 35 20 28 34 21 20Z" fill="currentColor" opacity=".6"/></svg><span><b>2 Players</b><small>Two friends, one keyboard</small></span></button>
     <button class="mbtn" id="bNet"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M6 20h28M20 6c5 4 5 24 0 28M20 6c-5 4-5 24 0 28" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span><b>Play Online</b><small>Host a room or join a friend with a code</small></span></button>
     <button class="mbtn" id="bMoves"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 10h24M8 20h24M8 30h16" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><span><b>Moves List</b><small>Controls, specials, combos and every champion</small></span></button>
   </nav>
@@ -126,44 +126,38 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
     <div id="mvControls" role="tabpanel">
       <div class="mgrid">
         <div><h3>Move</h3>
-          <div class="mrow"><span>Walk</span><em><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd></em></div>
-          <div class="mrow"><span>Jump</span><em><kbd>W</kbd> or <kbd>↑</kbd></em></div>
-          <div class="mrow"><span>Crouch</span><em><kbd>S</kbd> or <kbd>↓</kbd></em></div>
-          <div class="mrow"><span>Block</span><em>hold back</em></div>
-          <div class="mrow"><span>Low block</span><em>crouch + back</em></div>
+          <div class="mrow"><span>Walk</span><em><kbd>←</kbd> <kbd>→</kbd></em></div>
+          <div class="mrow"><span>Jump</span><em><kbd>↑</kbd></em></div>
+          <div class="mrow"><span>Crouch</span><em><kbd>↓</kbd></em></div>
+          <div class="mrow"><span>Block (everything, supers too)</span><em><kbd>W</kbd></em></div>
           <div class="mrow"><span>Dodge roll</span><em>double-tap back</em></div>
           <div class="mrow"><span>Dash at opponent</span><em>double-tap forward</em></div></div>
         <div><h3>Attack</h3>
-          <div class="mrow"><span>Punch</span><em><kbd>J</kbd></em></div>
-          <div class="mrow"><span>Kick</span><em><kbd>K</kbd></em></div>
-          <div class="mrow"><span>Grab</span><em><kbd>I</kbd> or <kbd>J</kbd>+<kbd>K</kbd></em></div>
-          <div class="mrow"><span>Super (bar full)</span><em><kbd>L</kbd> or <kbd>Space</kbd></em></div>
+          <div class="mrow"><span>Punch</span><em><kbd>A</kbd></em></div>
+          <div class="mrow"><span>Kick</span><em><kbd>D</kbd></em></div>
+          <div class="mrow"><span>Grab (beats block)</span><em>left <kbd>Shift</kbd></em></div>
+          <div class="mrow"><span>Super (bar full)</span><em><kbd>Space</kbd></em></div>
           <div class="mrow"><span>Pause</span><em><kbd>Esc</kbd></em></div>
           <div class="mrow"><span>Music / mute all</span><em><kbd>M</kbd> / <kbd>N</kbd></em></div></div>
       </div>
-      <h3>Two players, one keyboard</h3>
-      <div class="mgrid">
-        <div class="mrow"><span>Player 1</span><em><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>J</kbd> <kbd>K</kbd> <kbd>I</kbd> <kbd>L</kbd></em></div>
-        <div class="mrow"><span>Player 2</span><em>arrows + numpad <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>0</kbd></em></div>
-      </div>
-      <p class="note">No numpad? Player 2 can use <kbd>,</kbd> punch, <kbd>.</kbd> kick, <kbd>/</kbd> grab and right <kbd>Shift</kbd> super.</p>
+      <p class="note">Blocking lets only 1% of the damage through. A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands.</p>
     </div>
     <div id="mvSpecials" role="tabpanel" hidden>
       <div class="mgrid">
         <div><h3>Specials</h3>
-          <div class="mrow"><span>Element special</span><em>forward + <kbd>J</kbd></em></div>
-          <div class="mrow"><span>Heavy strike</span><em>forward + <kbd>K</kbd></em></div>
-          <div class="mrow"><span>Roundhouse</span><em><kbd>K</kbd></em></div>
-          <div class="mrow"><span>Sweep (knocks down)</span><em>down + <kbd>K</kbd></em></div>
-          <div class="mrow"><span>Launcher</span><em>down + <kbd>J</kbd></em></div>
-          <div class="mrow"><span>Flying kick</span><em>in the air + <kbd>J</kbd></em></div>
-          <div class="mrow"><span>Dive stomp</span><em>in the air + <kbd>K</kbd></em></div></div>
+          <div class="mrow"><span>Element special</span><em>forward + <kbd>A</kbd></em></div>
+          <div class="mrow"><span>Heavy strike</span><em>forward + <kbd>D</kbd></em></div>
+          <div class="mrow"><span>Roundhouse</span><em><kbd>D</kbd></em></div>
+          <div class="mrow"><span>Sweep (knocks down)</span><em>down + <kbd>D</kbd></em></div>
+          <div class="mrow"><span>Launcher</span><em>down + <kbd>A</kbd></em></div>
+          <div class="mrow"><span>Flying kick</span><em>in the air + <kbd>A</kbd></em></div>
+          <div class="mrow"><span>Dive stomp</span><em>in the air + <kbd>D</kbd></em></div></div>
         <div><h3>Combos</h3>
-          <div class="mrow"><span>Jab, cross, finisher</span><em><kbd>J</kbd> <kbd>J</kbd> <kbd>J</kbd></em></div>
-          <div class="mrow"><span>Jab, cross, roundhouse</span><em><kbd>J</kbd> <kbd>J</kbd> <kbd>K</kbd></em></div>
-          <div class="mrow"><span>Jab, roundhouse, heavy</span><em><kbd>J</kbd> <kbd>K</kbd> <kbd>K</kbd></em></div>
-          <div class="mrow"><span>Roundhouse into heavy</span><em><kbd>K</kbd> <kbd>K</kbd></em></div>
-          <div class="mrow"><span>Launch, then juggle</span><em>down + <kbd>J</kbd>, then <kbd>J</kbd> or <kbd>K</kbd></em></div></div>
+          <div class="mrow"><span>Jab, cross, finisher</span><em><kbd>A</kbd> <kbd>A</kbd> <kbd>A</kbd></em></div>
+          <div class="mrow"><span>Jab, cross, roundhouse</span><em><kbd>A</kbd> <kbd>A</kbd> <kbd>D</kbd></em></div>
+          <div class="mrow"><span>Jab, roundhouse, heavy</span><em><kbd>A</kbd> <kbd>D</kbd> <kbd>D</kbd></em></div>
+          <div class="mrow"><span>Roundhouse into heavy</span><em><kbd>D</kbd> <kbd>D</kbd></em></div>
+          <div class="mrow"><span>Launch, then juggle</span><em>down + <kbd>A</kbd>, then <kbd>A</kbd> or <kbd>D</kbd></em></div></div>
       </div>
       <p class="note">A landed hit can flow straight into the next move. Juggles end in a knockdown after three air hits. Sweeps can only be blocked crouching.</p>
     </div>
@@ -190,18 +184,18 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=202612221836"></script>
-<script src="lib/three.min.js?v=202612221836"></script>
-<script src="lib/GLTFLoader.js?v=202612221836"></script>
-<script src="lib/CopyShader.js?v=202612221836"></script>
-<script src="lib/LuminosityHighPassShader.js?v=202612221836"></script>
-<script src="lib/GammaCorrectionShader.js?v=202612221836"></script>
-<script src="lib/EffectComposer.js?v=202612221836"></script>
-<script src="lib/RenderPass.js?v=202612221836"></script>
-<script src="lib/ShaderPass.js?v=202612221836"></script>
-<script src="lib/UnrealBloomPass.js?v=202612221836"></script>
-<script src="lib/Reflector.js?v=202612221836"></script>
-<script src="lib/assets.js?v=202612221836"></script>
-<script src="lib/audio.js?v=202612221836"></script>
-<script src="game.js?v=202612221836"></script>
+<script src="lib/peerjs.min.js?v=202612221850"></script>
+<script src="lib/three.min.js?v=202612221850"></script>
+<script src="lib/GLTFLoader.js?v=202612221850"></script>
+<script src="lib/CopyShader.js?v=202612221850"></script>
+<script src="lib/LuminosityHighPassShader.js?v=202612221850"></script>
+<script src="lib/GammaCorrectionShader.js?v=202612221850"></script>
+<script src="lib/EffectComposer.js?v=202612221850"></script>
+<script src="lib/RenderPass.js?v=202612221850"></script>
+<script src="lib/ShaderPass.js?v=202612221850"></script>
+<script src="lib/UnrealBloomPass.js?v=202612221850"></script>
+<script src="lib/Reflector.js?v=202612221850"></script>
+<script src="lib/assets.js?v=202612221850"></script>
+<script src="lib/audio.js?v=202612221850"></script>
+<script src="game.js?v=202612221850"></script>
 </body></html>
