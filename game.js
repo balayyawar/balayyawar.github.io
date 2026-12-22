@@ -18,7 +18,7 @@ const ROSTER=[
 {id:'kade',name:'Kade',title:'Plasma Ronin',style:'Fastest fighter. Plasma blades, rushes in and out.',
  body:'male',scale:1,hair:['Hair_Buzzed'],hairColor:'#1d1d24',skin:'#c48c68',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#eef2f6',sec:'#5a6b80',trim:'#2fd8e8',glove:'#3a4656',boot:'#3a4656',rough:.3,metal:.25},
- hp:1150,spd:6.2,jump:19,accent:'#5ff4ff',weapon:'blades',light:{dmg:40,reach:92,s:5,r:9},heavy:{dmg:70,reach:115,s:10,r:17,pose:'swing',clip:'Sword_Regular_B'},
+ hp:1230,spd:6.2,jump:19,accent:'#5ff4ff',weapon:'blades',light:{dmg:40,reach:92,s:5,r:9},heavy:{dmg:70,reach:115,s:10,r:17,pose:'swing',clip:'Sword_Regular_B'},
  fin:'hook',finName:'Plasma Hook',finClip:'Melee_Hook',special:'dash',sname:'Phase Rush',ult:'beam',uname:'ORBITAL LANCE'},
 {id:'ravenna',name:'Ravenna',title:'Umbral Veil',style:'Shadow assassin. Chain whip with huge reach, teleports behind you.',
  body:'female',scale:.98,hair:['Hair_Long'],hairColor:'#2c1c40',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
@@ -38,32 +38,32 @@ const ROSTER=[
 {id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior who fights beside his own echo. Slow, tough, and every strike lands twice.',
  body:'male',scale:1.1,bulk:1.1,fat:1,echo:true,hair:['Hair_Long'],hairColor:'#15110f',skin:'#b4b3b8',stance:'Sword_Idle',win:'Yes',
  suit:{pat:6,base:'#e3741c',sec:'#15110f',trim:'#c9a04a',glove:'#b4b3b8',boot:'#b4b3b8',rough:.75,metal:.02},
- hp:925,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
+ hp:870,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
  body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#ff6a2a',hairGlow:.35,skin:'#d9a07c',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
  suit:{pat:4,base:'#4a0c10',sec:'#ffb020',trim:'#ffb020',glove:'#2a0608',boot:'#2a0608',rough:.4,metal:.3},
- hp:1200,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
+ hp:1280,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
  fin:'round',finName:'Flame Kick',special:'fireball',sname:'Phoenix Orb',ult:'meteor',uname:'CINDERFALL'},
 {id:'viridia',name:'Viridia',title:'The Emerald Hex',style:'Masked witch of green hex magic. Lifts you off your feet, then floats above the fight and hunts you with homing hexes.',
  body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#e9c76a',skin:'#efc6a6',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
  suit:{pat:2,base:'#0c0d10',sec:'#16261c',trim:'#39ff88',glove:'#08090b',boot:'#08090b',rough:.4,metal:.25},
- hp:1045,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:1000,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'},
 {id:'thunraz',name:'Odinson',title:'Hammer of the North',style:'Red-bearded thunder god of the old Norse sagas, in mail, iron gauntlets and a belt of strength. His short-handled hammer flies out and comes back, and his super gathers a storm overhead and brings the thunder down on you.',
  body:'male',scale:1.15,bulk:1.16,muscle:1.75,hair:['Hair_Long','Hair_Beard'],hairColor:'#b0431c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
  suit:{pat:7,base:'#3d2d22',sec:'#9aa3ad',trim:'#d4a843',glove:'#7d858e',boot:'#2a2019',rough:.72,metal:.2},
- hp:1000,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
+ hp:960,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Thunder Uppercut',finClip:'Sword_Regular_A',special:'hammer',sname:'Hammer Throw',ult:'thunder',uname:'BRING THE THUNDER'},
 {id:'kestrel',name:'Kestrel',title:'The Sky Forge',style:'Armoured tech flyer. Palm repulsors from range, and her super takes off and rains homing micro-missiles.',
  body:'female',scale:1.02,hair:[],hairColor:'#222',skin:'#d9b08c',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#2a3346',sec:'#9aa6b8',trim:'#ffb43a',glove:'#5a6474',boot:'#3a4252',rough:.3,metal:.75},
- hp:1050,spd:5.3,jump:19,accent:'#ffb43a',weapon:'palms',light:{dmg:37,reach:82,s:5,r:9},heavy:{dmg:78,reach:132,s:11,r:20,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:1085,spd:5.3,jump:19,accent:'#ffb43a',weapon:'palms',light:{dmg:37,reach:82,s:5,r:9},heavy:{dmg:78,reach:132,s:11,r:20,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'hook',finName:'Thruster Hook',finClip:'Melee_Hook',special:'repulsor',sname:'Repulsor Blast',ult:'barrage',uname:'SKY BARRAGE'},
 {id:'mohan',name:'Captain Mohan',title:'The Lighthouse',style:'Veteran guardian of the coast in charcoal armour with a round shield that never leaves his arm. Hits like a breakwater, fires a beacon from his shield, and for his super hurls the shield so it boomerangs into you three times before it flies back to his arm.',
  body:'male',scale:1.12,bulk:1.1,hair:['Hair_Long'],hairColor:'#e0bf62',skin:'#fff3ea',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:11,base:'#33363c',sec:'#128a8a',trim:'#c9a04a',glove:'#c9a04a',boot:'#0f7474',rough:.85,metal:.1},
- hp:1160,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
+ hp:1195,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Shield Breaker',finClip:'Melee_Hook',special:'beacon',sname:'Beacon Flash',ult:'discshot',uname:'TRIPLE RETURN'},
 {id:'brakka',name:'Brakka',title:'The Unchained',style:'Giant green brute who broke his own chains. Slow, huge, and the more you hurt him the harder he hits.',
  body:'male',scale:1.45,bulk:1.38,muscle:2.1,hair:['Hair_Buzzed'],hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
@@ -73,7 +73,7 @@ const ROSTER=[
 {id:'skein',name:'Skein',title:'Silk Striker',style:'Masked acrobat who shoots silk lines. Yanks you in, jumps highest, and cocoons you for her super.',
  body:'female',scale:.97,hair:[],hairColor:'#222',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:9,base:'#111216',sec:'#ffd21a',trim:'#ffd21a',glove:'#111216',boot:'#111216',rough:.45,metal:.15},
- hp:1050,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
+ hp:1085,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
  fin:'round',finName:'Silk Spin Kick',special:'silk',sname:'Silk Yank',ult:'cocoon',uname:'CAUGHT IN SILK'},
 {id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Moustached field magician with a glowing bronze shell. Throws spinning seconds; his super buries you in butterflies.',
  body:'male',scale:1.08,hair:['Hair_Buzzed'],hairColor:'#2a2624',skin:'#a8714f',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
@@ -1004,6 +1004,7 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
     if(ov(box,hurtBox(o))){f.hitDone=true;if(hit(f,o,m.dmg,m.kb,m.stun,o.x-f.dir*20,box.y,m.unb,m)&&f.ch.echo&&!m.throwIt)proj(f,{kind:'echohit',x:o.x,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9})}}
   if(t>=m.s+m.a+m.r){f.state=f.ground?'idle':'jump';f.mv=null}}
 function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv>0)return false;
+  const sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a),m0=[a.meter,d.meter]; // hits from a super never change either super meter
   if(a.ch.rage)dmg=Math.round(dmg*(1+.25*(1-Math.max(0,a.hp)/a.ch.hp))); // Brakka hits harder the more hurt he is
   const facing=d.dir===(Math.sign(a.x-d.x)||1),blk=!unb&&facing&&(m.low?d.state==='crouch'&&d.lowGuard:d.state==='block'||(d.state==='crouch'&&d.lowGuard));
   if(blk){d.hp-=dmg*(d.ch.guard?.05:.12);d.lock=10;d.vx=-d.dir*kb*.6;burst(x,y,'#bfe0ff',8);flashLight(x,y,'#bfe0ff',5);sfx('block',{x});g.hitstop=3;d.meter=Math.min(100,d.meter+dmg*.1)}
@@ -1015,6 +1016,7 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv
     if(m.name)addPart({x,y:y-50,vx:0,vy:-.8,life:40,max:40,c:a.ch.accent,txt:m.name.toUpperCase(),type:'text'});
     a.combo++;a.comboT=70;burst(x,y,a.ch.accent,12+dmg/5);addPart({x,y,vx:0,vy:0,life:14,max:14,c:'#fff',sz:30+dmg*.6,type:'ring'});flashLight(x,y,a.ch.accent,10+dmg/6);
     sfx(dmg>=70?'hhit':'hit',{x});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.22;g.punch=.35}g.hitstop=Math.min(9,3+dmg/14|0);g.shake=Math.min(16,dmg/7);a.meter=Math.min(100,a.meter+dmg*.14);d.meter=Math.min(100,d.meter+dmg*.09)}
+  if(sup){a.meter=m0[0];d.meter=m0[1]}
   if(d.hp<=0){d.hp=0;ko(d,a)}return true}
 function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;g.proj=[];g.phase='end';g.pt=0;g.slow=90;g.win=a.pi;g.wins[a.pi]++;g.endText='K.O.';sfx('ko',{x:d.x})}
 function timeUp(){const g=game,[a,b]=g.F,ra=a.hp/a.ch.hp,rb=b.hp/b.ch.hp;g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=ra===rb?-1:ra>rb?0:1;if(g.win>=0)g.wins[g.win]++}
