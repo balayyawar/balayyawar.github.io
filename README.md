@@ -1,6 +1,6 @@
 # Balayya War
 
-A 3D fighting game that runs in the browser. A star shattered, five fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
+A 3D fighting game that runs in the browser. A star shattered, six fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
 
 **Play:** open `index.html` in Chrome, Edge, Firefox or Safari. No install, no build step.
 
@@ -11,6 +11,7 @@ A 3D fighting game that runs in the browser. A star shattered, five fighters cau
 | **Kade** | Plasma | Fastest fighter with plasma blades. Ultimate: Orbital Lance |
 | **Ravenna** | Shadow | Chain whip and teleport strikes. Ultimate: Hundred Shadows |
 | **Bulwark** | Stone | Most health, ground shockwaves. Ultimate: Tectonic Rage |
+| **Prajwalas Chris** | Steel | Extra-muscular swordsman in a three-piece suit. Ultimate: Executive Decision |
 | **Ember** | Fire | Fireballs, then burns you up close. Ultimate: Cinderfall |
 
 ## Controls

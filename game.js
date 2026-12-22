@@ -23,19 +23,24 @@ const ROSTER=[
 {id:'ravenna',name:'Ravenna',title:'Umbral Veil',style:'Shadow assassin. Chain whip with huge reach, teleports behind you.',
  body:'female',scale:.98,hair:['Hair_Long'],hairColor:'#2c1c40',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#1a1026',sec:'#3a2a52',trim:'#8a4dff',glove:'#120a1a',boot:'#120a1a',rough:.55,metal:.15},
- hp:860,spd:5.6,jump:20,accent:'#c693ff',weapon:'whip',light:{dmg:30,reach:78,s:5,r:10},heavy:{dmg:46,reach:150,s:18,r:28,pose:'swing',clip:'Sword_Regular_A'},
+ hp:830,spd:5.6,jump:20,accent:'#c693ff',weapon:'whip',light:{dmg:30,reach:78,s:5,r:10},heavy:{dmg:46,reach:150,s:18,r:28,pose:'swing',clip:'Sword_Regular_A'},
  fin:'kick',finName:'Shadow Kick',special:'blink',sname:'Shade Step',ult:'clones',uname:'HUNDRED SHADOWS'},
 {id:'bulwark',name:'Bulwark',title:'Living Mountain',style:'Stone giant. Most health, ground shockwaves.',
  body:'male',scale:1.16,hair:['Hair_Beard'],hairColor:'#3a3430',skin:'#a8998a',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:3,base:'#5d564f',sec:'#3b3530',trim:'#ff8a2a',glove:'#4a433c',boot:'#3b3530',rough:.95,metal:.05},
  hp:1160,spd:3.7,jump:15,accent:'#ffae4a',weapon:'fists',light:{dmg:46,reach:75,s:6,r:11},heavy:{dmg:95,reach:110,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
  fin:'hook',finName:'Boulder Hook',finClip:'Melee_Hook',special:'shock',sname:'Rift Slam',ult:'quake',uname:'TECTONIC RAGE'},
+{id:'chris',name:'Prajwalas Chris',title:'The Executive',style:'Extra-muscular swordsman in a three-piece suit. Slow, huge reach, every slash a board decision.',
+ body:'male',scale:1.13,bulk:1.1,hair:['Hair_Buzzed','Hair_Beard'],hairColor:'#3a2a1e',skin:'#e2b18c',stance:'Sword_Idle',win:'Idle_FoldArms_Loop',
+ suit:{pat:5,base:'#2b2f36',sec:'#7a1620',trim:'#3a3f48',glove:'#e2b18c',boot:'#0e0f12',rough:.55,metal:.05},
+ hp:1000,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
+ fin:'upper',finName:'Hostile Takeover',finClip:'Sword_Regular_A',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
  body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#ff6a2a',hairGlow:.35,skin:'#d9a07c',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
  suit:{pat:4,base:'#4a0c10',sec:'#ffb020',trim:'#ffb020',glove:'#2a0608',boot:'#2a0608',rough:.4,metal:.3},
  hp:1135,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
  fin:'round',finName:'Flame Kick',special:'fireball',sname:'Phoenix Orb',ult:'meteor',uname:'CINDERFALL'}];
-const SPECIAL={dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'}};
+const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
   light2:{kchain:'fheavy',s:6,a:4,r:11,dmg:Math.round(c.light.dmg*1.1),reach:c.light.reach+5,kb:5,stun:17,pose:'cross',chain:'light3',name:'Cross',clip:'Punch_Cross'},
@@ -197,6 +202,15 @@ void suit(){
   float n=n3(b*11.),n2=n3(b*25.);
   c=mix(uSuit,uSec,smoothstep(.3,.7,n))*(.8+.35*n2);r=.95;m=.05;
   gMask=line(n-.5,.035)*(.7+.3*sin(uTime*1.5+n2*6.));
+ }else if(uPat>4.5){ // suit: charcoal jacket, white shirt and tie, rolled sleeves, pinstripes
+  float pin=line(fract(b.x*38.)-.5,.08)*.18;c=uSuit*(1.+pin);r=.6;m=.05;
+  float front=step(0.,b.z)*(1.-arm),vw=clamp((y-(uChest-.13))*.55,0.,.085);
+  float shirt=front*step(uChest-.13,y)*step(y,uNeck)*step(ax,vw)+front*step(uWaist+.05,y)*step(y,uChest-.12)*step(ax,.045);
+  c=mix(c,vec3(.93,.94,.96),shirt);r=mix(r,.7,shirt);
+  float tie=front*step(uWaist+.07,y)*step(y,uNeck-.01)*step(ax,.017+(uNeck-y)*.02);c=mix(c,uSec,tie);r=mix(r,.35,tie);m=mix(m,.2,tie);
+  float lapel=front*line(ax-vw,.012)*step(uChest-.13,y);c=mix(c,uSuit*1.6,lapel);
+  float cuff=arm*line(ax-(uElbow+.035),.035);c=mix(c,vec3(.92,.93,.95),cuff);
+  gMask=front*(1.-smoothstep(.006,.012,length(vec2(b.x+.1,y-(uChest+.09)))))*1.5; // steel shard lapel pin
  }else{ // flame: crimson suit, gold trim, fire climbing from boots and gloves
   float fl=n3(vec3(b.x*14.,y*7.-uTime*1.6,b.z*14.));
   float heat=clamp(1.-(y-uAnkle)/.55,0.,1.)*legs+glove*.8;
@@ -211,9 +225,10 @@ void suit(){
  float collar=line(y-(uNeck-.02),.025)*(1.-arm);c=mix(c,uTrim,collar);m=mix(m,.9,collar);
  float cuff=line(ax-(uWrist-.05),.02)+line(y-(uAnkle+.16),.02)*legs;c=mix(c,uTrim,clamp(cuff,0.,1.));
  // shard emblem: a glowing diamond on the chest
- float em=abs(b.x)/.045+abs(y-(uChest+.07))/.075;float emb=(1.-smoothstep(.9,1.,em))*step(.0,b.z)*(1.-arm);
+ float em=abs(b.x)/.045+abs(y-(uChest+.07))/.075;float emb=(1.-smoothstep(.9,1.,em))*step(.0,b.z)*(1.-arm)*step(uPat,4.5);
  c=mix(c,uTrim,emb);gMask=max(gMask,emb*(1.-smoothstep(.55,.75,em)));
- gMask=max(gMask,line(em-1.,.12)*step(0.,b.z)*(1.-arm)*.6);
+ gMask=max(gMask,line(em-1.,.12)*step(0.,b.z)*(1.-arm)*.6*step(uPat,4.5));
+ if(uPat>4.5)sMask*=1.-step(uElbow+.06,ax); // rolled sleeves: bare forearms and hands
  sCol=c;sRough=r;sMetal=m;gMask*=sMask;
 }`;
 function suitMaterial(src,ch,av,bones){
@@ -249,7 +264,7 @@ async function avatar(ch){
   for(const h of ch.hair){const hg=await loadModel(h);let hm=null;hg.scene.traverse(o=>{if(o.isSkinnedMesh)hm=o});
     hm.material=hm.material.clone();hm.material.color.set(ch.hairColor);if(ch.hairGlow){hm.material.emissive=new THREE.Color(ch.accent);hm.material.emissiveIntensity=ch.hairGlow;av.glows.push([hm.material,ch.hairGlow])}
     hm.castShadow=true;hm.frustumCulled=false;arm.add(hm);hm.bind(new THREE.Skeleton(hm.skeleton.bones.map(b=>bones[b.name]),hm.skeleton.boneInverses),hm.bindMatrix)}
-  const U=.01*ch.scale;model.scale.setScalar(1.8*ch.scale/BODYH[ch.body]);wrap.updateMatrixWorld(true);
+  const U=.01*ch.scale;model.scale.setScalar(1.8*ch.scale/BODYH[ch.body]);if(ch.bulk)model.scale.x=model.scale.z=model.scale.y*ch.bulk;wrap.updateMatrixWorld(true);
   const bp=n=>B[n].getWorldPosition(new THREE.Vector3());
   // props are placed in model space (cm, at the bind pose) and then stuck to a bone
   const add=(bone,m,pos=[0,0,0],scl=[1,1,1],rot)=>{m.position.copy(bp(bone)).add(new THREE.Vector3(...pos).multiplyScalar(U));m.scale.set(...scl).multiplyScalar(U);if(rot)m.rotation.set(...rot);m.castShadow=true;B[bone].attach(m);return m};
@@ -268,6 +283,14 @@ async function avatar(ch){
 function cape(av,add,color,w,h,pos){const g=new THREE.CylinderGeometry(w*.36,w*.5,h,10,12,true,PI*.55,PI*.9);g.translate(0,-h/2,0); // curved, so it has depth from the side camera
   const m=add('Spine2',new THREE.Mesh(g,std(color,{roughness:.7,side:THREE.DoubleSide})),pos);av.extra.cape={mesh:m,base:g.attributes.position.array.slice(),h}}
 const BUILD={
+ chris(av){
+  const steel=std('#dfe6ee',{metalness:1,roughness:.18,emissive:new THREE.Color(av.ch.accent),emissiveIntensity:.25}),dark=std('#1a1c22',{metalness:.6,roughness:.4}),brass=std('#b8893a',{metalness:1,roughness:.3});
+  const g=new THREE.Group();
+  const grip=new THREE.Mesh(CYL,dark);grip.scale.set(.02,.26,.02);grip.position.y=-.02;g.add(grip);
+  const guard=new THREE.Mesh(BOX,brass);guard.scale.set(.16,.025,.05);guard.position.y=.12;g.add(guard);
+  const blade=new THREE.Mesh(BOX,steel);blade.scale.set(.05,1.05,.012);blade.position.y=.65;g.add(blade);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.036,.14,4),steel);tip.scale.z=.35;tip.position.y=1.24;tip.rotation.y=PI/4;g.add(tip);
+  g.traverse(o=>o.castShadow=true);av.extra.weapon=g;av.extra.trail=[]},
  volkar(av,{add,both}){
   const gold=std('#d4a843',{metalness:1,roughness:.28});
   cape(av,add,'#163e8a',54,120,[0,12,-4]);
@@ -537,6 +560,7 @@ function sfx(k,o={}){if(!AC||quiet)return;const pan=o.x!==undefined?(o.x-640)/70
   case'fire':noise(.5,500,.3,{type:'bandpass',q:.7,f2:2600});tone(220,90,.3,'triangle',.08);break;
   case'shadow':noise(.4,2500,.2,{type:'bandpass',q:6,f2:400});tone(300,120,.35,'sine',.1);break;
   case'roll':noise(.25,500,.15,{type:'bandpass',f2:1500});break;
+  case'steel':tone(2400,1800,.5,'triangle',.08);tone(3600,2900,.35,'sine',.05);noise(.15,6000,.25,{type:'highpass'});break;
   case'ui':tone(660,880,.06,'triangle',.08);break}}
 let lastVox=0;function voice(k,at=0){if(!AC||quiet||performance.now()-lastVox<250&&!at)return;lastVox=performance.now();sample('v_'+k,{bus:voxBus,at})}
 
@@ -661,6 +685,7 @@ function special(f,o,m){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'bolt':proj(f,{kind:'bolt',x:f.x+d*70,y,vx:d*17,w:90,h:26,dmg:80,kb:9,stun:22,life:90});sfx('zap',{x:f.x});break;
   case'fireball':proj(f,{kind:'fire',x:f.x+d*60,y,vx:d*13,w:52,h:52,dmg:86,kb:8,stun:22,life:120});sfx('fire',{x:f.x});break;
   case'shock':proj(f,{kind:'shock',x:f.x+d*70,y:G-30,vx:d*11,w:60,h:60,dmg:82,kb:8,stun:28,life:90});game.shake=8;sfx('boom',{x:f.x});break;
+  case'charge':sfx('steel',{x:f.x});break;
   case'blink':{sfx('shadow',{x:f.x});burst(f.x,f.y-90*s,c.accent,18);const side=Math.sign(o.x-f.x)||1;f.x=cl(o.x+side*90,45,W-45);if(Math.abs(f.x-o.x)<60)f.x=cl(o.x-side*90,45,W-45);f.dir=o.x>f.x?1:-1;burst(f.x,f.y-90*s,c.accent,18);break}}}
 function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(t===m.s){if(!m.roll)sfx('whoosh',{heavy:m.heavyish});if(m.sp)special(f,o,m)}
@@ -705,15 +730,17 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   case'beam':{const x0=f.x+d*55,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-118*s,w:Math.abs(x1-x0),h:120,delay:18,life:55,dmg:14,kb:2,stun:16,tick:5,unb:1,dir:d});break}
   case'clones':for(let i=0;i<7;i++){const r=i%2;proj(f,{kind:'slash',x:r?W+150:-150,y:G-95,vx:r?-34:34,w:100,h:180,delay:i*9,life:70,dmg:27,kb:3,stun:30,unb:1,pierce:1})}break;
   case'quake':proj(f,{kind:'quake',x:W/2,y:G-30,w:W*2,h:60,delay:24,life:26,dmg:160,kb:16,stun:50,unb:1});break;
+  case'verdict':proj(f,{kind:'cleave',x:f.x+d*80,y:f.y-100*s,vx:d*30,w:150,h:240,delay:12,life:46,dmg:150,kb:18,stun:46,unb:1,kd:1,pierce:1,dir:d});break;
   case'meteor':for(let i=0;i<9;i++)proj(f,{kind:'meteor',x:o.x+SR(-110,110),y:-80-i*70,vx:SR(-2,2),vy:14,w:80,h:80,dmg:38,life:200,kb:6,stun:24,delay:i*7,unb:1});break}}
 function updProj(){const g=game;
   for(const p of g.proj){if(p.delay>0){p.delay--;continue}
     p.age++;p.x+=p.vx;p.y+=p.vy;p.life--;const t=other(p.o);
+    if(p.age===1&&p.kind==='cleave'){sfx('steel',{x:p.x});sfx('boom',{x:p.x});g.shake=22;g.flashV=.35}
     if(p.age===1&&(p.kind==='column'||p.kind==='beam'||p.kind==='quake')){sfx(p.kind==='quake'?'boom':'zap');g.shake=p.kind==='quake'?24:12;if(p.kind==='column'){burst(p.x,G,p.col,16);flashLight(p.x,G-120,p.col,30)}}
     if(p.kind==='beam'&&p.age%4===0)flashLight(t.x,p.y,p.col,14);
     if(p.kind==='quake'&&p.age%2)addPart({x:R(0,W),y:G,vx:R(-2,2),vy:R(-14,-6),g:.6,life:40,max:40,c:'#6a5a4a',sz:R(5,12),type:'rock'});
     if(p.kind==='fire'||p.kind==='meteor')addPart({x:p.x+R(-8,8),y:p.y+R(-8,8),vx:-p.vx*.2,vy:-p.vy*.2-1,life:18,max:18,c:p.col,sz:R(4,9),type:'dot',add:1});
-    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0)hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb)}else if(!p.done){p.done=1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb);if(!p.pierce&&p.kind!=='column'){p.life=0;burst(p.x,p.y,p.col,16)}}}
+    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0)hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb)}else if(!p.done){p.done=1;hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,p.unb,p.kd?{kd:1}:undefined);if(!p.pierce&&p.kind!=='column'){p.life=0;burst(p.x,p.y,p.col,16)}}}
     if(p.kind==='meteor'&&p.y>G-30&&p.life>0){p.life=0;burst(p.x,G,p.col,20);flashLight(p.x,G-40,p.col,20);g.shake=8;sfx('boom')}}
   g.proj=g.proj.filter(p=>p.life>0&&p.x>-400&&p.x<W+400)}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=R(0,PI*2),v=R(3,12);addPart({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:R(12,24)|0,max:24,c,sz:R(2,4),type:'spark',add:1})}}
@@ -846,6 +873,9 @@ function glow(x,y,r,col,a=1){const g=X.createRadialGradient(x,y,0,x,y,r);g.addCo
 function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOperation='lighter';
   if(f.meter>=100||f.state==='ult')glow(f.x,f.y-95*s,120*s+Math.sin(t*.2)*8,c.accent+'55',.6);
   if(c.weapon==='flame')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side);for(let i=0;i<3;i++)glow(hx,hy-i*8-4,(side==='Right'?16:12)+Math.sin(t*.4+i*2)*4,'rgba(255,120,30,.8)',.9)}
+  if(c.weapon==='sword'){const w=f.av.extra.weapon,tr=f.av.extra.trail;_hp.set(0,1.25,0).applyMatrix4(w.matrixWorld);_ep.set(0,.25,0).applyMatrix4(w.matrixWorld);
+    if(f.state==='attack'||f.state==='ult'){tr.push([sx(_hp.x),sy(_hp.y),sx(_ep.x),sy(_ep.y)]);if(tr.length>7)tr.shift()}else tr.length=0;
+    for(let i=1;i<tr.length;i++){const a=tr[i-1],b=tr[i];X.globalAlpha=i/tr.length*.55;X.fillStyle=c.accent;X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.lineTo(b[2],b[3]);X.lineTo(a[2],a[3]);X.fill()}X.globalAlpha=1}
   if(c.weapon==='glaive'&&(f.state==='attack'||f.state==='ult'||t%50<5)){const w=f.av.extra.weapon;_hp.set(0,1.3,0).applyMatrix4(w.matrixWorld);_ep.set(0,.85,0).applyMatrix4(w.matrixWorld);jag(sx(_ep.x),sy(_ep.y),sx(_hp.x)+R(-12,12),sy(_hp.y)+R(-12,12),5,7,c.accent,1.6)}
   X.restore();
   if(c.weapon==='whip'){const [hx,hy]=handSim(f);const att=f.state==='attack'&&f.mv.pose==='swing';
@@ -873,6 +903,9 @@ function drawProj(p){const c=p.col,t=game.t;X.save();X.globalCompositeOperation=
     X.strokeStyle=c;X.lineWidth=3;for(let i=1;i<5;i++){X.globalAlpha=1-i*.2;X.beginPath();X.moveTo(p.x-d*i*30,p.y-70+i*10);X.lineTo(p.x-d*(i*30+60),p.y-70+i*10);X.stroke()}
     X.globalAlpha=1;X.strokeStyle='#fff';X.lineWidth=4;X.beginPath();X.arc(p.x+d*20,p.y,70,-1.2,1.2,d<0);X.stroke()}break;
   case'quake':if(p.delay>0){X.globalAlpha=.5;X.fillStyle=c;X.fillRect(-400,G-3,W+800,6)}else{X.fillStyle=c;X.shadowColor=c;X.shadowBlur=30;X.beginPath();X.moveTo(-400,G);for(let x=-400;x<=W+400;x+=40)X.lineTo(x,G-R(10,50));X.lineTo(W+400,G);X.fill()}break;
+  case'cleave':if(p.delay<=0){const d=p.dir;X.shadowColor=c;X.shadowBlur=30;X.lineCap='round';
+    for(const [lw,col,a] of[[30,c,.35],[12,'#fff',.95]]){X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=lw;X.beginPath();X.arc(p.x-d*40,p.y,120,d>0?-1.2:PI-1.2+2.4,d>0?1.2:PI+1.2,d<0);X.stroke()}
+    X.globalAlpha=.35;X.fillStyle=c;X.fillRect(Math.min(p.x,p.x-d*900),p.y-6,900,12)}break;
   case'meteor':if(p.delay<=0){const g=X.createRadialGradient(p.x,p.y,0,p.x,p.y,40);g.addColorStop(0,'#fff6c0');g.addColorStop(.35,c);g.addColorStop(1,'rgba(255,40,0,0)');X.fillStyle=g;X.beginPath();X.arc(p.x,p.y,40,0,7);X.fill();
     X.globalCompositeOperation='source-over';X.fillStyle='#3a1a10';X.beginPath();X.arc(p.x,p.y,14,0,7);X.fill()}break}
   X.restore()}
@@ -929,7 +962,7 @@ function frame(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;acc+=dt;
 // ================= menus =================
 const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
-const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',ember:'Fire'};
+const ELEMENT={volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',ember:'Fire'};
 const ARENA_NOTE=['Storm-lashed sky fortress with a thunder shard','Neon rooftop under a plasma shard','Lava forge circling a fire shard','Misty shadow forest with a violet shard','Where the star broke, out in space'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};
