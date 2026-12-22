@@ -176,7 +176,7 @@ const P3={
  fists:mp(STANCE,{Spine:[0,1,-.18],Neck:[0,1,-.2],RightArm:[-.18,1,.1],RightForeArm:[-.03,1,.12],LeftArm:[.18,1,.1],LeftForeArm:[.03,1,.12]}),
  pound:mp(STANCE,{Spine:[0,.9,.4],Neck:[0,.85,.5],RightArm:[-.25,-.75,.6],RightForeArm:[-.05,-1,.2],LeftArm:[.25,-.75,.6],LeftForeArm:[.05,-1,.2],dy:-.1}),
  slam:mp(STANCE,{Spine:[0,.82,.55],RightArm:[-.15,-.3,1],RightForeArm:[-.05,-.6,.85],LeftArm:[.4,-.7,.3],LeftForeArm:[.2,-.6,.7],dy:-.08}),
- prismAim:mp(STANCE,{Spine:[0,1,.12],LeftArm:[.12,.06,1],LeftForeArm:[.05,.08,1],RightArm:[-.35,-.8,.45],RightForeArm:[-.15,.75,.65],dy:-.05}),
+ prismAim:mp(STANCE,{Spine:[.08,1,.06],Spine2:[.1,1,0],LeftArm:[.04,.02,1],LeftForeArm:[.0,.02,1],RightArm:[-.35,-.8,.45],RightForeArm:[-.15,.75,.65],dy:-.05}),
  none:{}};
 const CTRL=['Spine','Spine1','Spine2','Neck','RightArm','RightForeArm','LeftArm','LeftForeArm','RightUpLeg','RightLeg','LeftUpLeg','LeftLeg'];
 const _mq=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_wq=new THREE.Quaternion(),_dq=new THREE.Quaternion(),_v1=new THREE.Vector3(),_v2=new THREE.Vector3();
@@ -745,6 +745,7 @@ function animFor(f){const c=f.ch,m=f.mv,mx=!!f.av.clips.MX_fight_idle,stance=mx?
     return f.downT>26||!f.ground?['Hit_Knockback',{once:1,ts:1.5,key:'d'+f.downId,fade:.06}]:['LayToIdle',{once:1,ts:3.3}];
   case'ko':return mx?['MX_ko',{once:1,ts:1.1,fade:.08}]:['Death01',{once:1,ts:1.15,fade:.08}];
   case'ult':if(c.ult==='smash')return f.smashT?['Idle_Loop',{fade:.06}]:f.vy<0?['NinjaJump_Start',{once:1,ts:1.1}]:['NinjaJump_Idle_Loop',{}];
+    if(c.ult==='prism'&&f.av.clips.MX_fight_idle)return['MX_fight_idle',{fade:.15}];
     return f.mt<20?['Spell_Simple_Enter',{once:1}]:['Spell_Simple_Idle_Loop',{}];
   case'win':return mx?['MX_'+(MX_WIN[c.id]||'win_box'),{once:1}]:[c.win,{}];
   case'attack':if(m.mx&&mxOk(f.av,m.mx))return['MX_'+m.mx,{once:1,time:mxTime(f,f.av,MX_META[c.body+'MX_'+m.mx]),key:'a'+f.mvId,fade:.06}];
@@ -761,8 +762,11 @@ function walkPose(f,guard){const av=f.av,fwd=Math.sign(f.vx)===f.dir,p=((av.wph|
     dy:-.045-.04*(a+b)*k};return o}
 function idlePose(f){const q=(Math.sin((f.av.bph||0)*PI*2)+1)/2;
   return{RightUpLeg:nv(-.16,-1,.32),RightLeg:nv(-.08,-1,-.2),LeftUpLeg:nv(.16,-1,-.24),LeftLeg:nv(.08,-1,-.14),dy:-.045-.006*q}}
+// angle from Jamuni's shoulder down (or up) to the opponent's chest, in screen terms
+function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
 function poseFor(f){switch(f.state){
-  case'ult':if(f.ch.ult==='prism')return P3.prismAim;if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
+  case'ult':if(f.ch.ult==='prism'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
+    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'walk':return P3.none;case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;
   case'idle':if(f.landT>0||f.av.clips.MX_fight_idle)break;return idlePose(f); // the captured stance already has its own legs
   case'attack':{const m=f.mv;if(m.clip||(m.mx&&mxOk(f.av,m.mx)))return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
@@ -775,7 +779,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   const [name,o]=animFor(f);playClip(av,name,o);
   const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,.1));
   av.mixer.update(dt);
-  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:.25,dt));
+  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:f.state==='ult'&&f.ch.ult==='prism'?.5:.25,dt));
   bodyLayer(f,av,dt);
   av.wrap.position.set(wx(f.x),wy(f.y),0);av.wrap.visible=f.y<G+60; // hidden while swallowed by a portal
   const ry=f.dir>0?PI/2:-PI/2;av.wrap.rotation.y=lerp(av.wrap.rotation.y,ry,dk(.3,dt));
@@ -1820,11 +1824,13 @@ function drawProj(p){const c=p.col,t=game.t;X.save();X.globalCompositeOperation=
       for(let i=0;i<(B?3:1);i++){const y0=R(-60,G-260),x0=p.x+R(-30,30),sd=Math.random()<.5?-1:1;jag(x0,y0,x0+sd*R(90,260),y0+R(120,260),7,16,c,1.4)} // side branches
       glow(p.x,G,(B>1?210:B?160:80)*(.5+.5*k),c,k);X.strokeStyle='#fff';X.lineWidth=5*k+1;X.globalAlpha=k;X.beginPath();X.ellipse(p.x,G,(B?60:36)+(full-p.life)*(B?16:9),10+(full-p.life)*2,0,0,7);X.stroke();X.globalAlpha=1;
       if(B>1)for(const sd of[-1,1])for(let i=0;i<2;i++)jag(p.x,G-6,p.x+sd*R(160,460),G-R(0,34),8,12,c,2*k+.6)}break} // the last bolt crawls along the ground
-  case'prism':{const RB=['#ff3b3b','#ff9a2e','#ffe23b','#3bff6a','#3bc8ff','#5a6bff','#c43bff'];if(p.delay>0){const k=(20-p.delay)/20;for(let i=0;i<RB.length;i++)glow(p.x0+Math.cos(t*.3+i)*8*k,p.y+Math.sin(t*.3+i)*8*k,8+k*26,RB[i],.55);break}
-    const hh=p.h*(.85+Math.sin(t*.9)*.12)*Math.min(1,p.life/10),x=p.x-p.w/2,band=hh/RB.length,wob=Math.sin(t*.5);
-    RB.forEach((col,i)=>{X.globalAlpha=.85;X.fillStyle=col;X.fillRect(x,p.y-hh/2+i*band+wob*Math.sin(i+t*.3)*2,p.w,band+1)});
-    const g=X.createLinearGradient(0,p.y-hh*.28,0,p.y+hh*.28);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'rgba(255,255,255,0)');X.globalAlpha=1;X.fillStyle=g;X.fillRect(x,p.y-hh*.28,p.w,hh*.56);
-    glow(p.x0,p.y,70+Math.sin(t*.6)*8,'#ffffff',.9);break}
+  case'prism':{const RB=['#ff3b3b','#ff9a2e','#ffe23b','#3bff6a','#3bc8ff','#5a6bff','#c43bff'],[fx,fy]=p.o.av?handSim(p.o,'Left'):[p.x0,p.y],d=p.dir;
+    if(p.delay>0){const k=(20-p.delay)/20;for(let i=0;i<RB.length;i++)glow(fx+Math.cos(t*.3+i*.9)*14*(1-k),fy+Math.sin(t*.3+i*.9)*14*(1-k),8+k*30,RB[i],.6);glow(fx,fy,12+k*30,'#ffffff',.9);break} // colours gather in the fist
+    const hh=p.h*(.85+Math.sin(t*.9)*.12)*Math.min(1,p.life/10),x0=fx,x1=d>0?W+300:-300,L=Math.min(x0,x1),Wd=Math.abs(x1-x0),band=hh/RB.length;
+    X.save();X.translate(x0,fy);X.rotate(d>0?prismAim(p.o):-prismAim(p.o));X.beginPath();X.moveTo(0,-hh*.12);X.lineTo(d*90,-hh/2);X.lineTo(d*(Wd+10),-hh/2);X.lineTo(d*(Wd+10),hh/2);X.lineTo(d*90,hh/2);X.lineTo(0,hh*.12);X.closePath();X.clip(); // flares open from the fist
+    RB.forEach((col,i)=>{X.globalAlpha=.85;X.fillStyle=col;X.fillRect(Math.min(0,d*Wd),-hh/2+i*band+Math.sin(i+t*.3)*2,Wd,band+1)});
+    const g=X.createLinearGradient(0,-hh*.28,0,hh*.28);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'rgba(255,255,255,0)');X.globalAlpha=1;X.fillStyle=g;X.fillRect(Math.min(0,d*Wd),-hh*.28,Wd,hh*.56);X.restore();
+    glow(fx,fy,60+Math.sin(t*.6)*8,'#ffffff',.95);break}
   case'beam':if(p.delay>0){glow(p.x0,p.y,10+(18-p.delay)*2.5,c)}
     else{const hh=p.h*(.85+Math.sin(t*.9)*.15)*Math.min(1,p.life/10),g=X.createLinearGradient(0,p.y-hh/2,0,p.y+hh/2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.3,c);g.addColorStop(.5,'#fff');g.addColorStop(.7,c);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(p.x-p.w/2,p.y-hh/2,p.w,hh)}break;
   case'slash':if(p.delay<=0){const d=Math.sign(p.vx);X.fillStyle='rgba(120,60,220,.55)';X.beginPath();X.ellipse(p.x,p.y,28,85,0,0,7);X.fill();
