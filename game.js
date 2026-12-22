@@ -435,6 +435,7 @@ async function avatar(ch){
     hm.material=hm.material.clone();hm.material.color.set(ch.hairColor);if(ch.hairGlow){hm.material.emissive=new THREE.Color(ch.accent);hm.material.emissiveIntensity=ch.hairGlow;av.glows.push([hm.material,ch.hairGlow])}
     hm.castShadow=true;hm.frustumCulled=false;arm.add(hm);hm.bind(new THREE.Skeleton(hm.skeleton.bones.map(b=>bones[b.name]),hm.skeleton.boneInverses),hm.bindMatrix)}
   const U=.01*ch.scale;model.scale.setScalar(1.8*ch.scale/BODYH[ch.body]);if(ch.bulk)model.scale.x=model.scale.z=model.scale.y*ch.bulk;wrap.updateMatrixWorld(true);
+  av.footH={};for(const n of['foot_l','foot_r','ball_l','ball_r'])if(bones[n])av.footH[n]=bones[n].getWorldPosition(new THREE.Vector3()).y-wrap.position.y; // rest heights of ankle and toe above the sole, for ground contact
   const bp=n=>B[n].getWorldPosition(new THREE.Vector3());
   // props are placed in model space (cm, at the bind pose) and then stuck to a bone
   const add=(bone,m,pos=[0,0,0],scl=[1,1,1],rot)=>{m.position.copy(bp(bone)).add(new THREE.Vector3(...pos).multiplyScalar(U));m.scale.set(...scl).multiplyScalar(U);if(rot)m.rotation.set(...rot);m.castShadow=true;B[bone].attach(m);return m};
@@ -682,6 +683,7 @@ function bodyLayer(f,av,dt){const S=av.sp||(av.sp={lean:{x:0,v:0},hit:{x:0,v:0},
   if(f.state==='attack'&&f.hitDone&&av.hitMv!==f.mvId){av.hitMv=f.mvId;S.lean.v+=2.5}
   if(f.landId!==av.lastLand){if(av.lastLand!==undefined)S.sq.v-=3.2;av.lastLand=f.landId}
   if(!f.ground&&av.wasGround&&f.vy<0)S.sq.v+=2.6;av.wasGround=f.ground;
+  if(dt>0){const ax=(f.vx-(av.pvx??f.vx))*f.dir;av.pvx=f.vx;S.lean.v+=cl(ax,-8,8)*.35} // speeding up throws the chest forward, braking rocks it back
   const fwd=Math.sign(f.vx)===f.dir,mov=Math.abs(f.vx)/(c.spd||4);
   let lt=0;switch(f.state){
     case'walk':lt=fwd?.05*Math.min(1.4,mov):-.05;break;case'block':lt=-.04;break;
@@ -693,7 +695,8 @@ function bodyLayer(f,av,dt){const S=av.sp||(av.sp={lean:{x:0,v:0},hit:{x:0,v:0},
   // head tracks the nearest opponent (mostly up/down: the body already faces them); off while being hit or doing a special pose
   const o=game?.F?.length>1&&other(f),calm=o&&['idle','walk','block','crouch','jump'].includes(f.state);
   const want=calm?cl(Math.atan2((f.y-o.y)/100,Math.max(.6,Math.abs(o.x-f.x)/100)),-.45,.4):0;S.look=lerp(S.look,want,dk(.12,dt));B.Head.rotateX(-S.look*.7);B.Neck.rotateX(-S.look*.3);
-  av.inner.scale.set((f.dir<0&&av.clips.MX_fight_idle?-1:1)/Math.sqrt(1+sq),1+sq,1/Math.sqrt(1+sq)) // volume-preserving squash and stretch; mirrored when facing left so both fighters' side-on stance opens toward the camera
+  av.ms=av.ms===undefined?(f.dir<0&&av.clips.MX_fight_idle?-1:1):lerp(av.ms,f.dir<0&&av.clips.MX_fight_idle?-1:1,dk(.32,dt));
+  av.inner.scale.set(av.ms/Math.sqrt(1+sq),1+sq,1/Math.sqrt(1+sq)) // volume-preserving squash and stretch; mirrored when facing left so both fighters' side-on stance opens toward the camera
   ;av.inner.position.x=game?.hitstop>0&&f.state==='hurt'&&hit>.15?((game.hitstop&1)?1:-1)*.028*c.scale:0} // the classic victim shake while the hit freezes
 function animFor(f){const c=f.ch,m=f.mv,mx=!!f.av.clips.MX_fight_idle,stance=mx?['MX_fight_idle',{fade:.2}]:[c.stance,{once:c.stanceOnce}];
   switch(f.state){
@@ -750,7 +753,9 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   const gk=f.meter>=100||f.state==='ult'?1.7+Math.sin(t*.25)*.6:1;for(const [m,i] of av.glows)m.emissiveIntensity=i*gk;
   av.suitU.uGlowK.value=gk;av.suitU.uTime.value=t/60;
   const e=av.extra;
-  if(e.cape){const a=e.cape.mesh.geometry.attributes.position,b=e.cape.base,sw=Math.sin(t*.09)*5+Math.abs(f.vx)*2.5+(f.state==='jump'?8:0);
+  if(e.cape){const a=e.cape.mesh.geometry.attributes.position,b=e.cape.base,C=e.cape.sp||(e.cape.sp={x:0,v:0,y:0,vy:0,px:av.wrap.position.x,py:av.wrap.position.y});
+    if(dt>0){const vx=(av.wrap.position.x-C.px)/dt,vy=(av.wrap.position.y-C.py)/dt;C.px=av.wrap.position.x;C.py=av.wrap.position.y;spring(C,Math.abs(vx)*4.5+Math.max(0,vy)*3,40,6,dt);C.x=Math.max(-4,C.x)} // the cape trails behind movement and settles with a little sway
+    const sw=C.x+Math.sin(t*.06)*2.5;
     for(let i=0;i<a.count;i++){const y=b[i*3+1],k=(-y/e.cape.h)**1.6;a.array[i*3+2]=b[i*3+2]-k*(sw+12)+Math.sin(t*.15+y*.08)*k*3}a.needsUpdate=true}
   if(e.shield){const fp=game?.proj?.find(p=>p.o===f&&p.kind==='disc'&&p.delay<=0);e.shield.visible=!fp&&!game?.proj?.some(p=>p.o===f&&p.kind==='shield');
     if(e.fly){const T=e.fly.tilt;if(!T.parent)scene.add(T);T.visible=!!fp;if(fp){e.shield.getWorldScale(_ep);T.scale.copy(_ep);T.position.set(wx(fp.x),wy(fp.y),.15);T.rotation.set(.55,0,Math.sin(t*.12)*.18);e.fly.spin.rotation.y-=fp.dir*.55}}}
@@ -762,7 +767,16 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);
     e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(av.ch.scale);
     if(!e.weapon.parent)scene.add(e.weapon);e.weapon.updateMatrixWorld()}
-  if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt)}
+  if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);
+  groundFeet(f,av,dt)}
+// Feet stay planted: when a fighter is on the ground, measure the lowest foot after every layer has posed the body and
+// spring the whole model up or down so that foot meets the floor (no hovering or sinking from different body proportions).
+const GROUNDED=new Set(['idle','walk','block','crouch','attack','hurt','win','ult']);
+function groundFeet(f,av,dt){if(!av.footH?.foot_l)return;const S=av.gnd||(av.gnd={x:0,v:0});
+  let want=0;if(f.ground&&GROUNDED.has(f.state)&&!(f.state==='attack'&&f.mv?.air)){av.wrap.updateMatrixWorld(true);
+    let lo=1e9;for(const n in av.footH){av.bones[n].getWorldPosition(_hp);lo=Math.min(lo,_hp.y-av.footH[n])} // each joint's own height above the sole, measured on the rest pose
+    want=cl(S.x+(av.wrap.position.y-lo),-.3*av.ch.scale,.3*av.ch.scale)}
+  if(dt>0)spring(S,want,320,30,dt);av.model.position.y=S.x}
 function wandTip(f){_hp.set(0,f.av.extra.tipY||.47,0).applyMatrix4(f.av.extra.weapon.matrixWorld);return[sx(_hp.x),sy(_hp.y)]}
 function handSim(f,side='Right'){f.av.B[side+'Hand'].getWorldPosition(_hp);return[sx(_hp.x),sy(_hp.y)]}
 const SHARED_GEO=new Set([SPH,DOD,CYL,BOX]);
