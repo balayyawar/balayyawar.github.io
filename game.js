@@ -50,7 +50,7 @@ const ROSTER=[
  suit:{pat:2,base:'#0c0d10',sec:'#16261c',trim:'#39ff88',glove:'#08090b',boot:'#08090b',rough:.4,metal:.25},
  hp:1010,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'},
-{id:'thunraz',name:'Thunraz',title:'Hammer of the North',style:'Red-bearded thunder god of the old Norse sagas, in mail, iron gauntlets and a belt of strength. His short-handled hammer flies out and comes back, and his super gathers a storm overhead and brings the thunder down on you.',
+{id:'thunraz',name:'Odinson',title:'Hammer of the North',style:'Red-bearded thunder god of the old Norse sagas, in mail, iron gauntlets and a belt of strength. His short-handled hammer flies out and comes back, and his super gathers a storm overhead and brings the thunder down on you.',
  body:'male',scale:1.15,bulk:1.16,muscle:1.75,hair:['Hair_Long','Hair_Beard'],hairColor:'#b0431c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
  suit:{pat:7,base:'#3d2d22',sec:'#9aa3ad',trim:'#d4a843',glove:'#7d858e',boot:'#2a2019',rough:.72,metal:.2},
  hp:1060,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
@@ -76,7 +76,7 @@ const ROSTER=[
  hp:935,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
  fin:'round',finName:'Silk Spin Kick',special:'silk',sname:'Silk Yank',ult:'cocoon',uname:'CAUGHT IN SILK'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
-  ember:'Burn, little star!',kestrel:'Targets painted. Firing everything!',holt:'Nothing gets past this shield!',brakka:'Feel the ground split!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Thunraz have no spoken line
+  ember:'Burn, little star!',kestrel:'Targets painted. Firing everything!',holt:'Nothing gets past this shield!',brakka:'Feel the ground split!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:10,a:2,r:36,pose:'swing',leap:1,clip:'NinjaJump_Start'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -816,6 +816,7 @@ const keys=new Set,pressed=new Set;
 const SOLO={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],U:['KeyW','ArrowUp'],D:['KeyS','ArrowDown'],P:'KeyJ',K:'KeyK',G:'KeyI',S:['KeyL','Space']};
 const MAP=[{L:'KeyA',R:'KeyD',U:'KeyW',D:'KeyS',P:'KeyJ',K:'KeyK',G:'KeyI',S:['KeyL','Space']},
            {L:'ArrowLeft',R:'ArrowRight',U:'ArrowUp',D:'ArrowDown',P:['Numpad1','Comma'],K:['Numpad2','Period'],G:['Numpad3','Slash'],S:['Numpad0','ShiftRight']}];
+addEventListener('pointerdown',()=>initAudio()); // a click also starts audio, so saved custom sounds are decoded before the first fight
 addEventListener('keydown',e=>{initAudio();if(e.target instanceof HTMLInputElement)return; // typing a room code is not gameplay
   if(e.code==='KeyM'&&!e.repeat)setMusicMuted(!musicMuted);if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);
   if(game&&!game.over&&/Arrow|Space|Slash/.test(e.code))e.preventDefault();if(e.code==='KeyN'&&!e.repeat&&master)master.gain.value=master.gain.value>0?0:.9;if(e.code==='Escape'&&game&&!game.over&&game.F&&!game.net)setPause(!game.paused)});
@@ -1098,7 +1099,7 @@ function jag(x1,y1,x2,y2,n,j,col,w){
   const pts=[[x1,y1]];for(let i=1;i<n;i++){const t=i/n;pts.push([lerp(x1,x2,t)+R(-j,j),lerp(y1,y2,t)+R(-j,j)])}pts.push([x2,y2]);
   for(const [lw,c,bl] of [[w*2.4,col,24],[w,'#fff',8]]){X.strokeStyle=c;X.lineWidth=lw;X.shadowColor=col;X.shadowBlur=bl;X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.stroke()}
   X.restore()}
-// storm clouds that gather across the top of the screen while Thunraz's super is running (screen space)
+// storm clouds that gather across the top of the screen while Odinson's super is running (screen space)
 let stormA=0;
 function stormSky(a,t,col){X.save();const g=X.createLinearGradient(0,0,0,330);g.addColorStop(0,`rgba(6,8,20,${.9*a})`);g.addColorStop(.5,`rgba(12,14,32,${.5*a})`);g.addColorStop(1,'rgba(12,14,32,0)');X.fillStyle=g;X.fillRect(0,0,W,330);
   for(let i=0;i<18;i++){const x=((i*97+t*(.5+i%3*.3))%(W+400))-200,y=10+i*53%80-(1-a)*150,r=120+i*37%80,v=30+i%4*7,cg=X.createRadialGradient(x,y,0,x,y,r);cg.addColorStop(0,`rgba(${v},${v+4},${v+26},${.85*a})`);cg.addColorStop(1,'rgba(16,18,36,0)');X.fillStyle=cg;X.fillRect(x-r,y-r,r*2,r*2)}
