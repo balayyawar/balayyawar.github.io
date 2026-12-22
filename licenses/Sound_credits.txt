@@ -5,3 +5,4 @@ CC0 1.0 sound effects from OpenGameArt.org:
 - "Voiceover Pack: Fighter" by Kenney (https://opengameart.org/content/voiceover-pack-fighter-40-taunts)
 Music is generated in code by the game itself.
 - Double Trouble super voice (lib/audio.js "super_dt"): recorded by the game creator, used with permission.
+- Viridia super voice (lib/audio.js "super_viridia"): the game creator's own AI-generated voice, used with permission.
