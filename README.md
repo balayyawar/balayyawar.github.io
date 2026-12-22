@@ -1,6 +1,6 @@
 # Balayya War
 
-A 3D fighting game that runs in the browser. A star shattered, eight fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
+A 3D fighting game that runs in the browser. A star shattered, thirteen fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
 
 **Play:** open `index.html` in Chrome, Edge, Firefox or Safari. No install, no build step.
 
@@ -15,6 +15,11 @@ A 3D fighting game that runs in the browser. A star shattered, eight fighters ca
 | **Double Trouble** | Echo | Big-bellied trishul warrior who fights beside his own echo; slow, tough, every strike lands twice. Ultimate: Twice the Problem |
 | **Ember** | Fire | Fireballs, then burns you up close. Ultimate: Cinderfall |
 | **Viridia** | Hex | Masked witch of green hex magic: Chaos Lift launches you, and her super has her levitate while homing hexes hunt you down. Ultimate: Emerald Ascension |
+| **Thunraz** | Storm | Red-bearded thunder god of the old sagas: Hammer Throw flies out and comes back. Ultimate: Stormwalk |
+| **Kestrel** | Alloy | Armoured tech flyer: Repulsor Blast from range; her super takes off and fires homing micro-missiles. Ultimate: Sky Barrage |
+| **Holt** | Guard | Veteran soldier with a hexagonal shield: blocks almost everything, Shield Throw comes back. Ultimate: Ricochet |
+| **Brakka** | Rage | Giant green brute who broke his chains: hits harder the more he is hurt, Crater Leap smashes down. Ultimate: Thunderclap |
+| **Skein** | Silk | Masked acrobat: Silk Yank pulls you in, highest jump; her super cocoons you. Ultimate: Caught in Silk |
 
 ## Controls
 | Action | Keys |
