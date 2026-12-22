@@ -35,10 +35,10 @@ const ROSTER=[
  suit:{pat:5,base:'#2b2f36',sec:'#7a1620',trim:'#3a3f48',glove:'#e2b18c',boot:'#0e0f12',rough:.55,metal:.05},
  hp:1035,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Hostile Takeover',finClip:'Sword_Regular_A',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
-{id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Trishul warrior who fights beside his own echo. Every strike lands twice.',
- body:'male',scale:1.08,bulk:1.06,echo:true,hair:['Hair_Long'],hairColor:'#15110f',skin:'#b4b3b8',stance:'Sword_Idle',win:'Yes',
+{id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior who fights beside his own echo. Slow, tough, and every strike lands twice.',
+ body:'male',scale:1.1,bulk:1.1,fat:1,echo:true,hair:['Hair_Long'],hairColor:'#15110f',skin:'#b4b3b8',stance:'Sword_Idle',win:'Yes',
  suit:{pat:6,base:'#e3741c',sec:'#15110f',trim:'#c9a04a',glove:'#b4b3b8',boot:'#b4b3b8',rough:.75,metal:.02},
- hp:950,spd:4.6,jump:18,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
+ hp:955,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
  body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#ff6a2a',hairGlow:.35,skin:'#d9a07c',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
@@ -164,6 +164,16 @@ function buildClips(data,root){
   return clips}
 
 // The costume: everything below the neck becomes a suit, coloured and patterned per hero, with glowing shard veins.
+const FAT_VERT=`
+uniform float uFat,uWaist,uChest,uNeck,uShoulder,uElbow;
+float fatK(vec3 b){float ax=abs(b.x),y=b.y;
+ float torso=smoothstep(uWaist-.22,uWaist-.02,y)*(1.-smoothstep(uNeck-.12,uNeck-.02,y))*(1.-smoothstep(uShoulder*.85,uShoulder*1.05,ax));
+ float belly=exp(-pow((y-(uWaist+.08))/.2,2.))*smoothstep(-.06,.1,b.z);
+ float handles=exp(-pow((y-(uWaist+.04))/.1,2.))*smoothstep(.08,.16,ax)*(1.-smoothstep(uShoulder*.85,uShoulder*1.05,ax));
+ float thigh=(1.-smoothstep(uWaist-.06,uWaist+.02,y))*smoothstep(uWaist-.5,uWaist-.3,y);
+ float arm=smoothstep(uShoulder*.95,uShoulder*1.1,ax)*(1.-smoothstep(uElbow,uElbow+.08,ax));
+ float chin=exp(-pow((y-(uNeck-.01))/.05,2.))*(1.-smoothstep(.06,.1,ax));
+ return torso*(.045+.15*belly)+handles*.05+thigh*.032+arm*.026+chin*.018;}`;
 const SUIT_FRAG=`
 uniform vec3 uSuit,uSec,uTrim,uGlow,uGlove,uBoot,uSkin;
 uniform float uNeck,uShoulder,uElbow,uWrist,uWaist,uChest,uAnkle,uArmY,uPat,uTime,uGlowK,uRough,uMetal;
@@ -249,10 +259,10 @@ function suitMaterial(src,ch,av,bones){
   const m=src.clone(),s=ch.suit,v=n=>bones[n].getWorldPosition(new THREE.Vector3());
   const U={uSuit:new THREE.Color(s.base),uSec:new THREE.Color(s.sec),uTrim:new THREE.Color(s.trim),uGlow:new THREE.Color(ch.accent),uGlove:new THREE.Color(s.glove),uBoot:new THREE.Color(s.boot),uSkin:new THREE.Color(ch.skin),
     uNeck:v('neck_01').y-.015,uShoulder:Math.abs(v('upperarm_r').x),uElbow:Math.abs(v('lowerarm_r').x),uWrist:Math.abs(v('hand_r').x),uWaist:v('pelvis').y,uChest:v('spine_03').y,uAnkle:v('foot_r').y,uArmY:v('upperarm_r').y,
-    uPat:s.pat,uTime:0,uGlowK:1,uRough:s.rough,uMetal:s.metal};
+    uPat:s.pat,uTime:0,uGlowK:1,uRough:s.rough,uMetal:s.metal,uFat:ch.fat||0};
   for(const k in U)U[k]={value:U[k]};av.suitU=U;
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aBind;varying vec3 vBind;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=aBind;');
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aBind;varying vec3 vBind;'+FAT_VERT).replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=aBind;if(uFat>0.)transformed+=objectNormal*fatK(aBind)*uFat;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SUIT_FRAG)
       .replace('#include <map_fragment>','#include <map_fragment>\nsuit();diffuseColor.rgb=mix(diffuseColor.rgb*uSkin,sCol,sMask);')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,sRough,sMask);')
@@ -286,7 +296,9 @@ async function avatar(ch){
     const m=new THREE.Mesh(geo,mat);m.quaternion.setFromUnitVectors(UP,ax);m.position.copy(a).addScaledVector(ax,len*(from+to)/2);m.scale.set(r*U,len*(to-from)*k,d*U);m.castShadow=true;B[bone].attach(m);return m};
   const glow=(c,i=2.5)=>{const m=emis(c,i);av.glows.push([m,i]);return m};
   const both=fn=>{fn('Right',-1);fn('Left',1)};
-  if(ch.ghost){const gm=new THREE.MeshBasicMaterial({color:new THREE.Color(ch.accent),transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});scn.traverse(o=>{if(o.isMesh){o.material=gm;o.castShadow=false}});av.bodyM={emissive:new THREE.Color()};av.suitU={uGlowK:{},uTime:{}};av.mixer=new THREE.AnimationMixer(scn);av.clips={};av.rim={dispose(){}};return av}
+  if(ch.ghost){const gm=new THREE.MeshBasicMaterial({color:new THREE.Color(ch.accent),transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});
+    const bm=gm.clone();if(ch.fat){const u=av.suitU;bm.onBeforeCompile=sh=>{for(const k of['uFat','uWaist','uChest','uNeck','uShoulder','uElbow'])sh.uniforms[k]=u[k];sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aBind;'+FAT_VERT).replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=objectNormal*fatK(aBind)*uFat;')};bm.customProgramCacheKey=()=>'ghostfat'}
+    scn.traverse(o=>{if(o.isMesh){o.material=o===body?bm:gm;o.castShadow=false}});av.bodyM={emissive:new THREE.Color()};av.suitU={uGlowK:{},uTime:{}};av.mixer=new THREE.AnimationMixer(scn);av.clips={};av.rim={dispose(){}};return av}
   BUILD[ch.id](av,{add,seg,both,glow});
   av.clips=clipCache[ch.body]||(clipCache[ch.body]=buildClips(window.ANIMS[ch.body],scn));
   av.mixer=new THREE.AnimationMixer(scn);
@@ -302,9 +314,9 @@ const BUILD={
  dt(av,{add,both,glow}){
   const hair=std('#15110f',{roughness:.9}),bead=std('#4a2a18',{roughness:.6}),coil=std('#2f6f66',{metalness:.7,roughness:.35});
   add('Head',new THREE.Mesh(SPH,hair),[0,21,-3],[6.5,6,6.5]);
-  const beads=new THREE.Group();for(let i=0;i<22;i++){const a=i/22*PI*2,m=new THREE.Mesh(SPH,bead);m.position.set(Math.sin(a)*10.5,-Math.max(0,Math.cos(a))*7,Math.cos(a)*8+1.5);m.scale.setScalar(1.25);beads.add(m)}
+  const beads=new THREE.Group();for(let i=0;i<22;i++){const a=i/22*PI*2,m=new THREE.Mesh(SPH,bead);m.position.set(Math.sin(a)*13.5,-Math.max(0,Math.cos(a))*9,Math.cos(a)*11+4.5);m.scale.setScalar(1.25);beads.add(m)}
   add('Neck',beads,[0,-5,0]);
-  both((s,x)=>{const t=add(s+'Arm',new THREE.Mesh(new THREE.TorusGeometry(5.6,1.1,8,20),coil),[x*13,0,0],[1,1,1],[0,PI/2,0]);t.castShadow=true});
+  both((s,x)=>{const t=add(s+'Arm',new THREE.Mesh(new THREE.TorusGeometry(8,1.1,8,20),coil),[x*13,0,0],[1,1,1],[0,PI/2,0]);t.castShadow=true});
   const g=new THREE.Group(),silver=std('#d8e0ea',{metalness:1,roughness:.2,emissive:new THREE.Color(av.ch.accent),emissiveIntensity:.3}),wood=std('#3a2618',{roughness:.6}),tipM=glow(av.ch.accent,3);
   const shaft=new THREE.Mesh(CYL,wood);shaft.scale.set(.022,1.75,.022);shaft.position.y=.33;g.add(shaft);
   const base=new THREE.Mesh(BOX,silver);base.scale.set(.2,.035,.035);base.position.y=1.22;g.add(base);

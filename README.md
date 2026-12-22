@@ -12,7 +12,7 @@ A 3D fighting game that runs in the browser. A star shattered, seven fighters ca
 | **Ravenna** | Shadow | Chain whip and teleport strikes. Ultimate: Hundred Shadows |
 | **Bulwark** | Stone | Most health, ground shockwaves. Ultimate: Tectonic Rage |
 | **Prajwalas Chris** | Steel | Shirtless, extra-muscular swordsman in suit trousers and a loose tie. Ultimate: Executive Decision |
-| **Double Trouble** | Echo | Trishul warrior who fights beside his own echo; every strike lands twice. Ultimate: Twice the Problem |
+| **Double Trouble** | Echo | Big-bellied trishul warrior who fights beside his own echo; slow, tough, every strike lands twice. Ultimate: Twice the Problem |
 | **Ember** | Fire | Fireballs, then burns you up close. Ultimate: Cinderfall |
 
 ## Controls
