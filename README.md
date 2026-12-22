@@ -11,7 +11,7 @@ A 3D fighting game that runs in the browser. A star shattered, six fighters caug
 | **Kade** | Plasma | Fastest fighter with plasma blades. Ultimate: Orbital Lance |
 | **Ravenna** | Shadow | Chain whip and teleport strikes. Ultimate: Hundred Shadows |
 | **Bulwark** | Stone | Most health, ground shockwaves. Ultimate: Tectonic Rage |
-| **Prajwalas Chris** | Steel | Extra-muscular swordsman in a three-piece suit. Ultimate: Executive Decision |
+| **Prajwalas Chris** | Steel | Shirtless, extra-muscular swordsman in suit trousers and a loose tie. Ultimate: Executive Decision |
 | **Ember** | Fire | Fireballs, then burns you up close. Ultimate: Cinderfall |
 
 ## Controls

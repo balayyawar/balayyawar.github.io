@@ -30,10 +30,10 @@ const ROSTER=[
  suit:{pat:3,base:'#5d564f',sec:'#3b3530',trim:'#ff8a2a',glove:'#4a433c',boot:'#3b3530',rough:.95,metal:.05},
  hp:1160,spd:3.7,jump:15,accent:'#ffae4a',weapon:'fists',light:{dmg:46,reach:75,s:6,r:11},heavy:{dmg:95,reach:110,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
  fin:'hook',finName:'Boulder Hook',finClip:'Melee_Hook',special:'shock',sname:'Rift Slam',ult:'quake',uname:'TECTONIC RAGE'},
-{id:'chris',name:'Prajwalas Chris',title:'The Executive',style:'Extra-muscular swordsman in a three-piece suit. Slow, huge reach, every slash a board decision.',
- body:'male',scale:1.13,bulk:1.1,hair:['Hair_Buzzed','Hair_Beard'],hairColor:'#3a2a1e',skin:'#e2b18c',stance:'Sword_Idle',win:'Idle_FoldArms_Loop',
+{id:'chris',name:'Prajwalas Chris',title:'The Executive',style:'Shirtless, extra-muscular swordsman who kept only the suit trousers and the tie. Slow, huge reach, every slash a board decision.',
+ body:'male',scale:1.15,bulk:1.16,hair:['Hair_Buzzed','Hair_Beard'],hairColor:'#3a2a1e',skin:'#d9a27a',stance:'Sword_Idle',win:'Idle_FoldArms_Loop',
  suit:{pat:5,base:'#2b2f36',sec:'#7a1620',trim:'#3a3f48',glove:'#e2b18c',boot:'#0e0f12',rough:.55,metal:.05},
- hp:1000,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
+ hp:1035,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Hostile Takeover',finClip:'Sword_Regular_A',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
  body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#ff6a2a',hairGlow:.35,skin:'#d9a07c',stance:'Spell_Simple_Idle_Loop',win:'Dance_Loop',
@@ -165,9 +165,9 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float line(float d,float w){return 1.-smoothstep(w*.5,w,abs(d));}
-float sMask,gMask,sRough,sMetal;vec3 sCol;
+float sMask,gMask,sRough,sMetal,tieM;vec3 sCol;
 void suit(){
- vec3 b=vBind;float ax=abs(b.x),y=b.y;
+ vec3 b=vBind;float ax=abs(b.x),y=b.y;tieM=0.;
  float head=step(uNeck,y)*(1.-step(uShoulder*.9,ax));
  sMask=1.-head;
  float glove=smoothstep(uWrist-.045,uWrist-.035,ax);
@@ -207,7 +207,7 @@ void suit(){
   float front=step(0.,b.z)*(1.-arm),vw=clamp((y-(uChest-.13))*.55,0.,.085);
   float shirt=front*step(uChest-.13,y)*step(y,uNeck)*step(ax,vw)+front*step(uWaist+.05,y)*step(y,uChest-.12)*step(ax,.045);
   c=mix(c,vec3(.93,.94,.96),shirt);r=mix(r,.7,shirt);
-  float tie=front*step(uWaist+.07,y)*step(y,uNeck-.01)*step(ax,.017+(uNeck-y)*.02);c=mix(c,uSec,tie);r=mix(r,.35,tie);m=mix(m,.2,tie);
+  float tie=front*step(uWaist+.12,y)*step(y,uNeck-.01)*step(ax,.017+(uNeck-y)*.02);tieM=tie;c=mix(c,uSec,tie);r=mix(r,.35,tie);m=mix(m,.2,tie);
   float lapel=front*line(ax-vw,.012)*step(uChest-.13,y);c=mix(c,uSuit*1.6,lapel);
   float cuff=arm*line(ax-(uElbow+.035),.035);c=mix(c,vec3(.92,.93,.95),cuff);
   gMask=front*(1.-smoothstep(.006,.012,length(vec2(b.x+.1,y-(uChest+.09)))))*1.5; // steel shard lapel pin
@@ -222,13 +222,13 @@ void suit(){
  c=mix(c,uGlove,glove);r=mix(r,.5,glove);
  c=mix(c,uBoot,boot);r=mix(r,.35,boot);m=mix(m,.3,boot);
  float belt=line(y-(uWaist+.035),.05)*(1.-arm);c=mix(c,uTrim,belt);m=mix(m,.9,belt);r=mix(r,.25,belt);
- float collar=line(y-(uNeck-.02),.025)*(1.-arm);c=mix(c,uTrim,collar);m=mix(m,.9,collar);
+ float collar=line(y-(uNeck-.02),.025)*(1.-arm)*step(uPat,4.5);c=mix(c,uTrim,collar);m=mix(m,.9,collar);
  float cuff=line(ax-(uWrist-.05),.02)+line(y-(uAnkle+.16),.02)*legs;c=mix(c,uTrim,clamp(cuff,0.,1.));
  // shard emblem: a glowing diamond on the chest
  float em=abs(b.x)/.045+abs(y-(uChest+.07))/.075;float emb=(1.-smoothstep(.9,1.,em))*step(.0,b.z)*(1.-arm)*step(uPat,4.5);
  c=mix(c,uTrim,emb);gMask=max(gMask,emb*(1.-smoothstep(.55,.75,em)));
  gMask=max(gMask,line(em-1.,.12)*step(0.,b.z)*(1.-arm)*.6*step(uPat,4.5));
- if(uPat>4.5)sMask*=1.-step(uElbow+.06,ax); // rolled sleeves: bare forearms and hands
+ if(uPat>4.5)sMask*=1.-step(uWaist+.07,y)*(1.-tieM); // shirtless above the belt, apart from the loose tie
  sCol=c;sRough=r;sMetal=m;gMask*=sMask;
 }`;
 function suitMaterial(src,ch,av,bones){
