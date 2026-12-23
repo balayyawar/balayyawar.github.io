@@ -57,13 +57,13 @@ Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed
 Simulated bots: jump-punch spam went from winning 72% against the hard computer to 0%; hit-once-then-block went from winning 29% to 0%.
 
 ## Arenas
-- **Monsoon Ghat**: temple steps at dusk in a monsoon storm, oil lamps drifting on the river, temple spires across the water, lightning.
-- **Neon Bazaar**: a wet rooftop above a sleepless megacity, thousands of lit windows, billboards, string lights and a sky train.
-- **Himalayan Monastery**: a courtyard above a sea of clouds, snow peaks, prayer flags in the wind, turning prayer wheels.
+- **City Siege**: a wrecked avenue mid-invasion: a rift in the clouds, warships and fighter craft overhead, burning cabs, an overturned bus, a gutted tower, smoke, ash and explosions.
+- **Airport Showdown**: a sunlit airport apron with parked airliners, the terminal's glass front and jet bridges, a control tower, ground crew and a jet taking off.
+- **Last Stand**: a scorched battlefield at dusk: ruined compound walls with exposed rebar, a crashed warship, two armies charging across the plain, a beam of light from the sky, lightning and embers.
 - **Jungle Falls**: golden-hour jungle ruins, a waterfall behind a colossal stone guardian, light shafts and fireflies.
 - **Orbital Ring**: a station deck above a living blue planet, a turning habitat ring and passing ships.
 - **Asgard**: a golden city of spires floating over a sea of clouds at sunset, waterfalls spilling off its cliffs, twin moons and the rainbow bridge.
-- **Wyrm Dunes**: a burning desert with a buried colossus, blowing sand and armoured sand wyrms breaching the dunes.
+- **Wyrm Dunes**: a sun-bleached deep desert: towering rock massifs, a sandstorm wall on the horizon, a buried colossus, and sandworms up to the size of mountains.
 
 ## Online play
 **3-player free-for-all:** choose *Host a 3-player room*, send the code to two friends, and everyone joins the same room. Everyone can hit everyone; a knocked-out fighter is eliminated and the last one standing wins the round (first to two rounds wins). Starting spots rotate each round so nobody is always stuck in the middle.
