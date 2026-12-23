@@ -225,7 +225,7 @@ const NEXT={Spine:'Spine1',Spine1:'Spine2',Spine2:'Neck',Neck:'Head',RightArm:'R
 const BODYH={male:1.81,female:1.767};
 const BUFS={};
 const assetBuf=k=>BUFS[k]||(BUFS[k]=(()=>{const s=atob(window.ASSETS[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer})());
-const loader=new THREE.GLTFLoader();
+const loader=new THREE.GLTFLoader();if(THREE.DRACOLoader){const dl=new THREE.DRACOLoader();dl.setDecoderPath('lib/draco/');loader.setDRACOLoader(dl)} // the smoothed body meshes are Draco-compressed
 const loadModel=k=>new Promise((res,rej)=>loader.parse(assetBuf(k).slice(0),'',res,rej));
 // turn the compact retargeted animation data into clips for one body
 // adds the motion-capture clips, and for each strike finds its wind-up start, contact and settle times by tracking
@@ -285,6 +285,21 @@ float fatK(vec3 b){float ax=abs(b.x),y=b.y;
  float arm=smoothstep(uShoulder*.95,uShoulder*1.1,ax)*(1.-smoothstep(uElbow,uElbow+.08,ax));
  float chin=exp(-pow((y-(uNeck-.01))/.05,2.))*(1.-smoothstep(.06,.1,ax));
  return torso*(.045+.15*belly)+handles*.05+thigh*.032+arm*.026+chin*.018;}`;
+// Realism layers (no textures to download): micro surface detail and skin/cloth light response.
+// Pores on skin and a fine weave on suits perturb the normal; both fade out with distance so they never shimmer.
+const MICRO_FRAG=`
+{vec3 q=vBind*720.;float fw=clamp(1.-length(fwidth(q))*.35,0.,1.);
+ vec3 pore=vec3(sin(q.x*1.7+sin(q.y*2.3)),sin(q.y*1.9+sin(q.z*1.3)),sin(q.z*2.1+sin(q.x*1.1)));
+ float wv=sin(q.x*2.6+q.z*1.4)*sin(q.y*2.6);vec3 weave=vec3(wv,-wv,wv*.5);
+ normal=normalize(normal+(pore*.045*(1.-sMask)+weave*.05*sMask*(1.-sMetal))*fw);}
+`;
+// Skin glows warm where light grazes it (light scattering under the skin) and keeps a little warmth in shadow;
+// cloth gets a soft sheen at grazing angles, metal suits less of it.
+const SKIN_FRAG=`
+{float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);float skin=1.-sMask;
+ totalEmissiveRadiance+=skin*diffuseColor.rgb*(vec3(1.,.38,.28)*fres*.55+vec3(.9,.45,.38)*.06);
+ totalEmissiveRadiance+=sMask*sCol*fres*.22*(1.-sMetal*.8);}
+`;
 const SUIT_FRAG=`
 uniform vec3 uSuit,uSec,uTrim,uGlow,uGlove,uBoot,uSkin;
 uniform float uNeck,uShoulder,uElbow,uWrist,uWaist,uChest,uAnkle,uArmY,uPat,uTime,uGlowK,uRough,uMetal;
@@ -428,8 +443,8 @@ function suitMaterial(src,ch,av,bones){
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,sRough,sMask);')
       .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,sMetal,sMask);')
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nvec3 baseN=normal;')
-      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,baseN,sMask*.35));')
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uGlow*(gMask*2.2+skG*1.6)*uGlowK;')};
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,baseN,sMask*.35));'+MICRO_FRAG)
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uGlow*(gMask*2.2+skG*1.6)*uGlowK;'+SKIN_FRAG)};
   m.customProgramCacheKey=()=>'suit';return m}
 const clipCache={};
 async function avatar(ch){
