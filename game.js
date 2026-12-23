@@ -1935,18 +1935,17 @@ const NET={SN:48,delay:2,maxPred:12,
 
 // ----- connection, lobby and match flow (PeerJS: a public broker only introduces the two browsers)
 const ON={peer:null,conns:[],role:null,me:0,n:2,picks:[],stage:0,ready:[],want:[],ping:0,pings:{},timer:null};
-const CODECHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function onlineStatus(t){$('netStatus').textContent=t}
 function onlineReset(){clearInterval(ON.timer);for(const c of ON.conns)try{c.c.close()}catch(e){}try{ON.peer?.destroy()}catch(e){}Object.assign(ON,{code:null,peer:null,conns:[],role:null,me:0,n:2,picks:[],ready:[],want:[],pings:{}});NET.transport=null}
 const playersLeft=()=>ON.n-1-ON.conns.filter(c=>c.open).length;
 function onlineHost(n=2){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');onlineReset();ON.n=n;ON.me=0;
-  const code=Array.from({length:6},()=>CODECHARS[Math.random()*CODECHARS.length|0]).join('');
+  const code=String(10000+(Math.random()*90000|0)); // 5 digits, easy to read out
   ON.role='host';ON.code=code;ON.peer=new Peer('balayyawar-'+code);onlineStatus('Creating room…');
   ON.peer.on('open',()=>{$('hostCode').textContent=code;onlineStatus(n>2?'Send this code to two friends. Waiting for them to join…':'Send this code to your friend. Waiting for them to join…')});
   ON.peer.on('connection',c=>{if(ON.conns.length>=ON.n-1||game?.net){c.close();return}const pi=ON.conns.length+1;wire(c,pi)});
   ON.peer.on('error',e=>onlineStatus(e.type==='unavailable-id'?'That room code is taken, press Host again.':'Connection problem: '+e.type))}
 function onlineJoin(){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');
-  const code=$('joinCode').value.trim().toUpperCase();if(code.length!==6)return onlineStatus('Room codes are 6 characters.');onlineReset();
+  const code=$('joinCode').value.replace(/\D/g,'');if(code.length!==5)return onlineStatus('Room codes are 5 digits.');onlineReset();
   ON.role='guest';ON.code=code;ON.peer=new Peer();onlineStatus('Connecting…');
   ON.peer.on('open',()=>wire(ON.peer.connect('balayyawar-'+code,{reliable:true}),0));
   ON.peer.on('error',e=>onlineStatus(e.type==='peer-unavailable'?'No room with that code. Check it and try again.':'Connection problem: '+e.type))}
@@ -2325,7 +2324,9 @@ function stageThumb(i){useStage(i);STAGES[i].g?.userData?.update?.(420);placeCam
   composer.render();const c=document.createElement('canvas');c.width=480;c.height=270;c.getContext('2d').drawImage(glc,0,0,glc.width,glc.height,0,0,480,270);return c.toDataURL()}
 let sel={mode:'ai',diff:'normal',picks:[],stage:0};
 // a picked card carries a clear tag; the bar under the title always says who has been chosen
-function tagCard(card,t){card.classList.add('sel');card.dataset.tag=card.dataset.tag?card.dataset.tag+' · '+t:t}
+function tagCard(card,t){ // each tag (YOU, CPU, P1, P2) lives on exactly one card: tagging a card takes it off any other
+  document.querySelectorAll('#cards .card').forEach(c=>{if(c===card||!c.dataset.tag)return;const r=c.dataset.tag.split(' · ').filter(x=>x!==t);if(r.length)c.dataset.tag=r.join(' · ');else{delete c.dataset.tag;c.classList.remove('sel')}});
+  const cur=card.dataset.tag?card.dataset.tag.split(' · '):[];if(!cur.includes(t))cur.push(t);card.dataset.tag=cur.join(' · ');card.classList.add('sel')}
 function clearTags(){document.querySelectorAll('#cards .card').forEach(c=>{c.classList.remove('sel');delete c.dataset.tag})}
 function matchBar(){const mb=$('matchBar');if(!mb)return;const on=sel.mode==='online',a=on?(ON.picks[ON.me]!=null?ROSTER[ON.picks[ON.me]]:null):sel.picks[0],b=on?null:sel.picks[1],L=sel.mode==='ai'?['YOU','CPU']:on?['YOU','']:['P1','P2'];
   mb.innerHTML=`<span class="slot ${a?'on':''}" style="--c:${a?.accent||'#555'}"><i>${L[0]}</i>${a?a.name:'Choose…'}</span>`+(on?'':`<em>VS</em><span class="slot ${b?'on':''}" style="--c:${b?.accent||'#555'}"><i>${L[1]}</i>${b?b.name:a?'Choose…':'—'}</span>`)}
