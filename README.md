@@ -73,7 +73,7 @@ In an online match each player sees themselves on the left: the joining player's
 One player chooses **Play online → Host a game** and shares the 6-letter code; the other types it in and presses **Join**. The browsers connect directly to each other (WebRTC via PeerJS's public broker), with rollback netcode so your own inputs never wait for the network. Some strict networks block direct connections.
 
 ## Credits
-- Characters: *Universal Base Characters* by Quaternius (CC0)
+- Characters: bodies, faces, hair and boots made with *MPFB2 / MakeHuman* (generated output and system assets are CC0), on the skeletons of *Universal Base Characters* by Quaternius (CC0)
 - Animations: *Universal Animation Library* 1 and 2 by Quaternius (CC0), retargeted
 - Fighting motion capture (stance, steps, punches, kicks, hit reactions, knockdowns, wins): Mixamo by Adobe, retargeted to the game skeleton; used under Mixamo's terms for use in games
 - Sounds: *Voiceover Pack: Fighter* by Kenney, *37 hits/punches* by independent.nu, *Punch* by qubodup, *10 impact/shield blocks* by StarNinjas, all CC0 via OpenGameArt

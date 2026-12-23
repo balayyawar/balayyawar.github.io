@@ -1,0 +1,5 @@
+Bodies, faces, eyes, eyebrows, eyelashes, hair, boots and skin textures in lib/bodies.js
+Generated with MPFB2 (MakeHuman Plugin For Blender) 2.0.18 and the MakeHuman system assets.
+https://static.makehumancommunity.org/mpfb.html
+The add-on's code is GPLv3 and is not part of this game. The base mesh, targets, system assets
+and the characters exported with them are released under CC0 1.0 (public domain).
