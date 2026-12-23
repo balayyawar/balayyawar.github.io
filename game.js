@@ -96,8 +96,8 @@ const ROSTER=[
  hp:1115,spd:5.1,jump:19,accent:'#3dff7a',weapon:'hex',light:{dmg:36,reach:84,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Sleight of Hand',special:'daggers',sname:'Phantom Daggers',ult:'portal',uname:'TRAPDOOR OF ILLUSIONS'},
 {id:'jamuni',name:'Jamuni',title:'The Prism Fist',style:'Purple-skinned giant with a golden war-gauntlet on his left hand. Shakes the ground with it; his super splits his power through the prism crystal into a rainbow beam.',
- body:'male',scale:1.45,rscale:1.1,muscle:1.9,hair:['Hair_Buzzed'],hairColor:'#1a1420',skin:'#8a5cb8',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
- suit:{pat:8,base:'#22263e',sec:'#141626',trim:'#e8b848',glove:'#8a5cb8',boot:'#8a5cb8',rough:.85,metal:.1},
+ body:'male',scale:1.45,rscale:1.1,muscle:2.4,hair:['Hair_Buzzed'],hairColor:'#1a1420',skin:'#8a5cb8',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
+ suit:{pat:8,base:'#22263e',sec:'#141626',trim:'#e8b848',glove:'#e8b848',boot:'#e8b848',rough:.45,metal:.6},
  hp:795,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:78,s:7,r:13},heavy:{dmg:80,reach:108,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'upper',finName:'Gauntlet Uppercut',special:'shock',sname:'Gauntlet Quake',ult:'prism',uname:'PRISM CANNON'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
@@ -232,7 +232,7 @@ const loadModel=k=>new Promise((res,rej)=>loader.parse(assetBuf(k).slice(0),'',r
 // which hand or foot travels furthest from where it started (contact = furthest point)
 const MX_AIR=new Set(['MX_kick_bicycle','MX_kick_hurricane','MX_launched']),MX_META={};
 function withFight(clips,body,root){const F=window.FIGHT_ANIMS?.[body];if(!F)return clips;
-  const data={fps:F.fps,clips:{}};for(const [k,c] of Object.entries(F.clips))data.clips[k]=MX_AIR.has(k)?{...c,pel:c.pel.map((v,i)=>i%3===1?0:v)}:c; // the jump arc comes from the game, not the clip
+  const data={fps:F.fps,clips:{}};for(const [k,c] of Object.entries(F.clips))data.clips[k]={...c,pel:c.pel.map((v,i)=>i%3===0?0:i%3===1?(MX_AIR.has(k)?0:v):(k==='MX_throw'?0:v))}; // no sideways drift toward the camera; air clips take their arc from the game; the throw stays planted
   const mc=buildClips(data,root);Object.assign(clips,mc);
   const by={};root.traverse(o=>{if(o.isBone)by[o.name]=o});const ends=['hand_l','hand_r','foot_l','foot_r'].map(n=>by[n]),mixer=new THREE.AnimationMixer(root),v=new THREE.Vector3(),pv=new THREE.Vector3();
   for(const [k,clip] of Object.entries(mc)){if(MX_META[body+k])continue;const a=mixer.clipAction(clip);a.play();const n=Math.round(clip.duration*30)+1,tr=ends.map(()=>[]);
@@ -625,14 +625,23 @@ const BUILD={
   sh.traverse(o=>o.castShadow=true);
   av.extra.shield=add('LeftForeArm',sh,[12,4.5,0]);
   add('Head',new THREE.Mesh(SPH,std('#3d4630',{roughness:.8})),[0,17,0],[10.5,6,11])},
- jamuni(av,{add,both,glow}){
-  const gold=std('#e8b848',{metalness:1,roughness:.2,emissive:new THREE.Color('#5a3a08'),emissiveIntensity:.35}),dark=std('#a8822a',{metalness:1,roughness:.35}),prism=glow('#ffffff',2.2),navy=std('#22263e',{roughness:.7});
-  add('LeftForeArm',new THREE.Mesh(new THREE.CylinderGeometry(4.6,5.4,22,14),gold),[-13,0,0],[1,1,1],[0,0,PI/2]); // vambrace
-  for(let k=0;k<3;k++)add('LeftForeArm',new THREE.Mesh(new THREE.TorusGeometry(5.2,.6,6,18),dark),[-6-k*7,0,0],[1,1,1],[0,PI/2,0]);
-  add('LeftHand',new THREE.Mesh(new THREE.SphereGeometry(5.4,16,12),gold),[-4,0,0],[1.25,.8,1.05]); // the glove over the fist
-  for(let k=0;k<4;k++)add('LeftHand',new THREE.Mesh(BOX,dark),[-8.5,-.5,(k-1.5)*2.4],[2.2,2.6,1.9]); // knuckle plates
-  add('LeftHand',new THREE.Mesh(new THREE.OctahedronGeometry(2.2),prism),[-4,3.8,0],[1,1.4,1]); // the prism crystal
-  add('LeftArm',new THREE.Mesh(SPH,gold),[1,5.5,0],[8.5,4.6,8.5]);add('LeftArm',new THREE.Mesh(new THREE.TorusGeometry(6,1,6,18),dark),[3,3,0],[1,1,1],[0,PI/2,0]); // shoulder plate
+ jamuni(av,{add,seg,both,glow}){
+  const gold=std('#e8b848',{metalness:1,roughness:.2,emissive:new THREE.Color('#5a3a08'),emissiveIntensity:.35}),dark=std('#a8822a',{metalness:1,roughness:.35}),prism=glow('#ffffff',2.2);
+  // the war-gauntlet is laid along the actual left forearm and hand, so it sits on the arm in any pose
+  const a=av.B.LeftForeArm.getWorldPosition(new THREE.Vector3()),h=av.B.LeftHand.getWorldPosition(new THREE.Vector3()),ax=h.clone().sub(a),L=ax.length();ax.normalize();
+  const flat=new THREE.Quaternion().setFromEuler(new THREE.Euler(PI/2,0,0)),put=(m,bone,t,sc,q)=>{m.position.copy(a).addScaledVector(ax,L*t);m.quaternion.setFromUnitVectors(UP,ax);if(q)m.quaternion.multiply(q);m.scale.set(...sc);m.castShadow=true;av.B[bone].attach(m);return m};
+  put(new THREE.Mesh(new THREE.CylinderGeometry(1,1.18,1,16),gold),'LeftForeArm',.58,[L*.19,L*.78,L*.19]); // vambrace
+  for(const t of[.3,.58,.86])put(new THREE.Mesh(new THREE.TorusGeometry(1,.14,8,22),dark),'LeftForeArm',t,[L*.2,L*.2,L*.2],flat); // bands
+  put(new THREE.Mesh(new THREE.SphereGeometry(1,18,14),gold),'LeftHand',1.2,[L*.2,L*.3,L*.19]); // the armoured fist
+  for(let k=0;k<4;k++){const m=put(new THREE.Mesh(BOX,dark),'LeftHand',1.42,[L*.07,L*.06,L*.07]);m.position.add(new THREE.Vector3(0,0,(k-1.5)*L*.075).applyQuaternion(m.quaternion))} // knuckle plates
+  const pz=put(new THREE.Mesh(new THREE.OctahedronGeometry(1),prism),'LeftHand',1.16,[L*.07,L*.11,L*.07]);pz.position.y+=L*.17; // prism crystal on the back of the glove
+  // gold right glove, laid along the right forearm the same way
+  {const a2=av.B.RightForeArm.getWorldPosition(new THREE.Vector3()),h2=av.B.RightHand.getWorldPosition(new THREE.Vector3()),ax2=h2.clone().sub(a2),L2=ax2.length();ax2.normalize();
+    const m=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),gold);m.position.copy(a2).addScaledVector(ax2,L2*1.2);m.quaternion.setFromUnitVectors(UP,ax2);m.scale.set(L2*.19,L2*.28,L2*.18);m.castShadow=true;av.B.RightHand.attach(m);
+    const c=new THREE.Mesh(new THREE.CylinderGeometry(1,1.1,1,16),gold);c.position.copy(a2).addScaledVector(ax2,L2*.9);c.quaternion.setFromUnitVectors(UP,ax2);c.scale.set(L2*.17,L2*.22,L2*.17);c.castShadow=true;av.B.RightForeArm.attach(c)} // cuff
+  // gold boots: a shaft over the lower shin and a plated foot
+  both((sd,x)=>{seg(sd+'Leg',7.2,gold,{geo:new THREE.CylinderGeometry(1,1.12,1,16),from:.66,to:1.02,k:1});add(sd+'Foot',new THREE.Mesh(SPH,gold),[0,-2.5,6],[6,4.6,12.5]);add(sd+'Foot',new THREE.Mesh(new THREE.TorusGeometry(6.8,.9,8,20),dark),[0,6,0],[1,1,1.1],[PI/2,0,0])});
+  add('LeftArm',new THREE.Mesh(SPH,gold),[4,5.5,0],[8.5,4.6,8.5]); // shoulder plate
   add('Spine',new THREE.Mesh(new THREE.TorusGeometry(15,1.8,6,22),gold),[0,2,0],[1,1,.8],[PI/2,0,0]); // belt
   add('Spine',new THREE.Mesh(new THREE.CylinderGeometry(3,3,1.6,6),prism),[0,2,13],[1,1,1],[PI/2,0,0])}, // belt gem
  brakka(av,{add,both}){
