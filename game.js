@@ -100,7 +100,7 @@ const ROSTER=[
  suit:{pat:8,base:'#22263e',sec:'#141626',trim:'#e8b848',glove:'#e8b848',boot:'#e8b848',rough:.45,metal:.6},
  hp:795,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:78,s:7,r:13},heavy:{dmg:80,reach:108,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'upper',finName:'Gauntlet Uppercut',special:'shock',sname:'Gauntlet Quake',ult:'prism',uname:'PRISM CANNON'},
-{id:'lucy',name:'Lucy',title:'The Spectrum Shield',style:'Guardian in a blue-and-ivory tailcoat with a lens set in her left palm. She raises a cut-glass rainbow force field; her super hurls that shield straight into the enemy.',
+{id:'lucy',name:'Suzie',title:'The Spectrum Shield',style:'Guardian in a blue-and-ivory tailcoat with a lens set in her left palm. She raises a cut-glass rainbow force field; her super hurls that shield straight into the enemy.',
  body:'female',model:'lucy',scale:1,hair:[],hairColor:'#c8954a',skin:'#efc3a4',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#1350c0',sec:'#e4d6c2',trim:'#d98a5c',glove:'#10349a',boot:'#e4d6c2',rough:.5,metal:.1},
  hp:1720,spd:5,jump:19,accent:'#5aa0ff',weapon:'fists',light:{dmg:36,reach:80,s:6,r:11},heavy:{dmg:78,reach:112,s:14,r:24,pose:'swing',clip:'Spell_Simple_Shoot'},

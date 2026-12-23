@@ -1,2 +1,2 @@
-Lucy (lib/lucy.js): the game creator's own 3D model, hair and materials (from "Lucy 3D model"), used with permission.
+Suzie (lib/lucy.js, the champion formerly named Lucy): the game creator's own 3D model, hair and materials (from "Lucy 3D model"), used with permission.
 It was fitted onto the game's female skeleton and posed into its rest pose; its shapes, parts and materials are unchanged.
