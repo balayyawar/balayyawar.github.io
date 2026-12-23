@@ -11,3 +11,5 @@ Music is generated in code by the game itself.
 - Dr Dhamaka super voice (lib/audio.js "super_dhamaka"): the game creator's own voice, used with permission.
 - Captain Mohan super voice (lib/audio.js "super_mohan"): the game creator's own voice, used with permission.
 - Dr Abracadabra super voice (lib/audio.js "super_abra"): the game creator's own voice, used with permission.
+
+super_jamuni (Baingan Baba's super line): recorded by the game creator in their own voice ("31st Main Road 6").
