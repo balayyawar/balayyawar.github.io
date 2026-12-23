@@ -1327,7 +1327,7 @@ function animFor(f){const c=f.ch,m=f.mv,mx=!!f.av.clips.MX_fight_idle,stance=mx?
   case'ult':if(c.ult==='smash')return f.smashT?['Idle_Loop',{fade:.06}]:f.vy<0?['NinjaJump_Start',{once:1,ts:1.1}]:['NinjaJump_Idle_Loop',{}];
     if((c.ult==='prism'||c.ult==='field')&&f.av.clips.MX_fight_idle)return['MX_fight_idle',{fade:.15}];
     return f.mt<20?['Spell_Simple_Enter',{once:1}]:['Spell_Simple_Idle_Loop',{}];
-  case'win':return mx?['MX_'+(MX_WIN[c.id]||'win_box'),{once:1}]:[c.win,{}];
+  case'win':return mx?['MX_'+(MX_WIN[c.id]||(f.turn?'jabcross':'win_box')),{once:1}]:[c.win,{}];
   case'attack':if(m.mx&&mxOk(f.av,m.mx))return['MX_'+m.mx,{once:1,time:mxTime(f,f.av,MX_META[c.body+'MX_'+m.mx]),key:'a'+f.mvId,fade:.06}];
     if(m.clip)return[m.clip,{once:1,time:attackTime(f,f.av),key:'a'+f.mvId,fade:.05}];if(m.air)return['NinjaJump_Idle_Loop',{}];return stance}
   return stance}
@@ -1362,7 +1362,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field')?.5:.25,dt));
   bodyLayer(f,av,dt);
   av.wrap.position.set(wx(f.x)+(av.vsep||0),wy(f.y),0);av.wrap.visible=f.y<G+60; // hidden while swallowed by a portal
-  const ry=f.dir>0?PI/2:-PI/2;av.wrap.rotation.y=lerp(av.wrap.rotation.y,ry,dk(.3,dt));
+  const ry=f.dir*PI/2*(1-(f.turn||0));av.wrap.rotation.y=lerp(av.wrap.rotation.y,ry,dk(.3,dt));
   av.wrap.updateMatrixWorld();av.rim.position.copy(av.wrap.worldToLocal(_hp.set(wx(f.x)-f.dir*.4,wy(f.y)+1.9*av.ch.scale,-1.3)));
   av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,dk(.25,dt));
   av.inner.position.z=lerp(av.inner.position.z,(strike&&!f.mv.roll?.13:f.state==='attack'&&f.mt<f.mv.s?-.04:0)*av.ch.scale,dk(.3,dt)); // weight shifts back on wind-up and drives forward into every strike
@@ -1945,8 +1945,16 @@ async function newMatch(mode,picks,stage,diff){
   const avs=await Promise.all(picks.map(avatar));
   game={mode,picks,stage,diff,wins:picks.map(()=>0),round:1,t:0,proj:[],parts:[],meters:picks.map(()=>0),avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
   avs.forEach(a=>scene.add(a.wrap));useStage(stage);startRound();
-  {const ex=[];avs.forEach(a=>{for(const o of[a.extra?.field,...(a.hero?.fly||[])])if(o){if(!o.parent)scene.add(o);ex.push([o,o.visible]);o.visible=true}});try{renderer.compile(scene,camera)}catch(e){}for(const[o,v]of ex)o.visible=v}game.vsT=picks.length===2?VS_T:0;show(null);Music.play(stage)}
-const VS_T=150;
+  {const ex=[];avs.forEach(a=>{for(const o of[a.extra?.field,...(a.hero?.fly||[])])if(o){if(!o.parent)scene.add(o);ex.push([o,o.visible]);o.visible=true}});try{renderer.compile(scene,camera)}catch(e){}for(const[o,v]of ex)o.visible=v}game.vsT=(picks.length===2?VS_T:0)+picks.length*ENT_T;pressed.clear();show(null);Music.play(stage)}
+const VS_T=150,ENT_T=130; // frames: the VS splash (1v1 only), then one entrance per champion; g.vsT counts all of it down
+// whose entrance is playing and how far along it is (0..1); null during the VS splash and once the round starts
+function entrance(g){const n=g.F.length*ENT_T;if(!(g.vsT>0)||g.phase!=='intro'||g.vsT>n)return null;const p=n-g.vsT;return{f:g.F[Math.floor(p/ENT_T)],k:p%ENT_T/ENT_T}}
+const ENT_WALK=.42; // share of an entrance spent walking in; the rest is the pose
+// display only: draws a champion walking in and posing, or waiting for their turn, without touching the fight state
+function updEntrance(f,E,dt,t){const g=game,i=g.F.indexOf(f),cur=E?g.F.indexOf(E.f):-1;if(i<cur)return updAvatar(f,dt,t);
+  const keep=[f.x,f.state,f.vx],k=i===cur?E.k:0,walk=Math.min(1,k/ENT_WALK);f.x-=f.dir*200*(1-walk);
+  if(i===cur){f.state=walk<1?'walk':'win';f.vx=walk<1?f.dir*200/(ENT_T*ENT_WALK):0;f.turn=walk<1?0:.55} // turn: how far they face the viewer
+  updAvatar(f,dt,t);[f.x,f.state,f.vx]=keep;f.turn=0}
 function startRound(){const g=game;if(g.picks.length>2&&g.round===1)g.seatOff=Math.floor(rnd()*3); // who starts in the middle spot is drawn from the synced seed, so no player slot is favoured
   g.F=g.picks.length>2?[0,1,2].map(i=>{const seat=(i+g.seatOff+g.round-1)%3,x=[260,640,1020][seat];return mkF(g.picks[i],x,seat===2?-1:1,i)}):[mkF(g.picks[0],420,1,0),mkF(g.picks[1],860,-1,1)];g.F.forEach((f,i)=>{f.meter=g.meters[i];f.av=g.avs[i];if(f.av){f.av.wrap.rotation.y=f.dir*PI/2;f.av.prev={}}});
   Object.assign(g,{proj:[],phase:'intro',pt:0,timer:60,ft:0,shake:0,hitstop:0,cine:null,slow:0,endText:''})}
@@ -2208,7 +2216,9 @@ function updParts(){for(const p of game.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g||0;
 
 // ----- main step (60 per second)
 function step(){const g=game;g.t++;updParts();
-  if(g.vsT>0&&g.phase==='intro'){if(--g.vsT===VS_T-38)sfx('boom');return} // VS screen
+  if(g.vsT>0&&g.phase==='intro'){const n=g.F.length*ENT_T,skip=(g.net?g.netIn:g.mode==='pvp'?MAP.map(m=>readInput([m])):[readInput([SOLO])]).some(i=>i&&(i.P||i.K||i.S));if(!g.net)pressed.clear();
+    if(skip)g.vsT=g.vsT>n?n:Math.floor((g.vsT-1)/ENT_T)*ENT_T;else g.vsT--; // punch, kick or super skips to the next part
+    if(g.vsT===n+VS_T-38)sfx('boom');const E=entrance(g);if(E){const p=Math.round(E.k*ENT_T);if(p===0)sfx('whoosh',{heavy:1});if(p===Math.ceil(ENT_T*ENT_WALK))sfx('boom',{x:E.f.x})}return} // VS screen and entrances
   if(g.cine){const cf=g.cine.f;if(FLOAT[cf.ch.ult]){cf.y+=(G-FLOAT[cf.ch.ult]-cf.y)*.05;cf.vy=0;cf.ground=false;if(g.t%3===0)addPart({x:cf.x+R(-30,30),y:cf.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:cf.ch.accent,sz:R(3,6),type:'dot',add:1})}
     if(--g.cine.t<=0){const f=g.cine.f,n=g.proj.length;ultFx(f,other(f));for(let i=n;i<g.proj.length;i++)g.proj[i].ult=1;g.ultEnd=g.t+300;g.cine=null}return}
   if(g.hitstop>0){g.hitstop--;return}
@@ -2249,17 +2259,23 @@ function restore(g,s){Object.assign(g,s.g);g.wins=[...s.wins];g.meters=[...s.met
 function stateHash(g){const s=JSON.stringify([g.F.map(f=>[f.x,f.y,f.vx,f.vy,f.hp,f.meter,f.state,f.mt,f.dir]),g.proj.map(p=>[p.x,p.y,p.life]),g.timer,g.rng,g.wins,g.phase,g.pt]);
   let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return h}
 const NET={SN:48,delay:2,maxPred:12,
-  reset(me,delay=2,n=2){this.delay=delay;this.maxPred=n>2?24:12;Object.assign(this,{me,n,frame:0,local:[],remote:{},used:{},lastR:{},snaps:[],rollFrom:Infinity,hashes:{},theirHashes:{},desyncs:0,resyncs:0,rollbacks:0,maxRoll:0,stalls:0});
+  reset(me,delay=2,n=2){this.delay=delay;this.maxPred=n>2?24:12;Object.assign(this,{me,n,frame:0,local:[],remote:{},used:{},lastR:{},snaps:[],rollFrom:Infinity,hashes:{},theirHashes:{},desyncs:0,resyncs:0,rollbacks:0,maxRoll:0,stalls:0,seenF:{},adv:{},theirAdv:{},round:1});
     for(let p=0;p<n;p++)if(p!==me){this.remote[p]=[];this.used[p]=[];this.lastR[p]=-1}
-    for(let f=0;f<this.delay;f++)this.local[f]=0;this.send({t:'i',p:me,l:this.local.map((v,f)=>[f,v])});
+    for(let f=0;f<this.delay;f++)this.local[f]=0;this.send({t:'i',m:this.mid,p:me,l:this.local.map((v,f)=>[f,v])});
     const early=this.pending||[];this.pending=[];for(const [m,from] of early)this.handle(m,from)}, // inputs that arrived while this machine was still loading the fighters
   get lastRemote(){let m=Infinity;for(const p in this.lastR)m=Math.min(m,this.lastR[p]);return m===Infinity?-1:m},
   send(o,opt){this.transport?.send(o,opt)},
   // every net message lands here; the host passes each player's inputs on to the others
   handle(m,from){if(!this.remote){(this.pending=this.pending||[]).push([m,from]);return}switch(m.t){
-    case'i':{const p=m.p??(this.me===0?1:0);this.onInput(m.l,p);if(this.me===0&&this.n>2)this.send(m,{except:p});break}
+    case'i':{if(m.m!==this.mid)break; // a late packet from the previous match
+      const p=m.p??(this.me===0?1:0);this.onInput(m.l,p);
+      if(m.f>(this.seenF[p]??-1)){this.seenF[p]=m.f;const a=this.frame-m.f;this.adv[p]=this.adv[p]===undefined?a:this.adv[p]*.9+a*.1;if(m.a?.[this.me]!==undefined)this.theirAdv[p]=m.a[this.me]}
+      if(this.me===0&&this.n>2)this.send(m,{except:p,fast:m.f!==undefined});break}
     case'h':if(this.me===0)this.onHash(m.f,m.h,m.p??from??1);break;
     case'sync':if(m.to===undefined||m.to===this.me)this.onSync(m.f,m.s);break}},
+  // How much to slow this game's clock (0 to 10%). Each side sees the other as (real lead + travel time) frames behind, so half the
+  // difference between the two views is the real lead. Whoever is ahead eases off, and the rollbacks are shared evenly.
+  ease(){let d=0;for(const p in this.adv)if(this.theirAdv[p]!==undefined)d=Math.max(d,(this.adv[p]-this.theirAdv[p])/2);return d<.75?0:Math.min(.1,d*.02)},
   predict(p,f){const r=this.remote[p];for(let k=f;k>=0&&k>f-60;k--)if(r[k]!==undefined)return r[k]&(15|256);return 0}, // keep holding directions and block, no new button presses
   onInput(list,p){const r=this.remote[p];if(!r)return;for(const [f,v] of list){if(r[f]!==undefined)continue;r[f]=v;
     if(f<this.frame&&this.used[p][f]!==v)this.rollFrom=Math.min(this.rollFrom,f)}
@@ -2273,8 +2289,9 @@ const NET={SN:48,delay:2,maxPred:12,
       for(let f=f0;f<this.frame;f++)this.simFrame(f);quiet=false}
     this.rollFrom=Infinity;
     if(this.frame-this.lastRemote>this.maxPred){this.stalls++;return false}
-    const fi=this.frame+this.delay;if(this.local[fi]===undefined){this.local[fi]=readLocal();
-      const list=[];for(let k=Math.max(0,fi-4);k<=fi;k++)list.push([k,this.local[k]]);this.send({t:'i',p:this.me,l:list})}
+    if(g.round!==this.round){this.round=g.round;this.delay=this.pickDelay?.()??this.delay} // input delay follows the ping, but only changes between rounds
+    const fi=this.frame+this.delay,from=this.local.length;if(from<=fi){const v=readLocal();for(let k=from;k<=fi;k++)this.local[k]=v; // more than one frame only when the delay has just grown
+      const list=[];for(let k=Math.max(0,Math.min(from,fi-4));k<=fi;k++)list.push([k,this.local[k]]);this.send({t:'i',m:this.mid,p:this.me,f:this.frame,a:this.adv,l:list},{fast:true})}
     this.simFrame(this.frame);this.frame++;
     // drift check on frames everyone has confirmed; guests report to the host, whose copy wins
     const c=Math.floor((Math.min(this.frame-1,this.lastRemote))/60)*60;
@@ -2304,10 +2321,14 @@ function onlineJoin(){if(!window.Peer)return onlineStatus('Online play needs an 
   ON.peer.on('open',()=>wire(ON.peer.connect('balayyawar-'+code,{reliable:true}),0));
   ON.peer.on('error',e=>onlineStatus(e.type==='peer-unavailable'?'No room with that code. Check it and try again.':'Connection problem: '+e.type))}
 // the host talks to every guest; a guest only to the host
-function netSend(o,opt){for(const c of ON.conns){if(!c.open)continue;if(opt?.to!==undefined&&c.pi!==opt.to)continue;if(opt?.except!==undefined&&c.pi===opt.except)continue;try{c.c.send(o)}catch(e){}}}
+function netSend(o,opt){for(const c of ON.conns){if(!c.open)continue;if(opt?.to!==undefined&&c.pi!==opt.to)continue;if(opt?.except!==undefined&&c.pi===opt.except)continue;try{if(opt?.fast&&c.fastOk&&c.fast.readyState==='open')c.fast.send(JSON.stringify(o));else c.c.send(o)}catch(e){}}}
+// Inputs travel on their own unordered channel: one lost packet no longer holds back the ones after it (each packet repeats the last few inputs).
+// It is used only once something has arrived on it, so the reliable channel still carries the inputs if it can't open.
+function openFast(rec,pi){try{const d=rec.c.peerConnection.createDataChannel('inputs',{negotiated:true,id:100,ordered:false});rec.fast=d;
+  d.onmessage=e=>{rec.fastOk=true;const m=JSON.parse(e.data);if(m.t==='i')onNet(m,pi)}}catch(e){}}
 function wire(c,pi){const rec={c,pi,open:false};ON.conns.push(rec);
-  c.on('open',()=>{rec.open=true;NET.transport={send:netSend};
-    if(!ON.timer)ON.timer=setInterval(()=>netSend({t:'ping',ts:performance.now()}),1000);
+  c.on('open',()=>{rec.open=true;openFast(rec,pi);NET.transport={send:netSend};
+    if(!ON.timer)ON.timer=setInterval(()=>{netSend({t:'ping',ts:performance.now()});for(const r of ON.conns)if(r.fast?.readyState==='open')try{r.fast.send('{"t":"hi"}')}catch(e){}},1000);
     if(ON.role==='host'){netSend({t:'hello',me:pi,n:ON.n},{to:pi});const left=playersLeft();
       if(left>0)onlineStatus(`Connected ${ON.n-1-left} of ${ON.n-1}. Waiting for ${left} more…`);else{netSend({t:'lobby'});onlinePick()}}
     else onlineStatus('Connected! Waiting for the room to fill…')});
@@ -2319,7 +2340,7 @@ function relay(m,from){if(ON.role==='host'&&ON.n>2)netSend(m,{except:from})}
 function onNet(m,from){switch(m.t){
   case'i':case'h':case'sync':NET.handle(m,from);break;
   case'ping':netSend({t:'pong',ts:m.ts},ON.role==='host'?{to:from}:undefined);break;
-  case'pong':ON.pings[from]=Math.round(performance.now()-m.ts);ON.ping=Math.max(...Object.values(ON.pings));break;
+  case'pong':{const a=ON.pings[from]=ON.pings[from]||[];a.push(Math.round(performance.now()-m.ts));if(a.length>7)a.shift();ON.ping=Math.max(...Object.values(ON.pings).map(a=>[...a].sort((x,y)=>x-y)[a.length>>1]));break} // middle of the last 7, so one spike changes nothing
   case'hello':ON.me=m.me;ON.n=m.n;onlineStatus(`Connected as Player ${m.me+1} of ${m.n}. Waiting for the room to fill…`);break;
   case'lobby':onlinePick();break;
   case'pick':ON.picks[m.p]=m.i;relay(m,from);pickedCheck();break;
@@ -2337,10 +2358,11 @@ function pickedCheck(){const others=ON.picks.filter((v,i)=>i!==ON.me&&v!==null).
   if(ON.role==='host')show('stg');else{$('pickT').textContent='The host is choosing the arena…'}}
 function onlineChose(i){ON.picks[ON.me]=i;netSend({t:'pick',p:ON.me,i});pickedCheck()}
 function onlineStage(i){const picks=[...ON.picks],seed=Math.random()*2**31|0;netSend({t:'start',picks,stage:i,seed});netStart(picks,i,seed)}
-async function netStart(picks,stage,seed){ON.ready=Array(picks.length).fill(false);ON.stage=stage;NET.remote=null;NET.pending=[];
+const netDelay=()=>ON.n>2?cl(Math.round(ON.ping/16.7)-4,2,8):cl(Math.round(ON.ping/2/16.7)-3,2,6);
+async function netStart(picks,stage,seed){ON.ready=Array(picks.length).fill(false);ON.stage=stage;NET.mid=seed;NET.pickDelay=netDelay;NET.remote=null;NET.pending=[];
   $('loadT').textContent='Loading fighters…';await newMatch('net',picks.map(i=>ROSTER[i]),stage,'');
   const g=game;g.paused=true;g.rng=seed;if(picks.length>2)startRound(); // re-seat round one from the shared seed
-  NET.reset(ON.me,picks.length>2?cl(Math.round(ON.ping/16.7)-4,2,8):cl(Math.round(ON.ping/2/16.7)-3,2,6),picks.length);g.net=true;
+  NET.reset(ON.me,netDelay(),picks.length);g.net=true;
   ON.ready[ON.me]=true;netSend({t:'ready',p:ON.me});$('loadT').textContent='Waiting for the other players…';show('loading');readyCheck()}
 function readyCheck(){if(ON.ready.length&&ON.ready.every(Boolean)&&game?.net){game.paused=false;show(null)}}
 function rematchCheck(){if(!(ON.want.length&&ON.want.every(Boolean)))return;ON.want=Array(ON.n).fill(false);if(ON.role==='host')onlineStage(ON.stage)}
@@ -2512,7 +2534,16 @@ function bigText(txt,y,size,col,alpha=1){X.save();X.globalAlpha=alpha;X.font=`${
 function skew(x,y,w,h,k){X.beginPath();if(w<.5)return;k=Math.min(k,w);X.moveTo(x+k,y);X.lineTo(x+w,y);X.lineTo(x+w-k,y+h);X.lineTo(x,y+h);X.closePath()}
 const hudFx={};
 // VS splash: the screen splits into each champion's colour, portraits slide in, names drop, VS slams down
-function drawVS(g,t){const k=1-g.vsT/VS_T,e=x=>1-Math.pow(1-cl(x,0,1),3),out=cl((k-.85)/.15,0,1),[pa,pb]=mirrored()?[g.F[1],g.F[0]]:[g.F[0],g.F[1]];
+// name card for a champion's entrance: letterbox bars, then the name sweeps in from their side
+function drawEntrance(E){const c=E.f.ch,bar=H*.1*Math.min(1,E.k*8),L=mirrored()?E.f.dir<0:E.f.dir>0,a=cl((E.k-.22)/.16,0,1),q=1-Math.pow(1-a,3),x=L?W*.05:W*.95,o=(1-q)*W*.4*(L?-1:1);
+  X.save();X.fillStyle='#000';X.fillRect(0,0,W,bar);X.fillRect(0,H-bar,W,bar);
+  X.globalAlpha=q;X.translate(o,0);X.textAlign=L?'left':'right';X.textBaseline='alphabetic';
+  const gr=X.createLinearGradient(L?0:W,0,L?W*.6:W*.4,0);gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=gr;X.fillRect(L?-W*.4:W*.4,H*.66,W,H*.21);
+  X.fillStyle=c.accent;X.fillRect(L?x-18:x+10,H*.685,8,H*.16);
+  X.font='104px "Bebas Neue",Impact,sans-serif';X.lineWidth=10;X.strokeStyle='#000';X.strokeText(c.name.toUpperCase(),x,H*.79);X.fillStyle='#fff';X.fillText(c.name.toUpperCase(),x,H*.79);
+  X.font='32px "Bebas Neue",Impact,sans-serif';X.fillStyle=c.accent;X.fillText(`${c.title} · ${ELEMENT[c.id]}`.toUpperCase(),x,H*.84);X.restore();
+  X.save();X.font='500 15px Barlow,sans-serif';X.textAlign='center';X.fillStyle='rgba(255,255,255,.7)';X.fillText('Punch or kick to skip',W/2,H-bar/2+5);X.restore()}
+function drawVS(g,t){const k=1-(g.vsT-g.F.length*ENT_T)/VS_T,e=x=>1-Math.pow(1-cl(x,0,1),3),out=cl((k-.85)/.15,0,1),[pa,pb]=mirrored()?[g.F[1],g.F[0]]:[g.F[0],g.F[1]];
   X.save();X.globalAlpha=1-out;X.fillStyle='#05060f';X.fillRect(0,0,W,H);
   for(const [f,sd] of[[pa,-1],[pb,1]]){const c=f.ch,sl=e(k*2.4),off=(1-sl)*W*.6*sd;X.save();X.translate(off,0);
     X.beginPath();if(sd<0){X.moveTo(0,0);X.lineTo(W*.56,0);X.lineTo(W*.44,H);X.lineTo(0,H)}else{X.moveTo(W*.56,0);X.lineTo(W,0);X.lineTo(W,H);X.lineTo(W*.44,H)}X.closePath();
@@ -2578,23 +2609,24 @@ function perfWatch(gap){if(!game||game.paused||game.over||gap>.1)return;perf.sum
   const p=renderer.getPixelRatio();if(perf.bad>=3&&p>1){const np=Math.max(1,p-.25);renderer.setPixelRatio(np);renderer.setSize(W,H,false);composer.setSize(W*np,H*np);perf.bad=0}}
 function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=dt;perfWatch(gap);
   {const m=mirrored()?'translate(-50%,-50%) scaleX(-1)':'';if(renderer.domElement.style.transform!==m)renderer.domElement.style.transform=m} // keep the centring from the page's CSS
-  if(game&&game.F&&!game.paused&&!game.over){if(game.net){acc=Math.min(acc,.25);while(acc>=1/60){if(!NET.tick(()=>{const i=readInput([SOLO]);if(mirrored())[i.L,i.R]=[i.R,i.L];const v=enc(i);pressed.clear();return v}))break;acc-=1/60}}else while(acc>=1/60){acc-=1/60;step()}}else acc=0;
+  if(game&&game.F&&!game.paused&&!game.over){if(game.net){acc=Math.min(acc-dt*NET.ease(),.25);while(acc>=1/60){if(!NET.tick(()=>{const i=readInput([SOLO]);if(mirrored())[i.L,i.R]=[i.R,i.L];const v=enc(i);pressed.clear();return v})){acc=Math.min(acc,1/60);break}acc-=1/60}}else while(acc>=1/60){acc-=1/60;step()}}else acc=0;
   const t=ts/16.67;if(curStage>=0)STAGES[curStage].g.userData.update(t);
   hitLights.forEach(l=>l.intensity*=.85);if(game&&game.impact>0){comic.uniforms.uImpact.value=1;comic.uniforms.uImpCol.value.set(game.impCol||'#fff');game.impact--}else comic.uniforms.uImpact.value=0;comic.enabled=false;comic.uniforms.uInk.value=comic.uniforms.uTone.value=comicOn()?1:0;if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*.8}else grade.uniforms.uFlash.value=0;
   X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,W,H);
-  if(game&&game.F){const g=game,frozen=g.hitstop>0||g.paused||g.over;
+  if(game&&game.F){const g=game,E=entrance(g),frozen=g.hitstop>0||g.paused||g.over;
     for(const f of g.F)f.vsep=0;for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state==='ko'||b.state==='ko'||Math.abs(a.y-b.y)>140)continue;
       const want=78*(a.ch.scale+b.ch.scale)/2,gap=Math.abs(b.x-a.x);if(gap<want){const sh=(want-gap)/200,sg=Math.sign(b.x-a.x)||1;a.vsep-=sg*sh;b.vsep+=sg*sh}} // visual push boxes: bodies never sink into each other
-    for(const f of g.F){const live=!g.cine||g.cine.f===f;f.av&&(f.av.vsep=lerp(f.av.vsep||0,f.vsep,frozen?0:dk(.35,dt)));updAvatar(f,frozen||!live?0:dt*(g.slow>0?.35:1),t)}
+    for(const f of g.F){const live=!g.cine||g.cine.f===f;f.av&&(f.av.vsep=lerp(f.av.vsep||0,f.vsep,frozen?0:dk(.35,dt)));const d=frozen||!live?0:dt*(g.slow>0?.35:1);g.vsT>0?updEntrance(f,E,d,t):updAvatar(f,d,t)}
     const c=g.cam,[a,b]=g.F;let tx,ty,tz;
     if(g.cine){const f=g.cine.f,k=1-g.cine.t/80;tx=wx(f.x)+f.dir*.3;ty=.75+k*.25;tz=4.2-k*.9} // movie hero shot: low, looking up, swinging around the champion
+    else if(E){const f=E.f,s=f.ch.scale*(f.ch.rscale||1);tx=wx(f.x);ty=(.8+E.k*.35)*s;tz=(4.6-E.k*.5)*s;E.ly=f.av.B.Head.getWorldPosition(_hp).y-.5*s;if(g.entF!==f){g.entF=f;c.x=tx;c.y=ty;c.z=tz;c.yaw=f.dir*.7;c.ly=E.ly}} // cut to each champion as they walk in
     else if(g.phase==='end'&&g.endText==='K.O.'&&g.pt<110){const l=g.F.find(f=>f.state==='ko')||a;tx=wx(l.x);ty=.9;tz=5.2}
     else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.1+6.4,8.6,17);ty=1.5+air*.55}
-    {const f=g.cine?.f,k=g.cine?1-g.cine.t/80:0;c.yaw=lerp(c.yaw||0,f?f.dir*(-.75+k*1.05):0,f?.07:.35);c.ly=lerp(c.ly??c.y,f?1.55*f.ch.scale:c.y,f?.08:.35)} // snap back fast so the super's effects are visible as it fires
+    {const f=g.cine?.f,k=g.cine?1-g.cine.t/80:0;if(E){c.yaw=lerp(c.yaw,E.f.dir*(.7-E.k*.45),.07);c.ly=lerp(c.ly,E.ly,.08)}else{c.yaw=lerp(c.yaw||0,f?f.dir*(-.75+k*1.05):0,f?.07:.35);c.ly=lerp(c.ly??c.y,f?1.55*f.ch.scale:c.y,f?.08:.35)}} // snap back fast so the super's effects are visible as it fires
     c.x=lerp(c.x,tx,.08);c.y=lerp(c.y,ty,.08);c.z=lerp(c.z,tz-(g.punch||0),.06+(g.punch||0)*.5);g.punch=(g.punch||0)*.9;
     const sh=g.shake>0?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=.88;if(g.shake<.5)g.shake=0}
     placeCamera(c,sh);composer.render();
-    const flat=Math.abs(c.yaw||0)<.03&&Math.abs((c.ly??c.y)-c.y)<.03; // 2D effects line up only with the normal side-on camera
+    const flat=!E&&Math.abs(c.yaw||0)<.03&&Math.abs((c.ly??c.y)-c.y)<.03; // 2D effects line up only with the normal side-on camera
     fxTransform(c,sh);if(flat){for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts()}if(!g.cine&&flat)g.F.forEach(f=>drawTag(f,t));X.setTransform(1,0,0,1,0,0);
     {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,sp?.07:.05);if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}
     if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
@@ -2602,8 +2634,8 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
       X.save();X.translate(W/2,H-150);X.rotate(-.06);X.fillStyle=cc.accent;X.globalAlpha=.9;X.fillRect(-W,-55,W*2,110);X.fillStyle='#000';X.globalAlpha=.2;for(let i=0;i<12;i++)X.fillRect(((i*170+k*2400)%(W*2))-W,-55,60,110);X.restore();
       bigText(cc.uname,H-160,96,'#ffffff');X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.fillStyle='#000';X.fillText(cc.name.toUpperCase()+' · ULTIMATE',W/2,H-108);
       if(SUPER_LINE[cc.id]&&!(window.SOUNDS||{})['super_'+cc.id]){X.font='italic 600 26px Barlow,sans-serif';X.fillStyle='#fff';X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=5;X.strokeText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268);X.fillText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268)}}
-    superAudio();hud();if(g.vsT>0)drawVS(g,t);
-    if(g.phase==='intro')g.pt<55?bigText(`ROUND ${g.round}`,H/2-80,120,'#ffd24a',Math.min(1,g.pt/10)):bigText('FIGHT!',H/2-80,150,'#ff5a1f');
+    superAudio();if(E)drawEntrance(E);else{hud();if(g.vsT>0)drawVS(g,t)}
+    if(g.phase==='intro'&&!g.vsT)g.pt<55?bigText(`ROUND ${g.round}`,H/2-80,120,'#ffd24a',Math.min(1,g.pt/10)):bigText('FIGHT!',H/2-80,150,'#ff5a1f');
     if(g.phase==='end'&&g.pt<160){bigText(g.endText,H/2-100,g.endText==='K.O.'?190:150,'#ff3a2a');if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS THE ROUND`,H/2+20,56,'#ffd24a')}}
   else if(showcase){showcase.F.forEach(f=>{f.t++;updAvatar(f,dt,t)});const c={x:Math.sin(t*.004)*.8,y:1.3,z:7.2};placeCamera(c,[0,0]);composer.render()}
   if($('pick').classList.contains('on'))Preview.tick(dt);
@@ -2670,7 +2702,8 @@ async function portraits(){ // render each hero once into a picture for the sele
     const f={av,ch,state:'idle',x:640,y:G,dir:1,vx:0,vy:0,meter:0,flash:0,t:0,ground:true};
     for(let k=0;k<30;k++)updAvatar(f,1/30,k);av.wrap.rotation.y=.5;av.wrap.position.set(0,0,0);av.wrap.updateMatrixWorld(true);
     if(av.extra.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);av.extra.weapon.position.copy(_hp);av.extra.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize())}
-    const h=1.8*ch.scale;camera.position.set(.15,h*.72,h*1.35);camera.lookAt(0,h*.62,0);renderer.render(scene,camera);
+    const h=1.8*ch.scale*(ch.rscale||1),hy=av.B.Head.getWorldPosition(_hp).y-h*.18;camera.position.set(.15,hy+h*.1,h*1.35);camera.lookAt(0,hy,0); // framed from the real head height, so tall champions keep their heads
+    renderer.render(scene,camera);
     const c=document.createElement('canvas');c.width=300;c.height=380;const cx=c.getContext('2d');const sw=glc.width,shh=glc.height,cw=shh*300/380;cx.drawImage(glc,(sw-cw)/2,0,cw,shh,0,0,300,380);
     ch.portrait=c.toDataURL();ch.img=new Image();ch.img.src=ch.portrait;disposeAvatar(av)}
   scene.remove(pl);scene.background=keepBg;scene.fog=keepFog;if(curStage>=0)scene.add(STAGES[curStage].g)}
