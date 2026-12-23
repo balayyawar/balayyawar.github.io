@@ -66,7 +66,7 @@ const ROSTER=[
  hp:1310,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Shield Breaker',finClip:'Melee_Hook',special:'beacon',sname:'Beacon Flash',ult:'discshot',uname:'TRIPLE RETURN'},
 {id:'brakka',name:'Bulky',title:'The Unchained',style:'Giant green brute who broke his own chains. Slow, huge, and the more you hurt him the harder he hits.',
- body:'male',scale:1.45,rscale:1.1,muscle:1.9,hair:['Hair_Buzzed'],hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
+ body:'male',scale:1.45,rscale:1.1,muscle:1.9,waist:1.8,hair:['Hair_Buzzed'],hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
  suit:{pat:8,base:'#4a3826',sec:'#2a2018',trim:'#5a4630',glove:'#5fa83a',boot:'#5fa83a',rough:.9,metal:.05},
  hp:825,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:77,s:7,r:13},heavy:{dmg:91,reach:107,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Chain Breaker',finClip:'Melee_Hook',special:'leap',sname:'Crater Leap',ult:'smash',uname:'GROUND BREAKER'},
@@ -96,7 +96,7 @@ const ROSTER=[
  hp:1115,spd:5.1,jump:19,accent:'#3dff7a',weapon:'hex',light:{dmg:36,reach:84,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Sleight of Hand',special:'daggers',sname:'Phantom Daggers',ult:'portal',uname:'TRAPDOOR OF ILLUSIONS'},
 {id:'jamuni',name:'Jamuni',title:'The Prism Fist',style:'Purple-skinned giant with a golden war-gauntlet on his left hand. Shakes the ground with it; his super splits his power through the prism crystal into a rainbow beam.',
- body:'male',scale:1.45,rscale:1.1,muscle:2.4,hair:['Hair_Buzzed'],hairColor:'#1a1420',skin:'#8a5cb8',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
+ body:'male',scale:1.45,rscale:1.1,muscle:2.4,waist:2,hair:['Hair_Buzzed'],hairColor:'#1a1420',skin:'#8a5cb8',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:8,base:'#22263e',sec:'#141626',trim:'#e8b848',glove:'#e8b848',boot:'#e8b848',rough:.45,metal:.6},
  hp:795,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:78,s:7,r:13},heavy:{dmg:80,reach:108,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'upper',finName:'Gauntlet Uppercut',special:'shock',sname:'Gauntlet Quake',ult:'prism',uname:'PRISM CANNON'}];
@@ -256,7 +256,7 @@ function buildClips(data,root){
 
 // The costume: everything below the neck becomes a suit, coloured and patterned per hero, with glowing shard veins.
 const FAT_VERT=`
-uniform float uFat,uMus,uWaist,uChest,uNeck,uShoulder,uElbow,uWrist,uAnkle,uArmY;
+uniform float uFat,uMus,uWst,uWaist,uChest,uNeck,uShoulder,uElbow,uWrist,uAnkle,uArmY;
 float gs(float x,float c,float w){return exp(-pow((x-c)/w,2.));}
 // muscle: pecs, traps, delts, lats, biceps, forearms, quads and calves pushed out; the waist is left alone for a V-taper
 float musK(vec3 b){float ax=abs(b.x),y=b.y,z=b.z,arm=smoothstep(uShoulder*.95,uShoulder*1.05,ax),body=1.-arm;
@@ -274,6 +274,9 @@ float musK(vec3 b){float ax=abs(b.x),y=b.y,z=b.z,arm=smoothstep(uShoulder*.95,uS
 // direction to push muscle: straight out from the limb or torso axis, worked out from the bind position so vertices split on a seam move together (no cracks)
 vec3 musDir(vec3 b,vec3 n){float ax=abs(b.x),sg=b.x<0.?-1.:1.,arm=smoothstep(uShoulder*.95,uShoulder*1.05,ax),leg=1.-smoothstep(uWaist-.12,uWaist-.02,b.y);
  vec3 tor=vec3(b.x,0.,b.z),lg=vec3(b.x-sg*.1,0.,b.z),am=vec3(0.,b.y-uArmY,b.z);vec3 d=mix(mix(tor,lg,leg),am,arm);return dot(d,d)>1e-6?normalize(d):n;}
+// a thick, powerful midsection for brutes: obliques, lower back and hips filled out so the waist follows the chest
+float wstK(vec3 b){float ax=abs(b.x),arm=smoothstep(uShoulder*.88,uShoulder*1.02,ax);
+ return (1.-arm)*exp(-pow((b.y-(uWaist+.12))/.2,2.))*(.035+.025*smoothstep(.05,.14,ax));}
 float fatK(vec3 b){float ax=abs(b.x),y=b.y;
  float torso=smoothstep(uWaist-.22,uWaist-.02,y)*(1.-smoothstep(uNeck-.12,uNeck-.02,y))*(1.-smoothstep(uShoulder*.85,uShoulder*1.05,ax));
  float belly=exp(-pow((y-(uWaist+.08))/.2,2.))*smoothstep(-.06,.1,b.z);
@@ -416,10 +419,10 @@ function suitMaterial(src,ch,av,bones){
   const m=src.clone(),s=ch.suit,v=n=>bones[n].getWorldPosition(new THREE.Vector3());
   const U={uSuit:new THREE.Color(s.base),uSec:new THREE.Color(s.sec),uTrim:new THREE.Color(s.trim),uGlow:new THREE.Color(ch.accent),uGlove:new THREE.Color(s.glove),uBoot:new THREE.Color(s.boot),uSkin:new THREE.Color(ch.skin),
     uNeck:v('neck_01').y-.015,uShoulder:Math.abs(v('upperarm_r').x),uElbow:Math.abs(v('lowerarm_r').x),uWrist:Math.abs(v('hand_r').x),uWaist:v('pelvis').y,uChest:v('spine_03').y,uAnkle:v('foot_r').y,uArmY:v('upperarm_r').y,
-    uPat:s.pat,uTime:0,uGlowK:1,uRough:s.rough,uMetal:s.metal,uFat:ch.fat||0,uMus:ch.muscle||0};
+    uPat:s.pat,uTime:0,uGlowK:1,uRough:s.rough,uMetal:s.metal,uFat:ch.fat||0,uMus:ch.muscle||0,uWst:ch.waist||0};
   for(const k in U)U[k]={value:U[k]};av.suitU=U;
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aBind;varying vec3 vBind;'+FAT_VERT).replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=aBind;if(uFat>0.)transformed+=objectNormal*fatK(aBind)*uFat;if(uMus>0.)transformed+=musDir(aBind,objectNormal)*musK(aBind)*uMus;');
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aBind;varying vec3 vBind;'+FAT_VERT).replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=aBind;if(uFat>0.)transformed+=objectNormal*fatK(aBind)*uFat;if(uMus>0.)transformed+=musDir(aBind,objectNormal)*musK(aBind)*uMus;if(uWst>0.)transformed+=musDir(aBind,objectNormal)*wstK(aBind)*uWst;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SUIT_FRAG)
       .replace('#include <map_fragment>','#include <map_fragment>\nsuit();diffuseColor.rgb=mix(diffuseColor.rgb*uSkin,sCol,sMask);')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,sRough,sMask);')
@@ -1705,17 +1708,17 @@ const NET={SN:48,delay:2,maxPred:12,
 const ON={peer:null,conns:[],role:null,me:0,n:2,picks:[],stage:0,ready:[],want:[],ping:0,pings:{},timer:null};
 const CODECHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function onlineStatus(t){$('netStatus').textContent=t}
-function onlineReset(){clearInterval(ON.timer);for(const c of ON.conns)try{c.c.close()}catch(e){}try{ON.peer?.destroy()}catch(e){}Object.assign(ON,{peer:null,conns:[],role:null,me:0,n:2,picks:[],ready:[],want:[],pings:{}});NET.transport=null}
+function onlineReset(){clearInterval(ON.timer);for(const c of ON.conns)try{c.c.close()}catch(e){}try{ON.peer?.destroy()}catch(e){}Object.assign(ON,{code:null,peer:null,conns:[],role:null,me:0,n:2,picks:[],ready:[],want:[],pings:{}});NET.transport=null}
 const playersLeft=()=>ON.n-1-ON.conns.filter(c=>c.open).length;
 function onlineHost(n=2){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');onlineReset();ON.n=n;ON.me=0;
   const code=Array.from({length:6},()=>CODECHARS[Math.random()*CODECHARS.length|0]).join('');
-  ON.role='host';ON.peer=new Peer('balayyawar-'+code);onlineStatus('Creating room…');
+  ON.role='host';ON.code=code;ON.peer=new Peer('balayyawar-'+code);onlineStatus('Creating room…');
   ON.peer.on('open',()=>{$('hostCode').textContent=code;onlineStatus(n>2?'Send this code to two friends. Waiting for them to join…':'Send this code to your friend. Waiting for them to join…')});
   ON.peer.on('connection',c=>{if(ON.conns.length>=ON.n-1||game?.net){c.close();return}const pi=ON.conns.length+1;wire(c,pi)});
   ON.peer.on('error',e=>onlineStatus(e.type==='unavailable-id'?'That room code is taken, press Host again.':'Connection problem: '+e.type))}
 function onlineJoin(){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');
   const code=$('joinCode').value.trim().toUpperCase();if(code.length!==6)return onlineStatus('Room codes are 6 characters.');onlineReset();
-  ON.role='guest';ON.peer=new Peer();onlineStatus('Connecting…');
+  ON.role='guest';ON.code=code;ON.peer=new Peer();onlineStatus('Connecting…');
   ON.peer.on('open',()=>wire(ON.peer.connect('balayyawar-'+code,{reliable:true}),0));
   ON.peer.on('error',e=>onlineStatus(e.type==='peer-unavailable'?'No room with that code. Check it and try again.':'Connection problem: '+e.type))}
 // the host talks to every guest; a guest only to the host
@@ -1743,7 +1746,9 @@ function onNet(m,from){switch(m.t){
   case'rematch':ON.want[m.p]=true;relay(m,from);rematchCheck();break;
   case'repick':relay(m,from);if(game)game.F?.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();break}}
 function onlinePick(){ON.picks=Array(ON.n).fill(null);ON.want=Array(ON.n).fill(false);$('again').hidden=false;$('rechar').hidden=false;
-  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.remove('show');document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));show('pick');champInfo(ROSTER[0])}
+  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.remove('show');document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));roomBadge();show('pick');champInfo(ROSTER[0])}
+// the room code stays on screen while picking, so it can still be shared or read out
+function roomBadge(){const b=$('roomBadge');b.hidden=!(sel.mode==='online'&&ON.code);if(!b.hidden)b.querySelector('b').textContent=ON.code}
 function pickedCheck(){const others=ON.picks.filter((v,i)=>i!==ON.me&&v!==null).length,need=ON.n-1;
   if(ON.picks[ON.me]===null){$('pickSub').textContent=others?`${others} of ${need} opponent${need>1?'s':''} picked. Your turn!`:'Hover a champion to see their moves.';return}
   if(ON.picks.some(v=>v===null)){$('pickT').textContent=`Waiting for ${ON.picks.filter(v=>v===null).length} more pick${ON.picks.filter(v=>v===null).length>1?'s':''}…`;return}
@@ -2085,7 +2090,7 @@ function pickScreen(){sel.picks=[];$('pickT').textContent=sel.mode==='ai'?'Choos
 function pickChar(i){sfx('ui');document.querySelectorAll('#cards .card')[i].classList.add('sel');if(sel.mode==='online')return onlineChose(i);sel.picks.push(ROSTER[i]);if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
 function backToMenu(){Music.play('menu');if(game?.net||ON.conns.length){onlineReset()}$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();show('menu')}
-$('bAI').onclick=()=>{sel.mode='ai';pickScreen()};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
+$('bAI').onclick=()=>{sel.mode='ai';roomBadge();pickScreen()};$('roomBadge').onclick=()=>{navigator.clipboard?.writeText(ON.code||'').catch(()=>{});const b=$('roomBadge').querySelector('small');b.textContent='Copied!';setTimeout(()=>b.textContent='Click to copy',1200)};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
 $('hostBtn').onclick=()=>onlineHost(2);$('host3Btn').onclick=()=>onlineHost(3);$('joinBtn').onclick=onlineJoin;$('joinCode').onkeydown=e=>{if(e.key==='Enter')onlineJoin()};$('back3').onclick=()=>{onlineReset();show('menu')};$('bPVP').onclick=()=>{sel.mode='pvp';pickScreen()};
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sel.diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('sel',x===b))});
 $('back1').onclick=()=>show('menu');$('back2').onclick=pickScreen;
