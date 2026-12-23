@@ -209,6 +209,20 @@ const grade=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},uFlash:{value:
   void main(){vec4 c=LinearTosRGB(texture2D(tDiffuse,vUv));vec3 col=c.rgb;
    col=(col-.5)*1.08+.5;float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.12);
    vec2 d=vUv-.5;col*=1.-uVig*dot(d,d)*.9;col=mix(col,vec3(1.),uFlash);gl_FragColor=vec4(col,1.);}`});
+// Comic-book finish: ink lines where brightness changes sharply, halftone dots in the shadows, and on big moments a
+// one-frame "impact frame" in stark black, white and the hitter's colour, as in comic splash panels and anime.
+const comic=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},uRes:{value:new THREE.Vector2(W,H)},uInk:{value:1},uTone:{value:1},uImpact:{value:0},uImpCol:{value:new THREE.Color('#ffffff')}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 uRes;uniform float uInk,uTone,uImpact;uniform vec3 uImpCol;varying vec2 vUv;
+  float L(vec2 o){vec3 c=texture2D(tDiffuse,vUv+o/uRes).rgb;return sqrt(dot(c,vec3(.299,.587,.114)));}
+  void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=sqrt(dot(c,vec3(.299,.587,.114)));
+   if(uInk>0.){float tl=L(vec2(-1,1)),t=L(vec2(0,1)),tr=L(vec2(1,1)),ml=L(vec2(-1,0)),mr=L(vec2(1,0)),bl=L(vec2(-1,-1)),b=L(vec2(0,-1)),br=L(vec2(1,-1));
+    float gx=-tl-2.*ml-bl+tr+2.*mr+br,gy=-tl-2.*t-tr+bl+2.*b+br;float e=sqrt(gx*gx+gy*gy);c*=1.-smoothstep(.22,.5,e)*.8*uInk;}
+   if(uTone>0.){vec2 g=mat2(.707,-.707,.707,.707)*gl_FragCoord.xy/5.;float d=length(fract(g)-.5);float dot_=1.-smoothstep(.0,.08,d-(1.-l)*.5);c*=1.-dot_*.32*uTone*smoothstep(.75,.15,l);}
+   if(uImpact>0.){float k=step(.42,l);vec3 imp=mix(vec3(.02),mix(vec3(1.,.97,.9),uImpCol,.35),k)*(k>0.?1.8:1.);c=mix(c,imp,uImpact);}
+   gl_FragColor=vec4(c,1.);}`});
+const comicOn=()=>{try{return localStorage.getItem('balayyawar.comic')!=='off'}catch(e){return true}};comic.enabled=comicOn();
+composer.addPass(comic);
 composer.addPass(grade);
 const UP=new THREE.Vector3(0,1,0),BOX=new THREE.BoxGeometry(1,1,1),SPH=new THREE.SphereGeometry(1,24,16),DOD=new THREE.DodecahedronGeometry(1,0),CYL=new THREE.CylinderGeometry(1,1,1,16);
 const ctex=(w,h,fn,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}return t};
@@ -1510,7 +1524,7 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv
     a.meter=Math.min(100,a.meter+dmg*.05); // pressure is rewarded a little; blocking itself builds no meter
     d.guard=(d.guard??100)-(11+dmg*.06); // mostly flat per blocked hit: a guard breaks after sustained pressure, not from one or two big blows
     if(d.guard<=0){d.guard=45;d.state='hurt';d.stun=48;d.mv=null;d.hurtId=(d.hurtId||0)+1;d.hurtClip='Hit_Head';d.vx=(Math.sign(d.x-a.x)||1)*3;d.flash=10;g.hitstop=8;g.shake=12; // guard break: open for a punish
-      sfx('hhit',{x});burst(x,y,'#9fd8ff',24);addPart({x,y:y-60,vx:0,vy:-.8,life:50,max:50,c:'#9fd8ff',txt:'GUARD BREAK',type:'text'})}}
+      sfx('hhit',{x});burst(x,y,'#9fd8ff',24);addPart({x,y:y-60,vx:0,vy:-.8,life:50,max:50,c:'#9fd8ff',txt:'GUARD BREAK',type:'text'});boomWord(x,y-120,'crack','#9fd8ff');g.impact=3;g.impCol='#9fd8ff'}}
   else{d.hp-=dmg;d.state='hurt';d.hurtId=(d.hurtId||0)+1;d.hurtClip=dmg>=60?'Hit_Head':'Hit_Chest';d.mv=null;d.stun=stun;d.vx=(Math.sign(d.x-a.x)||1)*kb;if(dmg>=70||!d.ground)d.vy=-7;d.flash=6;d.ai&&(d.ai.t=0);
     if(!d.ground&&++d.juggle>3)m={...m,kd:1};              // juggles end in a knockdown
     if(m.launch)d.vy=-m.launch;
@@ -1518,10 +1532,11 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv
     if(m.kd){d.state='down';d.downT=56;d.downId=(d.downId||0)+1;d.vy=Math.min(d.vy,-6)}
     if(m.name)addPart({x,y:y-50,vx:0,vy:-.8,life:40,max:40,c:a.ch.accent,txt:m.name.toUpperCase(),type:'text'});
     a.combo++;a.comboT=70;burst(x,y,a.ch.accent,12+dmg/5);addPart({x,y,vx:0,vy:0,life:14,max:14,c:'#fff',sz:30+dmg*.6,type:'ring'});addPart({x,y,vx:0,vy:0,life:9,max:9,c:a.ch.accent,sz:26+dmg*.55,type:'star',rot:R(0,PI)});flashLight(x,y,a.ch.accent,10+dmg/6);
+    if(dmg>=60||(sup&&dmg>=40))boomWord(x+R(-30,30),y-90,sup?'big':'hit',a.ch.accent);if(dmg>=85||(sup&&dmg>=40)){g.impact=3;g.impCol=a.ch.accent}
     sfx(dmg>=70?'hhit':'hit',{x});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.22;g.punch=.35}g.hitstop=Math.min(9,3+dmg/14|0);g.shake=Math.min(16,dmg/7);a.meter=Math.min(100,a.meter+dmg*.14);d.meter=Math.min(100,d.meter+dmg*.09)}
   if(sup){a.meter=m0[0];d.meter=m0[1]}
   if(d.hp<=0){d.hp=0;ko(d,a)}return true}
-function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;sfx('ko',{x:d.x});
+function ko(d,a){const g=game;g.impact=4;g.impCol=a.ch.accent;boomWord(d.x,d.y-200,'ko',a.ch.accent);d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;sfx('ko',{x:d.x});
   const alive=g.F.filter(f=>f.state!=='ko');if(g.F.length>2&&alive.length>1){g.slow=40;g.shake=18;addPart({x:d.x,y:d.y-170,vx:0,vy:-.6,life:80,max:80,c:'#ff5a4a',txt:'ELIMINATED',type:'text'});return}
   const w=g.F.length>2?(alive[0]||a):a;g.proj=[];g.phase='end';g.pt=0;g.slow=90;g.win=w.pi;g.wins[w.pi]++;g.endText='K.O.'}
 function timeUp(){const g=game,r=g.F.map(f=>f.state==='ko'?-1:f.hp/f.ch.hp),mx=Math.max(...r);g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=r.filter(v=>v===mx).length>1?-1:r.indexOf(mx);if(g.win>=0)g.wins[g.win]++}
@@ -1635,6 +1650,9 @@ function updProj(){const g=game;
     }
     if(p.kind==='meteor'&&p.y>G-30&&p.life>0){p.life=0;burst(p.x,G,p.col,20);flashLight(p.x,G-40,p.col,20);g.shake=8;sfx('boom')}}
   g.proj=g.proj.filter(p=>p.life>0&&p.x>-400&&p.x<W+400)}
+// comic sound words in a jagged burst balloon
+const WORDS={hit:['WHAM!','POW!','BAM!','THWACK!','SMASH!','KRAK!','WHUMP!'],big:['KA-BOOM!','KRAKOOM!','BOOOM!','SHRAKK!','VRAAM!'],crack:['CRACK!','SHATTER!'],ko:['KRA-KOOM!','FINISHED!']};
+function boomWord(x,y,kind,c){const w=WORDS[kind];addPart({x,y,vx:0,vy:-.5,life:kind==='hit'?34:48,max:kind==='hit'?34:48,c,txt:w[(Math.random()*w.length)|0],sz:kind==='hit'?40:kind==='ko'?72:58,rot:R(-.22,.22),type:'boom'})}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=R(0,PI*2),v=R(3,12);addPart({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:R(12,24)|0,max:24,c,sz:R(2,4),type:'spark',add:1})}}
 function dust(x){for(let i=0;i<10;i++)addPart({x:x+R(-20,20),y:G,vx:R(-3,3),vy:R(-2,-.3),life:24,max:24,c:'rgba(200,200,210,.5)',sz:R(4,9),type:'dot'})}
 function updParts(){for(const p of game.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g||0;p.vx*=.95;p.life--}game.parts=game.parts.filter(p=>p.life>0)}
@@ -1761,7 +1779,7 @@ function onNet(m,from){switch(m.t){
   case'rematch':ON.want[m.p]=true;relay(m,from);rematchCheck();break;
   case'repick':relay(m,from);if(game)game.F?.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();break}}
 function onlinePick(){ON.picks=Array(ON.n).fill(null);ON.want=Array(ON.n).fill(false);$('again').hidden=false;$('rechar').hidden=false;
-  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.remove('show');document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));roomBadge();show('pick');champInfo(ROSTER[0])}
+  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.remove('show');clearTags();roomBadge();show('pick');matchBar();champInfo(ROSTER[0])}
 // the room code stays on screen while picking, so it can still be shared or read out
 function roomBadge(){const b=$('roomBadge');b.hidden=!(sel.mode==='online'&&ON.code);if(!b.hidden)b.querySelector('b').textContent=ON.code}
 function pickedCheck(){const others=ON.picks.filter((v,i)=>i!==ON.me&&v!==null).length,need=ON.n-1;
@@ -1836,6 +1854,10 @@ function drawParts(){for(const p of game.parts){const a=p.life/p.max;X.globalAlp
   else if(p.type==='ring'){X.strokeStyle=p.c;X.lineWidth=3;X.beginPath();X.arc(p.x,p.y,(1-a)*p.sz+4,0,7);X.stroke()}
   else if(p.type==='text')upright(p.x,()=>{X.globalCompositeOperation='source-over';X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.lineWidth=5;X.strokeStyle='#000';X.strokeText(p.txt,p.x,p.y);X.fillStyle=p.c;X.fillText(p.txt,p.x,p.y)})
   else if(p.type==='star'){X.globalCompositeOperation='lighter';const k=1-a,r1=p.sz*(.6+k*.7),r2=r1*.28;X.save();X.translate(p.x,p.y);X.rotate(p.rot||0);X.beginPath();for(let i=0;i<16;i++){const ang=i*PI/8,rr=i%2?r2:r1*(i%4?1:1.35);X.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr)}X.closePath();X.fillStyle='#fff';X.globalAlpha=a;X.fill();X.lineWidth=4;X.strokeStyle=p.c;X.stroke();X.restore()}
+  else if(p.type==='boom')upright(p.x,()=>{const k=1-a,pop=k<.15?k/.15*1.18:k<.28?1.18-(k-.15)/.13*.18:1,sz=p.sz*pop;X.save();X.globalCompositeOperation='source-over';X.globalAlpha=cl(a*2.2,0,1);X.translate(p.x,p.y);X.rotate(p.rot);
+    X.font=`${sz}px "Bebas Neue",Impact,sans-serif`;const tw=X.measureText(p.txt).width,rx=tw*.62+18,ry=sz*.78;X.beginPath();for(let i=0;i<28;i++){const an=i/28*PI*2,rr=i%2?.78:1.08;X.lineTo(Math.cos(an)*rx*rr,Math.sin(an)*ry*rr)}X.closePath();
+    X.fillStyle='#ffe23a';X.fill();X.lineWidth=5;X.strokeStyle='#120a04';X.stroke();X.textAlign='center';X.textBaseline='middle';X.lineWidth=8;X.lineJoin='round';X.strokeText(p.txt,0,2);X.fillStyle=p.sz>50?p.c:'#ff3420';X.fillText(p.txt,0,2);
+    X.lineWidth=2;X.strokeStyle='rgba(255,255,255,.7)';X.strokeText(p.txt,-1,0);X.restore()})
   else if(p.type==='ghost'){X.globalCompositeOperation='lighter';X.fillStyle=p.c;X.globalAlpha=a*.35;X.beginPath();X.ellipse(p.x,p.y,22,p.sz*1.6,0,0,7);X.fill()}
   else{X.fillStyle=p.c;X.beginPath();X.arc(p.x,p.y,p.sz*(p.type==='rock'?1:a),0,7);X.fill()}}
   X.globalAlpha=1;X.globalCompositeOperation='source-over'}
@@ -2009,7 +2031,7 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
   {const m=mirrored()?'translate(-50%,-50%) scaleX(-1)':'';if(renderer.domElement.style.transform!==m)renderer.domElement.style.transform=m} // keep the centring from the page's CSS
   if(game&&game.F&&!game.paused&&!game.over){if(game.net){acc=Math.min(acc,.25);while(acc>=1/60){if(!NET.tick(()=>{const i=readInput([SOLO]);if(mirrored())[i.L,i.R]=[i.R,i.L];const v=enc(i);pressed.clear();return v}))break;acc-=1/60}}else while(acc>=1/60){acc-=1/60;step()}}else acc=0;
   const t=ts/16.67;if(curStage>=0)STAGES[curStage].g.userData.update(t);
-  hitLights.forEach(l=>l.intensity*=.85);if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*.8}else grade.uniforms.uFlash.value=0;
+  hitLights.forEach(l=>l.intensity*=.85);if(game&&game.impact>0){comic.uniforms.uImpact.value=1;comic.uniforms.uImpCol.value.set(game.impCol||'#fff');game.impact--}else comic.uniforms.uImpact.value=0;comic.enabled=comicOn()||comic.uniforms.uImpact.value>0;comic.uniforms.uInk.value=comic.uniforms.uTone.value=comicOn()?1:0;if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*.8}else grade.uniforms.uFlash.value=0;
   X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,W,H);
   if(game&&game.F){const g=game,frozen=g.hitstop>0||g.paused||g.over;
     for(const f of g.F){const live=!g.cine||g.cine.f===f;updAvatar(f,frozen||!live?0:dt*(g.slow>0?.35:1),t)}
@@ -2023,6 +2045,8 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
     fxTransform(c,sh);for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts();if(!g.cine)g.F.forEach(f=>drawTag(f,t));X.setTransform(1,0,0,1,0,0);
     {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,sp?.07:.05);if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}
     if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
+      {const cx=W/2,cy=H*.45;X.save();X.globalAlpha=.22;X.strokeStyle='#fff';for(let i=0;i<48;i++){const an=i/48*PI*2+((i*7919)%13)*.02,r0=210+((i*31+g.t*9)%90);X.lineWidth=1+(i%3);X.beginPath();X.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0);X.lineTo(cx+Math.cos(an)*1100,cy+Math.sin(an)*1100);X.stroke()}X.restore(); // speed lines
+       const bar=Math.min(1,k*6)*H*.11;X.fillStyle='#000';X.fillRect(0,0,W,bar);X.fillRect(0,H-bar,W,bar)} // cinema letterbox
       X.save();X.translate(W/2,H-150);X.rotate(-.06);X.fillStyle=cc.accent;X.globalAlpha=.9;X.fillRect(-W,-55,W*2,110);X.fillStyle='#000';X.globalAlpha=.2;for(let i=0;i<12;i++)X.fillRect(((i*170+k*2400)%(W*2))-W,-55,60,110);X.restore();
       bigText(cc.uname,H-160,96,'#ffffff');X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.fillStyle='#000';X.fillText(cc.name.toUpperCase()+' · ULTIMATE',W/2,H-108);
       if(SUPER_LINE[cc.id]&&!(window.SOUNDS||{})['super_'+cc.id]){X.font='italic 600 26px Barlow,sans-serif';X.fillStyle='#fff';X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=5;X.strokeText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268);X.fillText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268)}}
@@ -2101,10 +2125,17 @@ async function portraits(){ // render each hero once into a picture for the sele
 function stageThumb(i){useStage(i);STAGES[i].g?.userData?.update?.(420);placeCamera({x:0,y:2,z:11},[0,0]); // show the arena mid-animation (wyrms breaching)
   composer.render();const c=document.createElement('canvas');c.width=480;c.height=270;c.getContext('2d').drawImage(glc,0,0,glc.width,glc.height,0,0,480,270);return c.toDataURL()}
 let sel={mode:'ai',diff:'normal',picks:[],stage:0};
-function pickScreen(){sel.picks=[];$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.toggle('show',sel.mode==='ai');document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));show('pick');champInfo(ROSTER[0]);voice('choose_your_character')}
-function pickChar(i){sfx('ui');document.querySelectorAll('#cards .card')[i].classList.add('sel');if(sel.mode==='online')return onlineChose(i);sel.picks.push(ROSTER[i]);if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
+// a picked card carries a clear tag; the bar under the title always says who has been chosen
+function tagCard(card,t){card.classList.add('sel');card.dataset.tag=card.dataset.tag?card.dataset.tag+' · '+t:t}
+function clearTags(){document.querySelectorAll('#cards .card').forEach(c=>{c.classList.remove('sel');delete c.dataset.tag})}
+function matchBar(){const mb=$('matchBar');if(!mb)return;const on=sel.mode==='online',a=on?(ON.picks[ON.me]!=null?ROSTER[ON.picks[ON.me]]:null):sel.picks[0],b=on?null:sel.picks[1],L=sel.mode==='ai'?['YOU','CPU']:on?['YOU','']:['P1','P2'];
+  mb.innerHTML=`<span class="slot ${a?'on':''}" style="--c:${a?.accent||'#555'}"><i>${L[0]}</i>${a?a.name:'Choose…'}</span>`+(on?'':`<em>VS</em><span class="slot ${b?'on':''}" style="--c:${b?.accent||'#555'}"><i>${L[1]}</i>${b?b.name:a?'Choose…':'—'}</span>`)}
+function pickScreen(){sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
+function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online'){tagCard(card,'YOU');const r=onlineChose(i);matchBar();return r}
+  sel.picks.push(ROSTER[i]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
 function backToMenu(){Music.play('menu');if(game?.net||ON.conns.length){onlineReset()}$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();show('menu')}
+{const cb=$('pComic');const lab=()=>cb.textContent='Comic style: '+(comicOn()?'On':'Off');lab();cb.onclick=()=>{try{localStorage.setItem('balayyawar.comic',comicOn()?'off':'on')}catch(e){}lab()}}
 $('bAI').onclick=()=>{sel.mode='ai';roomBadge();pickScreen()};$('roomBadge').onclick=()=>{navigator.clipboard?.writeText(ON.code||'').catch(()=>{});const b=$('roomBadge').querySelector('small');b.textContent='Copied!';setTimeout(()=>b.textContent='Click to copy',1200)};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
 $('hostBtn').onclick=()=>onlineHost(2);$('host3Btn').onclick=()=>onlineHost(3);$('joinBtn').onclick=onlineJoin;$('joinCode').onkeydown=e=>{if(e.key==='Enter')onlineJoin()};$('back3').onclick=()=>{onlineReset();show('menu')};$('bPVP').onclick=()=>{sel.mode='pvp';pickScreen()};
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sel.diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('sel',x===b))});
@@ -2125,7 +2156,7 @@ if(!window.__NOBOOT)(async()=>{
   await portraits();
   ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',ch.accent);b.style.setProperty('--i',i);b.innerHTML='<img alt=""><span class="el"></span><b></b><small></small>';
     b.querySelector('img').src=ch.portrait;b.querySelector('.el').textContent=ELEMENT[ch.id];b.querySelector('b').textContent=ch.name;b.querySelector('small').textContent=ch.title;
-    b.onmouseenter=b.onfocus=()=>champInfo(ch);b.onclick=()=>pickChar(i);$('cards').append(b)});
+    b.onmouseenter=b.onfocus=()=>{document.querySelectorAll('#cards .card.prev').forEach(c=>c.classList.remove('prev'));b.classList.add('prev');champInfo(ch)};b.onclick=()=>pickChar(i);$('cards').append(b)});
   // champions tab of the moves list
   for(const ch of ROSTER){const d=document.createElement('div');d.className='champ';d.style.setProperty('--c',ch.accent);d.innerHTML='<img alt=""><div><b></b><p></p><p class="note"></p></div>';
     d.querySelector('img').src=ch.portrait;d.querySelector('b').textContent=`${ch.name} · ${ELEMENT[ch.id]}`;d.querySelector('p').textContent=ch.style;
