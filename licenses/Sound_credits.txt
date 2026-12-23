@@ -13,3 +13,4 @@ Music is generated in code by the game itself.
 - Dr Abracadabra super voice (lib/audio.js "super_abra"): the game creator's own voice, used with permission.
 
 super_jamuni (Baingan Baba's super line): recorded by the game creator in their own voice ("31st Main Road 6").
+super_mayavi (Mayavi's super line): recorded by the game creator in their own voice ("31st Main Road 7").
