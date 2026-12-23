@@ -42,11 +42,8 @@ Specials: forward + punch for your element's special, forward + kick for a heavy
 
 A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands. Esc pauses, M toggles music, N mutes everything.
 
-## Comic-book cinematics
-- **Comic style** (on by default; toggle in the pause menu): ink outlines and halftone shadows over the whole scene.
-- **Impact frames**: a one-frame stark black-and-white flash in the hitter's colour on huge hits, guard breaks and knockouts.
-- **Sound words**: jagged comic balloons ("WHAM!", "KRAK!", "KA-BOOM!") on heavy hits and supers.
-- **Super cut-ins**: cinema letterbox bars and speed lines while a super charges.
+## Cinematic supers
+- Supers open with a low hero-shot camera that swings around the champion, with cinema letterbox bars and the super's title banner.
 
 ## Fair play
 Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed or turtled to a win:

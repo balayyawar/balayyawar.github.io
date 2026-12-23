@@ -96,7 +96,7 @@ const ROSTER=[
  hp:1115,spd:5.1,jump:19,accent:'#3dff7a',weapon:'hex',light:{dmg:36,reach:84,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Sleight of Hand',special:'daggers',sname:'Phantom Daggers',ult:'portal',uname:'TRAPDOOR OF ILLUSIONS'},
 {id:'jamuni',name:'Baingan Baba',title:'The Prism Fist',style:'Purple-skinned giant with a golden war-gauntlet on his left hand. Shakes the ground with it; his super splits his power through the prism crystal into a rainbow beam.',
- body:'male',scale:1.45,rscale:1.1,muscle:2.4,waist:2,hair:['Hair_Buzzed'],hairColor:'#1a1420',skin:'#8a5cb8',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
+ body:'male',scale:1.45,rscale:1.1,muscle:2.4,waist:2,hair:[],hairColor:'#1a1420',skin:'#6a4ccc',sss:'#9a70ff',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:8,base:'#22263e',sec:'#141626',trim:'#e8b848',glove:'#e8b848',boot:'#e8b848',rough:.45,metal:.6},
  hp:795,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:78,s:7,r:13},heavy:{dmg:80,reach:108,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'upper',finName:'Gauntlet Uppercut',special:'shock',sname:'Gauntlet Quake',ult:'prism',uname:'PRISM CANNON'}];
@@ -221,7 +221,7 @@ const comic=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},uRes:{value:ne
    if(uTone>0.){vec2 g=mat2(.707,-.707,.707,.707)*gl_FragCoord.xy/5.;float d=length(fract(g)-.5);float dot_=1.-smoothstep(.0,.08,d-(1.-l)*.5);c*=1.-dot_*.32*uTone*smoothstep(.75,.15,l);}
    if(uImpact>0.){float k=step(.42,l);vec3 imp=mix(vec3(.02),mix(vec3(1.,.97,.9),uImpCol,.35),k)*(k>0.?1.8:1.);c=mix(c,imp,uImpact);}
    gl_FragColor=vec4(c,1.);}`});
-const comicOn=()=>{try{return localStorage.getItem('balayyawar.comic')!=='off'}catch(e){return true}};comic.enabled=comicOn();
+const comicOn=()=>false;comic.enabled=false; // the comic finish is switched off: the game aims for a realistic look
 composer.addPass(comic);
 composer.addPass(grade);
 const UP=new THREE.Vector3(0,1,0),BOX=new THREE.BoxGeometry(1,1,1),SPH=new THREE.SphereGeometry(1,24,16),DOD=new THREE.DodecahedronGeometry(1,0),CYL=new THREE.CylinderGeometry(1,1,1,16);
@@ -305,17 +305,17 @@ const MICRO_FRAG=`
 {vec3 q=vBind*720.;float fw=clamp(1.-length(fwidth(q))*.35,0.,1.);
  vec3 pore=vec3(sin(q.x*1.7+sin(q.y*2.3)),sin(q.y*1.9+sin(q.z*1.3)),sin(q.z*2.1+sin(q.x*1.1)));
  float wv=sin(q.x*2.6+q.z*1.4)*sin(q.y*2.6);vec3 weave=vec3(wv,-wv,wv*.5);
- normal=normalize(normal+(pore*.045*(1.-sMask)+weave*.05*sMask*(1.-sMetal))*fw);}
+ normal=normalize(normal+(pore*.018*(1.-sMask)+weave*.04*sMask*(1.-sMetal))*fw*fw);}
 `;
 // Skin glows warm where light grazes it (light scattering under the skin) and keeps a little warmth in shadow;
 // cloth gets a soft sheen at grazing angles, metal suits less of it.
 const SKIN_FRAG=`
 {float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);float skin=1.-sMask;
- totalEmissiveRadiance+=skin*diffuseColor.rgb*(vec3(1.,.38,.28)*fres*.55+vec3(.9,.45,.38)*.06);
+ totalEmissiveRadiance+=skin*diffuseColor.rgb*(uSss*fres*.55+uSss*vec3(.9,1.2,1.35)*.06);
  totalEmissiveRadiance+=sMask*sCol*fres*.22*(1.-sMetal*.8);}
 `;
 const SUIT_FRAG=`
-uniform vec3 uSuit,uSec,uTrim,uGlow,uGlove,uBoot,uSkin;
+uniform vec3 uSuit,uSec,uTrim,uGlow,uGlove,uBoot,uSkin,uSss;
 uniform float uNeck,uShoulder,uElbow,uWrist,uWaist,uChest,uAnkle,uArmY,uPat,uTime,uGlowK,uRough,uMetal;
 varying vec3 vBind;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -426,7 +426,7 @@ void suit(){
   float trimL=line(ax-.13,.012)*step(uWaist,y)*(1.-arm);c=mix(c,uSec,trimL);m=mix(m,.9,trimL);
  }
  c*=.9+.12*fab;
- c=mix(c,uGlove,glove);r=mix(r,.5,glove);
+ c=mix(c,uGlove,glove);r=mix(r,.5,glove);m=mix(m,uMetal,glove);
  c=mix(c,uBoot,boot);r=mix(r,.35,boot);m=mix(m,.3,boot);
  float belt=line(y-(uWaist+.035),.05)*(1.-arm);c=mix(c,uTrim,belt);m=mix(m,.9,belt);r=mix(r,.25,belt);
  float collar=line(y-(uNeck-.02),.025)*(1.-arm)*step(uPat,4.5)*(1.-step(6.5,uPat));c=mix(c,uTrim,collar);m=mix(m,.9,collar);
@@ -437,7 +437,7 @@ void suit(){
  gMask=max(gMask,line(em-1.,.12)*step(0.,b.z)*(1.-arm)*.6*step(uPat,4.5)*(1.-step(6.5,uPat)));
  if(uPat>9.5){} // coat and guardian suits: face and hands stay bare
  else if(uPat>8.5)sMask=1.; // full hood: the face is covered too
- else if(uPat>7.5){float hem=uAnkle+.4+n3(b*60.)*.05;sMask*=1.-max(step(uWaist+.07,y),1.-step(hem,y));}
+ else if(uPat>7.5){float hem=uAnkle+.4+n3(b*60.)*.05,keep=max(glove*step(.02,distance(uGlove,uSkin)),boot*step(.02,distance(uBoot,uSkin)));sMask*=1.-max(step(uWaist+.07,y),1.-step(hem,y))*(1.-keep);}
  else if(uPat>6.5)sMask*=1.-arm*(1.-step(uElbow+.03,ax)); // bare upper arms
  else if(uPat>5.5){float bare=max(step(uWaist+.07,y),1.-step(uAnkle+.03,y));sMask*=1.-bare;
    skG=bare*(1.-head)*line(fract(y*7.+sin(b.x*11.)*.2)-.5,.05)*step(uAnkle+.2,y);} // bare skin with glowing rune lines
@@ -446,7 +446,7 @@ void suit(){
 }`;
 function suitMaterial(src,ch,av,bones){
   const m=src.clone(),s=ch.suit,v=n=>bones[n].getWorldPosition(new THREE.Vector3());
-  const U={uSuit:new THREE.Color(s.base),uSec:new THREE.Color(s.sec),uTrim:new THREE.Color(s.trim),uGlow:new THREE.Color(ch.accent),uGlove:new THREE.Color(s.glove),uBoot:new THREE.Color(s.boot),uSkin:new THREE.Color(ch.skin),
+  const U={uSuit:new THREE.Color(s.base),uSec:new THREE.Color(s.sec),uTrim:new THREE.Color(s.trim),uGlow:new THREE.Color(ch.accent),uGlove:new THREE.Color(s.glove),uBoot:new THREE.Color(s.boot),uSkin:new THREE.Color(ch.skin),uSss:ch.sss?new THREE.Color(ch.sss):new THREE.Color(1,.38,.28),
     uNeck:v('neck_01').y-.015,uShoulder:Math.abs(v('upperarm_r').x),uElbow:Math.abs(v('lowerarm_r').x),uWrist:Math.abs(v('hand_r').x),uWaist:v('pelvis').y,uChest:v('spine_03').y,uAnkle:v('foot_r').y,uArmY:v('upperarm_r').y,
     uPat:s.pat,uTime:0,uGlowK:1,uRough:s.rough,uMetal:s.metal,uFat:ch.fat||0,uMus:ch.muscle||0,uWst:ch.waist||0};
   for(const k in U)U[k]={value:U[k]};av.suitU=U;
@@ -1517,7 +1517,7 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv
     a.meter=Math.min(100,a.meter+dmg*.05); // pressure is rewarded a little; blocking itself builds no meter
     d.guard=(d.guard??100)-(11+dmg*.06); // mostly flat per blocked hit: a guard breaks after sustained pressure, not from one or two big blows
     if(d.guard<=0){d.guard=45;d.state='hurt';d.stun=48;d.mv=null;d.hurtId=(d.hurtId||0)+1;d.hurtClip='Hit_Head';d.vx=(Math.sign(d.x-a.x)||1)*3;d.flash=10;g.hitstop=8;g.shake=12; // guard break: open for a punish
-      sfx('hhit',{x});burst(x,y,'#9fd8ff',24);addPart({x,y:y-60,vx:0,vy:-.8,life:50,max:50,c:'#9fd8ff',txt:'GUARD BREAK',type:'text'});boomWord(x,y-120,'crack','#9fd8ff');g.impact=3;g.impCol='#9fd8ff'}}
+      sfx('hhit',{x});burst(x,y,'#9fd8ff',24);addPart({x,y:y-60,vx:0,vy:-.8,life:50,max:50,c:'#9fd8ff',txt:'GUARD BREAK',type:'text'})}}
   else{d.hp-=dmg;d.state='hurt';d.hurtId=(d.hurtId||0)+1;d.hurtClip=dmg>=60?'Hit_Head':'Hit_Chest';d.mv=null;d.stun=stun;d.vx=(Math.sign(d.x-a.x)||1)*kb;if(dmg>=70||!d.ground)d.vy=-7;d.flash=6;d.ai&&(d.ai.t=0);
     if(!d.ground&&++d.juggle>3)m={...m,kd:1};              // juggles end in a knockdown
     if(m.launch)d.vy=-m.launch;
@@ -1525,11 +1525,10 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv
     if(m.kd){d.state='down';d.downT=56;d.downId=(d.downId||0)+1;d.vy=Math.min(d.vy,-6)}
     if(m.name)addPart({x,y:y-50,vx:0,vy:-.8,life:40,max:40,c:a.ch.accent,txt:m.name.toUpperCase(),type:'text'});
     a.combo++;a.comboT=70;burst(x,y,a.ch.accent,12+dmg/5);addPart({x,y,vx:0,vy:0,life:14,max:14,c:'#fff',sz:30+dmg*.6,type:'ring'});addPart({x,y,vx:0,vy:0,life:9,max:9,c:a.ch.accent,sz:26+dmg*.55,type:'star',rot:R(0,PI)});flashLight(x,y,a.ch.accent,10+dmg/6);
-    if(dmg>=60||(sup&&dmg>=40))boomWord(x+R(-30,30),y-90,sup?'big':'hit',a.ch.accent);if(dmg>=85||(sup&&dmg>=40)){g.impact=3;g.impCol=a.ch.accent}
     sfx(dmg>=70?'hhit':'hit',{x});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.22;g.punch=.35}g.hitstop=Math.min(9,3+dmg/14|0);g.shake=Math.min(16,dmg/7);a.meter=Math.min(100,a.meter+dmg*.14);d.meter=Math.min(100,d.meter+dmg*.09)}
   if(sup){a.meter=m0[0];d.meter=m0[1]}
   if(d.hp<=0){d.hp=0;ko(d,a)}return true}
-function ko(d,a){const g=game;g.impact=4;g.impCol=a.ch.accent;boomWord(d.x,d.y-200,'ko',a.ch.accent);d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;sfx('ko',{x:d.x});
+function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;sfx('ko',{x:d.x});
   const alive=g.F.filter(f=>f.state!=='ko');if(g.F.length>2&&alive.length>1){g.slow=40;g.shake=18;addPart({x:d.x,y:d.y-170,vx:0,vy:-.6,life:80,max:80,c:'#ff5a4a',txt:'ELIMINATED',type:'text'});return}
   const w=g.F.length>2?(alive[0]||a):a;g.proj=[];g.phase='end';g.pt=0;g.slow=90;g.win=w.pi;g.wins[w.pi]++;g.endText='K.O.'}
 function timeUp(){const g=game,r=g.F.map(f=>f.state==='ko'?-1:f.hp/f.ch.hp),mx=Math.max(...r);g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=r.filter(v=>v===mx).length>1?-1:r.indexOf(mx);if(g.win>=0)g.wins[g.win]++}
@@ -2024,7 +2023,7 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
   {const m=mirrored()?'translate(-50%,-50%) scaleX(-1)':'';if(renderer.domElement.style.transform!==m)renderer.domElement.style.transform=m} // keep the centring from the page's CSS
   if(game&&game.F&&!game.paused&&!game.over){if(game.net){acc=Math.min(acc,.25);while(acc>=1/60){if(!NET.tick(()=>{const i=readInput([SOLO]);if(mirrored())[i.L,i.R]=[i.R,i.L];const v=enc(i);pressed.clear();return v}))break;acc-=1/60}}else while(acc>=1/60){acc-=1/60;step()}}else acc=0;
   const t=ts/16.67;if(curStage>=0)STAGES[curStage].g.userData.update(t);
-  hitLights.forEach(l=>l.intensity*=.85);if(game&&game.impact>0){comic.uniforms.uImpact.value=1;comic.uniforms.uImpCol.value.set(game.impCol||'#fff');game.impact--}else comic.uniforms.uImpact.value=0;comic.enabled=comicOn()||comic.uniforms.uImpact.value>0;comic.uniforms.uInk.value=comic.uniforms.uTone.value=comicOn()?1:0;if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*.8}else grade.uniforms.uFlash.value=0;
+  hitLights.forEach(l=>l.intensity*=.85);if(game&&game.impact>0){comic.uniforms.uImpact.value=1;comic.uniforms.uImpCol.value.set(game.impCol||'#fff');game.impact--}else comic.uniforms.uImpact.value=0;comic.enabled=false;comic.uniforms.uInk.value=comic.uniforms.uTone.value=comicOn()?1:0;if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*.8}else grade.uniforms.uFlash.value=0;
   X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,W,H);
   if(game&&game.F){const g=game,frozen=g.hitstop>0||g.paused||g.over;
     for(const f of g.F)f.vsep=0;for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state==='ko'||b.state==='ko'||Math.abs(a.y-b.y)>140)continue;
@@ -2042,8 +2041,7 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
     fxTransform(c,sh);if(flat){for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts()}if(!g.cine&&flat)g.F.forEach(f=>drawTag(f,t));X.setTransform(1,0,0,1,0,0);
     {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,sp?.07:.05);if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}
     if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
-      {const cx=W/2,cy=H*.45;X.save();X.globalAlpha=.22;X.strokeStyle='#fff';for(let i=0;i<48;i++){const an=i/48*PI*2+((i*7919)%13)*.02,r0=210+((i*31+g.t*9)%90);X.lineWidth=1+(i%3);X.beginPath();X.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0);X.lineTo(cx+Math.cos(an)*1100,cy+Math.sin(an)*1100);X.stroke()}X.restore(); // speed lines
-       const bar=Math.min(1,k*6)*H*.11;X.fillStyle='#000';X.fillRect(0,0,W,bar);X.fillRect(0,H-bar,W,bar)} // cinema letterbox
+      {const bar=Math.min(1,k*6)*H*.11;X.fillStyle='#000';X.fillRect(0,0,W,bar);X.fillRect(0,H-bar,W,bar)} // cinema letterbox
       X.save();X.translate(W/2,H-150);X.rotate(-.06);X.fillStyle=cc.accent;X.globalAlpha=.9;X.fillRect(-W,-55,W*2,110);X.fillStyle='#000';X.globalAlpha=.2;for(let i=0;i<12;i++)X.fillRect(((i*170+k*2400)%(W*2))-W,-55,60,110);X.restore();
       bigText(cc.uname,H-160,96,'#ffffff');X.font='26px "Bebas Neue",Impact,sans-serif';X.textAlign='center';X.fillStyle='#000';X.fillText(cc.name.toUpperCase()+' · ULTIMATE',W/2,H-108);
       if(SUPER_LINE[cc.id]&&!(window.SOUNDS||{})['super_'+cc.id]){X.font='italic 600 26px Barlow,sans-serif';X.fillStyle='#fff';X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=5;X.strokeText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268);X.fillText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268)}}
@@ -2132,7 +2130,6 @@ function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .car
   sel.picks.push(ROSTER[i]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
 function backToMenu(){Music.play('menu');if(game?.net||ON.conns.length){onlineReset()}$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();show('menu')}
-{const cb=$('pComic');const lab=()=>cb.textContent='Comic style: '+(comicOn()?'On':'Off');lab();cb.onclick=()=>{try{localStorage.setItem('balayyawar.comic',comicOn()?'off':'on')}catch(e){}lab()}}
 $('bAI').onclick=()=>{sel.mode='ai';roomBadge();pickScreen()};$('roomBadge').onclick=()=>{navigator.clipboard?.writeText(ON.code||'').catch(()=>{});const b=$('roomBadge').querySelector('small');b.textContent='Copied!';setTimeout(()=>b.textContent='Click to copy',1200)};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
 $('hostBtn').onclick=()=>onlineHost(2);$('host3Btn').onclick=()=>onlineHost(3);$('joinBtn').onclick=onlineJoin;$('joinCode').onkeydown=e=>{if(e.key==='Enter')onlineJoin()};$('back3').onclick=()=>{onlineReset();show('menu')};$('bPVP').onclick=()=>{sel.mode='pvp';pickScreen()};
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sel.diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('sel',x===b))});
