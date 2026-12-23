@@ -472,7 +472,7 @@ function suitMaterial(src,ch,av,bones){
   m.customProgramCacheKey=()=>'suit';return m}
 // ----- Lucy: the creator's own sculpted model and materials (lib/lucy.js), fitted onto the female skeleton.
 // Her parts were posed into the skeleton's rest pose offline; geometry, shading and textures follow her viewer page.
-const LUCY={};
+const LUCY={},LUCY_CAST=new Set(['skin','suit','jacket','coat','boots','handL','handR','gauntlet','panels']),CLAW_CAST=new Set(['skin','suit','boots','greaves','gauntlet','fistL','fistR','blaze']);
 const LSPEC=`
 vec3 spectrum(float h){ // 0 red .. 1 violet
   h=clamp(h,0.,1.)*6.; vec3 c=vec3(1.,.045,.09);
@@ -614,7 +614,7 @@ async function lucyModel(){
   const v3=a=>new THREE.Vector3(...a),cm=a=>v3(a).multiplyScalar(100);
   const u={uTime:{value:0},uGlow:{value:0},uBlink:{value:0},uGlowK:{value:1},hO:{value:cm(M.head.o)},hX:{value:v3(M.head.x)},hY:{value:v3(M.head.y)},hZ:{value:v3(M.head.z)}},flash=new THREE.Color(0,0,0);
   const look=lucyLook(u,flash),skel=new THREE.Skeleton(M.bones.map(n=>bones[n]));
-  for(const p of window.LUCY.parts){const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='lucy_'+p.name;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scn.add(m);m.bind(skel,m.matrixWorld)}
+  for(const p of window.LUCY.parts){const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='lucy_'+p.name;m.receiveShadow=true;m.castShadow=LUCY_CAST.has(p.name);m.frustumCulled=false;scn.add(m);m.bind(skel,m.matrixWorld)}
   const T=lucyTex(),R=.0172*1.065,rest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(M.head.x),v3(M.head.y),v3(M.head.z)));
   for(const e of M.eyes){const g=new THREE.SphereGeometry(R,48,32),a=g.attributes.position,uv=g.attributes.uv;
     for(let i=0;i<a.count;i++){const z=a.getZ(i)/R,x=a.getX(i)/R,y=a.getY(i)/R;uv.setXY(i,z>0?x*.5+.5:.02,z>0?y*.5+.5:.5);const k=Math.max(0,1-Math.hypot(x,y)/.6)*(z>0?.045:0);a.setXYZ(i,a.getX(i)*(1+k),a.getY(i)*(1+k),a.getZ(i)*(1+k))}
@@ -791,7 +791,7 @@ async function clawModel(){
   const v3=a=>new THREE.Vector3(...a),cm=a=>v3(a).multiplyScalar(100);
   const u={uTime:{value:0},uGlow:{value:0},uBlink:{value:0},uGlowK:{value:1},uSlit:{value:.2},hO:{value:cm(M.head.o)},hX:{value:v3(M.head.x)},hY:{value:v3(M.head.y)},hZ:{value:v3(M.head.z)}},flash=new THREE.Color(0,0,0);
   const look=clawLook(u,flash),skel=new THREE.Skeleton(M.bones.map(n=>bones[n]));
-  for(const p of window.CLAWMAN.parts){const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='claw_'+p.name;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scn.add(m);m.bind(skel,m.matrixWorld)}
+  for(const p of window.CLAWMAN.parts){const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='claw_'+p.name;m.receiveShadow=true;m.castShadow=CLAW_CAST.has(p.name);m.frustumCulled=false;scn.add(m);m.bind(skel,m.matrixWorld)}
   // cat eyes with slit pupils
   const R=.015*1.15,rest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(M.head.x),v3(M.head.y),v3(M.head.z)));
   for(const e of M.eyes){const g=new THREE.SphereGeometry(R,48,32),a=g.attributes.position,E=[];
@@ -805,7 +805,8 @@ async function clawModel(){
   // the twelve blades sleep in the fur of his back; each is a child of the upper spine
   const blades=M.slots.map(s=>{const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.castShadow=true;m.frustumCulled=false;m.matrixAutoUpdate=false;
     const hook=new THREE.Vector3(s.p[0]>0?-.30:.30,.92,.42);setClaw(m,v3(s.p),v3(s.d),hook,s.L);bones.spine_03.updateMatrixWorld(true);m.matrix.premultiply(new THREE.Matrix4().copy(bones.spine_03.matrixWorld).invert());bones.spine_03.add(m);return{m,s,grow:0}});
-  gl.hero={u,flash,look,blades,blink:2.2,kind:'claw'};return gl}
+  const fly=Array.from({length:10},()=>{const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=true;m.visible=false;m.material.userData.uGrow.value=1;m.material.userData.uHeat.value=1.5;return m});
+  gl.hero={u,flash,look,blades,fly,blink:2.2,kind:'claw'};return gl}
 // per frame: glow with the meter, blinking, slit pupils widen in the super, blades rise while he gathers them and regrow after a throw;
 // thrown claws are drawn where the game's claw projectiles fly
 function clawTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p=>p.o===f&&p.kind==='claw')||[];
@@ -813,7 +814,7 @@ function clawTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p
   const b=s-H.blink;u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10;
   const raise=f.state==='ult'?1:f.meter>=100?.35:0,launched=mine.filter(p=>p.delay<=0).length;
   H.blades.forEach((B,i)=>{const gone=f.state==='ult'&&i<launched*1.0;B.grow+=((gone?0:raise)-B.grow)*(gone?.5:.12);const mm=B.m.material.userData;mm.uGrow.value=B.grow;mm.uHeat.value=u.uGlow.value*1.2;B.m.visible=B.grow>.01});
-  const F=H.fly||(H.fly=[]);while(F.length<mine.length){const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=true;m.material.userData.uGrow.value=1;m.material.userData.uHeat.value=1.5;scene.add(m);F.push(m)}
+  const F=H.fly;if(!F[0].parent)F.forEach(m=>scene.add(m));while(F.length<mine.length){const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=true;m.material.userData.uGrow.value=1;m.material.userData.uHeat.value=1.5;scene.add(m);F.push(m)}
   F.forEach((m,i)=>{const p=mine[i];m.visible=!!p&&p.delay<=0;if(!m.visible)return;const L=(p.big?.72:.56)*av.ch.scale,d=Math.sign(p.vx)||p.dir||1;
     _hp.set(wx(p.x),wy(p.y),.05);_ep.set(p.vx||d,-(p.vy||0),0).normalize();setClaw(m,_hp.clone().addScaledVector(_ep,-L*.5),_ep,UP,L,t*.8*d)})}
 const clipCache={};
@@ -1764,7 +1765,8 @@ async function newMatch(mode,picks,stage,diff){
   show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
   const avs=await Promise.all(picks.map(avatar));
   game={mode,picks,stage,diff,wins:picks.map(()=>0),round:1,t:0,proj:[],parts:[],meters:picks.map(()=>0),avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
-  avs.forEach(a=>scene.add(a.wrap));useStage(stage);startRound();game.vsT=picks.length===2?VS_T:0;show(null);Music.play(stage)}
+  avs.forEach(a=>scene.add(a.wrap));useStage(stage);startRound();
+  {const ex=[];avs.forEach(a=>{for(const o of[a.extra?.field,...(a.hero?.fly||[])])if(o){if(!o.parent)scene.add(o);ex.push([o,o.visible]);o.visible=true}});try{renderer.compile(scene,camera)}catch(e){}for(const[o,v]of ex)o.visible=v}game.vsT=picks.length===2?VS_T:0;show(null);Music.play(stage)}
 const VS_T=150;
 function startRound(){const g=game;if(g.picks.length>2&&g.round===1)g.seatOff=Math.floor(rnd()*3); // who starts in the middle spot is drawn from the synced seed, so no player slot is favoured
   g.F=g.picks.length>2?[0,1,2].map(i=>{const seat=(i+g.seatOff+g.round-1)%3,x=[260,640,1020][seat];return mkF(g.picks[i],x,seat===2?-1:1,i)}):[mkF(g.picks[0],420,1,0),mkF(g.picks[1],860,-1,1)];g.F.forEach((f,i)=>{f.meter=g.meters[i];f.av=g.avs[i];if(f.av){f.av.wrap.rotation.y=f.dir*PI/2;f.av.prev={}}});
