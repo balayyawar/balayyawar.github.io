@@ -103,7 +103,7 @@ const ROSTER=[
 {id:'lucy',name:'Lucy',title:'The Spectrum Shield',style:'Guardian in a blue-and-ivory tailcoat with a lens set in her left palm. She raises a cut-glass rainbow force field; her super hurls that shield straight into the enemy.',
  body:'female',model:'lucy',scale:1,hair:[],hairColor:'#c8954a',skin:'#efc3a4',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#1350c0',sec:'#e4d6c2',trim:'#d98a5c',glove:'#10349a',boot:'#e4d6c2',rough:.5,metal:.1},
- hp:1660,spd:5,jump:19,accent:'#5aa0ff',weapon:'fists',light:{dmg:36,reach:80,s:6,r:11},heavy:{dmg:78,reach:112,s:14,r:24,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:1720,spd:5,jump:19,accent:'#5aa0ff',weapon:'fists',light:{dmg:36,reach:80,s:6,r:11},heavy:{dmg:78,reach:112,s:14,r:24,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Prism Uppercut',special:'repulsor',sname:'Spectrum Pulse',ult:'field',uname:'SPECTRUM SHIELD'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
   ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
@@ -1760,7 +1760,7 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   switch(c.ult){
   case'storm':for(let i=0;i<7;i++)proj(f,{kind:'column',x:cl(o.x+(i?SR(-170,170):0),40,W-40),y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:57,kb:4,stun:34,unb:1});break;
   case'prism':{const x0=f.x+d*60,x1=d>0?W+300:-300;proj(f,{kind:'prism',x:(x0+x1)/2,x0,y:f.y-112*s,w:Math.abs(x1-x0),h:110,delay:20,life:60,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.25;break}
-  case'field':proj(f,{kind:'field',x:f.x+d*70*s,y:f.y-128*s,vx:d*15,delay:26,w:130,h:220,dmg:205,kb:16,stun:48,kd:1,unb:1,life:110,dir:d});sfx('zap',{x:f.x});game.flashV=.2;break;
+  case'field':proj(f,{kind:'field',x:f.x+d*70*s,y:f.y-128*s,vx:d*13,delay:26,w:130,h:220,dmg:205,kb:16,stun:48,kd:1,unb:1,life:110,dir:d});sfx('zap',{x:f.x});game.flashV=.2;break;
   case'portal':proj(f,{kind:'portal',x:o.x,y:G,vi:game.F.indexOf(o),w:1,h:1,life:400});game.flashV=.25;break;
   case'corebeam':{const x0=f.x+d*28,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:110,delay:16,life:62,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.3;break}
   case'beam':{const x0=f.x+d*55,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-118*s,w:Math.abs(x1-x0),h:120,delay:18,life:55,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});break}
@@ -1801,7 +1801,10 @@ function portalStep(g,p){const v=g.F[p.vi];p.age++;if(!v||v.state==='ko'){p.life
   if(v.ground||v.y>=G){p.life=0;v.inv=0;g.shake=34;g.flashV=.4;dust(v.x);dust(v.x);burst(v.x,G,p.col,32);flashLight(v.x,G-30,p.col,44);sfx('boom',{x:v.x});sfx('hhit',{x:v.x});hit(p.o,v,240,6,50,v.x,G-60,1,{kd:1})}
   if(p.age>220)p.life=0}
 function updProj(){const g=game;
-  for(const p of g.proj){if(p.delay>0){p.delay--;if(p.follow)p.x=cl(other(p.o).x,40,W-40);continue}
+  for(const p of g.proj){if(p.delay>0){p.delay--;if(p.follow)p.x=cl(other(p.o).x,40,W-40);
+      if(p.kind==='field'){const f=p.o,d=p.dir; // the forming field forces the two apart, so the shield has room to fly
+        if(foes(f).some(t=>Math.abs(t.x-f.x)<340))f.vx=-d*7;for(const t of foes(f))if(Math.abs(t.x-f.x)<340&&t.state!=='ult')t.vx=d*6;p.x=f.x+d*70*f.ch.scale}
+      continue}
     if(p.kind==='portal'){portalStep(g,p);continue}
     if(p.loop){const ox=p.x,oy=p.y;p.th+=p.om;p.trav+=Math.abs(p.om);const nx=p.cx+p.ra*Math.cos(p.th),ny=p.cy+p.rb*Math.sin(p.th);p.vx=nx-ox;p.vy=ny-oy;
       if(p.trav>=PI&&!p.half){p.half=1;p.done=0;p.dmg=115;p.kb=14;p.stun=44;p.kd=1} // back over the top: free to strike once more
