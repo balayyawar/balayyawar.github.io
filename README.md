@@ -26,6 +26,7 @@ A 3D fighting game that runs in the browser. A star shattered, sixteen fighters 
 | **Mayavi** | Illusion | Horned trickster in emerald and gold: Phantom Daggers throws a fan of spectral blades; his super opens a trapdoor portal under you, swallows you, and drops you out of a second portal in the sky. Only the landing hurts. Ultimate: Trapdoor of Illusions |
 | **Baingan Baba** | Prism | Purple-skinned giant (Bulky's build) with a golden war-gauntlet and prism crystal on his left hand: Gauntlet Quake sends a shockwave along the ground; his super fires a rainbow beam through the prism. Ultimate: Prism Cannon |
 | **Suzie** | Spectrum | Guardian in a blue-and-ivory tailcoat with a lens in her left palm, the creator's own sculpted model: Spectrum Pulse fires a light pulse; her super raises a cut-glass rainbow force field at her palm and hurls the shield into the enemy. Ultimate: Spectrum Shield |
+| **Clawman** | Claw | Muscular hunter in an orange suit with black cat ears, blue cat eyes and a black fur mantle, the creator's own sculpted model: Claw Shot hurls one obsidian claw; his super raises the twelve blades from his fur and throws them into you one after another, the last one a knockdown. Ultimate: Claw Storm |
 
 ## Controls
 | Action | Keys |

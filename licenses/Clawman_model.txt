@@ -1,0 +1,2 @@
+Clawman (lib/clawman.js): the game creator's own 3D model, fur, claw blades and materials (from "Clawman 3D model"), used with permission.
+It was fitted onto the game's male skeleton and posed into its rest pose; its shapes, parts and materials are unchanged.

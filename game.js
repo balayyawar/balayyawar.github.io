@@ -13,47 +13,47 @@ const ROSTER=[
 {id:'volkar',name:'Volkar',title:'Stormshard Warden',style:'Glaive warrior of the thunder shard. Slow, longest reach, hits like a storm.',
  body:'male',scale:1.08,hair:['Hair_Long','Hair_Beard'],hairColor:'#dfe3ea',skin:'#f0c8a8',stance:'Sword_Idle',win:'Yes',
  suit:{pat:0,base:'#22304e',sec:'#d4a843',trim:'#e8c060',glove:'#2a2630',boot:'#3a2a1c',rough:.45,metal:.35},
- hp:925,spd:4.2,jump:17,accent:'#8fdcff',weapon:'glaive',light:{dmg:35,reach:80,s:6,r:12},heavy:{dmg:68,reach:140,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
+ hp:895,spd:4.2,jump:17,accent:'#8fdcff',weapon:'glaive',light:{dmg:35,reach:80,s:6,r:12},heavy:{dmg:68,reach:140,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Storm Cleave',finClip:'Sword_Regular_A',special:'bolt',sname:'Thunder Spear',ult:'storm',uname:'SKYFALL'},
 {id:'kade',name:'Kade',title:'Plasma Ronin',style:'Fastest fighter. Plasma blades, rushes in and out.',
  body:'male',scale:1,hair:['Hair_Buzzed'],hairColor:'#1d1d24',skin:'#c48c68',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#eef2f6',sec:'#5a6b80',trim:'#2fd8e8',glove:'#3a4656',boot:'#3a4656',rough:.3,metal:.25},
- hp:1395,spd:6.2,jump:19,accent:'#5ff4ff',weapon:'blades',light:{dmg:40,reach:92,s:5,r:9},heavy:{dmg:70,reach:115,s:10,r:17,pose:'swing',clip:'Sword_Regular_B'},
+ hp:1400,spd:6.2,jump:19,accent:'#5ff4ff',weapon:'blades',light:{dmg:40,reach:92,s:5,r:9},heavy:{dmg:70,reach:115,s:10,r:17,pose:'swing',clip:'Sword_Regular_B'},
  fin:'hook',finName:'Plasma Hook',finClip:'Melee_Hook',special:'dash',sname:'Phase Rush',ult:'beam',uname:'ORBITAL LANCE'},
 {id:'ravenna',name:'Ravenna',title:'Umbral Veil',style:'Shadow assassin. Chain whip with huge reach, teleports behind you.',
  body:'female',scale:.98,hair:['Hair_Long'],hairColor:'#2c1c40',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#1a1026',sec:'#3a2a52',trim:'#8a4dff',glove:'#120a1a',boot:'#120a1a',rough:.55,metal:.15},
- hp:1140,spd:5.6,jump:20,accent:'#c693ff',weapon:'whip',light:{dmg:30,reach:78,s:5,r:10},heavy:{dmg:46,reach:150,s:18,r:28,pose:'swing',clip:'Sword_Regular_A'},
+ hp:1340,spd:5.6,jump:20,accent:'#c693ff',weapon:'whip',light:{dmg:30,reach:78,s:5,r:10},heavy:{dmg:46,reach:150,s:18,r:28,pose:'swing',clip:'Sword_Regular_A'},
  fin:'kick',finName:'Shadow Kick',special:'blink',sname:'Shade Step',ult:'clones',uname:'HUNDRED SHADOWS'},
 {id:'bulwark',name:'Bulwark',title:'Living Mountain',style:'Stone giant. Most health, ground shockwaves.',
  body:'male',scale:1.16,hair:['Hair_Beard'],hairColor:'#3a3430',skin:'#a8998a',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:3,base:'#5d564f',sec:'#3b3530',trim:'#ff8a2a',glove:'#4a433c',boot:'#3b3530',rough:.95,metal:.05},
- hp:1170,spd:3.7,jump:15,accent:'#ffae4a',weapon:'fists',light:{dmg:46,reach:75,s:6,r:11},heavy:{dmg:95,reach:110,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
+ hp:1195,spd:3.7,jump:15,accent:'#ffae4a',weapon:'fists',light:{dmg:46,reach:75,s:6,r:11},heavy:{dmg:95,reach:110,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
  fin:'hook',finName:'Boulder Hook',finClip:'Melee_Hook',special:'shock',sname:'Rift Slam',ult:'quake',uname:'TECTONIC RAGE'},
 {id:'chris',name:'Prajwalas Chris',title:'The Executive',style:'Shirtless, extra-muscular swordsman who kept only the suit trousers and the tie. Slow, huge reach, every slash a board decision.',
  body:'male',scale:1.15,bulk:1.16,hair:['Hair_Buzzed','Hair_Beard'],hairColor:'#3a2a1e',skin:'#d9a27a',stance:'Sword_Idle',win:'Idle_FoldArms_Loop',
  suit:{pat:5,base:'#2b2f36',sec:'#7a1620',trim:'#3a3f48',glove:'#e2b18c',boot:'#0e0f12',rough:.55,metal:.05},
- hp:820,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
+ hp:885,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Hostile Takeover',finClip:'Sword_Regular_A',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
 {id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior who fights beside his own echo. Slow, tough, and every strike lands twice.',
  body:'male',scale:1.1,bulk:1.1,fat:1,echo:true,hair:['Hair_Long'],hairColor:'#15110f',skin:'#b4b3b8',stance:'Sword_Idle',win:'Yes',
  suit:{pat:6,base:'#e3741c',sec:'#15110f',trim:'#c9a04a',glove:'#b4b3b8',boot:'#b4b3b8',rough:.75,metal:.02},
- hp:710,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
+ hp:900,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
  body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#ff6a2a',hairGlow:.35,skin:'#d9a07c',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:4,base:'#4a0c10',sec:'#ffb020',trim:'#ffb020',glove:'#2a0608',boot:'#2a0608',rough:.4,metal:.3},
- hp:1430,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
+ hp:1390,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
  fin:'round',finName:'Flame Kick',special:'fireball',sname:'Phoenix Orb',ult:'meteor',uname:'CINDERFALL'},
 {id:'viridia',name:'Viridia',title:'The Emerald Hex',style:'Masked witch of green hex magic. Lifts you off your feet, then floats above the fight and hunts you with homing hexes.',
  body:'female',scale:1,hair:['Hair_Buns'],hairColor:'#e9c76a',skin:'#efc6a6',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#0c0d10',sec:'#16261c',trim:'#39ff88',glove:'#08090b',boot:'#08090b',rough:.4,metal:.25},
- hp:1175,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:1100,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'},
 {id:'thunraz',name:'Odinson',title:'Hammer of the North',style:'Red-bearded thunder god of the old Norse sagas, in mail, iron gauntlets and a belt of strength. His short-handled hammer flies out and comes back, and his super gathers a storm overhead and brings the thunder down on you.',
  body:'male',scale:1.15,bulk:1.16,muscle:1.75,hair:['Hair_Long','Hair_Beard'],hairColor:'#b0431c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
  suit:{pat:7,base:'#3d2d22',sec:'#9aa3ad',trim:'#d4a843',glove:'#7d858e',boot:'#2a2019',rough:.72,metal:.2},
- hp:1010,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
+ hp:995,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Thunder Uppercut',finClip:'Sword_Regular_A',special:'hammer',sname:'Hammer Throw',ult:'thunder',uname:'BRING THE THUNDER'},
 {id:'kestrel',name:'Kestrel',title:'The Sky Forge',style:'Armoured tech flyer. Palm repulsors from range, and her super takes off and rains homing micro-missiles.',
  body:'female',scale:1.02,hair:[],hairColor:'#222',skin:'#d9b08c',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
@@ -63,50 +63,55 @@ const ROSTER=[
 {id:'mohan',name:'Captain Mohan',title:'The Lighthouse',style:'Veteran guardian of the coast in charcoal armour with a round shield that never leaves his arm. Hits like a breakwater, fires a beacon from his shield, and for his super hurls the shield so it boomerangs into you three times before it flies back to his arm.',
  body:'male',scale:1.12,bulk:1.1,hair:['Hair_Long'],hairColor:'#e0bf62',skin:'#fff3ea',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:11,base:'#33363c',sec:'#128a8a',trim:'#c9a04a',glove:'#c9a04a',boot:'#0f7474',rough:.85,metal:.1},
- hp:1310,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
+ hp:1230,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Shield Breaker',finClip:'Melee_Hook',special:'beacon',sname:'Beacon Flash',ult:'discshot',uname:'TRIPLE RETURN'},
 {id:'brakka',name:'Bulky',title:'The Unchained',style:'Giant green brute who broke his own chains. Slow, huge, and the more you hurt him the harder he hits.',
  body:'male',scale:1.45,rscale:1.1,muscle:1.9,waist:1.8,hair:['Hair_Buzzed'],hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
  suit:{pat:8,base:'#4a3826',sec:'#2a2018',trim:'#5a4630',glove:'#5fa83a',boot:'#5fa83a',rough:.9,metal:.05},
- hp:825,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:77,s:7,r:13},heavy:{dmg:91,reach:107,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
+ hp:685,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:77,s:7,r:13},heavy:{dmg:91,reach:107,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Chain Breaker',finClip:'Melee_Hook',special:'leap',sname:'Crater Leap',ult:'smash',uname:'GROUND BREAKER'},
 {id:'skein',name:'Chipkali',title:'Silk Striker',style:'Masked acrobat who shoots silk lines. Yanks you in, jumps highest, and cocoons you for her super.',
  body:'female',scale:.97,hair:[],hairColor:'#222',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:9,base:'#111216',sec:'#ffd21a',trim:'#ffd21a',glove:'#111216',boot:'#111216',rough:.45,metal:.15},
- hp:1365,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
+ hp:1500,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
  fin:'round',finName:'Silk Spin Kick',special:'silk',sname:'Silk Yank',ult:'cocoon',uname:'CAUGHT IN SILK'},
 {id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Moustached field magician with a glowing bronze shell. Throws spinning seconds; his super buries you in butterflies.',
  body:'male',scale:1.08,hair:['Hair_Buzzed'],hairColor:'#2a2624',skin:'#a8714f',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:10,base:'#5a5854',sec:'#d9733a',trim:'#a8843e',glove:'#26221f',boot:'#2b2724',rough:.75,metal:.05},
- hp:1045,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:965,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Pendulum Swing',finClip:'Sword_Regular_A',special:'seconds',sname:'Three Seconds',ult:'swarm',uname:'A THOUSAND WINGS'},
 {id:'dhamaka',name:'Dr Dhamaka',title:'Maestro of Mayhem',style:'Mad fireworks inventor with a sparking baton. Sends spinning chakris down the floor; his super buries you in green smoke.',
  body:'male',scale:1.15,bulk:1.2,fat:.45,hair:['Hair_Buzzed'],hairColor:'#f2f2f4',skin:'#a8734a',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:12,base:'#0f3d24',sec:'#06200f',trim:'#e6b93e',glove:'#a8734a',boot:'#6a3f22',rough:.5,metal:.08},
- hp:1070,spd:3.9,jump:15,accent:'#ffd34a',weapon:'baton',light:{dmg:41,reach:84,s:7,r:13},heavy:{dmg:88,reach:124,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
+ hp:1005,spd:3.9,jump:15,accent:'#ffd34a',weapon:'baton',light:{dmg:41,reach:84,s:7,r:13},heavy:{dmg:88,reach:124,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Crescendo',finClip:'Sword_Regular_A',special:'chakri',sname:'Chakri Spin',ult:'smog',uname:'THE GREEN CURTAIN'},
 {id:'onyx',name:'Vendiman',title:'Heart of the Furnace',style:'Black-armoured powerhouse with a red core in his chest. Twin homing micro-missiles; his super burns a beam straight out of the core.',
  body:'male',scale:1.1,bulk:1.12,muscle:.6,hair:[],hairColor:'#111',skin:'#c9906a',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#141519',sec:'#2c2f36',trim:'#ff3355',glove:'#1c1e24',boot:'#1c1e24',rough:.35,metal:.8},
- hp:1235,spd:4.6,jump:18,accent:'#ff3355',weapon:'fists',light:{dmg:38,reach:80,s:6,r:11},heavy:{dmg:80,reach:112,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
+ hp:1325,spd:4.6,jump:18,accent:'#ff3355',weapon:'fists',light:{dmg:38,reach:80,s:6,r:11},heavy:{dmg:80,reach:112,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Piston Hook',finClip:'Melee_Hook',special:'micro',sname:'Twin Missiles',ult:'corebeam',uname:'CORE BURN'},
 {id:'mayavi',name:'Mayavi',title:'The Trickster',style:'Horned illusionist in emerald and gold. Throws a fan of phantom daggers; his super opens a trapdoor under you and drops you out of the sky.',
  body:'male',scale:1.04,hair:['Hair_Long'],hairColor:'#0c0c10',skin:'#e8c4a8',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:2,base:'#0e4a2a',sec:'#07110b',trim:'#e8b848',glove:'#0a0d0b',boot:'#0a0d0b',rough:.4,metal:.35},
- hp:1115,spd:5.1,jump:19,accent:'#3dff7a',weapon:'hex',light:{dmg:36,reach:84,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:1065,spd:5.1,jump:19,accent:'#3dff7a',weapon:'hex',light:{dmg:36,reach:84,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Sleight of Hand',special:'daggers',sname:'Phantom Daggers',ult:'portal',uname:'TRAPDOOR OF ILLUSIONS'},
 {id:'jamuni',name:'Baingan Baba',title:'The Prism Fist',style:'Purple-skinned giant with a golden war-gauntlet on his left hand. Shakes the ground with it; his super splits his power through the prism crystal into a rainbow beam.',
  body:'male',scale:1.45,rscale:1.1,muscle:2.4,waist:2,hair:[],hairColor:'#1a1420',skin:'#6a4ccc',sss:'#9a70ff',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:8,base:'#22263e',sec:'#141626',trim:'#e8b848',glove:'#e8b848',boot:'#e8b848',rough:.45,metal:.6},
- hp:795,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:78,s:7,r:13},heavy:{dmg:80,reach:108,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
+ hp:675,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:78,s:7,r:13},heavy:{dmg:80,reach:108,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'upper',finName:'Gauntlet Uppercut',special:'shock',sname:'Gauntlet Quake',ult:'prism',uname:'PRISM CANNON'},
 {id:'lucy',name:'Suzie',title:'The Spectrum Shield',style:'Guardian in a blue-and-ivory tailcoat with a lens set in her left palm. She raises a cut-glass rainbow force field; her super hurls that shield straight into the enemy.',
  body:'female',model:'lucy',scale:1,hair:[],hairColor:'#c8954a',skin:'#efc3a4',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#1350c0',sec:'#e4d6c2',trim:'#d98a5c',glove:'#10349a',boot:'#e4d6c2',rough:.5,metal:.1},
- hp:1720,spd:5,jump:19,accent:'#5aa0ff',weapon:'fists',light:{dmg:36,reach:80,s:6,r:11},heavy:{dmg:78,reach:112,s:14,r:24,pose:'swing',clip:'Spell_Simple_Shoot'},
- fin:'upper',finName:'Prism Uppercut',special:'repulsor',sname:'Spectrum Pulse',ult:'field',uname:'SPECTRUM SHIELD'}];
+ hp:1810,spd:5,jump:19,accent:'#5aa0ff',weapon:'fists',light:{dmg:36,reach:80,s:6,r:11},heavy:{dmg:78,reach:112,s:14,r:24,pose:'swing',clip:'Spell_Simple_Shoot'},
+ fin:'upper',finName:'Prism Uppercut',special:'repulsor',sname:'Spectrum Pulse',ult:'field',uname:'SPECTRUM SHIELD'},
+{id:'clawman',name:'Clawman',title:'The Night Hunter',style:'Muscular hunter in a bright orange suit with long black cat ears, blue cat eyes and a black fur mantle. Hurls an obsidian claw; his super raises the twelve blades from his fur and throws them into you one after another.',
+ body:'male',model:'clawman',scale:1,hair:[],hairColor:'#130e0c',skin:'#d9a47c',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
+ suit:{pat:2,base:'#f97a0a',sec:'#e8dac4',trim:'#2aa8ff',glove:'#17151a',boot:'#161418',rough:.5,metal:.1},
+ hp:1640,spd:4.6,jump:17,accent:'#ff8a1e',weapon:'fists',light:{dmg:40,reach:84,s:6,r:12},heavy:{dmg:84,reach:118,s:15,r:25,pose:'swing',clip:'Melee_Hook'},
+ fin:'upper',finName:'Fur Hook',special:'clawshot',sname:'Claw Shot',ult:'claws',uname:'CLAW STORM'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
-  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
+  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',clawman:'Every claw finds you!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:10,a:2,r:36,pose:'swing',leap:1,clip:'NinjaJump_Start'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -499,10 +504,10 @@ function lucyTex(){if(LUCY.tex)return LUCY.tex;
   const glowTex=paint(128,128,(g,w)=>{const q=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.16,'rgba(225,240,255,.7)');q.addColorStop(.45,'rgba(150,170,255,.16)');q.addColorStop(1,'rgba(120,120,255,0)');g.fillStyle=q;g.fillRect(0,0,w,w)},false,true);
   return LUCY.tex={strandTex,weaveTex,faceTex,eyeTex,glowTex}}
 // decode lib/lucy.js: per part, byte planes of zig-zag deltas (position, octahedral normal), shadow + looseness, hair tags, triangles, then skin
-async function lucyGeo(){if(LUCY.geo)return LUCY.geo;
+async function lucyGeo(key='LUCY'){const ck='geo_'+key;if(LUCY[ck])return LUCY[ck];
   const inflate=async s=>new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const out={};
-  for(const p of window.LUCY.parts){
+  for(const p of window[key].parts){
     const n=p.vertices,b=await inflate(p.data),pos=new Float32Array(n*3),nor=new Int16Array(n*3),aux=new Uint8Array(n*2),tag=new Uint8Array(n*3),idx=new Uint32Array(p.indices),si=new Uint16Array(n*4),sw=new Uint8Array(n*4),s=p.size/65535;let at=0;
     const wide=f=>{let v=0;for(let i=0;i<n;i++){const z=b[at+i]|b[at+n+i]<<8;v=v+(z&1?-(z+1>>1):z>>1)&65535;f(i,v)}at+=2*n},slim=(a,k,o)=>{let v=0;for(let i=0;i<n;i++)a[i*k+o]=v=v+b[at+i]&255;at+=n};
     for(let k=0;k<3;k++)wide((i,v)=>pos[i*3+k]=p.origin[k]+v*s);
@@ -514,7 +519,7 @@ async function lucyGeo(){if(LUCY.geo)return LUCY.geo;
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3,true));g.setAttribute('aux',new THREE.BufferAttribute(aux,2,true));g.setAttribute('tag',new THREE.BufferAttribute(tag,3,true));
     g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4,true));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();
     SHARED_GEO.add(g);out[p.name]=g}
-  return LUCY.geo=out}
+  return LUCY[ck]=out}
 // her materials, one set per fighter (so two Lucys blink and glow on their own)
 function lucyLook(u,flash){
   const T=lucyTex(),HS=1.065,FACE=LUCY.FACE;
@@ -658,15 +663,168 @@ function lucyTick(f,av,t){const L=av.lucy,e=av.extra,u=L.u,s=t/60,fp=game?.proj?
     F.position.copy(cen).addScaledVector(_ep.set(d,0,0),-Rd);U.uCen.value.copy(F.position);F.userData.d=d;F.userData.live=1}
   else if(F.userData.live){const k=F.userData.k=(F.userData.k||0)+1/18; // the shield bursts apart where it struck
     U.uOpen.value=.30+k*.5;U.uFade.value=Math.max(0,1-k);F.scale.setScalar(Rd*(1+k*.6));if(k>=1){F.visible=false;F.userData.live=0}}}
+// ----- Clawman: the creator's own model (lib/clawman.js), fitted onto the male skeleton; materials, cat eyes and back blades follow his viewer page
+const CLAW={};
+function clawTex(){if(CLAW.tex)return CLAW.tex;
+  const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp,smooth=THREE.MathUtils.smoothstep;
+  const paint=(w,h,draw,repeat,srgb)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const strandTex=paint(256,128,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<620;i++){const x=rnd()*w,l=h*(.4+rnd()),y=rnd()*h,v=rnd()*255|0,s=.7+rnd()*1.6;g.fillStyle=`rgba(${v},${v},${v},.3)`;for(const dx of[0,-w])for(const dy of[0,-h])g.fillRect(x+dx,y+dy,s,l)}},true);
+  const knitTex=paint(128,128,(g,w,h)=>{const im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=Math.PI*2/128*12,a=Math.sin(x*k),b=Math.sin((x*.5+y*.866*1.1547)*k),c=Math.sin((-x*.5+y*.866*1.1547)*k),v=255*clamp(.5+.2*(a+b+c)+.06*(rnd()-.5),0,1),i=4*(y*w+x);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0)},true);
+  const grainTex=paint(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<5200;i++){const q=i<260?9+rnd()*16:i<1500?2.5+rnd()*5:.6+rnd()*1.5,x=rnd()*w,y=rnd()*h,v=rnd()<.5?0:255;g.fillStyle=`rgba(${v},${v},${v},${i<260?.07:i<1500?.10:.22})`;for(const dx of[0,-w,w])for(const dy of[0,-h,h]){g.beginPath();g.ellipse(x+dx,y+dy,q,q*(.5+.5*rnd()),0,0,7);g.fill()}}},true);
+  const FACE=CLAW.FACE={x:9,y0:-13,y1:9};
+  const faceTex=paint(1024,1252,(g,w,h)=>{
+    g.fillStyle='#d9a47c';g.fillRect(0,0,w,h);const X=x=>(x+FACE.x)/(2*FACE.x)*w,Y=y=>(FACE.y1-y)/(FACE.y1-FACE.y0)*h,k=w/(2*FACE.x);
+    const blot=(x,y,rx,ry,c,a,rot=0)=>{g.save();g.translate(X(x),Y(y));g.rotate(rot);g.scale(rx*k,ry*k);const q=g.createRadialGradient(0,0,0,0,0,1);for(let i=0;i<=8;i++){const t=i/8;q.addColorStop(t,`rgba(${c},${a*(1-t*t)**2})`)}g.fillStyle=q;g.fillRect(-1,-1,2,2);g.restore()};
+    for(const s of[-1,1]){blot(4.6*s,-3.2,3,2.2,'176,78,48',.34);blot(3.3*s,.75,2.4,1.1,'98,52,34',.42);blot(3.3*s,-1.4,2.2,.8,'112,58,42',.34);blot(6.2*s,-4,2.6,4.4,'66,44,36',.55);blot(5*s,4.6,3.4,2.4,'150,92,60',.3)}
+    blot(0,-4,1.7,1.2,'186,80,52',.36);blot(0,4.2,4.6,1.8,'214,160,120',.35);blot(0,-9.8,4.6,3.2,'52,34,28',.6);blot(0,-5.8,3.4,.9,'60,38,30',.5);
+    for(let i=0;i<2600;i++){const x=(rnd()*2-1)*8,y=-12+rnd()*20;g.fillStyle=rnd()<.5?'rgba(96,52,32,.10)':'rgba(240,196,156,.09)';g.fillRect(X(x),Y(y),1+rnd()*2.4,1+rnd()*2.4)}
+    const line=[[0,7.0],[2.2,7.0],[4.0,6.5],[5.3,5.2],[6.1,3.6],[6.7,1.6]],edge=x=>{const a=Math.abs(x);for(let i=1;i<line.length;i++)if(a<=line[i][0])return lerp(line[i-1][1],line[i][1],(a-line[i-1][0])/(line[i][0]-line[i-1][0]));return 1.6};
+    for(let i=0;i<2800;i++){const x=(rnd()*2-1)*6.7,y=edge(x)-.15-.75*rnd()**2.2,l=.5+.9*rnd();g.strokeStyle=`rgba(30,18,14,${(.14+.30*rnd())*(1-.6*smooth(Math.abs(x),4.4,6.4))})`;g.lineWidth=(.022+.026*rnd())*k;g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(x*(1+.05*l)),Y(y+l));g.stroke()}
+    g.fillStyle='rgba(150,62,48,.55)';g.beginPath();g.ellipse(X(0),Y(-7.35),2.3*k,.78*k,0,0,7);g.fill();g.strokeStyle='rgba(52,18,14,.8)';g.lineWidth=.11*k;g.beginPath();for(let x=-2.5;x<=2.51;x+=.1)g.lineTo(X(x),Y(-7.25-.03*x*x));g.stroke()},false,true);
+  return CLAW.tex={strandTex,knitTex,grainTex,faceTex}}
+function clawLook(u,flash){
+  const T=clawTex(),HS=1.15,FACE=CLAW.FACE;
+  const BODY=`
+uniform float uTime;
+vec3 live(vec3 p,float flex){ float w=uTime*1.8+p.x*.06+p.y*.04; return p+flex*vec3(sin(w)*.9,sin(w*1.2+1.)*.7,cos(w*.9)*1.1); } // wind in the fur; the game's idle does the breathing`;
+  const vertexPatch=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aux; attribute vec3 tag; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; uniform float uBlink; uniform vec3 hO,hX,hY,hZ;'+BODY)
+    .replace('#include <begin_vertex>',`vec3 q0=position*100.;
+#ifdef LID
+      { vec3 h=q0-hO; h=vec3(dot(h,hX),dot(h,hY),dot(h,hZ))/${HS}; float sd=h.x<0.?-1.:1.; vec3 e=vec3(h.x*sd,h.y,h.z)-vec3(3.3,-.1,6.05); float r=length(e), s=(e.x+1.5)/3.1;
+        if(r<2.5&&e.z>0.&&s>0.&&s<1.){ float a=atan(e.y,e.z), k=pow(max(0.,4.*s*(1.-s)),.6), w=smoothstep(.0,.16,a)*(1.-smoothstep(.36,.95,a))*smoothstep(2.5,1.95,r); a-=uBlink*w*k*.62; float l=length(e.yz); e.y=sin(a)*l; e.z=cos(a)*l; h=(e+vec3(3.3,-.1,6.05))*vec3(sd,1.,1.)*${HS}; q0=hO+hX*h.x+hY*h.y+hZ*h.z; } }
+#endif
+      vec3 transformed=live(q0,aux.y)*.01; vAux=aux; vTag=tag; vRest=position*100.; vRestN=normal;`)};
+  const DIRECT=`
+#if defined(FUR)
+  vec3 H=normalize(directLight.direction+geometry.viewDir); float nl=dot(geometry.normal,directLight.direction), sh=(hairN-.5)*.34, d1=dot(normalize(hairT+geometry.normal*(.10+sh)),H), d2=dot(normalize(hairT+geometry.normal*(-.10+sh)),H);
+  reflectedLight.directDiffuse+=directLight.color*saturate(nl*.7+.3)*BRDF_Lambert(material.diffuseColor); reflectedLight.directSpecular+=directLight.color*saturate(nl*1.4+.25)*(1.-.85*saturate(material.diffuseColor.g*1.6))*(vec3(.8,.88,1.)*pow(max(0.,1.-d1*d1),60.)*.034+vec3(.30,.27,.30)*pow(max(0.,1.-d2*d2),11.)*.016);
+#elif defined(SKIN)
+  float nl=dot(geometry.normal,directLight.direction); vec3 wr=vec3(.28,.10,.06), lit=saturate((vec3(nl)+wr)/(1.+wr)); lit*=lit*.35+.65;
+  reflectedLight.directSpecular+=saturate(nl)*directLight.color*BRDF_GGX(directLight.direction,geometry.viewDir,geometry.normal,material.specularColor,material.specularF90,material.roughness); reflectedLight.directDiffuse+=lit*directLight.color*BRDF_Lambert(material.diffuseColor);
+#else`;
+  const lin=c=>new THREE.Color(c).convertSRGBToLinear();
+  const material=(kind,props,extra={})=>{
+    const M=extra.physical?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial,pr={roughness:.5,metalness:0,envMapIntensity:.8,...props};
+    for(const k of['color','emissive'])if(k in pr)pr[k]=lin(pr[k]);
+    const m=new M(pr);if(!('emissive' in props))m.emissive=flash;
+    m.defines={...m.defines,...(kind?{[kind]:''}:{}),...(extra.def?{[extra.def]:''}:{})};
+    m.onBeforeCompile=sh=>{
+      Object.assign(sh.uniforms,u,{uTex:{value:kind==='FUR'?T.strandTex:kind==='SKIN'?T.faceTex:T.knitTex},uGrain:{value:T.grainTex}});vertexPatch(sh);
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uTex,uGrain; uniform vec3 hO,hX,hY,hZ; uniform float uGlow,uTime; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; vec3 hairT; float hairN;')
+        .replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace(/(void RE_Direct_Physical\([^{]*\{)([\s\S]*?)(\n\}\nvoid RE_IndirectDiffuse_Physical)/,(_,a,b,c)=>a+DIRECT+b+'\n#endif'+c))
+        .replace('#include <color_fragment>',`
+#if defined(FUR)
+        float v=vTag.y, rn=vTag.z; vec2 su=vec2(vTag.x*.55+rn*7.3,v*.55+rn*3.1); float s1=texture2D(uTex,su).r, s2=texture2D(uTex,su*vec2(2.3,1.7)+.37).r; hairN=smoothstep(.22,.78,s1*.65+s2*.35); vec4 st=vec4(hairN); diffuseColor.a=smoothstep(.30,.62,hairN*.9+.86-1.22*smoothstep(.22,1.,v)); if(diffuseColor.a<.06) discard;
+#elif defined(SKIN)
+        vec3 h=(vRest-hO); h=vec3(dot(h,hX),dot(h,hY),dot(h,hZ))/${HS}; vec4 mk=texture2D(uTex,vec2((h.x+${FACE.x}.)/${2*FACE.x}.,(h.y-(${FACE.y0}.))/${FACE.y1-FACE.y0}.)); diffuseColor.rgb=mix(diffuseColor.rgb,mk.rgb,smoothstep(1.2,3.6,h.z)*smoothstep(-12.9,-12.,h.y)*smoothstep(8.9,8.,h.y));
+#endif`)
+        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+#if defined(FUR)
+        { vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition); float s0=dFdx(vTag.y),s1=dFdy(vTag.y); vec3 g=cross(b,normal)*s0+cross(normal,a)*s1; hairT=cross(normalize(cross(normal,g)+1e-6),normal); normal=normalize(normal+cross(normal,hairT)*(hairN-.5)*.5); }
+#elif defined(CLOTH) || defined(SKIN)
+        { vec3 w=pow(abs(normalize(vRestN)),vec3(5.)); w/=w.x+w.y+w.z;
+#ifdef SKIN
+          float s=.16, k=(texture2D(uGrain,vRest.zy*s).r*w.x+texture2D(uGrain,vRest.xz*s).r*w.y+texture2D(uGrain,vRest.xy*s).r*w.z)*1.3;
+#else
+          float s=.30, k=texture2D(uTex,vRest.zy*s).r*w.x+texture2D(uTex,vRest.xz*s).r*w.y+texture2D(uTex,vRest.xy*s).r*w.z;
+#endif
+          vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection; vec3 g=sign(dt)*(dFdx(k)*r1+dFdy(k)*r2)*.020; normal=normalize(abs(dt)*normal-g); roughnessFactor*=.88+.24*k; diffuseColor.rgb*=.93+.14*k; }
+#endif
+#ifdef MUSCLE
+        { float gr=vTag.y-.5; diffuseColor.rgb*=mix(vec3(.62,.38,.26),vec3(1.),smoothstep(.14,.62,vAux.x))*mix(vec3(1.),vec3(.50,.27,.17),smoothstep(.02,.42,gr)*.85)*(1.+.22*smoothstep(-.02,-.45,gr)); } diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.010,.008,.010),vTag.x);
+#endif`)
+        .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+#ifdef MUSCLE
+        material.specularColor*=mix(vec3(1.),diffuseColor.rgb/(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))+1e-4),.8);
+#endif`)
+        .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+#if defined(LINE)
+        totalEmissiveRadiance*=.35+uGlow*(1.5+.7*sin(uTime*3.+vRest.y*.12));
+#elif defined(EMBER)
+        totalEmissiveRadiance+=vec3(.04,.26,.75)*uGlow*pow(max(0.,1.-vTag.y),2.5)*(.05+.06*sin(uTime*2.4+vTag.z*20.));
+#endif`)
+        .replace('#include <aomap_fragment>',`
+        float ao=saturate(pow(max(vAux.x,0.),.70)*1.22), dv=saturate(dot(geometry.normal,geometry.viewDir));
+#ifdef MUSCLE
+        ao=saturate(pow(max(vAux.x,0.),1.05)*1.16);
+#endif
+        vec3 aoc=vec3(ao);
+#if defined(SKIN)
+        aoc=pow(vec3(ao),vec3(.74,.93,1.));
+#elif defined(MUSCLE)
+        aoc=pow(vec3(ao),vec3(.85,1.05,1.1));
+#endif
+        reflectedLight.indirectDiffuse*=aoc; reflectedLight.indirectSpecular*=computeSpecularOcclusion(dv,ao,material.roughness); vec3 dk=mix(vec3(.38),vec3(1.),smoothstep(vec3(0.),vec3(.5),aoc)); reflectedLight.directDiffuse*=dk; reflectedLight.directSpecular*=dk;
+#ifdef USE_CLEARCOAT
+        clearcoatSpecular*=ao;
+#endif`)};
+    m.customProgramCacheKey=()=>'clawman'+kind+(extra.def??'')+!!extra.physical;return m};
+  const ORANGE='#f97a0a',CREAM='#e8dac4',lacquer={color:'#141317',roughness:.36,clearcoat:.8,clearcoatRoughness:.22,envMapIntensity:1.0},steel={color:'#b9bec8',metalness:1,roughness:.3,envMapIntensity:1.2},line={color:'#0b2233',emissive:'#2aa8ff',emissiveIntensity:1.5,roughness:.4},fur=c=>({color:c,roughness:.62,envMapIntensity:.45,alphaToCoverage:true,side:2});
+  return{
+    skin:material('SKIN',{color:'#d9a47c',roughness:.54,envMapIntensity:.65},{def:'LID'}),beard:material('',{color:'#1b110d',roughness:.66}),beardfur:material('FUR',fur('#20140f')),brow:material('',{color:'#1b110d',roughness:.75}),scalp:material('',{color:'#120d0c',roughness:.6}),hair:material('FUR',{...fur('#130e0c'),envMapIntensity:.3}),
+    ears:material('',{color:'#141216',roughness:.62,envMapIntensity:.7}),earin:material('',{color:'#8d7763',roughness:.85}),earfur:material('FUR',{...fur('#c9b596'),roughness:.85,envMapIntensity:.3}),mantle:material('FUR',{...fur('#0d0b0e'),envMapIntensity:.22},{def:'EMBER'}),
+    suit:material('CLOTH',{color:ORANGE,roughness:.50},{def:'MUSCLE'}),blaze:material('CLOTH',{color:CREAM,roughness:.52},{def:'MUSCLE'}),cord:material('',{color:'#121014',roughness:.5},{def:'MUSCLE'}),flank:material('CLOTH',{color:'#19171c',roughness:.5},{def:'MUSCLE'}),
+    belt:material('',{color:'#1a1417',roughness:.45}),belttrim:material('',steel),buckle:material('',{color:'#eadfca',roughness:.3}),gem:material('',{...line,emissiveIntensity:1.2},{def:'LINE'}),gauntlet:material('',lacquer,{physical:1}),ember1:material('',line,{def:'LINE'}),ember2:material('',line,{def:'LINE'}),
+    fistL:material('CLOTH',{color:'#17151a',roughness:.5}),fistR:material('CLOTH',{color:'#17151a',roughness:.5}),knuckL:material('',lacquer,{physical:1}),knuckR:material('',lacquer,{physical:1}),boots:material('',{color:'#161418',roughness:.42,envMapIntensity:.9}),greaves:material('',{...lacquer,roughness:.46,clearcoat:.35,clearcoatRoughness:.34},{physical:1}),talons:material('',{color:'#e9dcc4',roughness:.28}),soles:material('',{color:'#0c0b0d',roughness:.7})}}
+// one obsidian claw blade: length 1 along y, curving towards +z, the inner edge sharp
+function clawGeo(){if(CLAW.geo)return CLAW.geo;const smooth=THREE.MathUtils.smoothstep;
+  const P=[],T=[],I=[],n=30,ring=6;for(let i=0;i<=n;i++){const t=i/n,w=.088*(1-t)**.60*(1+.22*Math.sin(Math.min(1,t*2.6)*Math.PI))*smooth(t,-.06,.05),h=.034*(1-t)**.5,cy=t*(1-.07*t),cz=.44*t*t-.04*t,dy=1-.14*t,dz=.88*t-.04,l=Math.hypot(dy,dz),ny=-dz/l,nz=dy/l;for(const[a,b,e]of[[1,0,1],[.2,1,0],[-.62,.85,0],[-1,0,.35],[-.62,-.85,0],[.2,-1,0]]){P.push(b*h,cy+ny*a*w,cz+nz*a*w);T.push(t,e)}}
+  for(let i=0;i<n;i++)for(let j=0;j<ring;j++){const a=i*ring+j,b=i*ring+(j+1)%ring;I.push(a,b,b+ring,a,b+ring,a+ring)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aT',new THREE.Float32BufferAttribute(T,2));g.setIndex(I);const f=g.toNonIndexed();f.computeVertexNormals();SHARED_GEO.add(f);return CLAW.geo=f}
+function clawMat(uTime){
+  const m=new THREE.MeshPhysicalMaterial({color:new THREE.Color('#0d0c11').convertSRGBToLinear(),roughness:.34,specularIntensity:.6,clearcoat:.3,clearcoatRoughness:.2,envMapIntensity:.75,side:2});m.userData={uGrow:{value:0},uHeat:{value:0}};
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData,{uTime});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aT; varying vec2 vT; varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=aT; vP=position;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vT; varying vec3 vP; uniform float uGrow,uHeat,uTime;').replace('#include <clipping_planes_fragment>','if(vT.x>uGrow) discard;\n#include <clipping_planes_fragment>').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      { float e=pow(clamp(vT.y,0.,1.),5.), grow=smoothstep(.10,0.,uGrow-vT.x)*step(uGrow,.995), vein=pow(.5+.5*sin(vP.y*46.+sin(vP.y*21.+vP.z*60.)*2.2-uTime*2.5),14.)*.5; totalEmissiveRadiance+=vec3(.05,.42,1.)*(e*1.9+vein*(.35+.4*vT.y)+smoothstep(.72,1.,vT.x)*.35)*uHeat+vec3(.35,.8,1.)*(grow*2.6+e*e*uHeat*.9); }`)};
+  m.customProgramCacheKey=()=>'claw';return m}
+// place a blade: base p, direction d (its length axis), the curve turned towards up
+const _cx=new THREE.Vector3(),_cy=new THREE.Vector3(),_cz=new THREE.Vector3();
+function setClaw(m,p,d,up,L,spin=0){_cy.copy(d).normalize();_cx.crossVectors(_cy,up);if(_cx.lengthSq()<1e-4)_cx.set(1,0,0);_cx.normalize();_cz.crossVectors(_cx,_cy);
+  if(spin){const c=Math.cos(spin),s=Math.sin(spin),x=_cx.clone();_cx.multiplyScalar(c).addScaledVector(_cz,s);_cz.multiplyScalar(c).addScaledVector(x,-s)}
+  m.matrix.makeBasis(_cx.clone().multiplyScalar(L),_cy.clone().multiplyScalar(L),_cz.clone().multiplyScalar(L)).setPosition(p);m.matrixWorldNeedsUpdate=true}
+async function clawModel(){
+  const gl=await loadModel('male'),scn=gl.scene,M=window.CLAWMAN.meta,geo=await lucyGeo('CLAWMAN');scn.updateMatrixWorld(true);
+  const drop=[];scn.traverse(o=>{if(o.isMesh)drop.push(o)});for(const o of drop)o.parent.remove(o);
+  const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o});
+  for(const n of M.bones){const b=bones[n];b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(new THREE.Vector3(...M.heads[n])));b.updateMatrixWorld(true)}
+  scn.updateMatrixWorld(true);
+  const v3=a=>new THREE.Vector3(...a),cm=a=>v3(a).multiplyScalar(100);
+  const u={uTime:{value:0},uGlow:{value:0},uBlink:{value:0},uGlowK:{value:1},uSlit:{value:.2},hO:{value:cm(M.head.o)},hX:{value:v3(M.head.x)},hY:{value:v3(M.head.y)},hZ:{value:v3(M.head.z)}},flash=new THREE.Color(0,0,0);
+  const look=clawLook(u,flash),skel=new THREE.Skeleton(M.bones.map(n=>bones[n]));
+  for(const p of window.CLAWMAN.parts){const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='claw_'+p.name;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scn.add(m);m.bind(skel,m.matrixWorld)}
+  // cat eyes with slit pupils
+  const R=.015*1.15,rest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(M.head.x),v3(M.head.y),v3(M.head.z)));
+  for(const e of M.eyes){const g=new THREE.SphereGeometry(R,48,32),a=g.attributes.position,E=[];
+    for(let i=0;i<a.count;i++){const x=a.getX(i)/R,y=a.getY(i)/R,z=a.getZ(i);E.push(z>0?x:2,z>0?y:2);const b=Math.max(0,1-Math.hypot(x,y)/.6)*(z>0?.045:0);a.setXYZ(i,a.getX(i)*(1+b),a.getY(i)*(1+b),z*(1+b))}
+    g.setAttribute('aE',new THREE.Float32BufferAttribute(E,2));g.computeVertexNormals();
+    const em=new THREE.MeshPhysicalMaterial({roughness:.3,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.5});
+    em.onBeforeCompile=s=>{Object.assign(s.uniforms,{uSlit:u.uSlit,uGlow:u.uGlow});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aE;varying vec2 vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=aE;');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vE;uniform float uSlit,uGlow;').replace('#include <color_fragment>',`
+      float r=length(vE), k=r/.66, an=atan(vE.y,vE.x), fib=.5+.5*sin(an*44.+sin(an*13.)*3.); vec3 wh=mix(vec3(.80,.74,.68),vec3(.50,.20,.15),smoothstep(.62,1.,r)), ir=mix(vec3(.30,.80,1.),vec3(.01,.12,.50),smoothstep(.2,1.,k))*(.6+.7*fib*smoothstep(.15,.6,k))*(1.-.85*smoothstep(.84,1.,k)); float yy=vE.y/.60, sl=abs(vE.x)/.66-uSlit*sqrt(max(0.,1.-yy*yy)), pu=smoothstep(.02,-.02,sl)*step(abs(yy),1.), ins=smoothstep(1.02,.96,k); vec3 ec=mix(wh,mix(ir,vec3(.004),pu),ins)*mix(.30,1.,smoothstep(.55,.0,vE.y)); diffuseColor.rgb=ec;`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=ir*ins*(1.-pu)*(.22+1.5*uGlow);')};
+    em.customProgramCacheKey=()=>'cateye';const m=new THREE.Mesh(g,em);m.position.copy(v3(e));m.quaternion.copy(rest);scn.add(m);bones.Head.attach(m)}
+  // the twelve blades sleep in the fur of his back; each is a child of the upper spine
+  const blades=M.slots.map(s=>{const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.castShadow=true;m.frustumCulled=false;m.matrixAutoUpdate=false;
+    const hook=new THREE.Vector3(s.p[0]>0?-.30:.30,.92,.42);setClaw(m,v3(s.p),v3(s.d),hook,s.L);bones.spine_03.updateMatrixWorld(true);m.matrix.premultiply(new THREE.Matrix4().copy(bones.spine_03.matrixWorld).invert());bones.spine_03.add(m);return{m,s,grow:0}});
+  gl.hero={u,flash,look,blades,blink:2.2,kind:'claw'};return gl}
+// per frame: glow with the meter, blinking, slit pupils widen in the super, blades rise while he gathers them and regrow after a throw;
+// thrown claws are drawn where the game's claw projectiles fly
+function clawTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p=>p.o===f&&p.kind==='claw')||[];
+  u.uTime.value=s;const want=f.state==='ult'||mine.length?1:f.meter>=100?.55:0;u.uGlow.value+=(want-u.uGlow.value)*.08;u.uSlit.value+=((f.state==='ult'?.55:.2)-u.uSlit.value)*.1;
+  const b=s-H.blink;u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10;
+  const raise=f.state==='ult'?1:f.meter>=100?.35:0,launched=mine.filter(p=>p.delay<=0).length;
+  H.blades.forEach((B,i)=>{const gone=f.state==='ult'&&i<launched*1.0;B.grow+=((gone?0:raise)-B.grow)*(gone?.5:.12);const mm=B.m.material.userData;mm.uGrow.value=B.grow;mm.uHeat.value=u.uGlow.value*1.2;B.m.visible=B.grow>.01});
+  const F=H.fly||(H.fly=[]);while(F.length<mine.length){const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=true;m.material.userData.uGrow.value=1;m.material.userData.uHeat.value=1.5;scene.add(m);F.push(m)}
+  F.forEach((m,i)=>{const p=mine[i];m.visible=!!p&&p.delay<=0;if(!m.visible)return;const L=(p.big?.72:.56)*av.ch.scale,d=Math.sign(p.vx)||p.dir||1;
+    _hp.set(wx(p.x),wy(p.y),.05);_ep.set(p.vx||d,-(p.vy||0),0).normalize();setClaw(m,_hp.clone().addScaledVector(_ep,-L*.5),_ep,UP,L,t*.8*d)})}
 const clipCache={};
 async function avatar(ch){
-  const gl=ch.model==='lucy'?await lucyModel():await loadModel(ch.body),scn=gl.scene,wrap=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
+  const gl=ch.model==='lucy'?await lucyModel():ch.model==='clawman'?await clawModel():await loadModel(ch.body),scn=gl.scene,wrap=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
   wrap.add(inner);inner.add(model);model.add(scn);scn.updateMatrixWorld(true); // model space: +Z forward, +Y up, feet at 0
   const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
   const B={},axis={};for(const k in BN)B[k]=bones[BN[k]];for(const n of CTRL)axis[n]=B[NEXT[n]].position.clone().normalize();
   const av={ch,wrap,inner,model,B,bones,axis,pw:{},aim:{},extra:{},glows:[],acts:{}};
   let body=null,arm=null;scn.traverse(o=>{if(o.isSkinnedMesh&&(!body||o.geometry.attributes.position.count>body.geometry.attributes.position.count))body=o});arm=body.parent;
-  if(gl.lucy){av.lucy=gl.lucy;av.bodyM={emissive:gl.lucy.flash};av.suitU=gl.lucy.u}else{ // Lucy keeps her own materials
+  if(gl.lucy||gl.hero){const H=gl.lucy||gl.hero;av.lucy=gl.lucy;av.hero=gl.hero;av.bodyM={emissive:H.flash};av.suitU=H.u}else{ // the creator's own models keep their own materials
   // bind-pose positions drive the costume pattern
   const p=body.geometry.attributes.position,bind=new Float32Array(p.count*3),t=new THREE.Vector3();
   for(let i=0;i<p.count;i++){t.fromBufferAttribute(p,i).applyMatrix4(body.matrixWorld);bind.set([t.x,t.y,t.z],i*3)}
@@ -702,6 +860,7 @@ function cape(av,add,color,w,h,pos){const g=new THREE.CylinderGeometry(w*.36,w*.
   const m=add('Spine2',new THREE.Mesh(g,std(color,{roughness:.7,side:THREE.DoubleSide})),pos);av.extra.cape={mesh:m,base:g.attributes.position.array.slice(),h}}
 const BUILD={
  lucy(av){av.extra.field=lucyField()},
+ clawman(){},
  dt(av,{add,both,glow}){
   const hair=std('#15110f',{roughness:.9}),bead=std('#4a2a18',{roughness:.6}),coil=std('#2f6f66',{metalness:.7,roughness:.35});
   add('Head',new THREE.Mesh(SPH,hair),[0,21,-3],[6.5,6,6.5]);
@@ -1007,7 +1166,7 @@ function idlePose(f){const q=(Math.sin((f.av.bph||0)*PI*2)+1)/2;
 function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
 function poseFor(f){switch(f.state){
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
-    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
+    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'walk':return P3.none;case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;
   case'idle':if(f.landT>0||f.av.clips.MX_fight_idle)break;return idlePose(f); // the captured stance already has its own legs
   case'attack':{const m=f.mv;if(m.clip||(m.mx&&mxOk(f.av,m.mx)))return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
@@ -1030,7 +1189,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   av.bodyM.emissive.setScalar(f.flash>3?.18:0);if(f.flash>0)f.flash--;
   const gk=f.meter>=100||f.state==='ult'?1.7+Math.sin(t*.25)*.6:1;for(const [m,i] of av.glows)m.emissiveIntensity=i*gk;
   av.suitU.uGlowK.value=gk;av.suitU.uTime.value=t/60;
-  const e=av.extra;if(av.lucy)lucyTick(f,av,t);
+  const e=av.extra;if(av.lucy)lucyTick(f,av,t);if(av.hero)clawTick(f,av,t);
   if(e.cape){const a=e.cape.mesh.geometry.attributes.position,b=e.cape.base,C=e.cape.sp||(e.cape.sp={x:0,v:0,y:0,vy:0,px:av.wrap.position.x,py:av.wrap.position.y});
     if(dt>0){const vx=(av.wrap.position.x-C.px)/dt,vy=(av.wrap.position.y-C.py)/dt;C.px=av.wrap.position.x;C.py=av.wrap.position.y;spring(C,Math.abs(vx)*4.5+Math.max(0,vy)*3,40,6,dt);C.x=Math.max(-4,C.x)} // the cape trails behind movement and settles with a little sway
     const sw=C.x+Math.sin(t*.06)*2.5;
@@ -1631,15 +1790,20 @@ const DIFF={easy:{react:22,block:.2,agg:.35,ult:.3},normal:{react:13,block:.5,ag
 function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,fw=i=>tw?i.R=1:i.L=1,bk=i=>tw?i.L=1:i.R=1;
   if(f.state==='attack'&&f.hitDone&&(f.mv.chain||f.mv.kchain)&&Math.random()<D.agg*.3)return Math.random()<.6&&f.mv.chain?{P:1}:{K:1};
   if(f.state==='jump'&&Math.abs(o.x-f.x)<150&&Math.random()<D.agg*.08)return Math.random()<.5?{P:1}:{K:1};
+  if(f.lock>0){a.t=Math.min(a.t,1);return{}} // decide afresh the moment blockstun ends, so openings get punished
   if(--a.t>0){const r={...a.inp};a.inp.P=a.inp.K=a.inp.G=a.inp.S=a.inp.U=false;return r}
   a.t=D.react+(Math.random()*D.react|0);const d=Math.abs(o.x-f.x),i={},rnd=Math.random();
   const near=game.proj.find(p=>p.o===o&&p.delay<=0&&Math.abs(p.x-f.x)<300);
   const threat=(o.state==='attack'&&d<220)||near;
+  const opening=o.state==='attack'&&!o.mv?.fdash&&(o.hitBlk||!o.hitDone)&&o.ground&&o.mt>=o.mv.s+(o.mv.a||0)&&d<f.ch.mv.light.reach*f.ch.scale*1.15; // the attacker is recovering from a blocked or missed attack: punish it
   const jumpIn=!o.ground&&(o.state==='jump'||(o.state==='attack'&&o.mv?.air))&&d<190&&Math.sign(o.vx||0)!==(tw?-1:1)*-1;
   if(f.ground&&game.proj.some(p=>p.o===o&&p.kind==='quake'&&p.delay<12)&&Math.random()<D.block)i.U=1;
+  else if(f.ground&&opening&&Math.random()<D.block){i.P=1;if(Math.random()<.35)i.D=1}
+  else if(f.ground&&o.ground&&(o.spam||0)>=2&&d<160&&Math.random()<D.block){i.B=1;if(o.mv?.low)i.D=1} // a spammer gets blocked and punished, not walked into
+  else if(f.ground&&o.state==='walk'&&Math.sign(o.vx)===(f.x>o.x?1:-1)&&d<f.ch.mv.light.reach*f.ch.scale*1.3&&Math.random()<D.block*.8)i.P=1; // check someone walking in with a quick jab
   else if(f.ground&&jumpIn&&Math.random()<D.block){if(d<130&&Math.random()<.55){i.D=1;i.P=1}else i.B=1} // anti-air: uppercut a close jump-in, otherwise block it
   else if(f.meter>=100&&rnd<D.ult)i.S=1;
-  else if(threat&&Math.random()<D.block){if(near&&near.kind!=='bolt'&&near.kind!=='fire'&&Math.random()<.6)i.U=1;
+  else if(threat&&Math.random()<D.block){if(near&&d>240&&near.kind!=='bolt'&&near.kind!=='fire'&&Math.random()<.6)i.U=1; // jump a projectile only from far away; up close, block it
     else{i.B=1;if(o.mv?.low)i.D=1}} // block; crouch-block a crouching attack
   else if(d>260){if(f.cd<=0&&rnd<.3){fw(i);i.P=1}else{fw(i);if(rnd>.93)i.U=1}}
   else if(d>f.ch.mv.heavy.reach*f.ch.scale*.95){fw(i);if(rnd<.08)i.U=1;else if(rnd<.2&&f.cd<=0)i.P=1}
@@ -1648,17 +1812,17 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
   a.inp=i;return{...i}}
 
 // ----- fighter logic
-function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=75;if(f.ground)f.vx*=.3}
+function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k!=='fdash'&&k!=='roll'){const fam=k.startsWith('light')?'light':k;if(fam===f.lastMv)f.spam=Math.min(8,(f.spam||0)+1);else{f.spam=0;f.lastMv=fam}} /* the same move again and again goes stale */if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.hitBlk=0;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=100;if(f.ground)f.vx*=.3}
 function startUlt(f){f.meter=0;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80};Music.intensity=1} // a recorded line plays on its own
 function control(f,o,i){
   const fwd=f.dir>0?i.R:i.L,back=f.dir>0?i.L:i.R;
   if(i.P&&i.K){i.G=true;i.P=i.K=false} // J+K together is a grab
   const tapBack=back&&!f.prevBack,tapFwd=fwd&&!f.prevFwd;f.prevBack=back;f.prevFwd=fwd;
   if(f.state==='attack'){const m=f.mv;
-    if(m.fdash&&f.mt>=3&&(i.P||i.K||i.G))return startMv(f,i.G?'throw':i.K?(i.D?'sweep':'heavy'):'light'); // attack straight out of a dash
+    if(m.fdash&&f.mt>=7&&(i.P||i.K||i.G))return startMv(f,i.G?'throw':i.K?(i.D?'sweep':'heavy'):'light'); // attack straight out of a dash
     if(i.P)f.buf={k:'P',t:12};else if(i.K)f.buf={k:'K',t:12,mv:i.D?'sweep':fwd?'heavy':'fheavy'};else if(i.G)f.buf={k:'G',t:12};
     if(f.buf&&--f.buf.t<0)f.buf=null;
-    if(f.hitDone&&f.buf&&f.mt>=m.s+m.a-1&&f.ground){const b=f.buf; // cancel a landed hit into the next move of the combo
+    if(f.hitDone&&!f.hitBlk&&f.buf&&f.mt>=m.s+m.a-1&&f.ground){const b=f.buf; // cancel a landed hit into the next move of the combo
       if(b.k==='P'&&m.chain)return startMv(f,m.chain);
       if(b.k==='K'&&m.kchain)return startMv(f,m.kchain);
       if(b.k==='K'&&!m.heavyish)return startMv(f,b.mv)}
@@ -1668,11 +1832,11 @@ function control(f,o,i){
   if(!f.ground){if(f.airUsed)return;if(i.P)return startMv(f,'air');if(i.K)return startMv(f,'stomp')} // one air attack per jump
   else{
     if(i.G)return startMv(f,'throw');
-    if(i.P){if(fwd&&f.cd<=0)return startMv(f,'special');return startMv(f,i.D?'bheavy':'light')}
+    if(i.P){if(fwd&&f.cd<=0&&!game.proj.some(p=>p.o===f&&!p.unb))return startMv(f,'special');return startMv(f,i.D?'bheavy':'light')}
     if(i.K)return startMv(f,i.D?'sweep':fwd?'heavy':'fheavy')}
   const mx=(i.R?1:0)-(i.L?1:0);
   if(!f.ground){f.vx=lerp(f.vx,mx*f.ch.spd,.08);return}
-  if(tapFwd){if(f.t-(f.fwdT??-99)<14){f.fwdT=-99;startMv(f,'fdash');sfx('whoosh',{heavy:1});dust(f.x);return}f.fwdT=f.t}
+  if(tapFwd){if(f.t-(f.fwdT??-99)<14&&f.t-(f.dashT??-99)>45){f.fwdT=-99;f.dashT=f.t;startMv(f,'fdash');sfx('whoosh',{heavy:1});dust(f.x);return}f.fwdT=f.t}
   if(tapBack){if(f.t-(f.backT??-99)<14){f.backT=-99;startMv(f,'roll');sfx('roll',{x:f.x});return}f.backT=f.t}
   if(i.B){f.state='block';f.vx=0;f.lowGuard=!!i.D;return} // W blocks everything: high, low, jump-ins and supers
   if(i.U){f.vy=-f.ch.jump;f.vx=mx*f.ch.spd;f.ground=false;f.state='jump';sfx('jump');return}
@@ -1691,6 +1855,7 @@ function special(f,o,m){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'charge':sfx('steel',{x:f.x});break;
   case'hammer':proj(f,{kind:'hammer',x:f.x+d*60,y,vx:d*20,dec:.7,vmax:20,w:58,h:58,dmg:56,kb:7,stun:24,life:80,pierce:1,dir:d});sfx('whoosh',{heavy:1});sfx('zap',{x:f.x});break;
   case'shield':proj(f,{kind:'shield',x:f.x+d*60,y:y+15,vx:d*18,dec:.65,vmax:18,w:62,h:62,dmg:41,kb:6,stun:26,life:95,pierce:1,dir:d});sfx('steel',{x:f.x});break;
+  case'clawshot':proj(f,{kind:'claw',x:f.x+d*50,y:f.y-150*s,vx:d*19,w:60,h:30,dmg:72,kb:8,stun:22,life:70,dir:d});sfx('whoosh',{heavy:1});sfx('steel',{x:f.x});break;
   case'repulsor':proj(f,{kind:'pulse',x:f.x+d*70,y:y+10,vx:d*24,w:80,h:40,dmg:72,kb:11,stun:22,life:60});sfx('zap',{x:f.x});break;
   case'silk':proj(f,{kind:'silk',x:f.x+d*60,y:y+10,vx:d*21,w:46,h:40,dmg:40,kb:0,stun:32,life:32,pull:1,dir:d});sfx('whoosh',{});break;
   case'lift':proj(f,{kind:'hex',x:f.x+d*60,y,vx:d*11,w:60,h:60,dmg:72,kb:2,stun:34,launch:15,life:110});sfx('shadow',{x:f.x});sfx('zap',{x:f.x});break;
@@ -1706,19 +1871,22 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(m.leap){if(t===m.s){f.vy=-15;f.vx=f.dir*10;f.ground=false;f.y-=1;f.leapHit=0}else if(t>m.s+3&&f.ground&&!f.leapHit){f.leapHit=1;proj(f,{kind:'slam',x:f.x+f.dir*30,y:G-45,w:170,h:110,life:8,dmg:74,kb:10,stun:28,kd:1});dust(f.x)}}
   if(m.dmg&&!f.hitDone&&t>=m.s&&t<m.s+m.a){const box={x:f.x+f.dir*(18+m.reach/2)*s,y:f.y-(HY[m.pose]??125)*s,w:m.reach*s,h:70*s};
     for(const o of(game.F.length>2?foes(f):[other(f)])){if(m.throwIt&&(!o.ground||o.state==='down'))continue;if(ov(box,hurtBox(o))){f.hitDone=true;if(hit(f,o,m.dmg,m.kb,m.stun,o.x-f.dir*20,box.y,m.unb,m)&&f.ch.echo&&!m.throwIt)proj(f,{kind:'echohit',x:o.x,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9});break}}}
-  if(t>=m.s+m.a+m.r){f.state=f.ground?'idle':'jump';f.mv=null}}
+  if(t>=m.s+m.a+m.r){f.state=f.ground?'idle':'jump';f.mv=null;if(f.hitBlk&&f.ground)f.lock=Math.max(f.lock||0,4)}} // minus on block: a blocked attack leaves you open for a moment
 function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv>0)return false;
   const sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a),m0=[a.meter,d.meter]; // hits from a super never change either super meter
   if(a.ch.rage)dmg=Math.round(dmg*(1+.25*(1-Math.max(0,a.hp)/a.ch.hp))); // Brakka hits harder the more hurt he is
   const blk=d.state==='block'&&(d.lowGuard?!m.air:!m.low); // standing block: everything but crouching attacks; crouch-block (down + block): crouching and ground attacks, but not jump-ins
+  if(!sup&&a.spam>1)dmg=Math.max(1,Math.round(dmg*Math.max(.5,1-.1*(a.spam-1)))); // stale-move scaling: spamming one move weakens it (as in Smash)
   if(g.F.length>2)dmg=Math.round(dmg*(FFA_TAKEN[d.ch.id]||1)); // free-for-all only: area supers shine with two targets, so damage taken is evened out per champion
   if(blk){const spc=sup||m.sp||!m.key; // supers, specials and projectiles chip harder than normal attacks (as in MK and SF)
-    d.hp-=m.throwIt?0:Math.max(1,Math.round(dmg*(sup?.2:spc?.12:.05)));d.lock=10;d.vx=-d.dir*kb*.6;burst(x,y,'#bfe0ff',8);flashLight(x,y,'#bfe0ff',5);sfx('block',{x});g.hitstop=3;
+    d.hp-=m.throwIt?0:Math.max(1,Math.round(dmg*(sup?.2:spc?.12:.05)));d.lock=10;d.vx=-d.dir*kb*.6;if(a.state==='attack'){a.hitBlk=1;if(a.ground&&!sup)a.vx=(Math.sign(a.x-d.x)||1)*4}burst(x,y,'#bfe0ff',8);flashLight(x,y,'#bfe0ff',5);sfx('block',{x});g.hitstop=3;
     a.meter=Math.min(100,a.meter+dmg*.05); // pressure is rewarded a little; blocking itself builds no meter
     d.guard=(d.guard??100)-(11+dmg*.06); // mostly flat per blocked hit: a guard breaks after sustained pressure, not from one or two big blows
     if(d.guard<=0){d.guard=45;d.state='hurt';d.stun=48;d.mv=null;d.hurtId=(d.hurtId||0)+1;d.hurtClip='Hit_Head';d.vx=(Math.sign(d.x-a.x)||1)*3;d.flash=10;g.hitstop=8;g.shake=12; // guard break: open for a punish
       sfx('hhit',{x});burst(x,y,'#9fd8ff',24);addPart({x,y:y-60,vx:0,vy:-.8,life:50,max:50,c:'#9fd8ff',txt:'GUARD BREAK',type:'text'})}}
-  else{d.hp-=dmg;d.state='hurt';d.hurtId=(d.hurtId||0)+1;d.hurtClip=dmg>=60?'Hit_Head':'Hit_Chest';d.mv=null;d.stun=stun;d.vx=(Math.sign(d.x-a.x)||1)*kb;if(dmg>=70||!d.ground)d.vy=-7;d.flash=6;d.ai&&(d.ai.t=0);
+  else{const held=d.state==='hurt'||d.state==='down'||!d.ground;d.cHits=held?(d.cHits||0)+1:1; // hits landed while still reeling from the last one
+    const ck=sup?0:Math.max(0,d.cHits-2);if(ck){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-.1*ck)));stun=Math.round(stun*Math.max(.45,1-.15*ck));kb+=ck*1.5} // combo scaling: long strings lose damage and hitstun, so a mashed jab loop runs out
+    d.hp-=dmg;d.state='hurt';d.hurtId=(d.hurtId||0)+1;d.hurtClip=dmg>=60?'Hit_Head':'Hit_Chest';d.mv=null;d.stun=stun;d.vx=(Math.sign(d.x-a.x)||1)*kb;if(dmg>=70||!d.ground)d.vy=-7;d.flash=6;d.ai&&(d.ai.t=0);
     if(!d.ground&&++d.juggle>3)m={...m,kd:1};              // juggles end in a knockdown
     if(m.launch)d.vy=-m.launch;
     if(m.throwIt){d.x=cl(a.x-a.dir*85,45,W-45);d.vy=-9;d.vx=-a.dir*4;g.shake=14}
@@ -1733,7 +1901,8 @@ function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-
   const w=g.F.length>2?(alive[0]||a):a;g.proj=[];g.phase='end';g.pt=0;g.slow=90;g.win=w.pi;g.wins[w.pi]++;g.endText='K.O.'}
 function timeUp(){const g=game,r=g.F.map(f=>f.state==='ko'?-1:f.hp/f.ch.hp),mx=Math.max(...r);g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=r.filter(v=>v===mx).length>1?-1:r.indexOf(mx);if(g.win>=0)g.wins[g.win]++}
 function upd(f,o){
-  f.t++;if(f.state!=='block'&&f.lock<=0)f.guard=Math.min(100,(f.guard??100)+.3); // the guard recovers only while you are not blocking
+  f.t++;if(f.spam>0&&f.t%40===0)f.spam--; // a stale move freshens up when you mix things up or pause
+  if(f.state!=='block'&&f.lock<=0)f.guard=Math.min(100,(f.guard??100)+.3); // the guard recovers only while you are not blocking
   if(f.landT>0)f.landT--;if(f.catchT>0)f.catchT--;if(f.cd>0)f.cd--;if(f.inv>0)f.inv--;if(f.comboT>0&&--f.comboT===0)f.combo=0;
   if(f.state==='attack')updMove(f,o);
   else if(f.state==='hurt'){if(--f.stun<=0&&f.ground){f.state='idle';o.combo=0;f.juggle=0}}
@@ -1745,7 +1914,7 @@ function upd(f,o){
         g.shake=34;g.flashV=.4;g.punch=.5;burst(x,G,f.ch.accent,34);for(let i=0;i<26;i++)addPart({x:x+R(-120,120),y:G,vx:R(-7,7),vy:R(-16,-6),g:.7,life:44,max:44,c:'#5a4a3a',sz:R(6,14),type:'rock'});
         flashLight(x,G-80,f.ch.accent,40);sfx('boom',{x});sfx('hhit',{x});sfx('boom',{x})}}
     else if(++f.smashT>34){f.state='idle';f.smashT=0}}
-  else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>45&&!(f.ch.ult==='discshot'&&(game.proj.some(p=>p.o===f&&p.kind==='disc')||f.catchT>0)))f.state='idle'}
+  else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>(f.ch.ult==='claws'?72:45)&&!(f.ch.ult==='discshot'&&(game.proj.some(p=>p.o===f&&p.kind==='disc')||f.catchT>0)))f.state='idle'}
   else if(f.state==='ko'&&f.ground)f.koT++;
   if(['idle','walk','block','jump','crouch'].includes(f.state))f.dir=o.x>f.x?1:-1;
   f.vy+=.9;f.x+=f.vx;f.y+=f.vy;
@@ -1760,6 +1929,7 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   switch(c.ult){
   case'storm':for(let i=0;i<7;i++)proj(f,{kind:'column',x:cl(o.x+(i?SR(-170,170):0),40,W-40),y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:57,kb:4,stun:34,unb:1});break;
   case'prism':{const x0=f.x+d*60,x1=d>0?W+300:-300;proj(f,{kind:'prism',x:(x0+x1)/2,x0,y:f.y-112*s,w:Math.abs(x1-x0),h:110,delay:20,life:60,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.25;break}
+  case'claws':for(let i=0;i<10;i++){const big=i===9;proj(f,{kind:'claw',x:f.x-d*10,y:f.y-(big?140:150+((i%3)-1)*28)*s,vx:d*(big?24:21),home:1,spd:big?24:21,delay:14+i*6,w:big?90:60,h:big?60:36,dmg:big?46:17,kb:big?15:2,stun:big?44:30,unb:1,ult:1,kd:big?1:0,big:big?1:0,life:80,dir:d})}sfx('steel',{x:f.x});break;
   case'field':proj(f,{kind:'field',x:f.x+d*70*s,y:f.y-128*s,vx:d*13,delay:26,w:130,h:220,dmg:205,kb:16,stun:48,kd:1,unb:1,life:110,dir:d});sfx('zap',{x:f.x});game.flashV=.2;break;
   case'portal':proj(f,{kind:'portal',x:o.x,y:G,vi:game.F.indexOf(o),w:1,h:1,life:400});game.flashV=.25;break;
   case'corebeam':{const x0=f.x+d*28,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:110,delay:16,life:62,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.3;break}
@@ -2258,7 +2428,7 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
 // ================= menus =================
 const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
-const ELEMENT={lucy:'Spectrum',volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion',jamuni:'Prism'};
+const ELEMENT={clawman:'Claw',lucy:'Spectrum',volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion',jamuni:'Prism'};
 const ARENA_NOTE=['A wrecked avenue mid-invasion: warships overhead, burning cabs, falling debris','Sunlit airport apron with parked jets and a plane taking off','Scorched battlefield at dusk as two armies charge','Waterfall jungle ruled by a stone colossus','Station deck in orbit above a living planet','Golden city of the gods at sunset, under twin moons','Sun-bleached deep desert: rock massifs, a sandstorm wall, and sandworms the size of mountains'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};
