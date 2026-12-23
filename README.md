@@ -27,6 +27,7 @@ A 3D fighting game that runs in the browser. A star shattered, sixteen fighters 
 | **Baingan Baba** | Prism | Purple-skinned giant (Bulky's build) with a golden war-gauntlet and prism crystal on his left hand: Gauntlet Quake sends a shockwave along the ground; his super fires a rainbow beam through the prism. Ultimate: Prism Cannon |
 | **Suzie** | Spectrum | Guardian in a blue-and-ivory tailcoat with a lens in her left palm, the creator's own sculpted model: Spectrum Pulse fires a light pulse; her super raises a cut-glass rainbow force field at her palm and hurls the shield into the enemy. Ultimate: Spectrum Shield |
 | **Clawman** | Claw | Muscular hunter in an orange suit with black cat ears, blue cat eyes and a black fur mantle, the creator's own sculpted model: Claw Shot hurls one obsidian claw; his super raises the twelve blades from his fur and throws them into you one after another, the last one a knockdown. Ultimate: Claw Storm |
+| **Pandaman** | Panda | Athletic hero in a grey suit with a gold panda badge, black eye mask, small cat ears and a long black cape, the creator's own sculpted model: Panda Roll sends a panda bowling into you; his super sweeps the cape round in front of him and five pandas burst out of it to attack, the last one a big knockdown. Ultimate: Panda Parade |
 
 ## Controls
 | Action | Keys |

@@ -103,15 +103,20 @@ const ROSTER=[
 {id:'lucy',name:'Suzie',title:'The Spectrum Shield',style:'Guardian in a blue-and-ivory tailcoat with a lens set in her left palm. She raises a cut-glass rainbow force field; her super hurls that shield straight into the enemy.',
  body:'female',model:'lucy',scale:1,hair:[],hairColor:'#c8954a',skin:'#efc3a4',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#1350c0',sec:'#e4d6c2',trim:'#d98a5c',glove:'#10349a',boot:'#e4d6c2',rough:.5,metal:.1},
- hp:1810,spd:5,jump:19,accent:'#5aa0ff',weapon:'fists',light:{dmg:36,reach:80,s:6,r:11},heavy:{dmg:78,reach:112,s:14,r:24,pose:'swing',clip:'Spell_Simple_Shoot'},
+ hp:1295,spd:5,jump:19,accent:'#5aa0ff',weapon:'fists',light:{dmg:36,reach:92,s:6,r:11},heavy:{dmg:78,reach:126,s:14,r:24,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Prism Uppercut',special:'repulsor',sname:'Spectrum Pulse',ult:'field',uname:'SPECTRUM SHIELD'},
 {id:'clawman',name:'Clawman',title:'The Night Hunter',style:'Muscular hunter in a bright orange suit with long black cat ears, blue cat eyes and a black fur mantle. Hurls an obsidian claw; his super raises the twelve blades from his fur and throws them into you one after another.',
  body:'male',model:'clawman',scale:1,hair:[],hairColor:'#130e0c',skin:'#d9a47c',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:2,base:'#f97a0a',sec:'#e8dac4',trim:'#2aa8ff',glove:'#17151a',boot:'#161418',rough:.5,metal:.1},
- hp:1640,spd:4.6,jump:17,accent:'#ff8a1e',weapon:'fists',light:{dmg:40,reach:84,s:6,r:12},heavy:{dmg:84,reach:118,s:15,r:25,pose:'swing',clip:'Melee_Hook'},
- fin:'upper',finName:'Fur Hook',special:'clawshot',sname:'Claw Shot',ult:'claws',uname:'CLAW STORM'}];
+ hp:1325,spd:4.6,jump:17,accent:'#ff8a1e',weapon:'fists',light:{dmg:40,reach:92,s:6,r:12},heavy:{dmg:84,reach:126,s:15,r:25,pose:'swing',clip:'Melee_Hook'},
+ fin:'upper',finName:'Fur Hook',special:'clawshot',sname:'Claw Shot',ult:'claws',uname:'CLAW STORM'},
+{id:'pandaman',name:'Pandaman',title:'The Panda Keeper',style:'Athletic hero in a grey suit with a gold panda badge, a black eye mask, small cat ears and a long black cape. Sends a panda bowling into you; his super sweeps the cape round in front of him and five pandas burst out of it to attack.',
+ body:'male',model:'pandaman',scale:1,hair:[],hairColor:'#130d0a',skin:'#c8997a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
+ suit:{pat:2,base:'#868c94',sec:'#121012',trim:'#e8b04a',glove:'#2e1c13',boot:'#36211a',rough:.6,metal:.1},
+ hp:1430,spd:4.9,jump:18,accent:'#e8b04a',weapon:'fists',light:{dmg:38,reach:92,s:6,r:11},heavy:{dmg:80,reach:126,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
+ fin:'upper',finName:'Panda Palm',special:'pandaroll',sname:'Panda Roll',ult:'pandas',uname:'PANDA PARADE'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
-  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',clawman:'Every claw finds you!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
+  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',pandaman:'Get them, little ones!',clawman:'Every claw finds you!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:10,a:2,r:36,pose:'swing',leap:1,clip:'NinjaJump_Start'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -817,9 +822,182 @@ function clawTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p
   const F=H.fly;if(!F[0].parent)F.forEach(m=>scene.add(m));while(F.length<mine.length){const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=true;m.material.userData.uGrow.value=1;m.material.userData.uHeat.value=1.5;scene.add(m);F.push(m)}
   F.forEach((m,i)=>{const p=mine[i];m.visible=!!p&&p.delay<=0;if(!m.visible)return;const L=(p.big?.72:.56)*av.ch.scale,d=Math.sign(p.vx)||p.dir||1;
     _hp.set(wx(p.x),wy(p.y),.05);_ep.set(p.vx||d,-(p.vy||0),0).normalize();setClaw(m,_hp.clone().addScaledVector(_ep,-L*.5),_ep,UP,L,t*.8*d)})}
+// ----- Pandaman: the creator's own model (lib/pandaman.js), fitted onto the male skeleton; materials, cape and cat eyes follow his viewer page
+const PANDA={},PANDA_CAST=new Set(['skin','arms','suit','boots','greaves','gauntlet','fistL','fistR','cape']);
+function pandaTex(){if(PANDA.tex)return PANDA.tex;
+  const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp,smooth=THREE.MathUtils.smoothstep;
+  const paint=(w,h,draw,repeat,srgb)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
+  let seed=23;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const strandTex=paint(256,128,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<620;i++){const x=rnd()*w,l=h*(.4+rnd()),y=rnd()*h,v=rnd()*255|0,s=.7+rnd()*1.6;g.fillStyle=`rgba(${v},${v},${v},.3)`;for(const dx of[0,-w])for(const dy of[0,-h])g.fillRect(x+dx,y+dy,s,l)}},true);
+  const weaveTex=paint(256,256,(g,w,h)=>{const im=g.createImageData(w,h),n=32,k=w/n,jit=Array.from({length:n*n},()=>rnd());for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=x/k|0,j=y/k|0,u=(x/k)%1,v=(y/k)%1,over=(i+j)%2,a=Math.sin(u*Math.PI),b=Math.sin(v*Math.PI),q=over?a**.6*(.55+.45*b):b**.6*(.55+.45*a),c=255*clamp(.18+.66*q+.16*(jit[j*n+i]-.5)+.10*(rnd()-.5),0,1),o=4*(y*w+x);im.data[o]=im.data[o+1]=im.data[o+2]=c;im.data[o+3]=255}g.putImageData(im,0,0)},true);
+  const grainTex=paint(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<6200;i++){const q=i<260?9+rnd()*16:i<1900?2.2+rnd()*4.6:.6+rnd()*1.4,x=rnd()*w,y=rnd()*h,v=rnd()<.5?0:255;g.fillStyle=`rgba(${v},${v},${v},${i<260?.07:i<1900?.10:.22})`;for(const dx of[0,-w,w])for(const dy of[0,-h,h]){g.beginPath();g.ellipse(x+dx,y+dy,q,q*(.5+.5*rnd()),rnd()*3,0,7);g.fill()}}},true);
+  const FACE=PANDA.FACE={x:9,y0:-13,y1:9};
+  const faceTex=paint(1024,1252,(g,w,h)=>{
+    g.fillStyle='#c8997a';g.fillRect(0,0,w,h);const X=x=>(x+FACE.x)/(2*FACE.x)*w,Y=y=>(FACE.y1-y)/(FACE.y1-FACE.y0)*h,k=w/(2*FACE.x);
+    const blot=(x,y,rx,ry,c,a,rot=0)=>{g.save();g.translate(X(x),Y(y));g.rotate(rot);g.scale(rx*k,ry*k);const q=g.createRadialGradient(0,0,0,0,0,1);for(let i=0;i<=8;i++){const t=i/8;q.addColorStop(t,`rgba(${c},${a*(1-t*t)**2})`)}g.fillStyle=q;g.fillRect(-1,-1,2,2);g.restore()};
+    for(const s of[-1,1]){blot(4.8*s,-3.6,3.0,2.2,'196,96,66',.30);blot(5*s,5,3.4,2.4,'170,112,78',.22);blot(1.2*s,-4.5,1.1,.8,'176,82,58',.30);blot(3.0*s,-9.3,3.4,2.6,'120,96,84',.22)}
+    blot(0,-4.1,1.5,1.1,'198,96,70',.34);blot(0,5,4.6,2,'222,176,140',.30);blot(0,-10.2,3.6,1.9,'120,96,86',.24);blot(0,-5.9,2.6,.8,'124,98,86',.22);
+    for(let i=0;i<4200;i++){const x=(rnd()*2-1)*8.4,y=-12.6+rnd()*20.6;g.fillStyle=rnd()<.5?'rgba(120,64,44,.10)':'rgba(248,212,178,.09)';g.fillRect(X(x),Y(y),1+rnd()*2.2,1+rnd()*2.2)}
+    for(let i=0;i<5200;i++){const x=(rnd()*2-1)*7,y=-12.4+rnd()*8.2,a=Math.abs(x),in1=y<-5.35-.0*a+Math.max(0,a-2.6)*.55&&!(a<2.6&&y>-8.5&&y<-6.3);if(!in1)continue;g.fillStyle=`rgba(58,44,40,${.10+.14*rnd()})`;g.fillRect(X(x),Y(y),1.6,1.6)}
+    const lip=(pts,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(X(-2.42),Y(-7.32));for(const[a,b,c2,d]of pts)g.quadraticCurveTo(X(a),Y(b),X(c2),Y(d));g.closePath();g.fill()};g.filter='blur(3px)';
+    lip([[-1.5,-6.62,-.62,-6.40],[-.25,-6.30,0,-6.50],[.25,-6.30,.62,-6.40],[1.5,-6.62,2.42,-7.32],[0,-7.30,-2.42,-7.32]],'rgba(158,82,68,.62)');lip([[0,-7.26,2.42,-7.32],[1.5,-8.42,0,-8.44],[-1.5,-8.42,-2.42,-7.32]],'rgba(176,96,80,.60)');g.filter='none';
+    g.strokeStyle='rgba(66,26,22,.75)';g.lineWidth=.10*k;g.lineCap='round';g.beginPath();for(let x=-2.4;x<=2.41;x+=.1)g.lineTo(X(x),Y(-7.25-.03*x*x));g.stroke();
+    for(const s of[-1,1]){g.fillStyle='#0d0b0c';g.filter='blur(2px)';g.beginPath();g.ellipse(X(3.35*s),Y(0),2.75*k,1.75*k,0,0,7);g.fill();g.filter='none'}
+    const line=[[0,7.0],[2.2,7.0],[4.0,6.5],[5.3,5.2],[6.1,3.6],[6.7,1.6]],edge=x=>{const a=Math.abs(x);for(let i=1;i<line.length;i++)if(a<=line[i][0])return lerp(line[i-1][1],line[i][1],(a-line[i-1][0])/(line[i][0]-line[i-1][0]));return 1.6};
+    for(let i=0;i<2800;i++){const x=(rnd()*2-1)*6.7,y=edge(x)-.15-.75*rnd()**2.2,l=.5+.9*rnd();g.strokeStyle=`rgba(34,22,16,${(.14+.30*rnd())*(1-.6*smooth(Math.abs(x),4.4,6.4))})`;g.lineWidth=(.022+.026*rnd())*k;g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(x*(1+.05*l)),Y(y+l));g.stroke()}},false,true);
+  return PANDA.tex={strandTex,weaveTex,grainTex,faceTex}}
+function pandaLook(u,flash){
+  const T=pandaTex(),HS='1.10',FACE=PANDA.FACE,lin=c=>new THREE.Color(c).convertSRGBToLinear();
+  const LIVE=`
+uniform float uTime;
+vec3 live(vec3 p,float flex){ float w=uTime*1.7+p.x*.06+p.y*.04; return p+flex*vec3(sin(w)*.5,sin(w*1.2+1.)*.35,cos(w*.9)*.6); }`;
+  const vertexPatch=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aux; attribute vec3 tag; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; uniform float uBlink; uniform vec3 hO,hX,hY,hZ;'+LIVE)
+    .replace('#include <begin_vertex>',`vec3 q0=position*100.;
+#ifdef LID
+      { vec3 h=q0-hO; h=vec3(dot(h,hX),dot(h,hY),dot(h,hZ))/${HS}; float sd=h.x<0.?-1.:1.; vec3 e=vec3(h.x*sd,h.y,h.z)-vec3(3.3,-.1,6.05); float r=length(e), s=(e.x+1.5)/3.1;
+        if(r<2.5&&e.z>0.&&s>0.&&s<1.){ float a=atan(e.y,e.z), k=pow(max(0.,4.*s*(1.-s)),.6), w=smoothstep(.0,.16,a)*(1.-smoothstep(.36,.95,a))*smoothstep(2.5,1.95,r); a-=uBlink*w*k*.62; float l=length(e.yz); e.y=sin(a)*l; e.z=cos(a)*l; h=(e+vec3(3.3,-.1,6.05))*vec3(sd,1.,1.)*${HS}; q0=hO+hX*h.x+hY*h.y+hZ*h.z; } }
+#endif
+      vec3 transformed=live(q0,aux.y)*.01; vAux=aux; vTag=tag; vRest=position*100.; vRestN=normal;`)};
+  const DIRECT=`
+#if defined(FUR)
+  vec3 H=normalize(directLight.direction+geometry.viewDir); float nl=dot(geometry.normal,directLight.direction), sh=(hairN-.5)*.34, d1=dot(normalize(hairT+geometry.normal*(.10+sh)),H), d2=dot(normalize(hairT+geometry.normal*(-.10+sh)),H);
+  reflectedLight.directDiffuse+=directLight.color*saturate(nl*.7+.3)*BRDF_Lambert(material.diffuseColor); reflectedLight.directSpecular+=directLight.color*saturate(nl*1.4+.25)*(1.-.85*saturate(material.diffuseColor.g*1.6))*(vec3(1.,.94,.86)*pow(max(0.,1.-d1*d1),60.)*.020+vec3(.42,.30,.22)*pow(max(0.,1.-d2*d2),11.)*.024);
+#elif defined(SKIN)
+  float nl=dot(geometry.normal,directLight.direction); vec3 wr=vec3(.26,.10,.06), lit=saturate((vec3(nl)+wr)/(1.+wr)); lit*=lit*.35+.65;
+  reflectedLight.directSpecular+=saturate(nl)*directLight.color*BRDF_GGX(directLight.direction,geometry.viewDir,geometry.normal,material.specularColor,material.specularF90,material.roughness); reflectedLight.directDiffuse+=lit*directLight.color*BRDF_Lambert(material.diffuseColor);
+#else`;
+  const TRI=(tex,s)=>`(texture2D(${tex},vRest.zy*${s}).r*w.x+texture2D(${tex},vRest.xz*${s}).r*w.y+texture2D(${tex},vRest.xy*${s}).r*w.z)`;
+  const material=(kind,props,extra={})=>{
+    const M=extra.physical?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial,pr={roughness:.5,metalness:0,envMapIntensity:.8,...props};
+    for(const k of['color','emissive'])if(k in pr&&!(pr[k] instanceof THREE.Color))pr[k]=lin(pr[k]);
+    const m=new M(pr);if(!('emissive' in props))m.emissive=flash;
+    m.defines={...m.defines,...(kind?{[kind]:''}:{}),...Object.fromEntries((extra.def??[]).map(d=>[d,'']))};
+    m.onBeforeCompile=sh=>{
+      Object.assign(sh.uniforms,u,{uTex:{value:kind==='FUR'?T.strandTex:kind==='SKIN'?T.faceTex:T.weaveTex},uGrain:{value:T.grainTex}});vertexPatch(sh);
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uTex,uGrain; uniform vec3 hO,hX,hY,hZ; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; vec3 hairT; float hairN,bumpK,panelD,seamD;')
+        .replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace(/(void RE_Direct_Physical\([^{]*\{)([\s\S]*?)(\n\}\nvoid RE_IndirectDiffuse_Physical)/,(_,a,b,c)=>a+DIRECT+b+'\n#endif'+c))
+        .replace('#include <color_fragment>',`
+        vec3 w=pow(abs(normalize(vRestN)),vec3(5.)); w/=w.x+w.y+w.z; bumpK=.5; float bumpS=0.;
+#if defined(FUR)
+        float v=vTag.y, rn=vTag.z; vec2 su=vec2(vTag.x*.55+rn*7.3,v*.55+rn*3.1); float s1=texture2D(uTex,su).r, s2=texture2D(uTex,su*vec2(2.3,1.7)+.37).r; hairN=smoothstep(.22,.78,s1*.65+s2*.35); diffuseColor.a=smoothstep(.30,.62,hairN*.9+.86-1.22*smoothstep(.22,1.,v)); if(diffuseColor.a<.06) discard;
+        diffuseColor.rgb*=mix(.6,1.5,rn)*mix(.55,1.5,hairN)*mix(.75,1.55,v);
+#elif defined(SKIN)
+        bumpK=${TRI('uGrain','.17')}; bumpS=.030; float mott=${TRI('uGrain','.035')}; diffuseColor.rgb*=vec3(1.)+(mott-.5)*vec3(.10,.24,.26);
+  #ifdef FACE
+        vec3 h=(vRest-hO); h=vec3(dot(h,hX),dot(h,hY),dot(h,hZ))/${HS}; vec4 mk=texture2D(uTex,vec2((h.x+${FACE.x}.)/${2*FACE.x}.,(h.y-(${FACE.y0}.))/${FACE.y1-FACE.y0}.)); diffuseColor.rgb=mix(diffuseColor.rgb,mk.rgb*(1.+(mott-.5)*.12),smoothstep(1.2,3.6,h.z)*smoothstep(-12.9,-11.6,h.y)*smoothstep(8.9,8.,h.y));
+  #else
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.80,.90,.95),vTag.x*.28);
+        { float gr=vTag.y-.5; diffuseColor.rgb*=mix(vec3(1.),vec3(.72,.52,.44),smoothstep(.02,.42,gr)*.50)*(1.+.10*smoothstep(-.02,-.45,gr)); }
+  #endif
+#elif defined(SUIT)
+        panelD=(vTag.x-.5)*8.; seamD=(vTag.z-.5)*8.; float aa=fwidth(panelD)*.7+.012, blk=smoothstep(aa,-aa,panelD), k1=${TRI('uTex','.42')}, k2=${TRI('uGrain','.06')}; bumpK=k1; bumpS=mix(.026,.010,blk);
+        diffuseColor.rgb=mix(diffuseColor.rgb*(.80+.36*k1)*(.93+.14*k2),vec3(.012,.012,.014)*(.8+.5*k1),blk);
+        { float gr=vTag.y-.5; diffuseColor.rgb*=mix(vec3(.50),vec3(1.),smoothstep(.10,.62,vAux.x))*mix(1.,.52,smoothstep(.03,.45,gr)*.9)*(1.+.16*smoothstep(-.02,-.45,gr)); }
+        { float sa=fwidth(seamD)+.02, st=smoothstep(.07+sa,.05,abs(seamD))*smoothstep(1.6,2.2,abs(panelD)), pe=smoothstep(.10+aa,.06,abs(panelD)); diffuseColor.rgb*=1.-.55*st-.6*pe*(1.-blk); }
+#elif defined(LEATHER)
+        { float g1=${TRI('uGrain','.13')}, g2=${TRI('uGrain','.028')}; bumpK=g1;
+#ifdef FINE
+          bumpS=.016;
+#else
+          bumpS=.050;
+#endif
+          diffuseColor.rgb*=(.72+.56*g2)*(.88+.24*g1)*mix(.62,1.08,smoothstep(.15,.85,vAux.x)); }
+#elif defined(METAL)
+        { float g2=${TRI('uGrain','.05')}, g1=${TRI('uGrain','.31')}; bumpK=g1; bumpS=.007; diffuseColor.rgb*=mix(.42,1.,smoothstep(.10,.62,vAux.x))*(.90+.20*g2); }
+#endif`)
+        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+#if defined(SUIT)
+        roughnessFactor=mix(roughnessFactor,.40,blk);
+#elif defined(LEATHER) || defined(METAL)
+        roughnessFactor*=.80+.42*bumpK;
+#endif`)
+        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+#if defined(FUR)
+        { vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition); float s0=dFdx(vTag.y),s1=dFdy(vTag.y); vec3 g=cross(b,normal)*s0+cross(normal,a)*s1; hairT=cross(normalize(cross(normal,g)+1e-6),normal); normal=normalize(normal+cross(normal,hairT)*(hairN-.5)*.5); }
+#else
+        if(bumpS>0.){ vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection, hh=bumpK*bumpS;
+  #ifdef SUIT
+          hh-=.055*smoothstep(.16,.0,abs(seamD))*smoothstep(-.1,.1,panelD); hh+=.05*smoothstep(.12,-.12,panelD);
+  #endif
+          vec3 g=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); normal=normalize(abs(dt)*normal-g); }
+#endif`)
+        .replace('#include <aomap_fragment>',`
+        float ao=saturate(pow(max(vAux.x,0.),.80)*1.20), dv=saturate(dot(geometry.normal,geometry.viewDir)); vec3 aoc=vec3(ao);
+#if defined(SKIN)
+        aoc=pow(vec3(ao),vec3(.72,.93,1.));
+#endif
+        reflectedLight.indirectDiffuse*=aoc; reflectedLight.indirectSpecular*=computeSpecularOcclusion(dv,ao,material.roughness); vec3 dk=mix(vec3(.36),vec3(1.),smoothstep(vec3(0.),vec3(.5),aoc)); reflectedLight.directDiffuse*=dk; reflectedLight.directSpecular*=dk;
+#ifdef USE_CLEARCOAT
+        clearcoatSpecular*=ao;
+#endif`)};
+    m.customProgramCacheKey=()=>'panda'+kind+(extra.def??[]).join()+!!extra.physical;return m};
+  const gold={color:'#e8b04a',metalness:1,roughness:.24,envMapIntensity:1.25},brown=c=>({color:c,roughness:.46,envMapIntensity:.8}),fur=c=>({color:c,roughness:.62,envMapIntensity:.4,alphaToCoverage:true,side:2}),skin={color:'#c8997a',roughness:.50,envMapIntensity:.62,clearcoat:.10,clearcoatRoughness:.34};
+  // the cape: black wool outside, dark satin lining inside, stitched hem; uWrap sweeps it round to his front for the super
+  const cape=new THREE.MeshPhysicalMaterial({color:lin('#0a0a0a'),roughness:.80,side:2,envMapIntensity:.15,sheen:.6,sheenColor:new THREE.Color(.034,.031,.029),sheenRoughness:.40});cape.emissive=flash;
+  cape.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u,{uTex:{value:T.weaveTex},uGrain:{value:T.grainTex}});
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aux; attribute vec3 tag; varying vec2 vAo,vC; uniform float uWrap;'+LIVE+`
+vec3 sway(vec3 p,vec3 n,vec2 c){ float k=c.y*c.y, a=uTime*1.15; vec2 d=n.xz*(sin(c.x*9.+a-c.y*4.5)*1.5+sin(c.x*17.-a*1.6+c.y*7.)*.7)*k; p.xz+=d; p.x+=sin(a*.6-c.y*2.)*1.6*k; return live(p,0.); }
+vec3 wrap(vec3 p){ float t=uWrap, s=sin(3.1416*t); p.x*=1.+.75*s; p.z=mix(p.z,-p.z+10.,t)+s*14.; return p; }`)
+      .replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(normal.x,normal.y,mix(normal.z,-normal.z,uWrap));\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
+      .replace('#include <begin_vertex>','vec3 transformed=wrap(sway(position*100.,normal,tag.xy))*.01; vAo=aux; vC=tag.xy;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vAo,vC; uniform sampler2D uTex,uGrain; float bk;').replace('#include <color_fragment>',`
+      vec2 cu=vec2(vC.x*mix(.55,2.2,vC.y),vC.y*1.75); bk=texture2D(uTex,cu*26.).r; float mo=texture2D(uGrain,cu*1.3).r, inside=gl_FrontFacing?0.:1., ed=min(min(vC.x,1.-vC.x)*mix(60.,215.,vC.y),(1.-vC.y)*172.), hem=smoothstep(.10,.0,abs(ed-2.6))+smoothstep(.10,.0,abs(ed-3.1)); diffuseColor.rgb=mix(diffuseColor.rgb*(.75+.5*bk)*(.85+.3*mo),vec3(.012,.011,.011),inside); diffuseColor.rgb*=1.-.45*hem;`)
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.44,inside);')
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{ vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection,hh=bk*mix(.022,.006,inside)-.03*hem; vec3 g=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); normal=normalize(abs(dt)*normal-g); }')
+      .replace('#include <aomap_fragment>','float ao=saturate(pow(max(gl_FrontFacing?vAo.x:vAo.y,0.),.85)*1.2); reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao; float dk=mix(.42,1.,smoothstep(0.,.5,ao)); reflectedLight.directDiffuse*=dk; reflectedLight.directSpecular*=dk;\n#ifdef USE_SHEEN\n sheenSpecular*=ao;\n#endif')};
+  cape.customProgramCacheKey=()=>'pandacape';
+  return{
+    skin:material('SKIN',skin,{physical:1,def:['FACE','LID']}),arms:material('SKIN',skin,{physical:1}),mask:material('LEATHER',{color:'#121012',roughness:.50,envMapIntensity:.8},{def:['FINE']}),
+    scalp:material('',{color:'#100b09',roughness:.78,envMapIntensity:.5}),hair:material('FUR',fur('#130d0a')),ears:material('',{color:'#17120f',roughness:.72,envMapIntensity:.6}),earin:material('',{color:'#8d7763',roughness:.85}),earfur:material('FUR',{...fur('#b9a385'),roughness:.85,envMapIntensity:.3}),collar:material('FUR',fur('#2c1d13')),
+    suit:material('SUIT',{color:'#868c94',roughness:.66,envMapIntensity:.62,sheen:.5,sheenColor:new THREE.Color(.50,.54,.60),sheenRoughness:.55},{physical:1}),piping:material('METAL',gold),badge:material('METAL',{...gold,roughness:.20}),enamel:material('',{color:'#030303',roughness:.70,envMapIntensity:.12}),
+    belt:material('LEATHER',brown('#4a2c1b')),belttrim:material('METAL',gold),buckle:material('METAL',gold),gauntlet:material('LEATHER',brown('#573521')),ring1:material('METAL',gold),fistL:material('LEATHER',brown('#2e1c13')),fistR:material('LEATHER',brown('#2e1c13')),knuckL:material('LEATHER',brown('#573521')),knuckR:material('LEATHER',brown('#573521')),
+    boots:material('LEATHER',brown('#36211a')),greaves:material('LEATHER',brown('#573521')),soles:material('LEATHER',{color:'#120d0b',roughness:.75}),ring2:material('METAL',gold),clasp:material('METAL',gold),cape}}
+// a little original panda: round white body and head, black limbs, ears and eye patches
+function makePanda(){
+  const W=new THREE.MeshStandardMaterial({color:new THREE.Color('#f1ede4').convertSRGBToLinear(),roughness:.85}),B=new THREE.MeshStandardMaterial({color:new THREE.Color('#141313').convertSRGBToLinear(),roughness:.8}),E=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3});
+  const S=new THREE.SphereGeometry(1,20,14),g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  const put=(mat,x,y,z,sx,sy,sz,to=body)=>{const m=new THREE.Mesh(S,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;to.add(m);return m};
+  put(W,0,.24,0,.2,.19,.25);put(B,0,.27,-.02,.205,.1,.17);           // body with the black shoulder band
+  const head=new THREE.Group();head.position.set(0,.42,.2);body.add(head);
+  put(W,0,0,0,.15,.13,.14,head);put(B,-.1,.11,-.01,.055,.055,.035,head);put(B,.1,.11,-.01,.055,.055,.035,head);
+  for(const s of[-1,1]){const p=put(B,s*.055,.015,.115,.04,.05,.025,head);p.rotation.z=s*.5;put(E,s*.058,.025,.135,.014,.014,.01,head)}
+  put(B,0,-.03,.14,.03,.022,.02,head);
+  const legs=[[-.11,.1],[.11,.1],[-.11,-.12],[.11,-.12]].map(([x,z])=>{const L=new THREE.Group();L.position.set(x,.2,z);body.add(L);put(B,0,-.1,0,.07,.11,.08,L);return L});
+  g.userData={legs,head,body};g.visible=false;return g}
+async function pandaModel(){
+  const gl=await loadModel('male'),scn=gl.scene,M=window.PANDAMAN.meta,geo=await lucyGeo('PANDAMAN');scn.updateMatrixWorld(true);
+  const drop=[];scn.traverse(o=>{if(o.isMesh)drop.push(o)});for(const o of drop)o.parent.remove(o);
+  const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o});
+  for(const n of M.bones){const b=bones[n];b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(new THREE.Vector3(...M.heads[n])));b.updateMatrixWorld(true)}
+  scn.updateMatrixWorld(true);
+  const v3=a=>new THREE.Vector3(...a),cm=a=>v3(a).multiplyScalar(100);
+  const u={uTime:{value:0},uGlow:{value:0},uBlink:{value:0},uGlowK:{value:1},uWrap:{value:0},hO:{value:cm(M.head.o)},hX:{value:v3(M.head.x)},hY:{value:v3(M.head.y)},hZ:{value:v3(M.head.z)}},flash=new THREE.Color(0,0,0);
+  const look=pandaLook(u,flash),skel=new THREE.Skeleton(M.bones.map(n=>bones[n]));
+  for(const p of window.PANDAMAN.parts){const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='panda_'+p.name;m.receiveShadow=true;m.castShadow=PANDA_CAST.has(p.name);m.frustumCulled=false;scn.add(m);m.bind(skel,m.matrixWorld)}
+  // amber cat eyes
+  const R=.015*1.10,rest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(M.head.x),v3(M.head.y),v3(M.head.z)));
+  for(const e of M.eyes){const g=new THREE.SphereGeometry(R,48,32),a=g.attributes.position,E=[];
+    for(let i=0;i<a.count;i++){const x=a.getX(i)/R,y=a.getY(i)/R,z=a.getZ(i);E.push(z>0?x:2,z>0?y:2);const b=Math.max(0,1-Math.hypot(x,y)/.6)*(z>0?.045:0);a.setXYZ(i,a.getX(i)*(1+b),a.getY(i)*(1+b),z*(1+b))}
+    g.setAttribute('aE',new THREE.Float32BufferAttribute(E,2));g.computeVertexNormals();
+    const em=new THREE.MeshPhysicalMaterial({roughness:.3,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.6});
+    em.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aE;varying vec2 vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=aE;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vE;').replace('#include <color_fragment>',`
+      float r=length(vE), k=r/.60, an=atan(vE.y,vE.x), fib=.5+.5*sin(an*44.+sin(an*13.)*3.); vec3 wh=mix(vec3(.74,.67,.60),vec3(.46,.20,.15),smoothstep(.60,1.,r)), ir=mix(vec3(1.,.62,.10),vec3(.42,.15,.015),smoothstep(.2,1.,k))*(.55+.75*fib*smoothstep(.15,.6,k))*(1.-.85*smoothstep(.84,1.,k)); float yy=vE.y/.52, sl=abs(vE.x)/.60-.24*sqrt(max(0.,1.-yy*yy)), pu=smoothstep(.02,-.02,sl)*step(abs(yy),1.), ins=smoothstep(1.02,.96,k); diffuseColor.rgb=mix(wh,mix(ir,vec3(.004),pu),ins)*mix(.28,1.,smoothstep(.55,.0,vE.y));`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=ir*ins*(1.-pu)*.20;')};
+    em.customProgramCacheKey=()=>'pandaeye';const m=new THREE.Mesh(g,em);m.position.copy(v3(e));m.quaternion.copy(rest);scn.add(m);bones.Head.attach(m)}
+  const fly=Array.from({length:6},makePanda);
+  gl.hero={u,flash,look,fly,blink:2.2,kind:'panda'};return gl}
+// per frame: blinking; the cape sweeps to his front during the super; pandas run and pounce where the game's panda projectiles are
+function pandaTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p=>p.o===f&&p.kind==='panda')||[];
+  u.uTime.value=s;const b=s-H.blink;u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10;
+  const wrapOn=f.state==='ult'&&f.ch.ult==='pandas'||mine.some(p=>p.ult&&p.delay>0);u.uWrap.value+=((wrapOn?1:0)-u.uWrap.value)*(wrapOn?.14:.06);
+  const F=H.fly;if(!F[0].parent)F.forEach(m=>scene.add(m));const foe=game?.F?.find(q=>q!==f);
+  F.forEach((g,i)=>{const p=mine[i];g.visible=!!p&&p.delay<=0;if(!g.visible)return;const d=Math.sign(p.vx)||p.dir||1,sc=av.ch.scale*(p.big?1.35:1),ph=(t+i*7)*.55,U=g.userData;
+    let x=wx(p.x),y=wy(G),k=0;if(foe){const dx=Math.abs(foe.x-p.x);k=THREE.MathUtils.clamp(1-(dx-30)/120,0,1)}  // close to the target: pounce
+    y+=Math.abs(Math.sin(ph))*.07*sc*(1-k)+Math.sin(k*PI)*.55*sc;
+    g.position.set(x,y,.12*((i%3)-1));g.rotation.set(0,d>0?PI/2:-PI/2,0);g.scale.setScalar(sc);U.body.rotation.x=-k*.7+Math.sin(ph*2)*.05;
+    U.legs.forEach((L,j)=>L.rotation.x=Math.sin(ph*2+(j%2?PI:0)+(j>1?PI/2:0))*.8*(1-k)-k*1.1);U.head.rotation.x=-k*.4})}
 const clipCache={};
 async function avatar(ch){
-  const gl=ch.model==='lucy'?await lucyModel():ch.model==='clawman'?await clawModel():await loadModel(ch.body),scn=gl.scene,wrap=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
+  const gl=ch.model==='lucy'?await lucyModel():ch.model==='clawman'?await clawModel():ch.model==='pandaman'?await pandaModel():await loadModel(ch.body),scn=gl.scene,wrap=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
   wrap.add(inner);inner.add(model);model.add(scn);scn.updateMatrixWorld(true); // model space: +Z forward, +Y up, feet at 0
   const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
   const B={},axis={};for(const k in BN)B[k]=bones[BN[k]];for(const n of CTRL)axis[n]=B[NEXT[n]].position.clone().normalize();
@@ -862,6 +1040,7 @@ function cape(av,add,color,w,h,pos){const g=new THREE.CylinderGeometry(w*.36,w*.
 const BUILD={
  lucy(av){av.extra.field=lucyField()},
  clawman(){},
+ pandaman(){},
  dt(av,{add,both,glow}){
   const hair=std('#15110f',{roughness:.9}),bead=std('#4a2a18',{roughness:.6}),coil=std('#2f6f66',{metalness:.7,roughness:.35});
   add('Head',new THREE.Mesh(SPH,hair),[0,21,-3],[6.5,6,6.5]);
@@ -1167,7 +1346,7 @@ function idlePose(f){const q=(Math.sin((f.av.bph||0)*PI*2)+1)/2;
 function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
 function poseFor(f){switch(f.state){
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
-    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
+    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'walk':return P3.none;case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;
   case'idle':if(f.landT>0||f.av.clips.MX_fight_idle)break;return idlePose(f); // the captured stance already has its own legs
   case'attack':{const m=f.mv;if(m.clip||(m.mx&&mxOk(f.av,m.mx)))return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
@@ -1190,7 +1369,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   av.bodyM.emissive.setScalar(f.flash>3?.18:0);if(f.flash>0)f.flash--;
   const gk=f.meter>=100||f.state==='ult'?1.7+Math.sin(t*.25)*.6:1;for(const [m,i] of av.glows)m.emissiveIntensity=i*gk;
   av.suitU.uGlowK.value=gk;av.suitU.uTime.value=t/60;
-  const e=av.extra;if(av.lucy)lucyTick(f,av,t);if(av.hero)clawTick(f,av,t);
+  const e=av.extra;if(av.lucy)lucyTick(f,av,t);if(av.hero?.kind==='claw')clawTick(f,av,t);if(av.hero?.kind==='panda')pandaTick(f,av,t);
   if(e.cape){const a=e.cape.mesh.geometry.attributes.position,b=e.cape.base,C=e.cape.sp||(e.cape.sp={x:0,v:0,y:0,vy:0,px:av.wrap.position.x,py:av.wrap.position.y});
     if(dt>0){const vx=(av.wrap.position.x-C.px)/dt,vy=(av.wrap.position.y-C.py)/dt;C.px=av.wrap.position.x;C.py=av.wrap.position.y;spring(C,Math.abs(vx)*4.5+Math.max(0,vy)*3,40,6,dt);C.x=Math.max(-4,C.x)} // the cape trails behind movement and settles with a little sway
     const sw=C.x+Math.sin(t*.06)*2.5;
@@ -1857,6 +2036,7 @@ function special(f,o,m){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'charge':sfx('steel',{x:f.x});break;
   case'hammer':proj(f,{kind:'hammer',x:f.x+d*60,y,vx:d*20,dec:.7,vmax:20,w:58,h:58,dmg:56,kb:7,stun:24,life:80,pierce:1,dir:d});sfx('whoosh',{heavy:1});sfx('zap',{x:f.x});break;
   case'shield':proj(f,{kind:'shield',x:f.x+d*60,y:y+15,vx:d*18,dec:.65,vmax:18,w:62,h:62,dmg:41,kb:6,stun:26,life:95,pierce:1,dir:d});sfx('steel',{x:f.x});break;
+  case'pandaroll':proj(f,{kind:'panda',x:f.x+d*50,y:G-45,vx:d*12,w:70,h:80,dmg:74,kb:9,stun:24,life:90,dir:d});sfx('whoosh',{heavy:1});break;
   case'clawshot':proj(f,{kind:'claw',x:f.x+d*50,y:f.y-150*s,vx:d*19,w:60,h:30,dmg:72,kb:8,stun:22,life:70,dir:d});sfx('whoosh',{heavy:1});sfx('steel',{x:f.x});break;
   case'repulsor':proj(f,{kind:'pulse',x:f.x+d*70,y:y+10,vx:d*24,w:80,h:40,dmg:72,kb:11,stun:22,life:60});sfx('zap',{x:f.x});break;
   case'silk':proj(f,{kind:'silk',x:f.x+d*60,y:y+10,vx:d*21,w:46,h:40,dmg:40,kb:0,stun:32,life:32,pull:1,dir:d});sfx('whoosh',{});break;
@@ -1916,7 +2096,7 @@ function upd(f,o){
         g.shake=34;g.flashV=.4;g.punch=.5;burst(x,G,f.ch.accent,34);for(let i=0;i<26;i++)addPart({x:x+R(-120,120),y:G,vx:R(-7,7),vy:R(-16,-6),g:.7,life:44,max:44,c:'#5a4a3a',sz:R(6,14),type:'rock'});
         flashLight(x,G-80,f.ch.accent,40);sfx('boom',{x});sfx('hhit',{x});sfx('boom',{x})}}
     else if(++f.smashT>34){f.state='idle';f.smashT=0}}
-  else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>(f.ch.ult==='claws'?72:45)&&!(f.ch.ult==='discshot'&&(game.proj.some(p=>p.o===f&&p.kind==='disc')||f.catchT>0)))f.state='idle'}
+  else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>(f.ch.ult==='claws'?72:f.ch.ult==='pandas'?66:45)&&!(f.ch.ult==='discshot'&&(game.proj.some(p=>p.o===f&&p.kind==='disc')||f.catchT>0)))f.state='idle'}
   else if(f.state==='ko'&&f.ground)f.koT++;
   if(['idle','walk','block','jump','crouch'].includes(f.state))f.dir=o.x>f.x?1:-1;
   f.vy+=.9;f.x+=f.vx;f.y+=f.vy;
@@ -1931,6 +2111,7 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   switch(c.ult){
   case'storm':for(let i=0;i<7;i++)proj(f,{kind:'column',x:cl(o.x+(i?SR(-170,170):0),40,W-40),y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:57,kb:4,stun:34,unb:1});break;
   case'prism':{const x0=f.x+d*60,x1=d>0?W+300:-300;proj(f,{kind:'prism',x:(x0+x1)/2,x0,y:f.y-112*s,w:Math.abs(x1-x0),h:110,delay:20,life:60,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.25;break}
+  case'pandas':for(let i=0;i<5;i++){const big=i===4;proj(f,{kind:'panda',x:f.x+d*45,y:G-45,vx:d*(big?12:10),delay:22+i*10,w:big?100:72,h:big?110:84,dmg:big?50:30,kb:big?15:3,stun:big?44:30,unb:1,ult:1,kd:big?1:0,big:big?1:0,life:120,dir:d})}sfx('whoosh',{heavy:1});break;
   case'claws':for(let i=0;i<10;i++){const big=i===9;proj(f,{kind:'claw',x:f.x-d*10,y:f.y-(big?140:150+((i%3)-1)*28)*s,vx:d*(big?24:21),home:1,spd:big?24:21,delay:14+i*6,w:big?90:60,h:big?60:36,dmg:big?46:17,kb:big?15:2,stun:big?44:30,unb:1,ult:1,kd:big?1:0,big:big?1:0,life:80,dir:d})}sfx('steel',{x:f.x});break;
   case'field':proj(f,{kind:'field',x:f.x+d*70*s,y:f.y-128*s,vx:d*13,delay:26,w:130,h:220,dmg:205,kb:16,stun:48,kd:1,unb:1,life:110,dir:d});sfx('zap',{x:f.x});game.flashV=.2;break;
   case'portal':proj(f,{kind:'portal',x:o.x,y:G,vi:game.F.indexOf(o),w:1,h:1,life:400});game.flashV=.25;break;
@@ -2110,14 +2291,15 @@ const ON={peer:null,conns:[],role:null,me:0,n:2,picks:[],stage:0,ready:[],want:[
 function onlineStatus(t){$('netStatus').textContent=t}
 function onlineReset(){clearInterval(ON.timer);for(const c of ON.conns)try{c.c.close()}catch(e){}try{ON.peer?.destroy()}catch(e){}Object.assign(ON,{code:null,peer:null,conns:[],role:null,me:0,n:2,picks:[],ready:[],want:[],pings:{}});NET.transport=null}
 const playersLeft=()=>ON.n-1-ON.conns.filter(c=>c.open).length;
-function onlineHost(n=2){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');onlineReset();ON.n=n;ON.me=0;
-  const code=String(10000+(Math.random()*90000|0)); // 5 digits, easy to read out
+function onlineHost(n=2,tries=0){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');onlineReset();ON.n=n;ON.me=0;
+  const code=String(10+(Math.random()*90|0)); // 2 digits, easy to read out
   ON.role='host';ON.code=code;ON.peer=new Peer('balayyawar-'+code);onlineStatus('Creating room…');
   ON.peer.on('open',()=>{$('hostCode').textContent=code;onlineStatus(n>2?'Send this code to two friends. Waiting for them to join…':'Send this code to your friend. Waiting for them to join…')});
   ON.peer.on('connection',c=>{if(ON.conns.length>=ON.n-1||game?.net){c.close();return}const pi=ON.conns.length+1;wire(c,pi)});
-  ON.peer.on('error',e=>onlineStatus(e.type==='unavailable-id'?'That room code is taken, press Host again.':'Connection problem: '+e.type))}
+  ON.peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<12){try{ON.peer.destroy()}catch(_){}return onlineHost(n,tries+1)} // that code is in use right now: quietly pick another
+    onlineStatus(e.type==='unavailable-id'?'All room codes are busy right now, press Host again.':'Connection problem: '+e.type)})}
 function onlineJoin(){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');
-  const code=$('joinCode').value.replace(/\D/g,'');if(code.length!==5)return onlineStatus('Room codes are 5 digits.');onlineReset();
+  const code=$('joinCode').value.replace(/\D/g,'');if(code.length!==2)return onlineStatus('Room codes are 2 digits.');onlineReset();
   ON.role='guest';ON.code=code;ON.peer=new Peer();onlineStatus('Connecting…');
   ON.peer.on('open',()=>wire(ON.peer.connect('balayyawar-'+code,{reliable:true}),0));
   ON.peer.on('error',e=>onlineStatus(e.type==='peer-unavailable'?'No room with that code. Check it and try again.':'Connection problem: '+e.type))}
@@ -2430,7 +2612,7 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
 // ================= menus =================
 const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
-const ELEMENT={clawman:'Claw',lucy:'Spectrum',volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion',jamuni:'Prism'};
+const ELEMENT={pandaman:'Panda',clawman:'Claw',lucy:'Spectrum',volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion',jamuni:'Prism'};
 const ARENA_NOTE=['A wrecked avenue mid-invasion: warships overhead, burning cabs, falling debris','Sunlit airport apron with parked jets and a plane taking off','Scorched battlefield at dusk as two armies charge','Waterfall jungle ruled by a stone colossus','Station deck in orbit above a living planet','Golden city of the gods at sunset, under twin moons','Sun-bleached deep desert: rock massifs, a sandstorm wall, and sandworms the size of mountains'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};
