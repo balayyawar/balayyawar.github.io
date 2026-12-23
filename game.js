@@ -244,9 +244,9 @@ const loadModel=k=>new Promise((res,rej)=>loader.parse(assetBuf(k).slice(0),'',r
 // turn the compact retargeted animation data into clips for one body
 // adds the motion-capture clips, and for each strike finds its wind-up start, contact and settle times by tracking
 // which hand or foot travels furthest from where it started (contact = furthest point)
-const MX_AIR=new Set(['MX_kick_bicycle','MX_kick_hurricane','MX_launched']),MX_META={};
+const MX_FALL=new Set(['MX_knockdown','MX_ko','MX_getup','MX_launched']);const MX_AIR=new Set(['MX_kick_bicycle','MX_kick_hurricane','MX_launched']),MX_META={};
 function withFight(clips,body,root){const F=window.FIGHT_ANIMS?.[body];if(!F)return clips;
-  const data={fps:F.fps,clips:{}};for(const [k,c] of Object.entries(F.clips))data.clips[k]={...c,pel:c.pel.map((v,i)=>i%3===0?0:i%3===1?(MX_AIR.has(k)?0:v):(k==='MX_throw'?0:v))}; // no sideways drift toward the camera; air clips take their arc from the game; the throw stays planted
+  const data={fps:F.fps,clips:{}};for(const [k,c] of Object.entries(F.clips))data.clips[k]={...c,pel:c.pel.map((v,i)=>i%3===0?0:i%3===1?(MX_AIR.has(k)?0:v):(k==='MX_throw'?0:MX_FALL.has(k)?v:cl(v,-.1,.1)))}; // no sideways drift toward the camera; air clips take their arc from the game; the throw stays planted
   const mc=buildClips(data,root);Object.assign(clips,mc);
   const by={};root.traverse(o=>{if(o.isBone)by[o.name]=o});const ends=['hand_l','hand_r','foot_l','foot_r'].map(n=>by[n]),mixer=new THREE.AnimationMixer(root),v=new THREE.Vector3(),pv=new THREE.Vector3();
   for(const [k,clip] of Object.entries(mc)){if(MX_META[body+k])continue;const a=mixer.clipAction(clip);a.play();const n=Math.round(clip.duration*30)+1,tr=ends.map(()=>[]);
@@ -822,7 +822,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   av.mixer.update(dt);
   const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:f.state==='ult'&&f.ch.ult==='prism'?.5:.25,dt));
   bodyLayer(f,av,dt);
-  av.wrap.position.set(wx(f.x),wy(f.y),0);av.wrap.visible=f.y<G+60; // hidden while swallowed by a portal
+  av.wrap.position.set(wx(f.x)+(av.vsep||0),wy(f.y),0);av.wrap.visible=f.y<G+60; // hidden while swallowed by a portal
   const ry=f.dir>0?PI/2:-PI/2;av.wrap.rotation.y=lerp(av.wrap.rotation.y,ry,dk(.3,dt));
   av.wrap.updateMatrixWorld();av.rim.position.copy(av.wrap.worldToLocal(_hp.set(wx(f.x)-f.dir*.4,wy(f.y)+1.9*av.ch.scale,-1.3)));
   av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,dk(.25,dt));
@@ -2034,7 +2034,9 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
   hitLights.forEach(l=>l.intensity*=.85);if(game&&game.impact>0){comic.uniforms.uImpact.value=1;comic.uniforms.uImpCol.value.set(game.impCol||'#fff');game.impact--}else comic.uniforms.uImpact.value=0;comic.enabled=comicOn()||comic.uniforms.uImpact.value>0;comic.uniforms.uInk.value=comic.uniforms.uTone.value=comicOn()?1:0;if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*.8}else grade.uniforms.uFlash.value=0;
   X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,W,H);
   if(game&&game.F){const g=game,frozen=g.hitstop>0||g.paused||g.over;
-    for(const f of g.F){const live=!g.cine||g.cine.f===f;updAvatar(f,frozen||!live?0:dt*(g.slow>0?.35:1),t)}
+    for(const f of g.F)f.vsep=0;for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state==='ko'||b.state==='ko'||Math.abs(a.y-b.y)>140)continue;
+      const want=78*(a.ch.scale+b.ch.scale)/2,gap=Math.abs(b.x-a.x);if(gap<want){const sh=(want-gap)/200,sg=Math.sign(b.x-a.x)||1;a.vsep-=sg*sh;b.vsep+=sg*sh}} // visual push boxes: bodies never sink into each other
+    for(const f of g.F){const live=!g.cine||g.cine.f===f;f.av&&(f.av.vsep=lerp(f.av.vsep||0,f.vsep,frozen?0:dk(.35,dt)));updAvatar(f,frozen||!live?0:dt*(g.slow>0?.35:1),t)}
     const c=g.cam,[a,b]=g.F;let tx,ty,tz;
     if(g.cine){const f=g.cine.f;tx=wx(f.x)+f.dir*.5;ty=1.35;tz=3.6+g.cine.t/80*1.4}
     else if(g.phase==='end'&&g.endText==='K.O.'&&g.pt<110){const l=g.F.find(f=>f.state==='ko')||a;tx=wx(l.x);ty=.9;tz=5.2}
