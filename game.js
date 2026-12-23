@@ -100,10 +100,10 @@ const ROSTER=[
  suit:{pat:8,base:'#22263e',sec:'#141626',trim:'#e8b848',glove:'#e8b848',boot:'#e8b848',rough:.45,metal:.6},
  hp:795,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:78,s:7,r:13},heavy:{dmg:80,reach:108,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'upper',finName:'Gauntlet Uppercut',special:'shock',sname:'Gauntlet Quake',ult:'prism',uname:'PRISM CANNON'},
-{id:'lucy',name:'Lucy',title:'The Spectrum Shield',style:'Guardian in a red-and-ivory tailcoat with a lens set in her left palm. She raises a cut-glass rainbow force field; her super hurls that shield straight into the enemy.',
+{id:'lucy',name:'Lucy',title:'The Spectrum Shield',style:'Guardian in a blue-and-ivory tailcoat with a lens set in her left palm. She raises a cut-glass rainbow force field; her super hurls that shield straight into the enemy.',
  body:'female',model:'lucy',scale:1,hair:[],hairColor:'#c8954a',skin:'#efc3a4',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
- suit:{pat:2,base:'#c01327',sec:'#e4d6c2',trim:'#d98a5c',glove:'#9a1023',boot:'#e4d6c2',rough:.5,metal:.1},
- hp:1660,spd:5,jump:19,accent:'#ff6a8a',weapon:'fists',light:{dmg:36,reach:80,s:6,r:11},heavy:{dmg:78,reach:112,s:14,r:24,pose:'swing',clip:'Spell_Simple_Shoot'},
+ suit:{pat:2,base:'#1350c0',sec:'#e4d6c2',trim:'#d98a5c',glove:'#10349a',boot:'#e4d6c2',rough:.5,metal:.1},
+ hp:1660,spd:5,jump:19,accent:'#5aa0ff',weapon:'fists',light:{dmg:36,reach:80,s:6,r:11},heavy:{dmg:78,reach:112,s:14,r:24,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Prism Uppercut',special:'repulsor',sname:'Spectrum Pulse',ult:'field',uname:'SPECTRUM SHIELD'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
   ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
@@ -589,16 +589,16 @@ varying vec2 vAux; varying vec3 vTag,vRest,vRestN; vec3 hairT; float hairN;`+LSP
         clearcoatSpecular*=ao;
 #endif`)};
     m.customProgramCacheKey=()=>'lucy'+kind+(extra.lid??'')+!!extra.physical;return m};
-  const RED='#c01327',IVORY='#e4d6c2',pearl={color:'#f4ece4',roughness:.24,clearcoat:1,clearcoatRoughness:.12,iridescence:1,iridescenceIOR:1.7,iridescenceThicknessRange:[160,420],envMapIntensity:.95},copper={color:'#d98a5c',metalness:1,roughness:.27,envMapIntensity:1.35};
+  const RED='#1350c0',IVORY='#e4d6c2',pearl={color:'#f4ece4',roughness:.24,clearcoat:1,clearcoatRoughness:.12,iridescence:1,iridescenceIOR:1.7,iridescenceThicknessRange:[160,420],envMapIntensity:.95},copper={color:'#d98a5c',metalness:1,roughness:.27,envMapIntensity:1.35};
   return{
     skin:material('SKIN',{color:'#efc3a4',roughness:.52,envMapIntensity:.7},{lid:0}),brow:material('',{color:'#8a6036',roughness:.8}),lash:material('',{color:'#140a08',roughness:.55},{lid:1}),
     cap:material('HAIR',{roughness:.6,envMapIntensity:.45}),hair:material('HAIR',{roughness:.56,envMapIntensity:.5}),
-    suit:material('CLOTH',{color:'#7c0b1b',roughness:.6}),panels:material('CLOTH',{color:RED,roughness:.52}),jacket:material('CLOTH',{color:RED,roughness:.52}),flap:material('CLOTH',{color:RED,roughness:.52}),collar:material('CLOTH',{color:RED,roughness:.52}),
-    under:material('',{color:IVORY,roughness:.46}),cord:material('CLOTH',{color:'#9c0f20',roughness:.5}),piping:material('',{color:IVORY,roughness:.4}),legpipe:material('',{color:IVORY,roughness:.4}),lining:material('CLOTH',{color:IVORY,roughness:.5}),strip:material('TAGGED',{roughness:.3}),
-    belt:material('',{color:'#3a1122',roughness:.42}),belttrim:material('',copper),buckle:material('',pearl,{physical:1}),pauldron:material('',pearl,{physical:1}),rings1:material('',copper),rings2:material('',copper),rings3:material('',copper),
-    boots:material('',{color:IVORY,roughness:.4}),soles:material('',{color:'#5b0a17',roughness:.5}),boottrim:material('',copper),handL:material('CLOTH',{color:'#9a1023',roughness:.5}),handR:material('CLOTH',{color:'#9a1023',roughness:.5}),
+    suit:material('CLOTH',{color:'#0b2a7c',roughness:.6}),panels:material('CLOTH',{color:RED,roughness:.52}),jacket:material('CLOTH',{color:RED,roughness:.52}),flap:material('CLOTH',{color:RED,roughness:.52}),collar:material('CLOTH',{color:RED,roughness:.52}),
+    under:material('',{color:IVORY,roughness:.46}),cord:material('CLOTH',{color:'#0f3a9c',roughness:.5}),piping:material('',{color:IVORY,roughness:.4}),legpipe:material('',{color:IVORY,roughness:.4}),lining:material('CLOTH',{color:IVORY,roughness:.5}),strip:material('TAGGED',{roughness:.3}),
+    belt:material('',{color:'#11213a',roughness:.42}),belttrim:material('',copper),buckle:material('',pearl,{physical:1}),pauldron:material('',pearl,{physical:1}),rings1:material('',copper),rings2:material('',copper),rings3:material('',copper),
+    boots:material('',{color:IVORY,roughness:.4}),soles:material('',{color:'#0a1f5b',roughness:.5}),boottrim:material('',copper),handL:material('CLOTH',{color:'#10349a',roughness:.5}),handR:material('CLOTH',{color:'#10349a',roughness:.5}),
     gauntlet:material('',{color:IVORY,roughness:.38}),cuff:material('',{color:IVORY,roughness:.38}),handplate:material('',{color:IVORY,roughness:.38}),palmlens:material('',{...pearl,emissive:'#bfe6ff',emissiveIntensity:0},{physical:1}),
-    coat:material('CLOTH',{color:'#b51124',roughness:.56}),coatin:material('CLOTH',{color:IVORY,roughness:.52})}}
+    coat:material('CLOTH',{color:'#1146b5',roughness:.56}),coatin:material('CLOTH',{color:IVORY,roughness:.52})}}
 // her scene: the female skeleton with its main joints moved onto Lucy's, her parts skinned to it, and her eyes on the head bone
 async function lucyModel(){
   const gl=await loadModel('female'),scn=gl.scene,M=window.LUCY.meta,geo=await lucyGeo();scn.updateMatrixWorld(true);
