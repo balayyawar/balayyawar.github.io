@@ -1987,16 +1987,53 @@ function poseFor(f){switch(f.state){
 
 // per-frame look of one fighter
 const _hp=new THREE.Vector3(),_ep=new THREE.Vector3();
-function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
+// Pose changes glide: for a few frames after a fighter starts doing something else, every main joint catches up with the new pose instead of jumping to it. Strikes and hit reactions stay quick
+const JOINTS=['Hips','Spine','Spine1','Spine2','Neck','Head',...['Left','Right'].flatMap(s=>['Shoulder','Arm','ForeArm','Hand','UpLeg','Leg','Foot'].map(n=>s+n))];
+function unsmooth(av){if(av.sm)for(const j of av.sm.J)j.b.quaternion.copy(j.raw)} // back to the bare pose: the animation mixer only rewrites joints that changed
+function smoothPose(f,av,dt){const M=av.sm||(av.sm={J:JOINTS.filter(n=>av.B[n]).map(n=>({b:av.B[n],raw:av.B[n].quaternion.clone(),at:av.B[n].quaternion.clone()})),pos:av.B.Hips.position.clone(),key:'',t:1,len:1});
+  const key=f.state+(f.mvId||'')+(f.hurtId||'')+av.cur?.name;if(key!==M.key){const from=M.st;M.key=key;M.st=f.state;M.t=0;M.len=(!from||from==='ko'&&f.state==='idle'?0:f.state==='hurt'||f.state==='down'?3:f.state==='attack'?Math.min(5,(f.mv?.s||4)-2):f.state==='throw'?6:10)/60}
+  M.t+=dt;const p=M.len>0?cl(M.t/M.len,0,1):1,k=p<1?dk(.32+.6*p*p,dt):1;
+  for(const j of M.J){j.raw.copy(j.b.quaternion);if(k<1)j.b.quaternion.copy(j.at.slerp(j.raw,k));else j.at.copy(j.raw)}
+  if(k<1)av.B.Hips.position.copy(M.pos.lerp(av.B.Hips.position,k));else M.pos.copy(av.B.Hips.position)}
+// Planted feet: a foot that carries weight is pinned to its spot on the floor and the leg bends to reach it. When the body has moved too far from it, that foot takes a step
+const STEPPERS=new Set(['idle','walk','block','crouch','attack','win']),_h=new THREE.Vector3(),_k=new THREE.Vector3(),_f=new THREE.Vector3(),_g=new THREE.Vector3(),_u=new THREE.Vector3(),_q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_qh=new THREE.Quaternion(),_qf=new THREE.Quaternion();
+function plantFeet(f,av,dt){if(!av.footH?.foot_l||!av.B.RightFoot)return;const F=av.feet||(av.feet=[1,0].map(r=>({r,s:r?'Right':'Left',n:r?'foot_r':'foot_l',o:new THREE.Vector3(),p:new THREE.Vector3(),a:new THREE.Vector3(),t:-1,on:false}))),s=av.ch.scale;
+  const v=dt>0?f.vx/100*60:0,ok=f.ground&&STEPPERS.has(f.state)&&!f.mv?.air&&!f.mv?.roll&&!((f.lock||0)>0)&&!game?.cine&&!(game?.fk>=0)&&Math.abs(v)<5.2;
+  av.wrap.updateMatrixWorld(true);const floor=av.wrap.position.y;
+  const walk=f.state==='walk',cx=av.wrap.position.x;
+  for(const e of F){const B=av.B[e.s+'Foot'];B.getWorldPosition(_f);const sole=_f.y-av.footH[e.n]-floor;e.m=lerp(e.m??_f.x-cx,_f.x-cx,dk(walk?.03:.15,dt));
+    const rx=walk?cx+e.m:_f.x; // where this foot belongs: while walking, its average place in the stance, because the clip's own leg swing never matches the real speed
+    if(!ok||!walk&&sole>.07*s){e.on=false;e.t=-1;if(dt>0)e.o.multiplyScalar(1-dk(.3,dt))}
+    else{if(!e.on){e.on=true;e.p.copy(_f).add(e.o)}
+      const other=F[e.r?1:0],mv=Math.abs(v)>1,T=mv?.1:.15,lag=o=>mv?(o.a.x-o.p.x)*Math.sign(v):Math.hypot(o.p.x-o.a.x,o.p.z-o.a.z);e.a.set(rx,0,_f.z);const far=lag(e);
+      if(e.t<0&&far>(mv?.07:.17)*s&&(other.t<0||other.t>T*.8)&&!(other.on&&other.t<0&&lag(other)>far)){e.t=0;e.from=e.p.clone()}
+      let up=0;if(e.t>=0){e.t+=dt;const q=cl(e.t/T,0,1),w=q*q*(3-2*q);e.p.set(lerp(e.from.x,rx+v*T*.5,w),0,lerp(e.from.z,_f.z,w));up=Math.sin(q*PI)*.055*s;if(q>=1)e.t=-1}
+      const mx=.3*s,l=e.p.x-rx;if(Math.abs(l)>mx)e.p.x=rx+Math.sign(l)*mx; // out of reach: drag it along
+      e.o.set(e.p.x-_f.x,lerp(e.o.y,up-(walk?sole:0),dk(.6,dt)),e.p.z-_f.z)}
+    if(e.o.lengthSq()>1e-6)bendLeg(av,e)}}
+// two-bone reach in the model's own space (the model is mirrored when facing left, so world rotations would not do)
+function bendLeg(av,e){const A=av.B[e.s+'UpLeg'],K=av.B[e.s+'Leg'],B=av.B[e.s+'Foot'],m=av.model;
+  m.worldToLocal(A.getWorldPosition(_h));m.worldToLocal(K.getWorldPosition(_k));_g.copy(_f).add(e.o);m.worldToLocal(_g);m.worldToLocal(_f);
+  const a=_h.distanceTo(_k),b=_k.distanceTo(_f),d=cl(_h.distanceTo(_g),Math.abs(a-b)+1e-3,(a+b)*.998);_u.subVectors(_g,_h).normalize();
+  const c=cl((a*a+d*d-b*b)/(2*a*d),-1,1),bend=_v1.subVectors(_k,_h);bend.addScaledVector(_u,-bend.dot(_u));if(bend.lengthSq()<1e-8)return;bend.normalize();
+  const nk=_v2.copy(_h).addScaledVector(_u,a*c).addScaledVector(bend,a*Math.sqrt(1-c*c)); // the knee keeps pointing where it was
+  _qh.identity();for(let p=A.parent;p&&p!==m;p=p.parent)_qh.premultiply(p.quaternion); // hip's parent in model space
+  _qf.copy(_qh).multiply(A.quaternion).multiply(K.quaternion).multiply(B.quaternion);
+  _k.sub(_h).normalize();_f.sub(_g.copy(_k).multiplyScalar(a).add(_h)).normalize(); // old thigh and shin directions
+  _q1.setFromUnitVectors(_k,_g.copy(nk).sub(_h).normalize());_f.applyQuaternion(_q1);
+  _q2.setFromUnitVectors(_f,_g.copy(_h).addScaledVector(_u,d).sub(nk).normalize());
+  const hip=_dq.copy(_qh).invert().multiply(_q1).multiply(_qh);A.quaternion.premultiply(hip);
+  _qh.multiply(A.quaternion);K.quaternion.premultiply(hip.copy(_qh).invert().multiply(_q2).multiply(_qh));_qh.multiply(K.quaternion);B.quaternion.copy(_qh.invert().multiply(_qf))}
+function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   av.wph=(av.wph||0)+Math.min(dt,.05)*60*Math.abs(f.vx)/(52*f.ch.scale);av.bph=(av.bph||0)+Math.min(dt,.05)*.45;
   if(dt>0)av.frac=cl(acc*60,0,.999); // how far we are between two simulation frames, so frame-locked poses move smoothly on fast screens
   const [name,o]=animFor(f);playClip(av,name,o);
   const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,.1));
   av.mixer.update(dt);
   const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field')?.5:.25,dt));
-  bodyLayer(f,av,dt);
+  bodyLayer(f,av,dt);smoothPose(f,av,dt);
   av.wrap.position.set(wx(f.x)+(av.vsep||0),wy(f.y),0);av.inner.visible=f.y<G+60||game?.fk>=0; /* only the body: hiding its light too would rebuild every material */ // hidden while swallowed by a portal
-  const ry=f.dir*PI/2*(1-(f.turn||0));av.wrap.rotation.y=lerp(av.wrap.rotation.y,ry,dk(.3,dt));
+  const ry=f.dir*PI/2*(1-(f.turn||0));{const S=av.yaw||(av.yaw={x:0,v:0}),k=f.state==='throw'?240:620;S.x=av.wrap.rotation.y;if(dt>0)av.wrap.rotation.y=spring(S,ry,k,1.9*Math.sqrt(k),dt)} // a turn starts and stops with some weight
   av.wrap.updateMatrixWorld();av.rim.position.copy(av.wrap.worldToLocal(_hp.set(wx(f.x)-f.dir*.4,wy(f.y)+1.9*av.ch.scale,-1.3)));
   av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,dk(.25,dt));
   av.inner.position.z=lerp(av.inner.position.z,(strike&&!f.mv.roll?.13:f.state==='attack'&&f.mt<f.mv.s?-.04:0)*av.ch.scale,dk(.3,dt)); // weight shifts back on wind-up and drives forward into every strike
@@ -2020,7 +2057,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
     e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(av.ch.scale);
     if(!e.weapon.parent)scene.add(e.weapon);e.weapon.updateMatrixWorld()}
   if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);
-  groundFeet(f,av,dt)}
+  groundFeet(f,av,dt);plantFeet(f,av,dt)}
 // Feet stay planted: when a fighter is on the ground, measure the lowest foot after every layer has posed the body and
 // spring the whole model up or down so that foot meets the floor (no hovering or sinking from different body proportions).
 const GROUNDED=new Set(['daze','doom','idle','walk','block','crouch','attack','hurt','win','ult']);
