@@ -76,7 +76,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 .matchBar{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px;min-height:34px}.matchBar em{font:400 22px "Bebas Neue",Impact,sans-serif;color:#ffd24a;font-style:normal}
 .matchBar .slot{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);color:var(--muted);font-weight:700;font-size:14px}
 .matchBar .slot i{font-style:normal;font:400 14px "Bebas Neue",Impact,sans-serif;letter-spacing:1px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff}
-.matchBar .slot.on{border:1px solid var(--c);color:#fff;box-shadow:0 0 18px -6px var(--c)}.matchBar .slot.on i{background:var(--c);color:#0a0a12}
+.matchBar .slot img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#10142e}.matchBar .slot.on{border:1px solid var(--c);color:#fff;box-shadow:0 0 18px -6px var(--c)}.matchBar .slot.on i{background:var(--c);color:#0a0a12}
 #pickInfo{background:var(--panel);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:9px;align-content:start}
 #pickInfo h3{font-size:min(44px,6vh)}#pickInfo .t{color:var(--muted);margin-top:-6px}
 .stat{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
@@ -179,22 +179,25 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
       <div class="mgrid">
         <div><h3>Move</h3>
           <div class="mrow"><span>Walk</span><em><kbd>A</kbd> <kbd>D</kbd></em></div>
-          <div class="mrow"><span>Jump</span><em><kbd>W</kbd></em></div>
+          <div class="mrow"><span>Jump / double jump</span><em><kbd>W</kbd>, again in the air</em></div>
           <div class="mrow"><span>Crouch</span><em><kbd>S</kbd></em></div>
           <div class="mrow"><span>Block (all but crouching attacks)</span><em><kbd>↑</kbd></em></div>
           <div class="mrow"><span>Crouch-block (stops sweeps and launchers)</span><em><kbd>S</kbd> + <kbd>↑</kbd></em></div>
           <div class="mrow"><span>Dodge roll</span><em>double-tap back</em></div>
-          <div class="mrow"><span>Dash at opponent</span><em>double-tap forward</em></div></div>
+          <div class="mrow"><span>Dash (up close: goes through them)</span><em>double-tap forward</em></div>
+          <div class="mrow"><span>Turn round when they are behind you</span><em>press towards them</em></div></div>
         <div><h3>Attack</h3>
           <div class="mrow"><span>Punch</span><em><kbd>←</kbd></em></div>
           <div class="mrow"><span>Kick</span><em><kbd>→</kbd></em></div>
-          <div class="mrow"><span>Grab</span><em>left <kbd>Shift</kbd></em></div>
+          <div class="mrow"><span>Grab and throw (beats a block)</span><em>left <kbd>Shift</kbd></em></div>
+          <div class="mrow"><span>Throw them behind you</span><em>back + left <kbd>Shift</kbd></em></div>
+          <div class="mrow"><span>Break a throw</span><em>left <kbd>Shift</kbd> as they grab you</em></div>
           <div class="mrow"><span>Super (bar full)</span><em><kbd>Space</kbd></em></div>
           <div class="mrow"><span>End the match on &ldquo;End them&rdquo;</span><em><kbd>←</kbd>, <kbd>→</kbd> or <kbd>Shift</kbd></em></div>
           <div class="mrow"><span>Pause</span><em><kbd>Esc</kbd></em></div>
           <div class="mrow"><span>Music / mute all</span><em><kbd>M</kbd> / <kbd>N</kbd></em></div></div>
       </div>
-      <p class="note">Standing block stops everything except crouching attacks (grabs and supers included); crouch-block (S + ↑) stops crouching attacks but not jump-ins. Blocking isn't free: normal attacks chip 5% through (specials 12%, supers 20%), blocking builds no super meter, and every blocked hit drains your guard meter (the thin blue bar under your super meter). Let it empty and your guard breaks, leaving you stunned and open. It refills while you're not blocking. A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands.</p>
+      <p class="note">Standing block stops everything from the front except crouching attacks and grabs. It does not cover your back, so grab a blocker, or dash through and hit them from behind; crouch-block (S + ↑) stops crouching attacks but not jump-ins. Blocking isn't free: normal attacks chip 5% through (specials 12%, supers 20%), blocking builds no super meter, and every blocked hit drains your guard meter (the thin blue bar under your super meter). Let it empty and your guard breaks, leaving you stunned and open. It refills while you're not blocking. A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands.</p>
     </div>
     <div id="mvSpecials" role="tabpanel" hidden>
       <div class="mgrid">
@@ -239,20 +242,20 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261224162631"></script>
-<script src="lib/three.min.js?v=20261224162631"></script>
-<script src="lib/GLTFLoader.js?v=20261224162631"></script>
-<script src="lib/CopyShader.js?v=20261224162631"></script>
-<script src="lib/LuminosityHighPassShader.js?v=20261224162631"></script>
-<script src="lib/GammaCorrectionShader.js?v=20261224162631"></script>
-<script src="lib/EffectComposer.js?v=20261224162631"></script>
-<script src="lib/RenderPass.js?v=20261224162631"></script>
-<script src="lib/ShaderPass.js?v=20261224162631"></script>
-<script src="lib/UnrealBloomPass.js?v=20261224162631"></script>
-<script src="lib/Reflector.js?v=20261224162631"></script>
-<script src="lib/assets.js?v=20261224162631"></script>
-<script src="lib/audio.js?v=20261224162631"></script>
-<script src="lib/bodies.js?v=20261224162631"></script>
-<script src="lib/fightanims.js?v=20261224162631"></script>
-<script src="game.js?v=20261224162631"></script>
+<script src="lib/peerjs.min.js?v=20261224164312"></script>
+<script src="lib/three.min.js?v=20261224164312"></script>
+<script src="lib/GLTFLoader.js?v=20261224164312"></script>
+<script src="lib/CopyShader.js?v=20261224164312"></script>
+<script src="lib/LuminosityHighPassShader.js?v=20261224164312"></script>
+<script src="lib/GammaCorrectionShader.js?v=20261224164312"></script>
+<script src="lib/EffectComposer.js?v=20261224164312"></script>
+<script src="lib/RenderPass.js?v=20261224164312"></script>
+<script src="lib/ShaderPass.js?v=20261224164312"></script>
+<script src="lib/UnrealBloomPass.js?v=20261224164312"></script>
+<script src="lib/Reflector.js?v=20261224164312"></script>
+<script src="lib/assets.js?v=20261224164312"></script>
+<script src="lib/audio.js?v=20261224164312"></script>
+<script src="lib/bodies.js?v=20261224164312"></script>
+<script src="lib/fightanims.js?v=20261224164312"></script>
+<script src="game.js?v=20261224164312"></script>
 </body></html>

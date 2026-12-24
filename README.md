@@ -36,12 +36,15 @@ A 3D fighting game that runs in the browser. A star shattered, sixteen fighters 
 |---|---|
 | Move / jump / crouch | A D / W / S |
 | Punch / kick | ← / → |
-| Block | ↑ (stops everything except crouching attacks, grabs and supers included; 1% of the damage gets through) |
+| Double jump | W again in the air |
+| Block | ↑ (stops everything from the front except crouching attacks and grabs; hits from behind go through) |
 | Crouch-block | S + ↑ (stops crouching attacks like the sweep and launcher, but not jump-ins) |
-| Grab | Left Shift |
+| Grab and throw (beats a block) | Left Shift; hold back to throw them behind you; press it as you are grabbed to break the throw |
 | Super (bar full) | Space (once it starts, both fighters are locked until it finishes) |
 | Dodge roll | Double-tap back |
-| Dash at opponent | Double-tap forward (attack out of it for a running strike) |
+| Dash | Double-tap forward (attack out of it for a running strike). From close up it goes through the opponent to their other side |
+| Turn round | Fighters do not turn by themselves: press towards the opponent when they are behind you |
+| Graphics | Main menu or pause: Auto, Low, Medium, High. Auto lowers the detail when the frame rate drops |
 
 Specials: forward + punch for your element's special, forward + kick for a heavy strike, down + kick to sweep, down + punch to launch. Combos: punch punch punch, punch punch kick, punch kick kick, kick kick. In the air, punch is a flying kick and kick a dive stomp.
 
