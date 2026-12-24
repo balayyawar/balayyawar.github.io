@@ -50,8 +50,8 @@ const ROSTER=[
  suit:{pat:2,base:'#0c0d10',sec:'#16261c',trim:'#39ff88',glove:'#08090b',boot:'#08090b',rough:.4,metal:.25},
  hp:1100,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'},
-{id:'thunraz',name:'Odinson',title:'Hammer of the North',style:'Red-bearded thunder god of the old Norse sagas, in mail, iron gauntlets and a belt of strength. His short-handled hammer flies out and comes back, and his super gathers a storm overhead and brings the thunder down on you.',
- body:'male',scale:1.15,mp:{skin:'m1',tone:'#ffe6d8',beard:6.5,stub:.8,eye:'blue'},hairColor:'#b0431c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
+{id:'thunraz',name:'Odinson',title:'Hammer of the North',style:'Bearded thunder god of the old Norse sagas, in mail, iron gauntlets and a belt of strength. His short-handled hammer flies out and comes back, and his super gathers a storm overhead and brings the thunder down on you.',
+ body:'male',scale:1.15,mp:{skin:'m1',tone:'#ffe6d8',beard:1.4,stub:.6,eye:'blue',brow:'#9c6a42',fade:[-.05,.05],tuft:.034},hairColor:'#80593c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
  suit:{pat:7,base:'#3d2d22',sec:'#9aa3ad',trim:'#d4a843',glove:'#7d858e',boot:'#2a2019',rough:.72,metal:.2},
  hp:995,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Thunder Uppercut',finClip:'Sword_Regular_A',special:'hammer',sname:'Hammer Throw',ult:'thunder',uname:'BRING THE THUNDER'},
@@ -1144,15 +1144,39 @@ const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{const C=BODIES.ch[ch.id],
     G.setIndex(new THREE.BufferAttribute(p.idx,1));SHARED_GEO.add(G);out[n.split(':')[0]]=G}
   return out})());
 // a beard as short fur: the jaw's own skin repeated in thin layers that shrink to strands, combed down and forward
-function mpBeard(B,len,L){const n=B.attributes.position.count,f=B.attributes.aFace.array,P=B.attributes.position.array,N=B.attributes.normal.array,ix=B.index.array,map=new Int32Array(n).fill(-1),src=[];
+function mpBeard(B,len,scalp){const n=B.attributes.position.count,f=B.attributes.aFace.array,P=B.attributes.position.array,N=B.attributes.normal.array,ix=B.index.array,map=new Int32Array(n).fill(-1),src=[];
   const keep=[];for(let t=0;t<ix.length;t+=3)if(f[ix[t]*4+2]>12&&f[ix[t+1]*4+2]>12&&f[ix[t+2]*4+2]>12)for(let k=0;k<3;k++){const v=ix[t+k];if(map[v]<0){map[v]=src.length;src.push(v)}keep.push(map[v])}
   const m=src.length,LN=12,pos=new Float32Array(m*LN*3),nor=new Float32Array(m*LN*3),uv=new Float32Array(m*LN*2),aL=new Float32Array(m*LN*2),si=new Uint8Array(m*LN*4),sw=new Uint8Array(m*LN*4),idx=[];const u0=B.attributes.uv.array,s0=B.attributes.skinIndex.array,w0=B.attributes.skinWeight.array;
   let zf=-1e9,yl=1e9;for(const v of src){zf=Math.max(zf,P[v*3+2]);yl=Math.min(yl,P[v*3+1])}
-  for(let l=0;l<LN;l++){const h=(l+1)/LN;for(let i=0;i<m;i++){const v=src[i],o=l*m+i,b=f[v*4+2]/255,chin=Math.exp(-((P[v*3]/.034)**2))*Math.max(0,1-(P[v*3+1]-yl)/.085),d=len*b*(.28+.72*chin),q=[N[v*3],N[v*3+1],N[v*3+2]],c=h*h*.9;
+  for(let l=0;l<LN;l++){const h=(l+1)/LN;for(let i=0;i<m;i++){const v=src[i],o=l*m+i,b=f[v*4+2]/255,chin=scalp?0:Math.exp(-((P[v*3]/.034)**2))*Math.max(0,1-(P[v*3+1]-yl)/.085),d=len*b*(.28+.72*chin),q=[N[v*3],N[v*3+1],N[v*3+2]],c=h*h*.9;
       pos[o*3]=P[v*3]+d*h*(q[0]*(.75-c*.35)-P[v*3]*c*4*(len>.03?1:0));pos[o*3+1]=P[v*3+1]+d*(q[1]*h*.4-c*.9);pos[o*3+2]=P[v*3+2]+d*h*q[2]*(.75-c*.3);
       for(let k=0;k<3;k++)nor[o*3+k]=q[k];uv[o*2]=u0[v*2]/65535;uv[o*2+1]=u0[v*2+1]/65535;aL[o*2]=h;aL[o*2+1]=b;for(let k=0;k<4;k++){si[o*4+k]=s0[v*4+k];sw[o*4+k]=w0[v*4+k]}}
     for(const k of keep)idx.push(k+l*m)}
   const G=new THREE.BufferGeometry(),A=(k,a,s,z)=>G.setAttribute(k,new THREE.BufferAttribute(a,s,z));A('position',pos,3);A('normal',nor,3);A('uv',uv,2);A('aL',aL,2);A('skinIndex',si,4);A('skinWeight',sw,4,true);G.setIndex(idx);return G}
+// a fade: two copies of the body, one masked for the scalp (0 at the skin line, full on top, plus sideburns) and one for a beard that thins out on the cheeks. The hair part only marks where hair grows. Heights are above the eyes, metres
+function mpFade(B,hair,eyeY,headZ,L,[lo,hi]){const P=B.attributes.position.array,H=hair.attributes.position.array,n=B.attributes.position.count,f=B.attributes.aFace.array,F=f.slice(),D=f.slice(),lipY=eyeY-L.eye+L.lip,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+  for(let i=0;i<n;i++){const x=Math.abs(P[i*3]),y=P[i*3+1],z=P[i*3+2]-headZ,u=y-eyeY;D[i*4+2]=f[i*4+2]*(1-.62*ss(.026,.045,x)*ss(lipY-.035,lipY+.02,y));F[i*4+2]=0;if(u<-.07)continue;
+    let d=1;for(let j=0;j<H.length;j+=3)d=Math.min(d,(H[j]-P[i*3])**2+(H[j+1]-y)**2+(H[j+2]-P[i*3+2])**2);
+    const temple=.032+Math.max(0,u)*.55+Math.max(0,u-.06)*4,ear=u<.03?cl((L.side+.004-x)/.004,0,1):1, // bare forehead and ears
+      scalp=cl((.022-Math.sqrt(d))/.008,0,1)*cl((u-lo)/(hi-lo),0,1)**1.7*cl((temple-z)/.012,0,1)*ear,burn=.34*ss(.012,.02,z)*(1-ss(.028,.042,z))*(1-ss(.0,.04,u))*(x>.045?1:0);
+    F[i*4+2]=255*Math.max(scalp,burn)}
+  return[F,D].map(a=>{const G=B.clone();G.setAttribute('aFace',new THREE.BufferAttribute(a,4,true));return G})}
+// messy short hair: tapered tufts rooted on the scalp mask, long on top and short toward the fade. Own fixed random numbers, so the synced match seed is untouched
+function mpTufts(B,len,eyeY,headZ,col){const P=B.attributes.position.array,N=B.attributes.normal.array,f=B.attributes.aFace.array,ix=B.index.array,S0=B.attributes.skinIndex.array,W0=B.attributes.skinWeight.array;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const T=[];let A=0;const V=(a,k)=>new THREE.Vector3(a[k*3],a[k*3+1],a[k*3+2]);
+  for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],m=Math.min(f[a*4+2],f[b*4+2],f[c*4+2])/255;if(m<.55)continue;const p=V(P,a),q=V(P,b),r=V(P,c);A+=q.clone().sub(p).cross(r.clone().sub(p)).length();T.push([A,a,b,c])}
+  const pos=[],nor=[],clr=[],si=[],sw=[],idx=[],C=new THREE.Color(col).convertSRGBToLinear();
+  for(let k=0;k<800;k++){const g=R()*A;let l=0,h=T.length-1;while(l<h){const m=(l+h)>>1;T[m][0]<g?l=m+1:h=m}const[,a,b,c]=T[l];let u=R(),v=R();if(u+v>1){u=1-u;v=1-v}
+    const mix3=X=>V(X,a).multiplyScalar(1-u-v).addScaledVector(V(X,b),u).addScaledVector(V(X,c),v),p=mix3(P),n=mix3(N).normalize(),up=cl((p.y-eyeY-.045)/.05,0,1),front=cl((p.z-headZ)/.08,0,1),L=len*(.22+.78*up*up)*(.65+.6*R());
+    const wave=Math.sin(p.x*95+p.z*40)*.35, // neighbours lean together, so the tufts clump
+      dir=n.clone().multiplyScalar(.45+.3*up).add(new THREE.Vector3(wave+(R()-.5)*.7,.25+.35*front-.5*(1-up),.55*up*(1-front*.5)+(R()-.5)*.5)).normalize(),bend=new THREE.Vector3((R()-.5)*.5,-.35*(1-front),.3*up).multiplyScalar(L*.5),
+      sx=dir.clone().cross(n.clone().add(new THREE.Vector3(.01,.02,.3))).normalize(),sy=dir.clone().cross(sx),w=.0042+.003*R(),o=pos.length/3,tone=.65+.6*R();
+    p.addScaledVector(n,-.002);
+    for(let s=0;s<3;s++){const t=s/2,q=p.clone().addScaledVector(dir,L*t).addScaledVector(bend,t*t),rr=w*[1,.75,.06][s];for(let e=0;e<3;e++){const an=e*2.0944,off=sx.clone().multiplyScalar(Math.cos(an)).addScaledVector(sy,Math.sin(an)*.6),nn=off.clone().multiplyScalar(.25).add(n).normalize();
+      q.clone().addScaledVector(off,rr).toArray(pos,pos.length);nn.toArray(nor,nor.length);const cc=tone*(.45+.95*t);clr.push(C.r*cc,C.g*cc,C.b*cc);for(let j=0;j<4;j++){si.push(S0[a*4+j]);sw.push(W0[a*4+j])}}}
+    for(let s=0;s<2;s++)for(let e=0;e<3;e++){const i=o+s*3+e,j=o+s*3+(e+1)%3;idx.push(i,j,i+3,j,j+3,i+3)}}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.setAttribute('color',new THREE.Float32BufferAttribute(clr,3));G.setAttribute('skinIndex',new THREE.Uint8BufferAttribute(si,4));G.setAttribute('skinWeight',new THREE.Uint8BufferAttribute(sw,4,true));G.setIndex(idx);return G}
+const tuftMat=()=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,envMapIntensity:.2,side:2});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')};m.customProgramCacheKey=()=>'mptuft';return m}; // both sides lit like the scalp below, so tufts don't sparkle
 const furMat=c=>{const m=new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.8,envMapIntensity:.35,side:2});m.name='mpBeard';
   m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aL;varying vec2 vL,vU;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=aL;vU=uv;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vL,vU;').replace('#include <color_fragment>',`{vec2 q=vU*vec2(1500.,1100.),c=floor(q),f=fract(q)-.5;float r=fract(sin(dot(c,vec2(12.99,78.23)))*43758.5),e=fract(r*37.);
@@ -1177,15 +1201,19 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=BODI
   put(geo.eyes,new THREE.MeshPhysicalMaterial({map:await mpTex('eye:'+(M.eye||'brown')),roughness:.15,clearcoat:1,clearcoatRoughness:.04}),'eyes');
   const strand=async(k,c,gain,rough=.6)=>{const m=new THREE.MeshStandardMaterial({map:await mpTex(key(k)),roughness:rough,envMapIntensity:.4,side:2,alphaTest:k==='hair'?.4:.3}),l=new THREE.Color(c).convertSRGBToLinear();m.onBeforeCompile=s=>{s.uniforms.uHair={value:l};s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nuniform vec3 uHair;`).replace('#include <map_fragment>',`#include <map_fragment>\ndiffuseColor.rgb=uHair*(.28+dot(diffuseColor.rgb,vec3(.3,.6,.1))*${gain.toFixed(2)});`)};m.customProgramCacheKey=()=>'mpstrand'+gain;return put(geo[k],m,k)};
   if(!M.hood){await strand('eyebrows',M.brow||ch.hairColor,1);await strand('eyelashes','#0c0908',.3)}
-  if(geo.hair&&!M.bald){const h=await strand('hair',ch.hairColor,M.hairGain||2.2);gl.hair=h}
+  if(geo.hair&&!M.bald&&!M.fade){const h=await strand('hair',ch.hairColor,M.hairGain||2.2);gl.hair=h}
   if(geo.clothes)put(geo.clothes,new THREE.MeshStandardMaterial({color:new THREE.Color(ch.suit.boot),roughness:.42,metalness:.3,envMapIntensity:.7}),'boots');
-  if(M.beard)put(mpBeard(geo.body,M.beard/100),furMat(M.brow||ch.hairColor),'beard');
+  let jaw=geo.body;
+  if(M.fade){const y=heads.Head[1]+C.land.eye,z=heads.Head[2],[top,chin]=mpFade(geo.body,geo.hair,y,z,C.land,M.fade),F=chin.attributes.aFace.array.slice(),s=top.attributes.aFace.array;jaw=chin;
+    put(mpBeard(top,.016,true),furMat(ch.hairColor),'fade');put(mpTufts(top,M.tuft,y,z,ch.hairColor),tuftMat(),'tufts');
+    for(let i=2;i<F.length;i+=4)F[i]=Math.max(F[i],s[i]);gl.body.geometry=geo.body.clone();gl.body.geometry.setAttribute('aFace',new THREE.BufferAttribute(F,4,true))} // the skin under it is tinted like stubble
+  if(M.beard)put(mpBeard(jaw,M.beard/100),furMat(M.brow||ch.hairColor),'beard');
   gl.fit=mpFit(ch,geo.body.attributes.position.array,heads);return gl}
 const clipCache={};
 async function avatar(ch){
   const gl=ch.model==='lucy'?await lucyModel():ch.model==='clawman'?await clawModel():ch.model==='pandaman'?await pandaModel():ch.model==='yellowman'?await yellowModel():await mpModel(ch),scn=gl.scene,wrap=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
   wrap.add(inner);inner.add(model);model.add(scn);scn.updateMatrixWorld(true); // model space: +Z forward, +Y up, feet at 0
-  const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+  const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=o.name!=='mp_tufts';o.frustumCulled=false}});
   const B={},axis={};for(const k in BN)B[k]=bones[BN[k]];for(const n of CTRL)axis[n]=B[NEXT[n]].position.clone().normalize();
   const av={ch,wrap,inner,model,B,bones,axis,pw:{},aim:{},extra:{},glows:[],acts:{}};
   const body=gl.body;
@@ -2731,7 +2759,7 @@ function drawVS(g,t){const k=1-(g.vsT-g.F.length*ENT_T)/VS_T,e=x=>1-Math.pow(1-c
     X.beginPath();if(sd<0){X.moveTo(0,0);X.lineTo(W*.56,0);X.lineTo(W*.44,H);X.lineTo(0,H)}else{X.moveTo(W*.56,0);X.lineTo(W,0);X.lineTo(W,H);X.lineTo(W*.44,H)}X.closePath();
     const gr=X.createLinearGradient(sd<0?0:W,0,W/2,H);gr.addColorStop(0,c.accent);gr.addColorStop(1,'#0a0c1e');X.fillStyle=gr;X.globalAlpha=(1-out)*.85;X.fill();X.globalAlpha=1-out;
     X.save();X.clip();for(let i=0;i<14;i++){X.fillStyle='rgba(255,255,255,.06)';X.fillRect(((i*120+t*6*sd)%(W+200))-100,0,30,H)}X.restore();
-    if(c.img?.complete){const s=460,px=sd<0?W*.06:W*.94-s;X.save();X.shadowColor=c.accent;X.shadowBlur=40;X.drawImage(c.img,20,0,260,260,px,H*.14,s,s);X.restore()}
+    if(c.face){const s=460,px=sd<0?W*.06:W*.94-s;X.save();X.shadowColor=c.accent;X.shadowBlur=40;X.drawImage(c.face,px,H*.14,s,s);X.restore()}
     const ny=H*.86+(1-e((k-.18)*4))*120;X.font='92px "Bebas Neue",Impact,sans-serif';X.textAlign=sd<0?'left':'right';X.lineWidth=10;X.strokeStyle='#000';const nm=c.name.toUpperCase(),nx=sd<0?W*.05:W*.95;X.strokeText(nm,nx,ny);X.fillStyle='#fff';X.fillText(nm,nx,ny);
     X.font='30px "Bebas Neue",Impact,sans-serif';X.fillStyle=c.accent;X.fillText(c.title.toUpperCase(),nx,ny+36);X.restore()}
   const vk=cl((k-.22)/.12,0,1),vs=vk<1?3-2*e(vk):1+.04*Math.sin(t*.3);if(vk>0){X.save();X.translate(W/2,H*.46);X.scale(vs,vs);X.rotate(-.08);
@@ -2844,7 +2872,7 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     cv.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY};this.vel=0;cv.setPointerCapture(e.pointerId)});
     cv.addEventListener('pointermove',e=>{if(!this.drag)return;const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;this.drag={x:e.clientX,y:e.clientY};this.vel=dx*.012;this.rot+=dx*.012;this.tilt=cl(this.tilt+dy*.004,-.25,.45);this.idle=0});
     const up=()=>{this.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-    cv.addEventListener('wheel',e=>{e.preventDefault();this.zoom=cl(this.zoom+e.deltaY*.0025,2.6,8)},{passive:false})},
+    cv.addEventListener('wheel',e=>{e.preventDefault();this.zoom=cl(this.zoom*Math.exp(e.deltaY*.0009),.95,8)},{passive:false})},
   async show(ch){this.init();this.want=ch;await new Promise(r=>setTimeout(r,70));if(this.want!==ch)return; // hovering quickly across cards only builds the last one
     let av=this.cache.get(ch.id);if(!av){av=await avatar(ch);this.cache.set(ch.id,av)}if(this.want!==ch)return;
     if(this.av){this.scene.remove(this.av.wrap);if(this.av.extra.weapon)this.scene.remove(this.av.extra.weapon)}
@@ -2859,7 +2887,9 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     av.wrap.rotation.y=this.rot;av.mixer.update(dt);av.wrap.updateMatrixWorld(true);
     const e=av.extra;if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(ch.scale);if(e.weapon.parent!==this.scene)this.scene.add(e.weapon)}
     if(e.flames)e.flames.forEach((m,i)=>m.scale.copy(m.userData.s).multiplyScalar(1+Math.sin(this.t*7+i*1.9)*.2));
-    const H=1.8*ch.scale,cy=H*.5,z=this.zoom*Math.max(1,ch.scale*.95);this.cam.position.set(0,cy+Math.sin(this.tilt)*z,Math.cos(this.tilt)*z);this.cam.lookAt(0,cy,0);this.r.render(this.scene,this.cam)}};
+    const s=ch.scale*(ch.rscale||1),z=this.zoom*Math.max(1,s*.95),q=cl((4.3-this.zoom)/2.6,0,1),k=q*q*(3-2*q),hd=av.B.Head.getWorldPosition(_hp);hd.y+=.05*s; // zooming in moves the view from the body up to the face
+    if(this.hAv!==av){this.hAv=av;this.head=hd.clone()}else this.head.lerp(hd,1-Math.exp(-dt*9));
+    const cx=this.head.x*k,cy=lerp(.9*s,this.head.y,k),cz=this.head.z*k;this.cam.position.set(cx,cy+Math.sin(this.tilt)*z,cz+Math.cos(this.tilt)*z);this.cam.lookAt(cx,cy,cz);this.r.render(this.scene,this.cam)}};
 function champInfo(ch){const panel=$('pickInfo'),box=$('pickText');if(panel.dataset.id===ch.id)return;panel.dataset.id=ch.id;panel.style.setProperty('--c',ch.accent);Preview.show(ch);box.textContent='';box.classList.remove('swap');void box.offsetWidth;box.classList.add('swap');
   const h=document.createElement('h3');h.textContent=ch.name;const t=document.createElement('p');t.className='t';t.textContent=`${ch.title} · ${ELEMENT[ch.id]}`;
   const st=document.createElement('p');st.textContent=ch.style;box.append(h,t,st);
@@ -2887,7 +2917,10 @@ async function portraits(){ // render each hero once into a picture for the sele
     const h=1.8*ch.scale*(ch.rscale||1),hy=av.B.Head.getWorldPosition(_hp).y-h*.18;camera.position.set(.15,hy+h*.1,h*1.35);camera.lookAt(0,hy,0); // framed from the real head height, so tall champions keep their heads
     renderer.render(scene,camera);
     const c=document.createElement('canvas');c.width=300;c.height=380;const cx=c.getContext('2d');const sw=glc.width,shh=glc.height,cw=shh*300/380;cx.drawImage(glc,(sw-cw)/2,0,cw,shh,0,0,300,380);
-    ch.portrait=c.toDataURL();ch.img=new Image();ch.img.src=ch.portrait;disposeAvatar(av)}
+    ch.portrait=c.toDataURL();ch.img=new Image();ch.img.src=ch.portrait;
+    // VS screen: a close-up framed by the head itself, so big bodies don't fill the picture
+    const s=ch.scale*(ch.rscale||1),fp=av.B.Head.getWorldPosition(_hp),fy=fp.y+.03*s,fd=.27*s/Math.tan(camera.fov*PI/360);camera.position.set(fp.x+fd*.1,fy+fd*.03,fp.z+fd);camera.lookAt(fp.x,fy,fp.z);renderer.render(scene,camera);
+    const fc=ch.face=document.createElement('canvas');fc.width=fc.height=460;fc.getContext('2d').drawImage(glc,(sw-shh)/2,0,shh,shh,0,0,460,460);disposeAvatar(av)}
   scene.remove(pl);scene.background=keepBg;scene.fog=keepFog;if(curStage>=0)scene.add(STAGES[curStage].g)}
 function stageThumb(i){useStage(i);STAGES[i].g?.userData?.update?.(420);placeCamera({x:0,y:2,z:11},[0,0]); // show the arena mid-animation (wyrms breaching)
   composer.render();const c=document.createElement('canvas');c.width=480;c.height=270;c.getContext('2d').drawImage(glc,0,0,glc.width,glc.height,0,0,480,270);return c.toDataURL()}

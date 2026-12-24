@@ -15,7 +15,7 @@ A 3D fighting game that runs in the browser. A star shattered, sixteen fighters 
 | **Double Trouble** | Echo | Big-bellied trishul warrior who fights beside his own echo; slow, tough, every strike lands twice. Ultimate: Twice the Problem |
 | **Ember** | Fire | Fireballs, then burns you up close. Ultimate: Cinderfall |
 | **Viridia** | Hex | Masked witch of green hex magic: Chaos Lift launches you, and her super has her levitate while homing hexes hunt you down. Ultimate: Emerald Ascension |
-| **Odinson** | Storm | Red-bearded thunder god of the Norse sagas in mail, iron gauntlets and a belt of strength: Hammer Throw flies out and comes back; his super gathers a storm and calls lightning down on you. Ultimate: Bring the Thunder |
+| **Odinson** | Storm | Bearded thunder god of the Norse sagas in mail, iron gauntlets and a belt of strength: Hammer Throw flies out and comes back; his super gathers a storm and calls lightning down on you. Ultimate: Bring the Thunder |
 | **Kestrel** | Alloy | Armoured tech flyer: Repulsor Blast from range; her super takes off and fires homing micro-missiles. Ultimate: Sky Barrage |
 | **Captain Mohan** | Light | Coast guardian in charcoal armour with a round shield: Beacon Flash fires light from the shield; his super flings the shield like a spinning frisbee in a full 360° loop around you: it cuts through you on the way out and again on the way back, and he catches it. Ultimate: Triple Return |
 | **Bulky** | Rage | Giant green brute who broke his chains: hits harder the more he is hurt, Crater Leap smashes down; his super leaps high and smashes the ground with both fists. Ultimate: Ground Breaker |
