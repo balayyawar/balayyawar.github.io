@@ -128,6 +128,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 #loading{gap:20px}.shard{width:46px;height:74px;background:linear-gradient(180deg,#fff,var(--gold),var(--ember));clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:spin 1.6s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,140,40,.8))}
 @keyframes spin{50%{transform:rotateY(180deg) scale(.85)}}
 #loadT{font:400 34px 'Bebas Neue',Impact,sans-serif;letter-spacing:2px;color:#e6e9ff}
+#end{align-items:flex-start;padding-left:max(28px,6vw);background:linear-gradient(90deg,rgba(3,4,12,.86),rgba(3,4,12,.45) 42%,rgba(3,4,12,0) 68%);backdrop-filter:none}#end h1{max-width:56vw;text-align:left}
 #endT{font-size:clamp(70px,10vw,130px);background:linear-gradient(180deg,#fff,var(--gold) 55%,var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,110,30,.5))}
 @media(max-width:900px){#menu{padding-left:5vw}}
 
@@ -153,7 +154,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 
 <div class="ov" id="menu">
   <h1 class="logo">Balayya<br>War</h1>
-  <p class="tag">A star shattered. Sixteen fighters caught the shards. Now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint.</p>
+  <p class="tag">A star shattered. Twenty-four fighters caught the shards. Now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint.</p>
   <nav class="mlist" aria-label="Main menu">
     <button class="mbtn primary" id="bAI"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 30 20 20 37 10 20Z" fill="currentColor"/></svg><span><b>Fight the AI</b><small>Pick a champion, choose how tough the computer is</small></span></button>
     <button class="mbtn" id="bPVP" hidden style="display:none"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 6 19 20 12 34 5 20Z" fill="currentColor"/><path d="M28 6 35 20 28 34 21 20Z" fill="currentColor" opacity=".6"/></svg><span><b>2 Players</b><small>Two friends, one keyboard</small></span></button>
@@ -244,17 +245,17 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261224203728"></script>
-<script src="lib/three.min.js?v=20261224203728"></script>
-<script src="lib/GLTFLoader.js?v=20261224203728"></script>
-<script src="lib/CopyShader.js?v=20261224203728"></script>
-<script src="lib/EffectComposer.js?v=20261224203728"></script>
-<script src="lib/RenderPass.js?v=20261224203728"></script>
-<script src="lib/ShaderPass.js?v=20261224203728"></script>
-<script src="lib/Reflector.js?v=20261224203728"></script>
-<script src="lib/assets.js?v=20261224203728"></script>
-<script src="lib/audio.js?v=20261224203728"></script>
-<script src="lib/bodies.js?v=20261224203728"></script>
-<script src="lib/fightanims.js?v=20261224203728"></script>
-<script src="game.js?v=20261224203728"></script>
+<script src="lib/peerjs.min.js?v=20261224204346"></script>
+<script src="lib/three.min.js?v=20261224204346"></script>
+<script src="lib/GLTFLoader.js?v=20261224204346"></script>
+<script src="lib/CopyShader.js?v=20261224204346"></script>
+<script src="lib/EffectComposer.js?v=20261224204346"></script>
+<script src="lib/RenderPass.js?v=20261224204346"></script>
+<script src="lib/ShaderPass.js?v=20261224204346"></script>
+<script src="lib/Reflector.js?v=20261224204346"></script>
+<script src="lib/assets.js?v=20261224204346"></script>
+<script src="lib/audio.js?v=20261224204346"></script>
+<script src="lib/bodies.js?v=20261224204346"></script>
+<script src="lib/fightanims.js?v=20261224204346"></script>
+<script src="game.js?v=20261224204346"></script>
 </body></html>

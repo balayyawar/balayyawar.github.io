@@ -1,6 +1,6 @@
 # Balayya War
 
-A 3D fighting game that runs in the browser. A star shattered, sixteen fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
+A 3D fighting game that runs in the browser. A star shattered, twenty-four fighters caught the shards, and now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint. Fight the AI, a friend on the same keyboard, or a friend online with a room code.
 
 **Play:** open `index.html` in Chrome, Edge, Firefox or Safari. No install, no build step.
 
