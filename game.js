@@ -2358,7 +2358,7 @@ function initAudio(){if(AC){AC.state==='suspended'&&AC.resume();return}
   musBus=AC.createGain();musBus.gain.value=musicMuted?0:.32;musBus.connect(master);
   const n=AC.sampleRate,b=AC.createBuffer(1,n,n),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;noiseBuf=b;
   for(const [k,b64] of Object.entries(window.SOUNDS||{})){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
-    AC.decodeAudioData(u.buffer,buf=>{SND[k]=buf;if(k===lateVox)sample(k,{bus:voxBus})},()=>{})}
+    AC.decodeAudioData(u.buffer,buf=>SND[k]=buf,()=>{})}
   Music.init()}
 addEventListener('pointerdown',initAudio);
 const pick=a=>a[Math.random()*a.length|0];
@@ -2404,8 +2404,7 @@ function sayLine(ch){if(!AC||master.gain.value===0)return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line),female=ch.body==='female',vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
     const pick=vs.find(v=>female?/female|samantha|zira|karen|victoria|google uk english female/i.test(v.name):/male|daniel|david|alex|fred|google uk english male/i.test(v.name)&&!/female/i.test(v.name))||vs[0];
     if(pick)u.voice=pick;u.pitch=female?1.1:.6;u.rate=.95;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
-let lastVox=0,lateVox=null; // lateVox: a line asked for by the very first click, before the sounds are unpacked; it plays as soon as it is ready
-function voice(k,at=0){if(!AC||quiet||performance.now()-lastVox<250&&!at)return;lastVox=performance.now();lateVox=SND['v_'+k]?null:'v_'+k;sample('v_'+k,{bus:voxBus,at})}
+let lastVox=0;function voice(k,at=0){if(!AC||quiet||performance.now()-lastVox<250&&!at)return;lastVox=performance.now();sample('v_'+k,{bus:voxBus,at})}
 
 // ---- original music, composed live: drums, bass, arpeggio and pads over a chord progression per arena
 const SONGS={
@@ -3172,7 +3171,7 @@ function onNet(m,from){if(!ON.full&&/^(pick|start|ready|rematch|repick)$/.test(m
   case'rematch':ON.want[m.p]=true;relay(m,from);rematchCheck();break;
   case'repick':relay(m,from);if(game)game.F?.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();break}}
 function onlinePick(){sel.cur=null;ON.picks=Array(ON.n).fill(null);ON.want=Array(ON.n).fill(false);$('again').hidden=false;$('rechar').hidden=false;
-  sel.mode='online';sel.picks=[];$('diffRow').classList.remove('show');roomBadge();show('pick');champInfo(ROSTER[0]);pickedCheck();voice('choose_your_champion')}
+  sel.mode='online';sel.picks=[];$('diffRow').classList.remove('show');roomBadge();show('pick');champInfo(ROSTER[0]);pickedCheck()}
 // the room code stays on screen while picking, so it can still be shared or read out
 function roomBadge(){const b=$('roomBadge');b.hidden=!(sel.mode==='online'&&ON.code);if(!b.hidden){b.querySelector('b').textContent=ON.code;b.querySelector('em').textContent=ON.n>2?'1 v 1 v 1':'1 v 1'}}
 function pickedCheck(){clearTags();ON.picks.forEach((v,p)=>{if(v!==null)tagCard(document.querySelectorAll('#cards .card')[v],p===ON.me?'YOU':'P'+(p+1))});matchBar(); // everyone sees what everyone picked
@@ -3593,7 +3592,7 @@ function lookAt(i){if(myLock()!==null)return;sfx('ui');sel.cur=i;champInfo(ROSTE
 function lockIn(){const i=sel.cur;if(i===null||myLock()!==null)return;sel.cur=null;pickChar(i)}
 function unlock(){sel.cur=ON.picks[ON.me];onlineChose(null)}
 $('lockBtn').onclick=()=>myLock()!==null?unlock():lockIn();
-function pickScreen(){sel.cur=null;sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_champion')}
+function pickScreen(){sel.cur=null;sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
 function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online'){champInfo(ROSTER[i]);return onlineChose(i)}
   sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is locked in.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}

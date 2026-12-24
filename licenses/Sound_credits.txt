@@ -14,4 +14,3 @@ Music is generated in code by the game itself.
 
 super_jamuni (Baingan Baba's super line): recorded by the game creator in their own voice ("31st Main Road 6").
 super_mayavi (Mayavi's super line): recorded by the game creator in their own voice ("31st Main Road 7").
-v_choose_your_champion (announcer, select screen): made for this game with the open Kokoro-82M speech model (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M), then processed.
