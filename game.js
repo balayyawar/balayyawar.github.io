@@ -3340,11 +3340,11 @@ const FIN_HIDE=new Set(['gib','burst','crush','ash','dust','gone','light','shatt
 function finEnd(g,S,d){const v=g.F[g.fv],a=g.F[g.win],c=a.ch.accent,x=v.x,y=v.y-95,e=S.e,Vk=S.v[S.v.length-1];endFatal(g,S.t);sfx('ko',{x});g.shake=22;
   const bits=(n,col,s=[.02,.09],up=[1,6])=>{if(!quiet)for(let i=0;i<n;i++){const q=R(0,6.3);chunk(wx(x)+R(-.25,.25),wy(y)+R(-.8,.8),R(-.2,.25),Math.cos(q)*R(.5,4),R(...up),Math.sin(q)*R(.4,3),R(...s),Array.isArray(col)?col[i%col.length]:col)}},
     smoke=(n,cols,s=1.3)=>{if(!quiet)for(let i=0;i<n;i++)puff(wx(x)+R(-.3,.3),wy(y)+R(-.8,.8),R(-.1,.4),cols[i%cols.length],R(.7,1)*s,R(.7,1.7),.7,R(-.8,.8),R(.2,1.3))};
-  if(e==='gib'||e==='burst'){gibs(x,y,d);nova(x,y,e==='burst'?'#ff7a2a':c,2.6,.6);for(const s of['bone','wet','boom','sub'])sfx(s,{x});shockAt(x,y,1.2);g.flashV=.3;g.punch=1;if(e==='burst')smoke(12,['#ff7a2a','#2a1c16','#5a1408'],1.6)}
+  if(e==='gib'||e==='burst'){gibs(x,y,d);nova(x,y,e==='burst'?'#ff7a2a':c,e==='burst'?2.6:.9,e==='burst'?.6:.3);for(const s of['bone','wet','boom','sub'])sfx(s,{x});shockAt(x,y,1.2);g.flashV=.3;g.punch=1;if(e==='burst')smoke(12,['#ff7a2a','#2a1c16','#5a1408'],1.6)}
   else if(e==='crush'){gibs(x,G-14,d);for(let i=0;i<5;i++)splat(wx(x)+R(-.7,.7),R(-.4,.6),R(1.2,2.4),5);for(const s of['bone','wet','sub'])sfx(s,{x});lensBlood(6);g.punch=.8}
   else if(e==='flat'){for(let i=0;i<4;i++)splat(wx(x)+R(-.5,.5),R(-.2,.4),R(1.4,2.2),4);sfx('bone',{x});sfx('wet',{x})}
   else if(e==='ash'||e==='dust'){const D=e==='dust'?['#8d867b','#a89f90','#6e675e']:['#1a1614','#3a2f2a','#ff7a2a'];bits(60,D,[.012,.045],[.2,3]);smoke(16,e==='dust'?D:['#2a2420','#4a3a32','#15100e'],1.5);sfx('whoosh',{heavy:1})}
-  else if(e==='shatter'){bits(110,[S.shard,S.shard,'#e8e8f0'],[.03,.13],[.5,6]);nova(x,y,c,1.8,.5);for(const s of['steel','bone','boom'])sfx(s,{x});shockAt(x,y,1);g.flashV=.25;g.punch=.8}
+  else if(e==='shatter'){bits(110,[S.shard,S.shard,'#e8e8f0'],[.03,.13],[.5,6]);nova(x,y,c,.9,.3);for(const s of['steel','bone','boom'])sfx(s,{x});shockAt(x,y,1);g.flashV=.25;g.punch=.8}
   else if(e==='bones'){bits(60,['#e6dcc2','#cfc3a4'],[.02,.07],[.2,2.4]);sfx('bone',{x});sfx('bone',{x})}
   else if(e==='skyburst'){if(!quiet)for(let k=0;k<5;k++)nova(x+R(-90,90),v.y-95+R(-70,70),FW[k],1.8+k*.3,.6+k*.12);bits(130,FW,[.015,.04],[1,8]);for(const s of['boom','crackle','sub'])sfx(s,{x});blood(x,y,1,1.6,60);g.flashV=.35;shockAt(x,y,1)}
   else if(e==='light'){nova(x,y,'#ffe9a8',3,.8);bits(40,'#ffe9a8',[.01,.025],[1,5]);sfx('zap',{x});g.flashV=.4}
