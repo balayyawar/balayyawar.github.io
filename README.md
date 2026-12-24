@@ -66,7 +66,7 @@ Simulated bots: jump-punch spam went from winning 72% against the hard computer 
 
 ## Bone breaks and finishers
 - **Bone breaks:** the X-ray of the bone giving way appears only inside the finishers, never in the middle of a fight.
-- **Finishers:** win the deciding round and the loser is left swaying. Punch breaks the skull, kick breaks the spine, grab (or super) tears them apart with your champion's power. Do nothing for about five seconds and they simply fall.
+- **Finishers:** win the deciding round and the loser is left swaying. Every champion has three endings of their own, one each on punch (←), kick (→) and grab (Shift): 72 in all, each with its own moves, props, way of dying and title. The Champions tab of the moves list names them. Do nothing for about five seconds and the loser simply falls.
 - Blood, wounds, cracks and rubble are display only, so they never affect the fight or online sync.
 
 ## Arenas
