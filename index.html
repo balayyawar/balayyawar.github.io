@@ -123,12 +123,12 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 @media(max-width:900px){.pickwrap{grid-template-columns:1fr}#pickInfo{min-height:0}#menu{padding-left:5vw}}
 
 /* champion select: portrait tiles, 7 across */
-#cards{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+#cards{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
 #cards .card{display:block;padding:0;aspect-ratio:3/4;border-radius:14px;border:1px solid var(--line);border-bottom:3px solid color-mix(in srgb,var(--c) 70%,transparent);background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--c) 32%,#10142e),#070914 75%)}
 #cards .card img{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;object-fit:cover;object-position:50% 10%;background:none}
 #cards .card small{position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(180deg,transparent,rgba(6,8,20,.55) 40%,rgba(6,8,20,.96));font-size:0;z-index:1;pointer-events:none}
-#cards .card b{position:absolute;left:9px;right:6px;bottom:8px;z-index:2;font-size:min(21px,1.5vw)!important;line-height:.95;color:#fff;text-shadow:0 2px 8px #000;overflow-wrap:normal;word-break:keep-all}
-#cards .card .el{position:absolute;left:8px;bottom:calc(10px + min(21px,1.5vw)*2);z-index:2;font-size:10.5px;padding:0 7px;line-height:16px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#cards .card b{position:absolute;left:9px;right:6px;bottom:8px;z-index:2;font-size:min(17px,1.2vw)!important;line-height:.95;color:#fff;text-shadow:0 2px 8px #000;overflow-wrap:normal;word-break:keep-all}
+#cards .card .el{position:absolute;left:8px;bottom:calc(10px + min(17px,1.2vw)*2);z-index:2;font-size:10.5px;padding:0 7px;line-height:16px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 #cards .card:hover,#cards .card:focus-visible,#cards .card.prev{border-color:var(--c);box-shadow:0 10px 28px -10px var(--c)}
 #cards .card.sel{transform:translateY(-4px) scale(1.03)}
 #cards .card.sel::before{top:7px;font-size:14px}
@@ -227,23 +227,24 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261223201432"></script>
-<script src="lib/three.min.js?v=20261223201432"></script>
-<script src="lib/GLTFLoader.js?v=20261223201432"></script>
-<script src="lib/CopyShader.js?v=20261223201432"></script>
-<script src="lib/LuminosityHighPassShader.js?v=20261223201432"></script>
-<script src="lib/GammaCorrectionShader.js?v=20261223201432"></script>
-<script src="lib/EffectComposer.js?v=20261223201432"></script>
-<script src="lib/RenderPass.js?v=20261223201432"></script>
-<script src="lib/ShaderPass.js?v=20261223201432"></script>
-<script src="lib/UnrealBloomPass.js?v=20261223201432"></script>
-<script src="lib/Reflector.js?v=20261223201432"></script>
-<script src="lib/assets.js?v=20261223201432"></script>
-<script src="lib/audio.js?v=20261223201432"></script>
-<script src="lib/bodies.js?v=20261223201432"></script>
-<script src="lib/lucy.js?v=20261223201432"></script>
-<script src="lib/clawman.js?v=20261223201432"></script>
-<script src="lib/pandaman.js?v=20261223201432"></script>
-<script src="lib/fightanims.js?v=20261223201432"></script>
-<script src="game.js?v=20261223201432"></script>
+<script src="lib/peerjs.min.js?v=20261224143733"></script>
+<script src="lib/three.min.js?v=20261224143733"></script>
+<script src="lib/GLTFLoader.js?v=20261224143733"></script>
+<script src="lib/CopyShader.js?v=20261224143733"></script>
+<script src="lib/LuminosityHighPassShader.js?v=20261224143733"></script>
+<script src="lib/GammaCorrectionShader.js?v=20261224143733"></script>
+<script src="lib/EffectComposer.js?v=20261224143733"></script>
+<script src="lib/RenderPass.js?v=20261224143733"></script>
+<script src="lib/ShaderPass.js?v=20261224143733"></script>
+<script src="lib/UnrealBloomPass.js?v=20261224143733"></script>
+<script src="lib/Reflector.js?v=20261224143733"></script>
+<script src="lib/assets.js?v=20261224143733"></script>
+<script src="lib/audio.js?v=20261224143733"></script>
+<script src="lib/bodies.js?v=20261224143733"></script>
+<script src="lib/lucy.js?v=20261224143733"></script>
+<script src="lib/clawman.js?v=20261224143733"></script>
+<script src="lib/pandaman.js?v=20261224143733"></script>
+<script src="lib/yellowman.js?v=20261224143733"></script>
+<script src="lib/fightanims.js?v=20261224143733"></script>
+<script src="game.js?v=20261224143733"></script>
 </body></html>

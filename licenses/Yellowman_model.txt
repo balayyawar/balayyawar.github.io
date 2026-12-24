@@ -1,0 +1,2 @@
+Yellowman (lib/yellowman.js): the game creator's own 3D model, rig and materials (from "Yellowman 3D hero"), used with permission.
+His own skeleton follows the game's male skeleton; shapes and parts are unchanged, and the yellow of his suit was recoloured red at the creator's request.

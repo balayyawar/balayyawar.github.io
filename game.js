@@ -114,9 +114,14 @@ const ROSTER=[
  body:'male',model:'pandaman',scale:1,hair:[],hairColor:'#130d0a',skin:'#c8997a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:2,base:'#868c94',sec:'#121012',trim:'#e8b04a',glove:'#2e1c13',boot:'#36211a',rough:.6,metal:.1},
  hp:1430,spd:4.9,jump:18,accent:'#e8b04a',weapon:'fists',light:{dmg:38,reach:92,s:6,r:11},heavy:{dmg:80,reach:126,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
- fin:'upper',finName:'Panda Palm',special:'pandaroll',sname:'Panda Roll',ult:'pandas',uname:'PANDA PARADE'}];
+ fin:'upper',finName:'Panda Palm',special:'pandaroll',sname:'Panda Roll',ult:'pandas',uname:'PANDA PARADE'},
+{id:'yellowman',name:'Yellowman',title:'The Golden Line',style:'Lean young hero in a red, black and white suit with a full-face mask, a glowing visor and a web reel on each wrist. Snags you with a golden web; his super keeps shooting, three webs from each hand, until you are tied up.',
+ body:'male',model:'yellowman',scale:1,hair:[],hairColor:'#14161a',skin:'#c4141a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
+ suit:{pat:2,base:'#c4141a',sec:'#14161a',trim:'#f4efe6',glove:'#14161a',boot:'#14161a',rough:.5,metal:.1},
+ hp:1220,spd:5.6,jump:21,accent:'#ff3b30',weapon:'fists',light:{dmg:35,reach:92,s:5,r:10},heavy:{dmg:74,reach:126,s:12,r:21,pose:'kick'},
+ fin:'round',finName:'Spin Kick',special:'webshot',sname:'Web Shot',ult:'webs',uname:'SIX-WEB SNARE'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
-  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',pandaman:'Get them, little ones!',clawman:'Every claw finds you!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
+  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',pandaman:'Get them, little ones!',clawman:'Every claw finds you!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!',yellowman:'Three from each hand!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:10,a:2,r:36,pose:'swing',leap:1,clip:'NinjaJump_Start'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -181,6 +186,7 @@ const P3={
  stomp2:{Spine:[0,.85,.45],RightUpLeg:[-.15,-.4,.9],RightLeg:[-.1,-1,-.1],LeftUpLeg:[.15,-.5,.85],LeftLeg:[.1,-1,-.15],dy:-.25},
  cguard:{RightArm:[-.35,-.4,.85],RightForeArm:[.4,.85,.3],LeftArm:[.35,-.4,.85],LeftForeArm:[-.4,.85,.3]},
  raise:mp(STANCE,{Spine:[0,1,-.14],Neck:[0,1,-.25],RightArm:[-.2,1,.06],RightForeArm:[-.04,1,.02],LeftArm:[.5,-.8,.15],LeftForeArm:[.3,-.85,.45]}),
+ webL:mp(STANCE,{Spine:[.1,.97,.2],LeftArm:[.1,.06,1],LeftForeArm:[.02,.05,1],RightArm:[-.45,-.55,.25],RightForeArm:[-.05,.35,1]}),webR:mp(STANCE,{Spine:[-.1,.97,.2],RightArm:[-.1,.06,1],RightForeArm:[-.02,.05,1],LeftArm:[.45,-.55,.25],LeftForeArm:[.05,.35,1]}),
  send:mp(STANCE,{Spine:[0,.96,.24],RightArm:[-.22,.06,1],RightForeArm:[-.08,.14,1],LeftArm:[.22,.06,1],LeftForeArm:[.08,.14,1]}),
  sWind:mp(STANCE,{Spine:[-.12,1,-.04],LeftArm:[-.45,-.15,.55],LeftForeArm:[-.9,.15,.15],RightArm:[-.35,-.8,.45],RightForeArm:[-.15,.75,.65]}),
  sThrow:mp(STANCE,{Spine:[.1,1,.18],LeftArm:[.55,.05,1],LeftForeArm:[.45,.08,1],RightArm:[-.4,-.85,.1],RightForeArm:[-.2,.4,.6]}),
@@ -968,6 +974,156 @@ function pandaTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(
     y+=Math.abs(Math.sin(ph))*.07*sc*(1-k)+Math.sin(k*PI)*.55*sc;
     g.position.set(x,y,.12*((i%3)-1));g.rotation.set(0,d>0?PI/2:-PI/2,0);g.scale.setScalar(sc);U.body.rotation.x=-k*.7+Math.sin(ph*2)*.05;
     U.legs.forEach((L,j)=>L.rotation.x=Math.sin(ph*2+(j%2?PI:0)+(j>1?PI/2:0))*.8*(1-k)-k*1.1);U.head.rotation.x=-k*.4})}
+// ----- Yellowman: the creator's own model (lib/yellowman.js). His mesh, rig weights and paint are the viewer's, untouched: his own 52 bones simply follow the game's skeleton
+const YMAN={},YCAST=new Set(['mask','suit','gloves','shoes','soles','reels']);
+YMAN.J = {"hip":[9.4,99.6,0.0],"knee":[12.6,55.6,1.8],"ankle":[15.0,12.6,-2.6],"toe":[17.16,3.2,7.982],"toeEnd":[18.207,2.5,15.116],"footDir":[0.2,0.0,0.98],"shoulder":[19.0,161.4,-0.8],"elbow":[40.474,139.619,-1.72],"wrist":[57.804,120.157,3.612],"handX":[-0.144,0.162,0.976],"handY":[0.601,-0.769,0.217],"handZ":[-0.786,-0.618,-0.013],"head":[0.0,188.0,3.7],"nozzle":[59.446,123.524,3.321],"index0":[63.667,112.683,8.856],"index1":[65.632,108.514,10.435],"index2":[65.859,105.624,11.268],"middle0":[64.282,112.037,6.998],"middle1":[66.354,107.289,8.279],"middle2":[66.425,103.877,8.958],"ring0":[64.34,111.916,4.805],"ring1":[66.105,107.302,5.492],"ring2":[65.87,104.079,5.82],"little0":[63.898,112.337,2.708],"little1":[65.126,108.592,2.853],"little2":[64.7,106.135,2.902],"thumb0":[59.644,115.937,8.016],"thumb1":[59.831,113.048,10.694],"thumb2":[59.585,110.533,12.734],"headScale":1.09};
+YMAN.map={pelvis:'pelvis',spine1:'spine_01',spine2:'spine_02',chest:'spine_03',neck:'neck_01',head:'Head',...Object.fromEntries(['L','R'].flatMap(s=>Object.entries({clav:'clavicle',arm:'upperarm',fore:'lowerarm',hand:'hand',index0:'index_01',index1:'index_02',middle0:'middle_01',middle1:'middle_02',ring0:'ring_01',ring1:'ring_02',little0:'pinky_01',little1:'pinky_02',thumb0:'thumb_01',thumb1:'thumb_02',thigh:'thigh',shin:'calf',foot:'foot',toe:'ball'}).map(([a,b])=>[a+s,b+'_'+s.toLowerCase()])))};
+function yellowTex(){if(YMAN.tex)return YMAN.tex;const {clamp}=THREE.MathUtils;
+  function paint(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
+  let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // fine honeycomb knit of the suit: bright cells, dark seams
+  const hexTex = paint(256, 148, (g, w, h) => { const im = g.createImageData(w, h), a = w / 4, b = h / 2; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let best = 1e9, second = 1e9; for (let j = -1; j <= 3; j++) for (let i = -1; i <= 5; i++) { const cx = (i + (j & 1 ? .5 : 0)) * a, cy = j * b, d = Math.hypot(x - cx, y - cy); if (d < best) { second = best; best = d; } else if (d < second) second = d; } const e = clamp((second - best) / (a * .30), 0, 1), o = 4 * (y * w + x), c = 255 * clamp(.12 + .80 * e ** .7 - .10 * (best / a) + .06 * (rnd() - .5), 0, 1); im.data[o] = im.data[o + 1] = im.data[o + 2] = c; im.data[o + 3] = 255; } g.putImageData(im, 0, 0); }, true);
+  // speckle in three sizes: worn paint, rust, concrete
+  const grainTex = paint(256, 256, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < 6200; i++) { const q = i < 260 ? 9 + rnd() * 16 : i < 1900 ? 2.2 + rnd() * 4.6 : .6 + rnd() * 1.4, x = rnd() * w, y = rnd() * h, v = rnd() < .5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${i < 260 ? .07 : i < 1900 ? .10 : .22})`; for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { g.beginPath(); g.ellipse(x + dx, y + dy, q, q * (.5 + .5 * rnd()), rnd() * 3, 0, 7); g.fill(); } } }, true);
+  return YMAN.tex={hexTex,grainTex}}
+function yellowLook(u,flash){
+  const J=YMAN.J,DEG=PI/180,V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),at=n=>V3(...J[n]),{hexTex,grainTex}=yellowTex(),lin=c=>new THREE.Color(c).convertSRGBToLinear(),FRONT=V3(0,0,1);
+  const SHOULDER=at('shoulder'),ELBOW=at('elbow'),WRIST=at('wrist'),HIP=at('hip'),KNEE=at('knee'),ANKLE=at('ankle'),HEAD=at('head'),shared={...u,uGrain:{value:grainTex},uHex:{value:hexTex}};
+  const G3 = v => `vec3(${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)})`, axis = (a, b) => b.clone().sub(a).normalize(), perp = (v, u) => v.clone().addScaledVector(u, -v.dot(u)).normalize();
+  const uA = axis(SHOULDER, ELBOW), uF = axis(ELBOW, WRIST), uT = axis(HIP, KNEE), uS = axis(KNEE, ANKLE), HAND = { x: at('handX'), y: at('handY'), z: at('handZ') }, FOOT = at('footDir').normalize();
+  const BODY = `
+  const vec3 S0=${G3(SHOULDER)},E0=${G3(ELBOW)},W0=${G3(WRIST)},H0=${G3(HIP)},K0=${G3(KNEE)},A0=${G3(ANKLE)},UA=${G3(uA)},UF=${G3(uF)},UT=${G3(uT)},US=${G3(uS)};
+  const vec3 AF=${G3(perp(FRONT, uA))},AO=${G3(perp(V3(1, .8, 0), uA))},FF=${G3(perp(FRONT, uF))},FO=${G3(perp(V3(1, .8, 0), uF))},TF=${G3(perp(FRONT, uT))},TO=${G3(perp(V3(1, 0, 0), uT))},SF=${G3(perp(FRONT, uS))},SO=${G3(perp(V3(1, 0, 0), uS))};
+  float px; // centimetres per pixel
+  float fill(float d){ return clamp(.5-d/px,0.,1.); } float line(float d,float w){ return clamp((w-abs(d))/px+.5,0.,1.)*min(1.,2.*w/px); }
+  float sg(vec2 p,vec2 a,vec2 b){ vec2 q=p-a,e=b-a; return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.)); }
+  float arc(vec3 r,vec3 o,vec3 f){ return atan(dot(r,f),dot(r,o)); } // round a limb: 0 outside, a quarter turn in front`;
+  const SUIT = `
+  void suit(vec3 p,float arm,out float yel,out float whi,out float wire){ // which of the three colours: yellow, white, else black; wire: the cords that light up
+    vec3 m=vec3(abs(p.x),p.yz); yel=whi=wire=0.; float up=step(98.,p.y);
+    if(arm>.5&&p.y>112.){ // sleeves: yellow shoulder cap and gauntlet, each ending in a point, a cord down the outside
+      vec3 a=m-S0,b=m-E0; float ta=dot(a,UA),tf=dot(b,UF),fa=arc(a-UA*ta,AO,AF),ff=arc(b-UF*tf,FO,FF); float cap=ta-(8.6+8.8*(1.-abs(fa)/3.1416)), cuff=(6.2+7.*(abs(ff)/3.1416))-tf; float w=smoothstep(-2.,1.,tf); float el=mix(cap,max(cuff,-50.),w); yel=fill(el*.8); whi=max(line(cap+.0-.75,.42)*(1.-w),line(cuff-.75,.42)*w);
+      float cord=mix(fa*4.6,(abs(ff-fa)>3.14159?ff-6.28318*sign(ff-fa):ff)*3.9,w); float gap=fill(1.0-abs(cord)); yel*=mix(1.,gap,step(ta,40.)); wire=line(cord,.34); whi*=gap; return; }
+    if(p.y>97.){ // trunk: a yellow shield that runs to a point at the waist, the Z across the chest, cords from its corners to arms and legs; measured round the body so that nothing smears at the sides
+      float R=length(vec2(m.x,p.z)), th=atan(m.x,p.z), hf=min(16.3,p.y<104.?(p.y-104.)*.6:17.2*pow(clamp((p.y-104.)/46.,0.,1.),.85)), hb=min(15.6,p.y<125.?(p.y-125.)*.6:15.8*pow(clamp((p.y-125.)/33.,0.,1.),.78));
+      float F=atan(hf,10.6*sqrt(clamp(1.-hf*hf/272.,.0004,1.))), K=3.14159-atan(hb,10.6*sqrt(clamp(1.-hb*hb/262.,.0004,1.))), up2=smoothstep(151.,156.,p.y), v=min((th-F)*R,(K-th)*R)-up2*300.; float neck=11.3-length((p-vec3(0.,172.6,-2.2))*vec3(1.,1.12,1.));
+      yel=fill(max(v,neck)); whi=max(line(v-.8,.40)*fill(neck),line(neck-.55,.34)); wire=line(neck-1.75,.16);
+      if(p.z>0.){ vec2 q=vec2(p.x-.20*(p.y-150.),p.y); float z=min(sg(q,vec2(-9.4,157.),vec2(9.6,157.)),min(sg(q,vec2(9.6,157.),vec2(-9.6,143.)),sg(q,vec2(-9.6,143.),vec2(9.4,143.))));
+        float t=min(sg(m.xy,vec2(10.6,157.6),vec2(17.4,162.8)),sg(vec2(th*13.5,p.y),vec2(10.2,142.6),vec2(12.6,133.))); float Z=z-1.75; yel*=1.-fill(min(Z-.55,t-1.0)); whi=max(whi*(1.-fill(t-1.0)),line(z-1.75,.30)); wire=max(wire,max(line(z,.42),line(t,.34))); }
+      else { float t=min(sg(m.xy,vec2(16.6,163.0),vec2(.4,139.)),sg(m.xy,vec2(0.,139.),vec2(0.,104.))); yel*=1.-fill(t-1.0); wire=max(wire,line(t,.34)); whi*=1.-fill(t-1.0); }
+      { vec2 q=vec2(th*13.5,p.y); float t=min(sg(q,vec2(12.6,133.),vec2(18.6,97.)),sg(q,vec2(42.4,104.),vec2(24.,97.))); yel*=1.-fill(t-1.0); whi*=1.-fill(t-1.0); wire=max(wire,line(t,.34)); }
+      return; }
+    vec3 a=m-H0,b=m-K0; float ta=dot(a,UT),ts=dot(b,US),w=smoothstep(-3.,3.,ts); float fa=arc(a-UT*ta,TO,TF),fs=arc(b-US*ts,SO,SF); // legs: a stripe from the hip over the knee to the ankle
+    float ca=mix(.30,1.25,smoothstep(12.,43.,ta)), cs=mix(1.25,.25,smoothstep(4.,34.,ts)); float da=fa-ca,ds=fs-cs; ds-=abs(ds-da)>3.14159?6.28318*sign(ds-da):0.; float s=mix(da*7.,ds*5.4,w), hw=mix(4.1*smoothstep(-5.,38.,ta)-.3,4.1-2.2*smoothstep(4.,30.,ts),w); float e=abs(s)-hw; yel=fill(e)*fill(1.0-abs(s)); whi=line(e-.7,.36); wire=line(s,.34);
+  }`;
+  const vertexPatch = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aux; attribute vec3 tag; varying vec2 vAux; varying vec3 vTag,vRest,vRestN;').replace('#include <begin_vertex>', 'vec3 transformed=position; vAux=aux; vTag=tag; vRest=position; vRestN=normal;'); };
+  const TRI = (tex, s) => `(texture2D(${tex},vRest.zy*${s}).r*w.x+texture2D(${tex},vRest.xz*${s}).r*w.y+texture2D(${tex},vRest.xy*${s}).r*w.z)`;
+  const PAINT = {
+    SUIT: `suit(vRest,vTag.x,yel,whi,wire);`,
+    MASK: `{ vec3 h=(vRest-${G3(HEAD)})/1.09; vec3 q=vec3(abs(h.x)-6.95,h.y+.9,h.z+1.5); float r=length(q.yz), pad=step(-.2,q.x)*step(r,3.1); yel=1.; float top=fill(abs(h.x)-(1.15+.05*max(0.,h.y)))*step(.8,h.y+max(0.,-h.z)*2.); yel*=1.-top; whi=line(abs(h.x)-(1.75+.05*max(0.,h.y)),.24)*step(.8,h.y+max(0.,-h.z)*2.); 
+        { float az=atan(abs(h.x),h.z+1.5)*9.; float sl=1e3; for(int i=0;i<3;i++){ float k=float(i); vec2 a=vec2(6.1+1.15*k,-8.3+.62*k); sl=min(sl,sg(vec2(az,h.y),a,a+vec2(1.25,2.5-.35*k))); } yel*=1.-fill(sl-.24); }
+        if(pad>.5){ yel=fill(r-2.45)*(1.-fill(r-1.75)); yel=max(yel,0.); whi=0.; wire=line(r-1.25,.17); } }`,
+    GLOVE: `{ vec3 m=vec3(abs(vRest.x),vRest.yz)-W0; float t=dot(m,${G3(HAND.y)}), s=dot(m,${G3(HAND.x)}), n=dot(m,${G3(HAND.z)}); float tf=dot(vec3(abs(vRest.x),vRest.yz)-E0,UF); whi=0.; yel=fill(tf-${(26.6 * .865).toFixed(2)}); wire=line(tf-${(26.6 * .865 + .9).toFixed(2)},.22); float k=fill(abs(t-9.9+.16*abs(s-.3))-.95)*step(n,-.2); yel=max(yel,k); whi=max(whi,line(abs(t-9.9+.16*abs(s-.3))-1.45,.20)*step(n,-.2)); }`,
+    SHOE: `{ vec3 m=vec3(abs(vRest.x),vRest.yz)-vec3(A0.x,0.,A0.z); float z=dot(m,${G3(FOOT)}), x=dot(m,vec3(${FOOT.z.toFixed(4)},0.,${(-FOOT.x).toFixed(4)})), y=m.y; float sw=y-(3.6+.62*max(0.,3.-z)+.05*z), toe=9.8+.5*abs(x)-z; float e=min(max(sw,-(y-2.)),toe); yel=fill(e*.8); whi=line(e*.8-.55,.26); }`
+  };
+  const RED = 'vec3(.560,.010,.014)', BLACK = 'vec3(.0085,.0095,.0125)', WHITE = 'vec3(.80,.78,.72)', GLOW = 'vec3(4.6,.50,.30)';
+  const material = (kind, props, physical) => {
+    const M = physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial, m = new M({ roughness: .5, metalness: 0, envMapIntensity: .9, ...props }); m.emissive = flash; if (kind) m.defines = { ...m.defines, [kind]: '' };
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, shared); vertexPatch(sh);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uGrain,uHex; uniform float uTime,uCharge,uPulse,uSquint,uBlink; uniform vec2 uLook; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; float yel,whi,wire,rough,relief,led;' + BODY + (kind === 'SUIT' ? SUIT : '')).replace('#include <color_fragment>', `
+        vec3 w=pow(abs(normalize(vRestN)),vec3(6.)); w/=w.x+w.y+w.z; vec3 fx=fwidth(vRest); px=max(length(fx)*.72,.012); yel=whi=wire=led=0.; rough=0.; relief=0.; float g=${TRI('uGrain', '.05')};
+  #if defined(SUIT) || defined(MASK) || defined(GLOVE) || defined(SHOE)
+        ${PAINT[kind] ?? ''}
+        float hx=${TRI('uHex', '.34')}; float blk=1.-max(yel,whi); vec3 base=mix(mix(${BLACK}*(.55+1.15*hx),${RED}*(.90+.16*hx),yel),${WHITE},whi); base=mix(base,vec3(.95,.80,.74),wire); diffuseColor.rgb=base*(.90+.20*g); rough=mix(.60-.10*hx,.42+.10*g,max(yel,whi)); relief=hx*mix(.050,.020,yel)+whi*.05+wire*.07;
+        float run=length(vec3(abs(vRest.x),vRest.yz)-W0), wv=exp(-pow((run-(60.-uPulse*190.))/16.,2.)); led=wire*(.10+uCharge*(.25+2.*wv));
+  #elif defined(VISOR)
+        { vec3 h=(vRest-${G3(HEAD)})/1.09; float az=atan(h.x,h.z+1.5)*9.3+uLook.x, y=h.y-.50-uLook.y; vec2 e=vec2(abs(az)-3.85,y); float c=cos(.27),s=sin(.27); e=vec2(e.x*c+e.y*s,e.y*c-e.x*s); float open=(1.-uBlink)*mix(1.,.42,uSquint); vec2 b=vec2(2.05-.30*e.y,(.66+.10*e.x)*open+.035); vec2 q=abs(e)-b+.16; float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.16; px*=1.; vec2 cell=fract(vec2(az,y)*5.2)-.5; float dots=mix(1.,smoothstep(.52,.30,length(cell)),smoothstep(.10,.03,px)*.65); led=fill(d)*dots+.10*exp(-max(d,0.)*2.2); diffuseColor.rgb=vec3(.004,.0045,.006); rough=.09; }
+  #elif defined(CORE)
+        led=.55+.9*uCharge; rough=.4; relief=0.;
+  #elif defined(METAL)
+        relief=g*.02; diffuseColor.rgb*=.75+.5*g; rough=.34+.25*g;
+  #elif defined(SOLE)
+        { float gr=step(.45,fract(vRest.z*.42)); diffuseColor.rgb*=mix(.90,1.,gr)*(.85+.3*g); rough=.7; }
+  #endif
+        diffuseColor.rgb*=mix(.45,1.,smoothstep(.05,.6,vAux.x));`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=rough>0.?rough:roughnessFactor;')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(relief>0.){ vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection; vec3 gr=sign(dt)*(dFdx(relief)*r1+dFdy(relief)*r2); normal=normalize(abs(dt)*normal-gr); }')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=led*${kind === 'VISOR' ? 'vec3(4.2,2.75,1.05)' : GLOW};`)
+        .replace('#include <aomap_fragment>', 'float ao=saturate(pow(max(vAux.x,0.),.8)*1.2); reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=computeSpecularOcclusion(saturate(dot(geometry.normal,geometry.viewDir)),ao,material.roughness); float dk=mix(.55,1.,smoothstep(0.,.4,ao)); reflectedLight.directDiffuse*=dk; reflectedLight.directSpecular*=dk;\n#ifdef USE_CLEARCOAT\nclearcoatSpecular*=ao;\n#endif');
+    };
+    m.customProgramCacheKey = () => 'yellow' + kind + !!physical; return m;
+  };
+  const cloth = { color: 0xffffff, sheen: .35, sheenColor: new THREE.Color(.10, .11, .13), sheenRoughness: .5, envMapIntensity: .75 };
+  return {
+    suit: material('SUIT', cloth, 1), mask: material('MASK', { ...cloth, envMapIntensity: .8 }, 1), gloves: material('GLOVE', cloth, 1), shoes: material('SHOE', cloth, 1),
+    visor: material('VISOR', { roughness: .09, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.1 }, 1), soles: material('SOLE', { color: lin(0xe9e5da) }), reels: material('METAL', { color: lin(0x23262c), metalness: .7, envMapIntensity: 1.1 }), caps: material('METAL', { color: lin(0xc4141a), metalness: .35, envMapIntensity: 1 }), cores: material('CORE', { color: lin(0x400a0a) })
+  };}
+// a skeleton of his 52 bones: most copy a game bone; the "half" bones take half the bend of a joint and the wrist reel part of the forearm's twist, as in his viewer
+function yellowRig(bones,scn){
+  const list=window.YELLOWMAN.bones,ix=Object.fromEntries(list.map((b,i)=>[b.name,i])),V=THREE.Vector3,at=list.map(b=>new V(...b.at)),gb=list.map(b=>bones[YMAN.map[b.name]]),gp=n=>bones[n].getWorldPosition(new V()),dir=(a,b)=>b.clone().sub(a).normalize();
+  const basis=(f,s)=>{const z=f.clone().cross(s).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f,z.clone().cross(f),z))};
+  const Q={},H={},A=n=>at[ix[n]],swing=(n,to,g0,g1,q0)=>{const d=dir(A(n),A(to)).applyQuaternion(q0);Q[n]=new THREE.Quaternion().setFromUnitVectors(d,dir(gp(g0),gp(g1))).multiply(q0)},id=new THREE.Quaternion();
+  for(const n of['pelvis','spine1','spine2','chest','neck','head','clavL','clavR'])Q[n]=id;
+  for(const s of['L','R']){const l='_'+s.toLowerCase();
+    swing('arm'+s,'fore'+s,'upperarm'+l,'lowerarm'+l,id);swing('fore'+s,'hand'+s,'lowerarm'+l,'hand'+l,Q['arm'+s]);
+    Q['hand'+s]=basis(dir(gp('hand'+l),gp('middle_01'+l)),dir(gp('pinky_01'+l),gp('index_01'+l))).multiply(basis(dir(A('hand'+s),A('middle0'+s)),dir(A('little0'+s),A('index0'+s))).invert());
+    for(const f of['index','middle','ring','little','thumb']){const g=YMAN.map[f+'0'+s];swing(f+'0'+s,f+'1'+s,g,g.replace('01','02'),Q['hand'+s]);Q[f+'1'+s]=Q[f+'0'+s]}
+    swing('thigh'+s,'shin'+s,'thigh'+l,'calf'+l,id);swing('shin'+s,'foot'+s,'calf'+l,'foot'+l,Q['thigh'+s]);
+    const flat=(a,b)=>{const d=b.clone().sub(a);return Math.atan2(d.x,d.z)};Q['foot'+s]=Q['toe'+s]=new THREE.Quaternion().setFromAxisAngle(UP,flat(gp('foot'+l),gp('ball'+l))-flat(A('foot'+s),A('toe'+s)))} // soles stay flat
+  list.forEach((b,i)=>{if(!gb[i])return;H[b.name]=b.parent<0?at[i].clone().multiplyScalar(.01):at[i].clone().sub(at[b.parent]).multiplyScalar(.01).applyQuaternion(Q[list[b.parent].name]).add(H[list[b.parent].name])});
+  const lift=A('footL').y*.01-(H.footL.y+H.footR.y)/2;for(const n in H)H[n].y+=lift;
+  list.forEach((b,i)=>{const g=gb[i];if(!g)return;g.parent.updateMatrixWorld(true);g.position.copy(g.parent.worldToLocal(H[b.name].clone()));g.updateMatrixWorld(true)});
+  const one=new V(.01,.01,.01),back=v=>new THREE.Matrix4().makeTranslation(-v.x,-v.y,-v.z);
+  const inv=list.map((b,i)=>gb[i]?gb[i].matrixWorld.clone().invert().multiply(new THREE.Matrix4().compose(H[b.name],Q[b.name],one)).multiply(back(at[i])):new THREE.Matrix4());
+  const mix=[];for(const s of['L','R']){for(const[h,p,c]of[['shoulderHalf','clav','arm'],['elbowHalf','arm','fore'],['kneeHalf','thigh','shin']])mix.push({i:ix[h+s],p:ix[p+s],c:ix[c+s]});mix.push({i:ix['hipHalf'+s],p:ix.pelvis,c:ix['thigh'+s]},{i:ix['twist'+s],p:ix['fore'+s],c:ix['hand'+s],ax:dir(A('fore'+s),A('hand'+s))})}
+  const skel=new THREE.Skeleton(list.map((b,i)=>gb[i]||bones.pelvis),inv),S=list.map(()=>new THREE.Matrix4()),base=new THREE.Matrix4(),m=new THREE.Matrix4(),pv=new V(),qv=new V(),sv=new V(),qp=new THREE.Quaternion(),qc=new THREE.Quaternion();
+  skel.update=()=>{list.forEach((b,i)=>{if(gb[i])S[i].multiplyMatrices(gb[i].matrixWorld,inv[i])});base.copy(scn.matrixWorld).invert(); // blended in model space, so a mirrored fighter works too
+    for(const x of mix){m.multiplyMatrices(base,S[x.p]).decompose(pv,qp,sv);if(x.ax)pv.copy(at[x.i]).applyMatrix4(m);m.multiplyMatrices(base,S[x.c]).decompose(qv,qc,sv);
+      if(x.ax){qc.premultiply(qp.clone().invert());const d=qc.x*x.ax.x+qc.y*x.ax.y+qc.z*x.ax.z,k=qc.w<0?-1:1;qc.set(x.ax.x*d*k,x.ax.y*d*k,x.ax.z*d*k,qc.w*k).normalize();qp.multiply(new THREE.Quaternion().slerp(qc,.62))}else{pv.copy(at[x.i]).applyMatrix4(m);qp.slerp(qc,.5)}
+      S[x.i].compose(pv,qp,sv).multiply(back(at[x.i])).premultiply(scn.matrixWorld)}
+    S.forEach((s,i)=>s.toArray(skel.boneMatrices,i*16));if(skel.boneTexture)skel.boneTexture.needsUpdate=true};
+  skel.nozzle=(i,out)=>out.set(YMAN.J.nozzle[0]*(i?-1:1),YMAN.J.nozzle[1],YMAN.J.nozzle[2]).applyMatrix4(S[ix[i?'twistR':'twistL']]); // where a web leaves the reel on his wrist
+  return skel}
+const WEB_SEG=40;
+// his golden webs: a cord drawn as a strip facing the camera, and the knot it ends in (both follow the viewer's lines)
+function makeWeb(){
+  const g=new THREE.BufferGeometry(),uv=new Float32Array((WEB_SEG+1)*4),idx=[];for(let i=0;i<=WEB_SEG;i++)uv.set([-1,0,1,0],i*4);for(let i=0;i<WEB_SEG;i++)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((WEB_SEG+1)*6),3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('uv',new THREE.BufferAttribute(uv,2).setUsage(THREE.DynamicDrawUsage));g.setIndex(idx);
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:2,uniforms:{a:{value:1},hot:{value:0}},vertexShader:'varying vec2 k; void main(){ k=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader:'varying vec2 k; uniform float a,hot; void main(){ float x=abs(k.x), w=max(fwidth(k.x),.02); float core=1.-smoothstep(.30,.30+w,x); float tw=.5+.5*sin(k.y*1.9+k.x*5.); vec3 c=mix(vec3(1.02,.52,.05),vec3(2.0,1.25,.34),(1.-smoothstep(0.,.26,x))*(.35+.4*tw+hot)); gl_FragColor=vec4(c,max(core,(.20+.45*hot)*exp(-x*3.4)*(1.-x))*a); }'}));
+  m.renderOrder=13;return m}
+const webKnot=()=>new THREE.MeshStandardMaterial({color:0xffa114,emissive:0xff8a08,emissiveIntensity:.9,roughness:.3});
+async function yellowModel(){
+  const gl=await loadModel('male'),scn=gl.scene,geo=await lucyGeo('YELLOWMAN');scn.updateMatrixWorld(true);
+  const drop=[],bones={};scn.traverse(o=>{if(o.isMesh)drop.push(o);if(o.isBone)bones[o.name]=o});for(const o of drop)o.parent.remove(o);
+  const u={uTime:{value:0},uCharge:{value:.12},uPulse:{value:9},uSquint:{value:0},uBlink:{value:0},uLook:{value:new THREE.Vector2()},uGlowK:{value:1}},flash=new THREE.Color(0,0,0),look=yellowLook(u,flash),skel=yellowRig(bones,scn),I=new THREE.Matrix4();
+  for(const p of window.YELLOWMAN.parts){const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='yellow_'+p.name;m.receiveShadow=true;m.castShadow=YCAST.has(p.name);m.frustumCulled=false;scn.add(m);m.bind(skel,I)}
+  // seven webs (six for the super, one for the special), each with its knot and the loop it leaves round the opponent
+  const webs=Array.from({length:7},(_,i)=>{const cord=makeWeb(),knot=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),webKnot()),loop=new THREE.Mesh(new THREE.TorusGeometry(.3,.014,6,40),webKnot());loop.rotation.set(PI/2+[.35,-.3,.12,-.45,.5,0,0][i],[.2,-.25,.4,.1,-.35,.15,0][i],0);loop.scale.set(1,.8,1);return{cord,knot,loop,on:0,a:new THREE.Vector3(),b:new THREE.Vector3(),t:0}});
+  const fly=webs.flatMap(w=>[w.cord,w.knot,w.loop]);for(const m of fly){m.visible=false;m.frustumCulled=false}
+  gl.hero={u,flash,look,fly,webs,skel,blink:2.2,kind:'yellow'};return gl}
+const _wd=new THREE.Vector3(),_wp=new THREE.Vector3(),_ws=new THREE.Vector3(),_wn=new THREE.Vector3();
+// per frame: eyes and suit lights; every web runs from a wrist reel to its projectile, and one that hit stays stuck to the opponent until the super ends
+function yellowTick(f,av,t){const H=av.hero,u=H.u,s=t/60,dt=Math.min(.05,Math.max(0,s-(H.s??s)));H.s=s;
+  const b=s-H.blink;u.uTime.value=s;u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10;
+  if(!H.fly[0].parent)H.fly.forEach(m=>scene.add(m));
+  const mine=game?.proj?.filter(p=>p.o===f&&p.kind==='web'&&p.delay<=0)||[],foe=game?.F?.length?other(f):null,busy=f.state==='ult'&&f.ch.ult==='webs';u.uPulse.value+=dt;
+  H.webs.forEach((w,i)=>{const p=mine.find(q=>q.wi===i),hand=i%2;w.t+=dt;
+    if(p){if(w.on!==1){w.t=0;u.uPulse.value=0;u.uCharge.value=1}w.on=1;w.b.set(wx(p.x),wy(p.y),.05);w.near=foe&&Math.abs(p.x-foe.x)<150}
+    else if(w.on===1){w.on=i<6&&w.near&&busy?2:3;w.t=0}
+    if(w.on===2&&(!busy||!foe)){w.on=3;w.t=0}
+    if(w.on===3&&w.t>.35)w.on=0;
+    w.cord.visible=w.knot.visible=!!w.on;w.loop.visible=w.on===2;if(!w.on)return;
+    if(w.on===2)w.b.set(wx(foe.x)-f.dir*.16*foe.ch.scale,wy(foe.y)+(.95+i*.085)*foe.ch.scale,.1);
+    if(w.on<3)H.skel.nozzle(hand,w.a);else w.a.lerp(w.b,1-Math.exp(-dt*9)); // let go: the loose end springs after the far end
+    const fade=w.on===3?1-w.t/.35:1,hot=w.on===1?1:Math.exp(-w.t*5)*.8,wob=w.on===1?.05:w.on===2?.07*Math.exp(-w.t*7):.16*w.t;w.knot.position.copy(w.b);w.knot.scale.setScalar(fade);
+    if(w.on===2)w.loop.position.set(wx(foe.x),w.b.y,0),w.loop.scale.set(.95*foe.ch.scale,.85*foe.ch.scale,1);
+    _wd.copy(w.b).sub(w.a);const len=_wd.length(),P=w.cord.geometry.attributes.position,uv=w.cord.geometry.attributes.uv;_wn.set(-_wd.z,0,_wd.x).normalize();
+    for(let k=0;k<=WEB_SEG;k++){const q=k/WEB_SEG,env=Math.sin(PI*q)*wob;_wp.copy(w.a).addScaledVector(_wd,q).addScaledVector(_wn,env*Math.sin(q*len*2.2-w.t*46));_wp.y+=env*.6*Math.cos(q*len*1.7-w.t*39);
+      _ws.copy(camera.position).sub(_wp).cross(_wd).normalize().multiplyScalar(.046);P.setXYZ(k*2,_wp.x-_ws.x,_wp.y-_ws.y,_wp.z-_ws.z);P.setXYZ(k*2+1,_wp.x+_ws.x,_wp.y+_ws.y,_wp.z+_ws.z);uv.setY(k*2,q*len*100);uv.setY(k*2+1,q*len*100)}
+    P.needsUpdate=uv.needsUpdate=true;w.cord.material.uniforms.a.value=fade;w.cord.material.uniforms.hot.value=hot});
+  const e=k=>1-Math.exp(-dt*k);u.uCharge.value+=((H.webs.some(w=>w.on)?.75:f.meter>=100?.45:.12)-u.uCharge.value)*e(4);u.uSquint.value+=((busy||f.state==='attack'?.8:f.state==='block'?.5:0)-u.uSquint.value)*e(14)}
 // ----- everyone else: bodies, faces and hair made with MPFB2 / MakeHuman (lib/bodies.js, CC0), posed onto the game's skeleton.
 // One shared mesh; each champion stores only how far its points move. The painted suits below are the game's own.
 const MP={part:{},ch:{},tex:{}},inflate=async s=>new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
@@ -1027,7 +1183,7 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=BODI
   gl.fit=mpFit(ch,geo.body.attributes.position.array,heads);return gl}
 const clipCache={};
 async function avatar(ch){
-  const gl=ch.model==='lucy'?await lucyModel():ch.model==='clawman'?await clawModel():ch.model==='pandaman'?await pandaModel():await mpModel(ch),scn=gl.scene,wrap=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
+  const gl=ch.model==='lucy'?await lucyModel():ch.model==='clawman'?await clawModel():ch.model==='pandaman'?await pandaModel():ch.model==='yellowman'?await yellowModel():await mpModel(ch),scn=gl.scene,wrap=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
   wrap.add(inner);inner.add(model);model.add(scn);scn.updateMatrixWorld(true); // model space: +Z forward, +Y up, feet at 0
   const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
   const B={},axis={};for(const k in BN)B[k]=bones[BN[k]];for(const n of CTRL)axis[n]=B[NEXT[n]].position.clone().normalize();
@@ -1067,6 +1223,7 @@ const BUILD={
  lucy(av){av.extra.field=lucyField()},
  clawman(){},
  pandaman(){},
+ yellowman(){},
  dt(av,{add,both,glow}){
   const hair=std('#15110f',{roughness:.9}),bead=std('#4a2a18',{roughness:.6}),coil=std('#2f6f66',{metalness:.7,roughness:.35});
   add('Head',new THREE.Mesh(SPH,hair),[0,22,-3],[6.5,6,6.5]);
@@ -1369,7 +1526,7 @@ function idlePose(f){const q=(Math.sin((f.av.bph||0)*PI*2)+1)/2;
 function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
 function poseFor(f){switch(f.state){
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
-    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
+    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'walk':return P3.none;case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;
   case'idle':if(f.landT>0||f.av.clips.MX_fight_idle)break;return idlePose(f); // the captured stance already has its own legs
   case'attack':{const m=f.mv;if(m.clip||(m.mx&&mxOk(f.av,m.mx)))return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
@@ -1392,7 +1549,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   av.bodyM.emissive.setScalar(f.flash>3?.18:0);if(f.flash>0)f.flash--;
   const gk=f.meter>=100||f.state==='ult'?1.7+Math.sin(t*.25)*.6:1;for(const [m,i] of av.glows)m.emissiveIntensity=i*gk;
   av.suitU.uGlowK.value=gk;av.suitU.uTime.value=t/60;
-  const e=av.extra;if(av.lucy)lucyTick(f,av,t);if(av.hero?.kind==='claw')clawTick(f,av,t);if(av.hero?.kind==='panda')pandaTick(f,av,t);
+  const e=av.extra;if(av.lucy)lucyTick(f,av,t);if(av.hero?.kind==='claw')clawTick(f,av,t);if(av.hero?.kind==='panda')pandaTick(f,av,t);if(av.hero?.kind==='yellow')yellowTick(f,av,t);
   if(e.cape){const a=e.cape.mesh.geometry.attributes.position,b=e.cape.base,C=e.cape.sp||(e.cape.sp={x:0,v:0,y:0,vy:0,px:av.wrap.position.x,py:av.wrap.position.y});
     if(dt>0){const vx=(av.wrap.position.x-C.px)/dt,vy=(av.wrap.position.y-C.py)/dt;C.px=av.wrap.position.x;C.py=av.wrap.position.y;spring(C,Math.abs(vx)*4.5+Math.max(0,vy)*3,40,6,dt);C.x=Math.max(-4,C.x)} // the cape trails behind movement and settles with a little sway
     const sw=C.x+Math.sin(t*.06)*2.5;
@@ -1425,7 +1582,7 @@ function disposeAvatar(av){if(!av)return;av.dead=true; // a late frame must not 
   if(av.echo){disposeAvatar(av.echo);av.echo=null}av.wrap.parent?.remove(av.wrap);av.extra.weapon?.parent?.remove(av.extra.weapon);av.extra.fly?.tilt.parent?.remove(av.extra.fly.tilt);for(const o of[av.extra.field,...(av.hero?.fly||[])])o?.parent?.remove(o);if(av.trail){av.trail.mesh.parent?.remove(av.trail.mesh);av.trail.g.dispose();av.trail.mesh.material.dispose()}av.mixer.stopAllAction();
   try{const seen=new Set();const free=o=>{if(o.isSkinnedMesh)o.skeleton?.dispose();if(o.geometry&&!SHARED_GEO.has(o.geometry))o.geometry.dispose();for(const m of[].concat(o.material||[])){if(seen.has(m))continue;seen.add(m);
     for(const k in m)if(m[k]?.isTexture)m[k].dispose();m.dispose()}};
-  av.wrap.traverse(free);av.extra.weapon?.traverse(free);av.rim?.dispose?.()}catch(e){console.warn('cleanup',e)}} // a failed cleanup must never stop the next match
+  av.wrap.traverse(free);av.hero?.fly?.forEach(o=>o.traverse(free));av.extra.weapon?.traverse(free);av.rim?.dispose?.()}catch(e){console.warn('cleanup',e)}} // a failed cleanup must never stop the next match
 
 // ================= arenas: the five places the shards fell =================
 const vgradTex=stops=>ctex(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));x.fillStyle=g;x.fillRect(0,0,w,h)});
@@ -2068,6 +2225,7 @@ function special(f,o,m){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'hammer':proj(f,{kind:'hammer',x:f.x+d*60,y,vx:d*20,dec:.7,vmax:20,w:58,h:58,dmg:56,kb:7,stun:24,life:80,pierce:1,dir:d});sfx('whoosh',{heavy:1});sfx('zap',{x:f.x});break;
   case'shield':proj(f,{kind:'shield',x:f.x+d*60,y:y+15,vx:d*18,dec:.65,vmax:18,w:62,h:62,dmg:41,kb:6,stun:26,life:95,pierce:1,dir:d});sfx('steel',{x:f.x});break;
   case'pandaroll':proj(f,{kind:'panda',x:f.x+d*50,y:G-45,vx:d*12,w:70,h:80,dmg:74,kb:9,stun:24,life:90,dir:d});sfx('whoosh',{heavy:1});break;
+  case'webshot':proj(f,{kind:'web',wi:6,x:f.x+d*60,y:y-8,vx:d*22,w:56,h:34,dmg:68,kb:5,stun:26,life:60,dir:d});break;
   case'clawshot':proj(f,{kind:'claw',x:f.x+d*50,y:f.y-150*s,vx:d*19,w:60,h:30,dmg:72,kb:8,stun:22,life:70,dir:d});sfx('whoosh',{heavy:1});sfx('steel',{x:f.x});break;
   case'repulsor':proj(f,{kind:'pulse',x:f.x+d*70,y:y+10,vx:d*24,w:80,h:40,dmg:72,kb:11,stun:22,life:60});sfx('zap',{x:f.x});break;
   case'silk':proj(f,{kind:'silk',x:f.x+d*60,y:y+10,vx:d*21,w:46,h:40,dmg:40,kb:0,stun:32,life:32,pull:1,dir:d});sfx('whoosh',{});break;
@@ -2127,7 +2285,7 @@ function upd(f,o){
         g.shake=34;g.flashV=.4;g.punch=.5;burst(x,G,f.ch.accent,34);for(let i=0;i<26;i++)addPart({x:x+R(-120,120),y:G,vx:R(-7,7),vy:R(-16,-6),g:.7,life:44,max:44,c:'#5a4a3a',sz:R(6,14),type:'rock'});
         flashLight(x,G-80,f.ch.accent,40);sfx('boom',{x});sfx('hhit',{x});sfx('boom',{x})}}
     else if(++f.smashT>34){f.state='idle';f.smashT=0}}
-  else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>(f.ch.ult==='claws'?72:f.ch.ult==='pandas'?66:45)&&!(f.ch.ult==='discshot'&&(game.proj.some(p=>p.o===f&&p.kind==='disc')||f.catchT>0)))f.state='idle'}
+  else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>(f.ch.ult==='claws'?72:f.ch.ult==='pandas'?66:f.ch.ult==='webs'?78:45)&&!(f.ch.ult==='discshot'&&(game.proj.some(p=>p.o===f&&p.kind==='disc')||f.catchT>0)))f.state='idle'}
   else if(f.state==='ko'&&f.ground)f.koT++;
   if(['idle','walk','block','jump','crouch'].includes(f.state))f.dir=o.x>f.x?1:-1;
   f.vy+=.9;f.x+=f.vx;f.y+=f.vy;
@@ -2143,6 +2301,7 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   case'storm':for(let i=0;i<7;i++)proj(f,{kind:'column',x:cl(o.x+(i?SR(-170,170):0),40,W-40),y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:57,kb:4,stun:34,unb:1});break;
   case'prism':{const x0=f.x+d*60,x1=d>0?W+300:-300;proj(f,{kind:'prism',x:(x0+x1)/2,x0,y:f.y-112*s,w:Math.abs(x1-x0),h:110,delay:20,life:60,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.25;break}
   case'pandas':for(let i=0;i<5;i++){const big=i===4;proj(f,{kind:'panda',x:f.x+d*45,y:G-45,vx:d*(big?12:10),delay:22+i*10,w:big?100:72,h:big?110:84,dmg:big?50:30,kb:big?15:3,stun:big?44:30,unb:1,ult:1,kd:big?1:0,big:big?1:0,life:120,dir:d})}sfx('whoosh',{heavy:1});break;
+  case'webs':for(let i=0;i<6;i++){const end=i===5;proj(f,{kind:'web',wi:i,x:f.x+d*60,y:f.y-138*s,vx:d*30,home:1,spd:30,delay:12+i*10,w:64,h:44,dmg:end?52:27,kb:end?14:1,stun:end?44:30,unb:1,ult:1,kd:end?1:0,life:70,dir:d})}break; // left, right, left ... three webs from each hand
   case'claws':for(let i=0;i<10;i++){const big=i===9;proj(f,{kind:'claw',x:f.x-d*10,y:f.y-(big?140:150+((i%3)-1)*28)*s,vx:d*(big?24:21),home:1,spd:big?24:21,delay:14+i*6,w:big?90:60,h:big?60:36,dmg:big?46:17,kb:big?15:2,stun:big?44:30,unb:1,ult:1,kd:big?1:0,big:big?1:0,life:80,dir:d})}sfx('steel',{x:f.x});break;
   case'field':proj(f,{kind:'field',x:f.x+d*70*s,y:f.y-128*s,vx:d*13,delay:26,w:130,h:220,dmg:205,kb:16,stun:48,kd:1,unb:1,life:110,dir:d});sfx('zap',{x:f.x});game.flashV=.2;break;
   case'portal':proj(f,{kind:'portal',x:o.x,y:G,vi:game.F.indexOf(o),w:1,h:1,life:400});game.flashV=.25;break;
@@ -2202,7 +2361,7 @@ function updProj(){const g=game;
     if(p.age===1&&p.kind==='slam'){sfx('drum',{x:p.x});sfx('boom',{x:p.x});g.shake=14;burst(p.x,G,p.col,14)}
     if(p.age===1&&p.kind==='hexburst'){sfx('zap',{x:p.x});sfx('boom',{x:p.x});g.shake=18;g.flashV=.25;burst(p.x,G,p.col,24);flashLight(p.x,G-120,p.col,30)}
     if(p.age===1&&p.kind==='hexbolt')sfx('shadow',{x:p.x});
-    if(p.age===1&&p.kind==='missile')sfx('whoosh',{});
+    if(p.age===1&&(p.kind==='missile'||p.kind==='web'))sfx('whoosh',{});
     if(p.kind==='smog'&&p.age%2===0)addPart({x:p.x+R(-80,80),y:p.y+R(-110,110),vx:R(-1.5,1.5),vy:R(-3,-.5),life:30,max:30,c:Math.random()<.5?'rgba(70,170,80,.35)':'rgba(30,110,50,.35)',sz:R(10,22),type:'dot'});
     if(p.kind==='smog'&&p.age%7===0)sfx('shadow',{x:p.x});
     if(p.age===1&&p.kind==='smogburst'){sfx('boom',{x:p.x});sfx('whoosh',{heavy:1});g.shake=24;g.flashV=.3;burst(p.x,p.y,'#8fe06a',28);flashLight(p.x,p.y,'#5fd060',34)}
@@ -2667,7 +2826,7 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
 // ================= menus =================
 const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
-const ELEMENT={pandaman:'Panda',clawman:'Claw',lucy:'Spectrum',volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion',jamuni:'Prism'};
+const ELEMENT={yellowman:'Web',pandaman:'Panda',clawman:'Claw',lucy:'Spectrum',volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion',jamuni:'Prism'};
 const ARENA_NOTE=['A wrecked avenue mid-invasion: warships overhead, burning cabs, falling debris','Sunlit airport apron with parked jets and a plane taking off','Scorched battlefield at dusk as two armies charge','Waterfall jungle ruled by a stone colossus','Station deck in orbit above a living planet','Golden city of the gods at sunset, under twin moons','Sun-bleached deep desert: rock massifs, a sandstorm wall, and sandworms the size of mountains'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};
