@@ -2577,12 +2577,12 @@ const ov=(a,b)=>Math.abs(a.x-b.x)*2<a.w+b.w&&Math.abs(a.y-b.y)*2<a.h+b.h;
 // how much damage each champion takes in 3-player free-for-all (1 = normal); tuned from 2,400-match simulations, 1v1 is unaffected
 const FFA_TAKEN={lucy:1.05,mayavi:0.95,jamuni:1.052,dt:0.98,bulwark:0.99,dhamaka:0.968,chris:0.93,ember:1.021,skein:0.919,viridia:1.0,kade:1.058,ravenna:1.054,kestrel:0.97,abra:0.945,brakka:0.886,volkar:0.97,mohan:0.975,onyx:1.071,thunraz:1.015};
 function mkF(ch,x,dir,pi){return{guard:100,airUsed:0,juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0}}
-async function newMatch(mode,picks,stage,diff){
+async function newMatch(mode,picks,stage,diff){const no=++loadNo; // true once the match is on screen
   setXray(null);clearCarnage();show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
-  const avs=await Promise.all(picks.map(avatar));
+  const avs=await Promise.all(picks.map(avatar));if(no!==loadNo){avs.forEach(disposeAvatar);return false}
   game={mode,picks,stage,diff,wins:picks.map(()=>0),round:1,t:0,proj:[],parts:[],meters:picks.map(()=>0),avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
   avs.forEach(a=>scene.add(a.wrap));useStage(stage);applyGfx(true);startRound();warmCarnage(avs);
-  {const ex=[];avs.forEach(a=>{for(const o of[a.extra?.field,...(a.hero?.fly||[])])if(o){if(!o.parent)scene.add(o);ex.push([o,o.visible]);o.visible=true}});try{renderer.compile(scene,camera)}catch(e){}gfxCalibrate();for(const[o,v]of ex)o.visible=v}Object.assign(perf,{sum:0,n:0,bad:0,sec:-1});game.vsT=(picks.length===2?VS_T:0)+picks.length*ENT_T;pressed.clear();show(null);Music.play(stage)}
+  {const ex=[];avs.forEach(a=>{for(const o of[a.extra?.field,...(a.hero?.fly||[])])if(o){if(!o.parent)scene.add(o);ex.push([o,o.visible]);o.visible=true}});try{renderer.compile(scene,camera)}catch(e){}gfxCalibrate();for(const[o,v]of ex)o.visible=v}Object.assign(perf,{sum:0,n:0,bad:0,sec:-1});game.vsT=(picks.length===2?VS_T:0)+picks.length*ENT_T;pressed.clear();show(null);Music.play(stage);return true}
 const VS_T=150,ENT_T=130; // frames: the VS splash (1v1 only), then one entrance per champion; g.vsT counts all of it down
 // whose entrance is playing and how far along it is (0..1); null during the VS splash and once the round starts
 function entrance(g){const n=g.F.length*ENT_T;if(!(g.vsT>0)||g.phase!=='intro'||g.vsT>n)return null;const p=n-g.vsT;return{f:g.F[Math.floor(p/ENT_T)],k:p%ENT_T/ENT_T}}
@@ -3042,7 +3042,7 @@ function wire(c,pi){const rec={c,pi,open:false,at:0};ON.conns.push(rec);
   c.on('data',m=>{rec.at=performance.now();onNet(m,pi)});
   c.on('close',()=>{if(!rec.open)return;rec.open=false;if(ON.role==='host')netSend({t:'bye'});clearInterval(ON.timer);ON.timer=null;
     if(game?.net&&!game.over){game.over=true;$('endT').textContent='A player left';show('end');$('again').hidden=true;$('rechar').hidden=true}
-    else if($('pick').classList.contains('on')||$('stg').classList.contains('on')||$('online').classList.contains('on')){backToMenu();show('online');onlineStatus('A player disconnected.')}})}
+    else if($('loading').classList.contains('on')||$('pick').classList.contains('on')||$('stg').classList.contains('on')||$('online').classList.contains('on')){backToMenu();show('online');onlineStatus('A player disconnected.')}})}
 addEventListener('pagehide',()=>netSend({t:'bye'})); // closing the tab tells the others at once
 function relay(m,from){if(ON.role==='host'&&ON.n>2)netSend(m,{except:from})}
 function onNet(m,from){switch(m.t){
@@ -3070,7 +3070,7 @@ function onlineChose(i){ON.picks[ON.me]=i;netSend({t:'pick',p:ON.me,i});pickedCh
 function onlineStage(i){const picks=[...ON.picks],seed=Math.random()*2**31|0;netSend({t:'start',picks,stage:i,seed});netStart(picks,i,seed)}
 const netDelay=()=>ON.n>2?cl(Math.round(ON.ping/16.7)-4,2,8):cl(Math.round(ON.ping/2/16.7)-3,2,6);
 async function netStart(picks,stage,seed){ON.ready=Array(picks.length).fill(false);ON.stage=stage;NET.mid=seed;NET.pickDelay=netDelay;NET.remote=null;NET.pending=[];
-  $('loadT').textContent='Loading fighters…';await newMatch('net',picks.map(i=>ROSTER[i]),stage,'');
+  $('loadT').textContent='Loading fighters…';if(!await newMatch('net',picks.map(i=>ROSTER[i]),stage,''))return;
   const g=game;g.paused=true;g.rng=seed;if(picks.length>2)startRound(); // re-seat round one from the shared seed
   NET.reset(ON.me,netDelay(),picks.length);g.net=true;
   ON.ready[ON.me]=true;netSend({t:'ready',p:ON.me});$('loadT').textContent='Waiting for the other players…';show('loading');readyCheck()}
@@ -3435,8 +3435,8 @@ document.querySelectorAll('#moves .tabs button').forEach(b=>b.onclick=()=>{docum
 addEventListener('keydown',e=>{if(!$('menu').classList.contains('on')||!/ArrowUp|ArrowDown/.test(e.code))return;const list=[...document.querySelectorAll('#menu .mbtn')].filter(b=>!b.hidden),i=list.indexOf(document.activeElement);
   list[(i<0?0:i+(e.code==='ArrowDown'?1:-1)+list.length)%list.length].focus();e.preventDefault()});
 function setPause(v){game.paused=v;gfxLabel();show(v?'pause':null)}
-let showcase=null;
-async function startShowcase(){const picks=[ROSTER[0],ROSTER[3]];const avs=await Promise.all(picks.map(avatar));
+let showcase=null,loadNo=0; // each menu or match load gets a number; if a newer one starts while the models load, the older one throws its fighters away
+async function startShowcase(){const no=++loadNo;clearShowcase();const picks=[ROSTER[0],ROSTER[3]];const avs=await Promise.all(picks.map(avatar));if(no!==loadNo){avs.forEach(disposeAvatar);return}
   showcase={F:picks.map((ch,i)=>({...mkF(ch,i?780:500,i?-1:1,i),av:avs[i]}))};showcase.F.forEach(f=>{scene.add(f.av.wrap);f.av.wrap.rotation.y=f.dir*PI/2});useStage(0)}
 function clearShowcase(){if(!showcase)return;showcase.F.forEach(f=>disposeAvatar(f.av));showcase=null}
 // The champion and arena pictures are ready-made files in lib/pics; ~/hero-clash3d-tools/pics.md says how to remake them after changing a champion or arena.
