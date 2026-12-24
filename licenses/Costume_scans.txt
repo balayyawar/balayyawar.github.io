@@ -1,0 +1,5 @@
+Fighter costumes (lib/f_*.js)
+Shapes, hair, weapons and texture layouts were made for this game in Blender. Their surfaces are based on free scans; no attribution is required, they are listed here as a record.
+
+ambientCG, https://ambientcg.com, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+Chainmail001, Fabric019, Fabric026, Fabric030, Fabric036, Fabric042, Fabric045, Fabric061, Leather021, Leather022, Leather026, Leather033A, Leather033C, Metal048C, Metal055A, Rock035, Rock051, Scratches004
