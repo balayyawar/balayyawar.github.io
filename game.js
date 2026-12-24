@@ -2874,11 +2874,11 @@ function onNet(m,from){switch(m.t){
   case'rematch':ON.want[m.p]=true;relay(m,from);rematchCheck();break;
   case'repick':relay(m,from);if(game)game.F?.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();break}}
 function onlinePick(){ON.picks=Array(ON.n).fill(null);ON.want=Array(ON.n).fill(false);$('again').hidden=false;$('rechar').hidden=false;
-  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.remove('show');clearTags();roomBadge();show('pick');matchBar();champInfo(ROSTER[0])}
+  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent='Hover a champion to see their stats.';$('diffRow').classList.remove('show');clearTags();roomBadge();show('pick');matchBar();champInfo(ROSTER[0])}
 // the room code stays on screen while picking, so it can still be shared or read out
 function roomBadge(){const b=$('roomBadge');b.hidden=!(sel.mode==='online'&&ON.code);if(!b.hidden)b.querySelector('b').textContent=ON.code}
 function pickedCheck(){const others=ON.picks.filter((v,i)=>i!==ON.me&&v!==null).length,need=ON.n-1;
-  if(ON.picks[ON.me]===null){$('pickSub').textContent=others?`${others} of ${need} opponent${need>1?'s':''} picked. Your turn!`:'Hover a champion to see their moves.';return}
+  if(ON.picks[ON.me]===null){$('pickSub').textContent=others?`${others} of ${need} opponent${need>1?'s':''} picked. Your turn!`:'Hover a champion to see their stats.';return}
   if(ON.picks.some(v=>v===null)){$('pickT').textContent=`Waiting for ${ON.picks.filter(v=>v===null).length} more pick${ON.picks.filter(v=>v===null).length>1?'s':''}…`;return}
   if(ON.role==='host')show('stg');else{$('pickT').textContent='The host is choosing the arena…'}}
 function onlineChose(i){ON.picks[ON.me]=i;netSend({t:'pick',p:ON.me,i});pickedCheck()}
@@ -3183,8 +3183,8 @@ const ELEMENT={yellowman:'Web',pandaman:'Panda',clawman:'Claw',lucy:'Spectrum',v
 const ARENA_NOTE=['A wrecked avenue mid-invasion: warships overhead, burning cabs, falling debris','Sunlit airport apron with parked jets and a plane taking off','Scorched battlefield at dusk as two armies charge','Waterfall jungle ruled by a stone colossus','Station deck in orbit above a living planet','Golden city of the gods at sunset, under twin moons','Sun-bleached deep desert: rock massifs, a sandstorm wall, and sandworms the size of mountains','A colossal steelworks: a river of molten metal, pouring ladles and roaring furnaces','The roof of the world in a thunderstorm, where a titan\'s sword draws the lightning','A helipad above a burning metropolis at sunset, gunships circling'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};
-// ---- select screen: a live 3D model of the champion; drag to spin 360 degrees, scroll to zoom
-const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,tilt:.1,zoom:4.3,drag:null,idle:0,t:0,cue:0,want:null,
+// ---- select screen: a live 3D model of the champion; drag to spin 360 degrees
+const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,tilt:.1,drag:null,idle:0,t:0,cue:0,want:null,
   init(){if(this.r)return;const cv=$('prev3d');this.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});this.r.setPixelRatio(Math.min(2,devicePixelRatio||1));
     this.r.outputEncoding=THREE.sRGBEncoding;this.r.toneMapping=THREE.ACESFilmicToneMapping;this.r.toneMappingExposure=1.05;
     const S=this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(30,1,.05,50);
@@ -3196,8 +3196,7 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     const disc=new THREE.Mesh(new THREE.CircleGeometry(.85,48),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,opacity:.65,depthWrite:false}));disc.rotation.x=-PI/2;disc.position.y=.005;S.add(this.disc=disc);
     cv.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY};this.vel=0;cv.setPointerCapture(e.pointerId)});
     cv.addEventListener('pointermove',e=>{if(!this.drag)return;const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;this.drag={x:e.clientX,y:e.clientY};this.vel=dx*.012;this.rot+=dx*.012;this.tilt=cl(this.tilt+dy*.004,-.25,.45);this.idle=0});
-    const up=()=>{this.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-    cv.addEventListener('wheel',e=>{e.preventDefault();this.zoom=cl(this.zoom*Math.exp(e.deltaY*.0009),.95,8)},{passive:false})},
+    const up=()=>{this.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)},
   async show(ch){this.init();this.want=ch;await new Promise(r=>setTimeout(r,70));if(this.want!==ch)return; // hovering quickly across cards only builds the last one
     let av=this.cache.get(ch.id);if(!av){av=await avatar(ch);this.cache.set(ch.id,av)}if(this.want!==ch)return;
     if(this.av){this.scene.remove(this.av.wrap);if(this.av.extra.weapon)this.scene.remove(this.av.extra.weapon)}
@@ -3212,14 +3211,11 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     av.wrap.rotation.y=this.rot;av.mixer.update(dt);av.wrap.updateMatrixWorld(true);
     const e=av.extra;if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(ch.scale);if(e.weapon.parent!==this.scene)this.scene.add(e.weapon)}
     if(e.flames)e.flames.forEach((m,i)=>m.scale.copy(m.userData.s).multiplyScalar(1+Math.sin(this.t*7+i*1.9)*.2));
-    const s=ch.scale*(ch.rscale||1),z=this.zoom*Math.max(1,s*.95),q=cl((4.3-this.zoom)/2.6,0,1),k=q*q*(3-2*q),hd=av.B.Head.getWorldPosition(_hp);hd.y+=.05*s; // zooming in moves the view from the body up to the face
-    if(this.hAv!==av){this.hAv=av;this.head=hd.clone()}else this.head.lerp(hd,1-Math.exp(-dt*9));
-    const cx=this.head.x*k,cy=lerp(.9*s,this.head.y,k),cz=this.head.z*k;this.cam.position.set(cx,cy+Math.sin(this.tilt)*z,cz+Math.cos(this.tilt)*z);this.cam.lookAt(cx,cy,cz);this.r.render(this.scene,this.cam)}};
+    const s=ch.scale*(ch.rscale||1),z=4.7*Math.max(1,s*.95);this.cam.position.set(0,.9*s+Math.sin(this.tilt)*z,Math.cos(this.tilt)*z);this.cam.lookAt(0,.9*s,0);this.r.render(this.scene,this.cam)}};
 function champInfo(ch){const panel=$('pickInfo'),box=$('pickText');if(panel.dataset.id===ch.id)return;panel.dataset.id=ch.id;panel.style.setProperty('--c',ch.accent);Preview.show(ch);box.textContent='';box.classList.remove('swap');void box.offsetWidth;box.classList.add('swap');
   const h=document.createElement('h3');h.textContent=ch.name;const t=document.createElement('p');t.className='t';t.textContent=`${ch.title} · ${ELEMENT[ch.id]}`;
   const st=document.createElement('p');st.textContent=ch.style;box.append(h,t,st);
-  for(const [k,v] of STATS(ch)){const row=document.createElement('div');row.className='stat';row.innerHTML='<span></span><i><u></u></i>';row.firstChild.textContent=k;row.querySelector('u').style.setProperty('--v',v+'%');row.style.setProperty('--d',box.children.length*.04+'s');box.append(row)}
-  for(const [n,k] of[[ch.sname,'Special · forward + ←'],[ch.finName,'Combo finisher · ← ← ←'],[ch.uname,'Super · Space']]){const d=document.createElement('div');d.className='mv';d.innerHTML='<b></b><span></span>';d.firstChild.textContent=n;d.lastChild.textContent=k;box.append(d)}}
+  for(const [k,v] of STATS(ch)){const row=document.createElement('div');row.className='stat';row.innerHTML='<span></span><i><u></u></i>';row.firstChild.textContent=k;row.querySelector('u').style.setProperty('--v',v+'%');row.style.setProperty('--d',box.children.length*.04+'s');box.append(row)}}
 let movesBack='menu';
 function openMoves(from){movesBack=from;show('moves');document.querySelector('#moves .tabs button[aria-selected=true]').focus()}
 document.querySelectorAll('#moves .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#moves .tabs button').forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.t).hidden=x!==b})});
@@ -3257,7 +3253,7 @@ function tagCard(card,t){ // each tag (YOU, CPU, P1, P2) lives on exactly one ca
 function clearTags(){document.querySelectorAll('#cards .card').forEach(c=>{c.classList.remove('sel');delete c.dataset.tag})}
 function matchBar(){const mb=$('matchBar');if(!mb)return;const on=sel.mode==='online',a=on?(ON.picks[ON.me]!=null?ROSTER[ON.picks[ON.me]]:null):sel.picks[0],b=on?null:sel.picks[1],L=sel.mode==='ai'?['YOU','CPU']:on?['YOU','']:['P1','P2'];
   mb.innerHTML=`<span class="slot ${a?'on':''}" style="--c:${a?.accent||'#555'}"><i>${L[0]}</i>${a?a.name:'Choose…'}</span>`+(on?'':`<em>VS</em><span class="slot ${b?'on':''}" style="--c:${b?.accent||'#555'}"><i>${L[1]}</i>${b?b.name:a?'Choose…':'—'}</span>`)}
-function pickScreen(){sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='Hover a champion to see their moves.';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
+function pickScreen(){sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='Hover a champion to see their stats.';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
 function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online'){clearTags();tagCard(card,'YOU');const r=onlineChose(i);matchBar();return r} // one YOU tag: picking again moves it
   sel.picks.push(ROSTER[i]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
@@ -3282,7 +3278,7 @@ if(!window.__NOBOOT)(async()=>{
   await portraits();
   ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',ch.accent);b.style.setProperty('--i',i);b.innerHTML='<img alt=""><span class="el"></span><b></b><small></small>';
     b.querySelector('img').src=ch.portrait;b.querySelector('.el').textContent=ELEMENT[ch.id];b.querySelector('b').textContent=ch.name;b.querySelector('small').textContent=ch.title;
-    b.onmouseenter=b.onfocus=()=>{document.querySelectorAll('#cards .card.prev').forEach(c=>c.classList.remove('prev'));b.classList.add('prev');champInfo(ch)};b.onclick=()=>pickChar(i);$('cards').append(b)});
+    b.onmouseenter=b.onfocus=()=>{document.querySelectorAll('#cards .card.prev').forEach(c=>c.classList.remove('prev'));b.classList.add('prev');champInfo(ch)};b.onclick=()=>pickChar(i);document.querySelectorAll('#cards .side')[i<ROSTER.length/2?0:1].append(b)});
   // champions tab of the moves list
   for(const ch of ROSTER){const d=document.createElement('div');d.className='champ';d.style.setProperty('--c',ch.accent);d.innerHTML='<img alt=""><div><b></b><p></p><p class="note"></p></div>';
     d.querySelector('img').src=ch.portrait;d.querySelector('b').textContent=`${ch.name} · ${ELEMENT[ch.id]}`;d.querySelector('p').textContent=ch.style;
