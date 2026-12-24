@@ -3177,21 +3177,22 @@ function onNet(m,from){if(!ON.full&&/^(pick|start|ready|rematch|repick)$/.test(m
   case'full':ON.why='full';ON.conns.forEach(drop);break;
   case'left':waitRoom();break;
   case'bye':{const r=ON.conns.find(c=>c.pi===from);if(r)drop(r);break}
-  case'pick':ON.picks[m.p]=m.i;relay(m,from);pickedCheck();break;
+  case'pick':ON.picks[m.p]=m.i;relay(m,from);if(!game)pickedCheck();break;
   case'start':netStart(m.picks,m.stage,m.seed);break;
   case'ready':ON.ready[m.p]=true;relay(m,from);readyCheck();break;
   case'rematch':ON.want[m.p]=true;relay(m,from);rematchCheck();break;
   case'repick':relay(m,from);if(game)game.F?.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();break}}
-function onlinePick(){ON.picks=Array(ON.n).fill(null);ON.want=Array(ON.n).fill(false);$('again').hidden=false;$('rechar').hidden=false;
-  sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent='Hover a champion to see their stats.';$('diffRow').classList.remove('show');clearTags();roomBadge();show('pick');matchBar();champInfo(ROSTER[0])}
+function onlinePick(){sel.cur=null;ON.picks=Array(ON.n).fill(null);ON.want=Array(ON.n).fill(false);$('again').hidden=false;$('rechar').hidden=false;
+  sel.mode='online';sel.picks=[];$('diffRow').classList.remove('show');roomBadge();show('pick');champInfo(ROSTER[0]);pickedCheck()}
 // the room code stays on screen while picking, so it can still be shared or read out
 function roomBadge(){const b=$('roomBadge');b.hidden=!(sel.mode==='online'&&ON.code);if(!b.hidden){b.querySelector('b').textContent=ON.code;b.querySelector('em').textContent=ON.n>2?'1 v 1 v 1':'1 v 1'}}
 function pickedCheck(){clearTags();ON.picks.forEach((v,p)=>{if(v!==null)tagCard(document.querySelectorAll('#cards .card')[v],p===ON.me?'YOU':'P'+(p+1))});matchBar(); // everyone sees what everyone picked
   const others=ON.picks.filter((v,i)=>i!==ON.me&&v!==null).length,need=ON.n-1;
-  if(ON.picks[ON.me]===null){$('pickSub').textContent=others?`${others} of ${need} opponent${need>1?'s':''} picked. Your turn!`:'Hover a champion to see their stats.';return}
-  if(ON.picks.some(v=>v===null)){$('pickT').textContent=`Waiting for ${ON.picks.filter(v=>v===null).length} more pick${ON.picks.filter(v=>v===null).length>1?'s':''}…`;return}
+  if(ON.picks[ON.me]===null){$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent=(others?`${others} of ${need} opponent${need>1?'s':''} locked in. Take your time. `:'')+PICK_HINT;return show('pick')}
+  $('pickSub').textContent=`${ROSTER[ON.picks[ON.me]].name} is locked in.`;
+  if(others<need){$('pickT').textContent=`Waiting for ${need-others} more pick${need-others>1?'s':''}…`;return show('pick')} // also brings the host back from the arenas when someone changes their mind
   if(ON.role==='host')show('stg');else{$('pickT').textContent='The host is choosing the arena…'}}
-function onlineChose(i){ON.picks[ON.me]=i;netSend({t:'pick',p:ON.me,i});pickedCheck()}
+function onlineChose(i){ON.picks[ON.me]=i;netSend({t:'pick',p:ON.me,i});pickedCheck()} // null: unlocked again
 function onlineStage(i){const picks=[...ON.picks],seed=Math.random()*2**31|0;netSend({t:'start',picks,stage:i,seed});netStart(picks,i,seed)}
 const netDelay=()=>ON.n>2?cl(Math.round(ON.ping/16.7)-4,2,8):cl(Math.round(ON.ping/2/16.7)-3,2,6);
 async function netStart(picks,stage,seed){ON.ready=Array(picks.length).fill(false);ON.stage=stage;NET.mid=seed;NET.pickDelay=netDelay;NET.remote=null;NET.pending=[];
@@ -3594,7 +3595,7 @@ async function portraits(){ // draws those pictures; used only by the tool that 
   scene.remove(pl);scene.background=keepBg;scene.fog=keepFog;if(curStage>=0)scene.add(STAGES[curStage].g)}
 function stageThumb(i){useStage(i);STAGES[i].g?.userData?.update?.(420);placeCamera({x:0,y:2,z:11},[0,0]); // show the arena mid-animation (wyrms breaching)
   composer.render();const c=document.createElement('canvas');c.width=480;c.height=270;c.getContext('2d').drawImage(glc,0,0,glc.width,glc.height,0,0,480,270);return c.toDataURL()}
-let sel={mode:'ai',diff:'normal',picks:[],stage:0};
+let sel={cur:null,mode:'ai',diff:'normal',picks:[],stage:0};
 // a picked card carries a clear tag; the bar under the title always says who has been chosen
 function tagCard(card,t){ // each tag (YOU, CPU, P1, P2) lives on exactly one card: tagging a card takes it off any other
   document.querySelectorAll('#cards .card').forEach(c=>{if(c===card||!c.dataset.tag)return;const r=c.dataset.tag.split(' · ').filter(x=>x!==t);if(r.length)c.dataset.tag=r.join(' · ');else{delete c.dataset.tag;c.classList.remove('sel')}});
@@ -3602,17 +3603,24 @@ function tagCard(card,t){ // each tag (YOU, CPU, P1, P2) lives on exactly one ca
 function clearTags(){document.querySelectorAll('#cards .card').forEach(c=>{c.classList.remove('sel');delete c.dataset.tag})}
 function matchBar(){const P=sel.mode==='online'?ON.picks.map((v,p)=>[p===ON.me?'YOU':'P'+(p+1),v===null?null:ROSTER[v],p===ON.me?'Choose…':'Choosing…']):
     [0,1].map(p=>[(sel.mode==='ai'?['YOU','CPU']:['P1','P2'])[p],sel.picks[p],p>sel.picks.length?'—':'Choose…']);
-  $('matchBar').innerHTML=P.map(([l,c,t])=>`<span class="slot ${c?'on':''}" style="--c:${c?.accent||'#555'}"><i>${l}</i>${c?`<img alt="" src="${c.portrait}">${c.name}`:t}</span>`).join('<em>VS</em>')}
-function pickScreen(){sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='Hover a champion to see their stats.';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
+  lockBtn();$('matchBar').innerHTML=P.map(([l,c,t])=>`<span class="slot ${c?'on':''}" style="--c:${c?.accent||'#555'}"><i>${l}</i>${c?`<img alt="" src="${c.portrait}">${c.name}`:t}</span>`).join('<em>VS</em>')}
+// One click only looks: it shows the champion in the middle and tells nobody. A double click (or the button, or Enter twice) locks them in.
+const PICK_HINT='Click a champion to look, double-click to lock in.',myLock=()=>sel.mode==='online'?ON.picks[ON.me]??null:null;
+function lockBtn(){const b=$('lockBtn'),mine=myLock();b.hidden=mine===null&&sel.cur===null;b.classList.toggle('change',mine!==null);b.textContent=mine!==null?'Change champion':sel.cur!==null?`Lock in ${ROSTER[sel.cur].name}`:'';document.querySelectorAll('#cards .card').forEach((c,i)=>c.classList.toggle('cur',mine===null&&i===sel.cur))}
+function lookAt(i){if(myLock()!==null)return;sfx('ui');sel.cur=i;champInfo(ROSTER[i]);lockBtn()}
+function lockIn(){const i=sel.cur;if(i===null||myLock()!==null)return;sel.cur=null;pickChar(i)}
+function unlock(){sel.cur=ON.picks[ON.me];onlineChose(null)}
+$('lockBtn').onclick=()=>myLock()!==null?unlock():lockIn();
+function pickScreen(){sel.cur=null;sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent=PICK_HINT;$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
 function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online'){champInfo(ROSTER[i]);return onlineChose(i)}
-  sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
+  sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is locked in. ${PICK_HINT}`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
 function leaveFight(){setXray(null);clearCarnage();Music.play('menu');$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase()}
 function backToMenu(){if(ON.peer)onlineReset();leaveFight();show('menu')}
 $('bAI').onclick=()=>{sel.mode='ai';roomBadge();pickScreen()};$('roomBadge').onclick=()=>{navigator.clipboard?.writeText(ON.code||'').catch(()=>{});const b=$('roomBadge').querySelector('small');b.textContent='Copied!';setTimeout(()=>b.textContent='Click to copy',1200)};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
 $('hostBtn').onclick=()=>onlineHost(2);$('host3Btn').onclick=()=>onlineHost(3);$('joinBtn').onclick=onlineJoin;$('joinCode').onkeydown=e=>{if(e.key==='Enter')onlineJoin()};$('back3').onclick=()=>{onlineReset();show('menu')};$('bPVP').onclick=()=>{sel.mode='pvp';pickScreen()};
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sel.diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('sel',x===b))});
-$('back1').onclick=()=>{if(ON.peer)onlineReset();show('menu')};$('back2').onclick=pickScreen;
+$('back1').onclick=()=>{if(ON.peer)onlineReset();show('menu')};$('back2').onclick=()=>sel.mode==='online'?unlock():pickScreen();
 $('again').onclick=()=>{if(game?.net){ON.want[ON.me]=true;netSend({t:'rematch',p:ON.me});$('endT').textContent='Waiting for the other players…';rematchCheck();return}go()};
 $('rechar').onclick=()=>{if(game?.net){netSend({t:'repick'});if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();return}if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();pickScreen()};$('home').onclick=backToMenu;
 $('resume').onclick=()=>setPause(false);$('quit').onclick=backToMenu;
@@ -3629,7 +3637,7 @@ if(!window.__NOBOOT)(async()=>{
   ROSTER.forEach(ch=>{ch.portrait=pic(ch.id,ch,'img');pic(ch.id+'_face',ch,'face')});
   ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',ch.accent);b.style.setProperty('--i',i);b.innerHTML='<img alt=""><span class="el"></span><b></b><small></small>';
     b.querySelector('img').src=ch.portrait;b.querySelector('.el').textContent=ELEMENT[ch.id];b.querySelector('b').textContent=ch.name;b.querySelector('small').textContent=ch.title;
-    b.onmouseenter=b.onfocus=()=>{/* hovering previews a champion only until you have picked: then yours stays in the middle */document.querySelectorAll('#cards .card.prev').forEach(c=>c.classList.remove('prev'));b.classList.add('prev');champInfo((sel.mode==='online'?ROSTER[ON.picks[ON.me]]:sel.picks[0])||ch)};b.onclick=()=>pickChar(i);document.querySelectorAll('#cards .side')[i<ROSTER.length/2?0:1].append(b)});
+    b.onmouseenter=b.onfocus=()=>{/* hovering previews a champion only until you have clicked one: then that one stays in the middle */document.querySelectorAll('#cards .card.prev').forEach(c=>c.classList.remove('prev'));b.classList.add('prev');champInfo(ROSTER[sel.cur??myLock()]||sel.picks[0]||ch)};b.onclick=e=>{if(!e.detail&&sel.cur===i)lockIn();else lookAt(i)};b.ondblclick=()=>{lookAt(i);lockIn()};document.querySelectorAll('#cards .side')[i<ROSTER.length/2?0:1].append(b)});
   // champions tab of the moves list
   for(const ch of ROSTER){const d=document.createElement('div');d.className='champ';d.style.setProperty('--c',ch.accent);d.innerHTML='<img alt=""><div><b></b><p></p><p class="note"></p></div>';
     d.querySelector('img').src=ch.portrait;d.querySelector('b').textContent=`${ch.name} · ${ELEMENT[ch.id]}`;d.querySelector('p').textContent=ch.style;
