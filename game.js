@@ -136,7 +136,7 @@ for(const c of ROSTER)c.mv={
   fheavy:{kchain:'heavy',lunge:3,s:13,a:5,r:22,dmg:Math.round(64+(c.heavy.dmg-80)*.3),reach:110,kb:15,stun:26,pose:'round',name:'Roundhouse',heavyish:1},
   bheavy:{low:1,chain:'light',kchain:'fheavy',s:10,a:5,r:24,dmg:50,reach:80,kb:2,stun:34,pose:'upper',launch:15,name:'Launcher',heavyish:1},
   sweep:{low:1,s:9,a:5,r:22,dmg:42,reach:115,kb:3,stun:20,pose:'sweep',kd:1,name:'Slide Sweep',heavyish:1,clip:'Slide_Start'},
-  throw:{s:6,a:3,r:28,dmg:72,reach:78,kb:6,stun:20,pose:'grab',throwIt:1,unb:1,kd:1,name:'Throw',heavyish:1,clip:'OverhandThrow'},
+  throw:{s:6,a:3,r:28,dmg:72,reach:120,kb:6,stun:20,pose:'grab',throwIt:1,unb:1,kd:1,name:'Throw',heavyish:1,clip:'OverhandThrow'},
   roll:{s:2,a:0,r:24,roll:1,clip:'Roll',name:'Roll'},
   fdash:{s:1,a:0,r:14,fdash:1,clip:'Sprint_Loop',name:'Dash'},
   air:{s:7,a:6,r:8,dmg:42,reach:90,kb:6,stun:18,pose:'akick',air:1,name:'Flying Kick'},
@@ -865,7 +865,7 @@ async function clawModel(){
     em.customProgramCacheKey=()=>'cateye';const m=new THREE.Mesh(g,em);m.position.copy(v3(e));m.quaternion.copy(rest);scn.add(m);bones.Head.attach(m)}
   // the twelve blades sleep in the fur of his back; each is a child of the upper spine
   const blades=M.slots.map(s=>{const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.castShadow=true;m.frustumCulled=false;m.matrixAutoUpdate=false;
-    const hook=new THREE.Vector3(s.p[0]>0?-.30:.30,.92,.42);setClaw(m,v3(s.p),v3(s.d),hook,s.L);bones.spine_03.updateMatrixWorld(true);m.matrix.premultiply(new THREE.Matrix4().copy(bones.spine_03.matrixWorld).invert());bones.spine_03.add(m);return{m,s,grow:0}});
+    const hook=new THREE.Vector3(s.p[0]>0?-.30:.30,.92,.42);setClaw(m,v3(s.p),v3(s.d),hook,s.L);bones.spine_03.updateMatrixWorld(true);m.matrix.premultiply(new THREE.Matrix4().copy(bones.spine_03.matrixWorld).invert());bones.spine_03.add(m);return{m,mat:m.material,s,grow:0}});
   const fly=Array.from({length:10},()=>{const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=true;m.visible=false;m.material.userData.uGrow.value=1;m.material.userData.uHeat.value=1.5;return m});
   gl.hero={u,flash,look,blades,fly,blink:2.2,kind:'claw'};return gl}
 // per frame: glow with the meter, blinking, slit pupils widen in the super, blades rise while he gathers them and regrow after a throw;
@@ -874,7 +874,7 @@ function clawTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p
   u.uTime.value=s;const want=f.state==='ult'||mine.length?1:f.meter>=100?.55:0;u.uGlow.value+=(want-u.uGlow.value)*.08;u.uSlit.value+=((f.state==='ult'?.55:.2)-u.uSlit.value)*.1;
   const b=s-H.blink;u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10;
   const raise=f.state==='ult'?1:f.meter>=100?.35:0,launched=mine.filter(p=>p.delay<=0).length;
-  H.blades.forEach((B,i)=>{const gone=f.state==='ult'&&i<launched*1.0;B.grow+=((gone?0:raise)-B.grow)*(gone?.5:.12);const mm=B.m.material.userData;mm.uGrow.value=B.grow;mm.uHeat.value=u.uGlow.value*1.2;B.m.visible=B.grow>.01});
+  H.blades.forEach((B,i)=>{const gone=f.state==='ult'&&i<launched*1.0;B.grow+=((gone?0:raise)-B.grow)*(gone?.5:.12);const mm=B.mat.userData;mm.uGrow.value=B.grow;mm.uHeat.value=u.uGlow.value*1.2;B.m.visible=B.grow>.01});
   const F=H.fly;if(!F[0].parent)F.forEach(m=>scene.add(m));while(F.length<mine.length){const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=true;m.material.userData.uGrow.value=1;m.material.userData.uHeat.value=1.5;scene.add(m);F.push(m)}
   F.forEach((m,i)=>{const p=mine[i];m.visible=!!p&&p.delay<=0;if(!m.visible)return;const L=(p.big?.72:.56)*av.ch.scale,d=Math.sign(p.vx)||p.dir||1;
     _hp.set(wx(p.x),wy(p.y),.05);_ep.set(p.vx||d,-(p.vy||0),0).normalize();setClaw(m,_hp.clone().addScaledVector(_ep,-L*.5),_ep,UP,L,t*.8*d)})}
@@ -2632,13 +2632,13 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
   else if(f.ground&&o.state==='walk'&&Math.sign(o.vx)===(f.x>o.x?1:-1)&&d<f.ch.mv.light.reach*f.ch.scale*1.3&&Math.random()<D.block*.8)i.P=1; // check someone walking in with a quick jab
   else if(f.ground&&jumpIn&&Math.random()<D.block){if(d<130&&Math.random()<.55){i.D=1;i.P=1}else i.B=1} // anti-air: uppercut a close jump-in, otherwise block it
   else if(f.meter>=100&&rnd<D.ult)i.S=1;
-  else if(o.state==='block'&&f.ground&&d<140&&rnd<D.agg*.55){if(d<100*f.ch.scale&&rnd<D.agg*.35)i.G=1;else{i.X=1;a.inp={};a.tn=99;a.t=0;return i}} // open a guard up: throw them, or dash through and hit their back
+  else if(o.state==='block'&&f.ground&&d<140&&rnd<D.agg*.55){if(d<140*f.ch.scale&&rnd<D.agg*.35)i.G=1;else{i.X=1;a.inp={};a.tn=99;a.t=0;return i}} // open a guard up: throw them, or dash through and hit their back
   else if(threat&&Math.random()<D.block){if(near&&d>240&&near.kind!=='bolt'&&near.kind!=='fire'&&Math.random()<.6)i.U=1; // jump a projectile only from far away; up close, block it
     else{i.B=1;if(o.mv?.low)i.D=1}} // block; crouch-block a crouching attack
   else if(d>260){if(f.cd<=0&&rnd<.3){fw(i);i.P=1}else{fw(i);if(rnd>.93)i.U=1}}
   else if(d>f.ch.mv.heavy.reach*f.ch.scale*.95){fw(i);if(rnd<.08)i.U=1;else if(rnd<.2&&f.cd<=0)i.P=1}
   else{if(rnd<D.agg*.45)i.P=1;else if(rnd<D.agg*.58){i.D=1;i.K=1}else if(rnd<D.agg*.7)i.K=1;else if(rnd<D.agg*.8){i.D=1;i.P=1}
-    else if(rnd<D.agg*.88&&d<100*f.ch.scale)i.G=1;else if(rnd<D.agg){fw(i);i.K=1}else if(rnd<D.agg+.15)bk(i);else{bk(i);if(rnd>.97){a.inp=i;return{...i}}}}
+    else if(rnd<D.agg*.88&&d<140*f.ch.scale)i.G=1;else if(rnd<D.agg){fw(i);i.K=1}else if(rnd<D.agg+.15)bk(i);else{bk(i);if(rnd>.97){a.inp=i;return{...i}}}}
   a.inp=i;return{...i}}
 
 // ----- fighter logic
@@ -2649,12 +2649,12 @@ const FREE=['idle','walk','block','jump','crouch'],GRAB_HOLD=10,THROW_AT=26,THRO
 function breakThrow(a,b){const d=Math.sign(b.x-a.x)||a.dir,x=(a.x+b.x)/2,y=G-130;a.dir=d;b.dir=-d;for(const f of[a,b]){f.state='idle';f.mv=null;f.lock=16;f.vx=-f.dir*11;f.vy=0;f.y=G}
   sfx('block',{x});burst(x,y,'#ffffff',16);game.shake=8;addPart({x,y:y-60,vx:0,vy:-.8,life:46,max:46,c:'#ffffff',txt:'THROW BREAK',type:'text'})}
 function grab(f,o){if(o.inv>0||o.state==='ko')return;if(o.state==='attack'&&o.mv.throwIt&&o.mt<=o.mv.s+o.mv.a)return breakThrow(f,o); // both grabbed at once
-  f.state='throw';f.mv=null;f.mt=0;f.vx=0;f.thrV=o.pi;f.thrD=f.dir;o.state='grabbed';o.mv=null;o.buf=null;o.lock=0;o.vx=o.vy=0;o.thrA=f.pi;o.dir=-f.dir;game.hitstop=3;sfx('block',{x:o.x})}
+  f.state='throw';f.mv=null;f.mt=0;f.vx=0;f.thrV=o.pi;f.thrD=f.dir;f.thrX=Math.abs(o.x-f.x);o.state='grabbed';o.mv=null;o.buf=null;o.lock=0;o.vx=o.vy=0;o.thrA=f.pi;o.dir=-f.dir;game.hitstop=3;sfx('block',{x:o.x})}
 // hold, lift overhead, hurl: guarding does nothing against it
 function updThrow(f){const v=game.F[f.thrV],t=++f.mt,s=f.ch.scale;f.vx=0;if(t>THROW_AT){if(t>=THROW_END)f.state='idle';return}
   if(v.state!=='grabbed'){f.state='idle';return}
   const q=cl((t-GRAB_HOLD)/(THROW_AT-GRAB_HOLD),0,1),e=q*q*(3-2*q);f.inv=v.inv=2;if(f.thrBack&&q>=.5)f.dir=-f.thrD;
-  v.x=cl(f.x+f.thrD*s*lerp(56,f.thrBack?-20:20,e),45,W-45);v.y=G-100*s*e;v.vx=v.vy=0;v.dir=-f.dir;if(t===GRAB_HOLD+2)sfx('whoosh',{heavy:1});
+  v.x=cl(f.x+f.thrD*s*lerp(lerp(f.thrX/s,56,Math.min(1,t/6)),f.thrBack?-20:20,e),45,W-45);v.y=G-100*s*e;v.vx=v.vy=0;v.dir=-f.dir;if(t===GRAB_HOLD+2)sfx('whoosh',{heavy:1});
   if(t===THROW_AT){v.inv=0;v.ground=false;v.state='hurt';v.stun=20;const m=f.ch.mv.throw;if(game.phase==='fight')hit(f,v,m.dmg,m.kb,m.stun,v.x,v.y-60,1,m)}}
 function control(f,o,i){
   if(i.P&&i.K){i.G=true;i.P=i.K=false} // J+K together is a grab
@@ -2841,7 +2841,7 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   case'clap':proj(f,{kind:'clap',x:f.x+d*90,y:f.y-120*s,vx:d*20,w:150,h:320,delay:12,life:70,dmg:190,kb:20,stun:50,unb:1,kd:1,pierce:1,dir:d});break;
   case'cocoon':proj(f,{kind:'cocoon',x:o.x,y:o.y-100,w:130,h:230,delay:8,life:90,pierce:1,dmg:30,kb:0,stun:95,unb:1,follow:1});
     for(let i=0;i<6;i++){const r=i%2;proj(f,{kind:'swing',x:r?W+150:-150,y:G-110,vx:r?-36:36,w:100,h:200,delay:26+i*9,life:70,dmg:34,kb:3,stun:30,unb:1,pierce:1})}break;
-  case'meteor':for(let i=0;i<9;i++)proj(f,{kind:'meteor',x:o.x+SR(-110,110),y:-80-i*70,vx:SR(-2,2),vy:14,w:80,h:80,dmg:51,life:200,kb:6,stun:24,delay:i*7,unb:1});break}}
+  case'meteor':for(let i=0;i<9;i++)proj(f,{kind:'meteor',x:o.x+SR(-110,110),y:-80-i*70,vy:14,w:80,h:80,dmg:i<8?21:40,life:200,kb:i<8?2:14,stun:i<8?26:44,kd:i<8?0:1,delay:i*7,unb:1});break}}
 // Mayavi's super: a portal swallows the opponent where they stand, a second one tears open in the sky and drops them;
 // only the landing hurts. Everything lives on the projectile (numbers only), so rollback and online play stay in sync.
 function portalStep(g,p){const v=g.F[p.vi];p.age++;if(!v||v.state==='ko'){p.life=0;return}
@@ -2865,6 +2865,7 @@ function updProj(){const g=game;
     if(p.kind==='disc'&&!p.loop){if(p.away>0&&--p.away===0&&p.n<3)p.done=0; // swung wide: free to strike again
       if(p.n>=3&&!(p.away>0)){const dx=p.o.x-p.x,dy=p.o.y-120*p.o.ch.scale-p.y,dl=Math.hypot(dx,dy)||1;p.vx+=(dx/dl*26-p.vx)*.2;p.vy+=(dy/dl*26-p.vy)*.2;if(dl<60){p.life=0;p.o.catchT=18;sfx('steel',{x:p.x});sfx('block',{x:p.x});burst(p.x,p.y,p.col,10)}}}
     if(p.home&&!(p.away>0)){const t=other(p.o),dx=t.x-p.x,dy=t.y-95*t.ch.scale-p.y,dl=Math.hypot(dx,dy)||1;p.vx+=(dx/dl*p.spd-p.vx)*.14;p.vy+=(dy/dl*p.spd-p.vy)*.14}
+    if(p.kind==='meteor'){const t=other(p.o),n=(t.y-90*t.ch.scale-p.y)/p.vy;if(n>0)p.vx=(cl(t.x,40,W-40)-p.x)/Math.max(1,n)} // steers so that it lands on them, wherever they are
     if(p.dec){const was=Math.sign(p.vx);p.vx=cl(p.vx-p.dir*p.dec,-(p.vmax||24),p.vmax||24);if(Math.sign(p.vx)!==was&&!p.back){p.back=1;p.done=0}if(p.back&&Math.abs(p.x-p.o.x)<50)p.life=0} // boomerang: flies out, comes back, can hit on both passes
     if(p.bounce!==undefined&&((p.x<50&&p.vx<0)||(p.x>W-50&&p.vx>0))){if(p.bounce>0){p.vx*=-1;p.bounce--;p.done=0;sfx('steel',{x:p.x});g.shake=8;burst(p.x,p.y,p.col,12)}else{p.dec=1.3;p.dir=Math.sign(p.vx);p.bounce=undefined}}
     p.age++;p.x+=p.vx;p.y+=p.vy;p.life--;const t0=other(p.o);
@@ -3030,16 +3031,19 @@ function netSend(o,opt){for(const c of ON.conns){if(!c.open)continue;if(opt?.to!
 // It is used only once something has arrived on it, so the reliable channel still carries the inputs if it can't open.
 function openFast(rec,pi){try{const d=rec.c.peerConnection.createDataChannel('inputs',{negotiated:true,id:100,ordered:false});rec.fast=d;
   d.onmessage=e=>{rec.fastOk=true;const m=JSON.parse(e.data);if(m.t==='i')onNet(m,pi)}}catch(e){}}
-function wire(c,pi){const rec={c,pi,open:false};ON.conns.push(rec);
-  c.on('open',()=>{rec.open=true;openFast(rec,pi);NET.transport={send:netSend};
-    if(!ON.timer)ON.timer=setInterval(()=>{netSend({t:'ping',ts:performance.now()});for(const r of ON.conns)if(r.fast?.readyState==='open')try{r.fast.send('{"t":"hi"}')}catch(e){}},1000);
+function wire(c,pi){const rec={c,pi,open:false,at:0};ON.conns.push(rec);
+  c.on('open',()=>{rec.open=true;rec.at=performance.now();openFast(rec,pi);NET.transport={send:netSend};
+    if(!ON.timer)ON.timer=setInterval(()=>{netSend({t:'ping',ts:performance.now()});
+      if(game?.net&&!game.paused&&!game.over)for(const r of ON.conns)if(r.open&&performance.now()-r.at>10000)r.c.close(); // silent for ten seconds in a fight: they are gone
+      for(const r of ON.conns)if(r.fast?.readyState==='open')try{r.fast.send('{"t":"hi"}')}catch(e){}},1000);
     if(ON.role==='host'){netSend({t:'hello',me:pi,n:ON.n},{to:pi});const left=playersLeft();
       if(left>0)onlineStatus(`Connected ${ON.n-1-left} of ${ON.n-1}. Waiting for ${left} more…`);else{netSend({t:'lobby'});onlinePick()}}
     else onlineStatus('Connected! Waiting for the room to fill…')});
-  c.on('data',m=>onNet(m,pi));
-  c.on('close',()=>{if(!rec.open)return;rec.open=false;clearInterval(ON.timer);ON.timer=null;
+  c.on('data',m=>{rec.at=performance.now();onNet(m,pi)});
+  c.on('close',()=>{if(!rec.open)return;rec.open=false;if(ON.role==='host')netSend({t:'bye'});clearInterval(ON.timer);ON.timer=null;
     if(game?.net&&!game.over){game.over=true;$('endT').textContent='A player left';show('end');$('again').hidden=true;$('rechar').hidden=true}
     else if($('pick').classList.contains('on')||$('stg').classList.contains('on')||$('online').classList.contains('on')){backToMenu();show('online');onlineStatus('A player disconnected.')}})}
+addEventListener('pagehide',()=>netSend({t:'bye'})); // closing the tab tells the others at once
 function relay(m,from){if(ON.role==='host'&&ON.n>2)netSend(m,{except:from})}
 function onNet(m,from){switch(m.t){
   case'i':case'h':case'sync':NET.handle(m,from);break;
@@ -3047,6 +3051,7 @@ function onNet(m,from){switch(m.t){
   case'pong':{const a=ON.pings[from]=ON.pings[from]||[];a.push(Math.round(performance.now()-m.ts));if(a.length>7)a.shift();ON.ping=Math.max(...Object.values(ON.pings).map(a=>[...a].sort((x,y)=>x-y)[a.length>>1]));break} // middle of the last 7, so one spike changes nothing
   case'hello':ON.me=m.me;ON.n=m.n;onlineMode(m.n);onlineStatus(`Connected as Player ${m.me+1} of ${m.n}. Waiting for the room to fill…`);break;
   case'lobby':onlinePick();break;
+  case'bye':relay(m,from);for(const c of ON.conns)if(c.open&&(ON.role!=='host'||c.pi===from))c.c.close();break;
   case'pick':ON.picks[m.p]=m.i;relay(m,from);pickedCheck();break;
   case'start':netStart(m.picks,m.stage,m.seed);break;
   case'ready':ON.ready[m.p]=true;relay(m,from);readyCheck();break;
@@ -3339,7 +3344,8 @@ function perfWatch(gap){if(!game||game.paused||game.over||gap>.5)return;perf.sum
 // Fighters and projectiles are drawn between the last two fight steps, so motion is even at any frame rate. Only while drawing: the fight state is put back afterwards.
 const prevAt=new WeakMap(),remember=()=>{for(const L of[game.F,game.proj])for(const o of L){const a=prevAt.get(o);if(a){a[0]=o.x;a[1]=o.y}else prevAt.set(o,[o.x,o.y])}};
 function between(k){const held=[];for(const L of[game.F,game.proj])for(const o of L){const a=prevAt.get(o);if(!a||Math.abs(o.x-a[0])>70||Math.abs(o.y-a[1])>70)continue;held.push([o,o.x,o.y]);o.x=lerp(a[0],o.x,k);o.y=lerp(a[1],o.y,k)}return held}
-function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=dt;perfWatch(gap);
+function frame(ts){requestAnimationFrame(frame); // asked for first: an error while drawing one frame must not stop the game
+  const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=dt;perfWatch(gap);
   {const m=mirrored()?'translate(-50%,-50%) scaleX(-1)':'';if(renderer.domElement.style.transform!==m)renderer.domElement.style.transform=m} // keep the centring from the page's CSS
   if(game&&game.F&&!game.paused&&!game.over){if(game.net){acc=Math.min(acc-dt*NET.ease(),.25);while(acc>=1/60){remember();if(!NET.tick(()=>{const i=readInput([SOLO]);if(mirrored())[i.L,i.R]=[i.R,i.L];const v=enc(i);pressed.clear();return v})){acc=Math.min(acc,1/60);break}acc-=1/60}}else while(acc>=1/60){acc-=1/60;remember();step()}}else acc=0;
   const t=ts/16.67,fall=k=>Math.pow(k,dt*60),shown=game?.F||$('menu').classList.contains('on');if(curStage>=0&&shown)STAGES[curStage].g.userData.update(t);
@@ -3380,7 +3386,7 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
     for(const[o,x,y]of held){o.x=x;o.y=y}}
   else if(showcase&&shown){showcase.F.forEach(f=>{f.t++;updAvatar(f,dt,t)});const c={x:Math.sin(t*.004)*.8,y:1.3,z:7.2};placeCamera(c,[0,0]);composer.render()}
   if($('pick').classList.contains('on'))Preview.tick(dt);
-  requestAnimationFrame(frame)}
+  }
 
 // ================= menus =================
 const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
