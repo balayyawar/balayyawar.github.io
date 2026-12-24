@@ -671,6 +671,24 @@ vec4 wf=detail(wp+.13,wn,4.,1.5);g.xyz+=wf.xyz*${fold};diffuseColor.rgb*=1.+(wf.
 #endif
 diffuseColor.rgb*=.72+.28*smoothstep(.0,.32,wp.y);normal=bump(normal,g.xyz*faceDirection,vec2(0.));}
 #include <clearcoat_normal_fragment_begin>`)};m.customProgramCacheKey=()=>key()+k}return look}
+// Body proportions of the creator's own models: each limb longer or shorter along its bone, the trunk by height and by width at hip, waist, chest and shoulder; W = how thick a segment is.
+// Their files stay as made: every point keeps its first place in `rest`, and that is what the materials are painted by. The head only moves, so faces are untouched.
+const SHAPE={lucy:{torso:.955,sho:1.05,armL:1.22,foreL:1.12,foreR:1.04,leg:1.07},clawman:{torso:.90,hip:.98,waist:.96,chest:.94,sho:.96,arm:1.08,fore:1.08,leg:1.09,upperarmW:.95,thighW:.93},pandaman:{torso:.90,chest:.98,sho:1.03,fore:1.16,leg:1.09},yellowman:{torso:.95,arm:1.09,fore:1.08,leg:1.06,lowerarmW:1.06,calfW:1.16}};
+const SEGS={upperarm:['lowerarm','arm'],lowerarm:['hand','fore'],thigh:['calf','leg'],calf:['foot','leg']};
+function shaper(id,H){const k=SHAPE[id],V=THREE.Vector3,N={},hy=H.pelvis.y,ny=H.neck_01.y,sy=H.upperarm_l.y,cx=H.pelvis.x,cz=H.spine_02.z,Y=[hy,hy+(sy-hy)*.38,sy-(sy-hy)*.16,sy,ny],W=['hip','waist','chest','sho'].map(n=>k[n]??1).concat(1),g=(n,s)=>k[n+s.toUpperCase()]??k[n]??1;
+  const wide=y=>{if(y<=Y[0])return W[0];for(let i=1;i<5;i++)if(y<Y[i])return lerp(W[i-1],W[i],THREE.MathUtils.smoothstep(y,Y[i-1],Y[i]));return 1};
+  const trunk=(v,o)=>{const w=wide(v.y);return o.set(cx+(v.x-cx)*w,v.y>hy?hy+(Math.min(v.y,ny)-hy)*k.torso+Math.max(0,v.y-ny):v.y,cz+(v.z-cz)*w)},shift=(b,v,o)=>o.copy(v).sub(H[b]).add(N[b]);
+  for(const b of['pelvis','spine_01','spine_02','spine_03','neck_01','Head','clavicle_l','clavicle_r','upperarm_l','upperarm_r','thigh_l','thigh_r'])N[b]=trunk(H[b],new V());
+  for(const s of['l','r'])for(const a of['upperarm','lowerarm','thigh','calf']){const[b,n]=SEGS[a];N[b+'_'+s]=H[b+'_'+s].clone().sub(H[a+'_'+s]).multiplyScalar(g(n,s)).add(N[a+'_'+s])}
+  const lift=(H.foot_l.y+H.foot_r.y-N.foot_l.y-N.foot_r.y)/2;for(const b in N)N[b].y+=lift; // the soles stay on the floor
+  const map=b=>{const s=b.slice(-1),q=b.slice(0,-2),S=SEGS[q];if(S){const A=H[b],d=H[S[0]+'_'+s].clone().sub(A).normalize(),l=g(S[1],s),w=k[q+'W']??1,B=N[b];return(v,o)=>{o.copy(v).sub(A);const t=o.dot(d);return o.multiplyScalar(w).addScaledVector(d,t*(l-w)).add(B)}}
+    if(b==='Head')return(v,o)=>shift(b,v,o);if(/^(foot|ball)$/.test(q))return(v,o)=>shift('foot_'+s,v,o);if(/^(hand|index|middle|ring|pinky|thumb)/.test(q))return(v,o)=>shift('hand_'+s,v,o);return(v,o)=>{trunk(v,o).y+=lift;return o}};
+  for(const b in H)N[b]||(N[b]=map(b)(H[b],new V()));return{N,map}}
+function shapeGeo(g,maps){if(g.attributes.rest)return;const p=g.attributes.position,I=g.attributes.skinIndex,w=g.attributes.skinWeight,q=p.clone(),v=new THREE.Vector3(),o=new THREE.Vector3(),t=new THREE.Vector3(),n=w.normalized?255:1;
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);t.set(0,0,0);let sum=0;for(let j=0;j<4;j++){const k=w.array[i*4+j]/n;if(k){t.addScaledVector(maps[I.array[i*4+j]](v,o),k);sum+=k}}p.setXYZ(i,t.x/sum,t.y/sum,t.z/sum)}
+  g.setAttribute('rest',q);g.computeBoundingSphere()}
+function reshape(id,scn,bones,skel){const H={},names=skel.bones.map(b=>b.name);for(const n of names)H[n]=bones[n].getWorldPosition(new THREE.Vector3());const S=shaper(id,H),maps=names.map(S.map);
+  scn.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton===skel)shapeGeo(o.geometry,maps)});for(const n of names){const b=bones[n];b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(S.N[n].clone()))}scn.updateMatrixWorld(true);skel.calculateInverses()}
 function lucyLook(u,flash){
   const T=lucyTex(),HS=1.065,FACE=LUCY.FACE;
   const LIVE=`
@@ -693,14 +711,14 @@ varying vec2 vAux; varying vec3 vTag,vRest,vRestN; vec3 hairT; float hairN;`+LSP
   reflectedLight.directSpecular+=saturate(nl)*directLight.color*BRDF_GGX(directLight.direction,geometry.viewDir,geometry.normal,material.specularColor,material.specularF90,material.roughness);
   reflectedLight.directDiffuse+=lit*directLight.color*BRDF_Lambert(material.diffuseColor);
 #else`;
-  const vertexPatch=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aux; attribute vec3 tag; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; uniform float uBlink; uniform vec3 hO,hX,hY,hZ;'+LIVE)
-    .replace('#include <begin_vertex>',`vec3 q0=position*100.;
+  const vertexPatch=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aux; attribute vec3 tag,rest; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; uniform float uBlink; uniform vec3 hO,hX,hY,hZ;'+LIVE)
+    .replace('#include <begin_vertex>',`vec3 q0=rest*100.;
 #ifdef LID
       { vec3 h=q0-hO; h=vec3(dot(h,hX),dot(h,hY),dot(h,hZ))/${HS}; float sd=h.x<0.?-1.:1.; vec3 e=vec3(h.x*sd,h.y,h.z)-vec3(3.18,-.25,5.92); float r=length(e), s=(e.x+1.62)/3.42;
         if(r<2.75&&e.z>0.&&s>0.&&s<1.2){ float a=atan(e.y,e.z), k=pow(max(0.,4.*s*(1.-s)),.6), w=LID; if(w<.5) w=smoothstep(.02,.2,a)*(1.-smoothstep(.42,1.05,a))*smoothstep(2.75,2.2,r); else w=step(-.27+.46*s-.02,e.y);
           a-=uBlink*w*k*.66; float l=length(e.yz); e.y=sin(a)*l; e.z=cos(a)*l; h=(e+vec3(3.18,-.25,5.92))*vec3(sd,1.,1.)*${HS}; q0=hO+hX*h.x+hY*h.y+hZ*h.z; } }
 #endif
-      vec3 transformed=live(q0,aux.y)*.01; vAux=aux; vTag=tag; vRest=position*100.; vRestN=normal;`)};
+      vec3 transformed=live(q0,aux.y)*.01+position-rest; vAux=aux; vTag=tag; vRest=rest*100.; vRestN=normal;`)};
   const lin=c=>new THREE.Color(c).convertSRGBToLinear();
   const material=(kind,props,extra={})=>{
     const M=extra.physical?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial,pr={roughness:.5,metalness:0,envMapIntensity:.8,...props};
@@ -770,7 +788,7 @@ async function lucyModel(){
     for(let i=0;i<a.count;i++){const z=a.getZ(i)/R,x=a.getX(i)/R,y=a.getY(i)/R;uv.setXY(i,z>0?x*.5+.5:.02,z>0?y*.5+.5:.5);const k=Math.max(0,1-Math.hypot(x,y)/.6)*(z>0?.045:0);a.setXYZ(i,a.getX(i)*(1+k),a.getY(i)*(1+k),a.getZ(i)*(1+k))}
     g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({map:T.eyeTex,roughness:.32,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.55}));m.position.copy(v3(e));m.quaternion.copy(rest);scn.add(m);bones.Head.attach(m)}
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:T.glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));glow.position.copy(v3(M.palm)).addScaledVector(v3(M.palmN),.022);glow.scale.setScalar(.0001);scn.add(glow);bones.hand_l.attach(glow);
-  gl.lucy={u,flash,look,glow,blink:2.4};return gl}
+  reshape('lucy',scn,bones,skel);gl.lucy={u,flash,look,glow,blink:2.4};return gl}
 // the force field from her viewer: cut-glass tiles on a sphere, opening out from the axis; here it forms at her palm and is hurled at the enemy
 function lucyField(){
   if(!LUCY.fieldGeo){lucyTex();const rnd=LUCY.rnd,g=new THREE.IcosahedronGeometry(1,7).attributes.position,near=new Map(),id=v=>`${Math.round(v.x*2e4)},${Math.round(v.y*2e4)},${Math.round(v.z*2e4)}`;
@@ -838,13 +856,13 @@ function clawLook(u,flash){
   const BODY=`
 uniform float uTime;
 vec3 live(vec3 p,float flex){ float w=uTime*1.8+p.x*.06+p.y*.04; return p+flex*vec3(sin(w)*.9,sin(w*1.2+1.)*.7,cos(w*.9)*1.1); } // wind in the fur; the game's idle does the breathing`;
-  const vertexPatch=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aux; attribute vec3 tag; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; uniform float uBlink; uniform vec3 hO,hX,hY,hZ;'+BODY)
-    .replace('#include <begin_vertex>',`vec3 q0=position*100.;
+  const vertexPatch=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aux; attribute vec3 tag,rest; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; uniform float uBlink; uniform vec3 hO,hX,hY,hZ;'+BODY)
+    .replace('#include <begin_vertex>',`vec3 q0=rest*100.;
 #ifdef LID
       { vec3 h=q0-hO; h=vec3(dot(h,hX),dot(h,hY),dot(h,hZ))/${HS}; float sd=h.x<0.?-1.:1.; vec3 e=vec3(h.x*sd,h.y,h.z)-vec3(3.3,-.1,6.05); float r=length(e), s=(e.x+1.5)/3.1;
         if(r<2.5&&e.z>0.&&s>0.&&s<1.){ float a=atan(e.y,e.z), k=pow(max(0.,4.*s*(1.-s)),.6), w=smoothstep(.0,.16,a)*(1.-smoothstep(.36,.95,a))*smoothstep(2.5,1.95,r); a-=uBlink*w*k*.62; float l=length(e.yz); e.y=sin(a)*l; e.z=cos(a)*l; h=(e+vec3(3.3,-.1,6.05))*vec3(sd,1.,1.)*${HS}; q0=hO+hX*h.x+hY*h.y+hZ*h.z; } }
 #endif
-      vec3 transformed=live(q0,aux.y)*.01; vAux=aux; vTag=tag; vRest=position*100.; vRestN=normal;`)};
+      vec3 transformed=live(q0,aux.y)*.01+position-rest; vAux=aux; vTag=tag; vRest=rest*100.; vRestN=normal;`)};
   const DIRECT=`
 #if defined(FUR)
   vec3 H=normalize(directLight.direction+geometry.viewDir); float nl=dot(geometry.normal,directLight.direction), sh=(hairN-.5)*.34, d1=dot(normalize(hairT+geometry.normal*(.10+sh)),H), d2=dot(normalize(hairT+geometry.normal*(-.10+sh)),H);
@@ -956,7 +974,7 @@ async function clawModel(){
   const blades=M.slots.map(s=>{const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.castShadow=true;m.frustumCulled=false;m.matrixAutoUpdate=false;
     const hook=new THREE.Vector3(s.p[0]>0?-.30:.30,.92,.42);setClaw(m,v3(s.p),v3(s.d),hook,s.L);bones.spine_03.updateMatrixWorld(true);m.matrix.premultiply(new THREE.Matrix4().copy(bones.spine_03.matrixWorld).invert());bones.spine_03.add(m);return{m,mat:m.material,s,grow:0}});
   const fly=Array.from({length:10},()=>{const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=true;m.visible=false;m.material.userData.uGrow.value=1;m.material.userData.uHeat.value=1.5;return m});
-  gl.hero={u,flash,look,blades,fly,blink:2.2,kind:'claw'};return gl}
+  reshape('clawman',scn,bones,skel);gl.hero={u,flash,look,blades,fly,blink:2.2,kind:'claw'};return gl}
 // per frame: glow with the meter, blinking, slit pupils widen in the super, blades rise while he gathers them and regrow after a throw;
 // thrown claws are drawn where the game's claw projectiles fly
 function clawTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p=>p.o===f&&p.kind==='claw')||[];
@@ -996,13 +1014,13 @@ function pandaLook(u,flash){
   const LIVE=`
 uniform float uTime;
 vec3 live(vec3 p,float flex){ float w=uTime*1.7+p.x*.06+p.y*.04; return p+flex*vec3(sin(w)*.5,sin(w*1.2+1.)*.35,cos(w*.9)*.6); }`;
-  const vertexPatch=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aux; attribute vec3 tag; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; uniform float uBlink; uniform vec3 hO,hX,hY,hZ;'+LIVE)
-    .replace('#include <begin_vertex>',`vec3 q0=position*100.;
+  const vertexPatch=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aux; attribute vec3 tag,rest; varying vec2 vAux; varying vec3 vTag,vRest,vRestN; uniform float uBlink; uniform vec3 hO,hX,hY,hZ;'+LIVE)
+    .replace('#include <begin_vertex>',`vec3 q0=rest*100.;
 #ifdef LID
       { vec3 h=q0-hO; h=vec3(dot(h,hX),dot(h,hY),dot(h,hZ))/${HS}; float sd=h.x<0.?-1.:1.; vec3 e=vec3(h.x*sd,h.y,h.z)-vec3(3.3,-.1,6.05); float r=length(e), s=(e.x+1.5)/3.1;
         if(r<2.5&&e.z>0.&&s>0.&&s<1.){ float a=atan(e.y,e.z), k=pow(max(0.,4.*s*(1.-s)),.6), w=smoothstep(.0,.16,a)*(1.-smoothstep(.36,.95,a))*smoothstep(2.5,1.95,r); a-=uBlink*w*k*.62; float l=length(e.yz); e.y=sin(a)*l; e.z=cos(a)*l; h=(e+vec3(3.3,-.1,6.05))*vec3(sd,1.,1.)*${HS}; q0=hO+hX*h.x+hY*h.y+hZ*h.z; } }
 #endif
-      vec3 transformed=live(q0,aux.y)*.01; vAux=aux; vTag=tag; vRest=position*100.; vRestN=normal;`)};
+      vec3 transformed=live(q0,aux.y)*.01+position-rest; vAux=aux; vTag=tag; vRest=rest*100.; vRestN=normal;`)};
   const DIRECT=`
 #if defined(FUR)
   vec3 H=normalize(directLight.direction+geometry.viewDir); float nl=dot(geometry.normal,directLight.direction), sh=(hairN-.5)*.34, d1=dot(normalize(hairT+geometry.normal*(.10+sh)),H), d2=dot(normalize(hairT+geometry.normal*(-.10+sh)),H);
@@ -1129,7 +1147,7 @@ async function pandaModel(){
       float r=length(vE), k=r/.60, an=atan(vE.y,vE.x), fib=.5+.5*sin(an*44.+sin(an*13.)*3.); vec3 wh=mix(vec3(.74,.67,.60),vec3(.46,.20,.15),smoothstep(.60,1.,r)), ir=mix(vec3(1.,.62,.10),vec3(.42,.15,.015),smoothstep(.2,1.,k))*(.55+.75*fib*smoothstep(.15,.6,k))*(1.-.85*smoothstep(.84,1.,k)); float yy=vE.y/.52, sl=abs(vE.x)/.60-.24*sqrt(max(0.,1.-yy*yy)), pu=smoothstep(.02,-.02,sl)*step(abs(yy),1.), ins=smoothstep(1.02,.96,k); diffuseColor.rgb=mix(wh,mix(ir,vec3(.004),pu),ins)*mix(.28,1.,smoothstep(.55,.0,vE.y));`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=ir*ins*(1.-pu)*.20;')};
     em.customProgramCacheKey=()=>'pandaeye';const m=new THREE.Mesh(g,em);m.position.copy(v3(e));m.quaternion.copy(rest);scn.add(m);bones.Head.attach(m)}
   const fly=Array.from({length:6},makePanda);
-  gl.hero={u,flash,look,fly,blink:2.2,kind:'panda'};return gl}
+  reshape('pandaman',scn,bones,skel);gl.hero={u,flash,look,fly,blink:2.2,kind:'panda'};return gl}
 // per frame: blinking; the cape sweeps to his front during the super; pandas run and pounce where the game's panda projectiles are
 function pandaTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p=>p.o===f&&p.kind==='panda')||[];
   u.uTime.value=s;const b=s-H.blink;u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10;
@@ -1182,7 +1200,7 @@ function yellowLook(u,flash){
     vec3 a=m-H0,b=m-K0; float ta=dot(a,UT),ts=dot(b,US),w=smoothstep(-3.,3.,ts); float fa=arc(a-UT*ta,TO,TF),fs=arc(b-US*ts,SO,SF); // legs: a stripe from the hip over the knee to the ankle
     float ca=mix(.30,1.25,smoothstep(12.,43.,ta)), cs=mix(1.25,.25,smoothstep(4.,34.,ts)); float da=fa-ca,ds=fs-cs; ds-=abs(ds-da)>3.14159?6.28318*sign(ds-da):0.; float s=mix(da*7.,ds*5.4,w), hw=mix(4.1*smoothstep(-5.,38.,ta)-.3,4.1-2.2*smoothstep(4.,30.,ts),w); float e=abs(s)-hw; yel=fill(e)*fill(1.0-abs(s)); whi=line(e-.7,.36); wire=line(s,.34);
   }`;
-  const vertexPatch = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aux; attribute vec3 tag; varying vec2 vAux; varying vec3 vTag,vRest,vRestN;').replace('#include <begin_vertex>', 'vec3 transformed=position; vAux=aux; vTag=tag; vRest=position; vRestN=normal;'); };
+  const vertexPatch = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aux; attribute vec3 tag,rest; varying vec2 vAux; varying vec3 vTag,vRest,vRestN;').replace('#include <begin_vertex>', 'vec3 transformed=position; vAux=aux; vTag=tag; vRest=rest; vRestN=normal;'); };
   const TRI = (tex, s) => `(texture2D(${tex},vRest.zy*${s}).r*w.x+texture2D(${tex},vRest.xz*${s}).r*w.y+texture2D(${tex},vRest.xy*${s}).r*w.z)`;
   const PAINT = {
     SUIT: `suit(vRest,vTag.x,yel,whi,wire);`,
@@ -1226,8 +1244,11 @@ function yellowLook(u,flash){
     visor: material('VISOR', { roughness: .09, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.1 }, 1), soles: material('SOLE', { color: lin(0xe9e5da) }), reels: material('METAL', { color: lin(0x23262c), metalness: .7, envMapIntensity: 1.1 }), caps: material('METAL', { color: lin(0xc4141a), metalness: .35, envMapIntensity: 1 }), cores: material('CORE', { color: lin(0x400a0a) })
   },{tech:'suit mask gloves shoes',leather:'soles',metal:'reels caps'})}
 // a skeleton of his 52 bones: most copy a game bone; the "half" bones take half the bend of a joint and the wrist reel part of the forearm's twist, as in his viewer
+const YHALF={shoulderHalf:'upperarm',elbowHalf:'lowerarm',kneeHalf:'calf',hipHalf:'thigh',twist:'lowerarm'};
+const yellowShape=()=>YMAN.shape||(YMAN.shape=(()=>{const L=window.YELLOWMAN.bones,V=THREE.Vector3,name=L.map(b=>YMAN.map[b.name]||YHALF[b.name.slice(0,-1)]+'_'+b.name.slice(-1).toLowerCase()),H={};L.forEach((b,i)=>{if(YMAN.map[b.name])H[name[i]]=new V(...b.at)});
+  const S=shaper('yellowman',H),maps=name.map(S.map);return{maps,at:L.map((b,i)=>YMAN.map[b.name]?S.N[name[i]]:maps[i](new V(...b.at),new V())),hand:S.N.hand_l.clone().sub(H.hand_l)}})());
 function yellowRig(bones,scn){
-  const list=window.YELLOWMAN.bones,ix=Object.fromEntries(list.map((b,i)=>[b.name,i])),V=THREE.Vector3,at=list.map(b=>new V(...b.at)),gb=list.map(b=>bones[YMAN.map[b.name]]),gp=n=>bones[n].getWorldPosition(new V()),dir=(a,b)=>b.clone().sub(a).normalize();
+  const list=window.YELLOWMAN.bones,ix=Object.fromEntries(list.map((b,i)=>[b.name,i])),V=THREE.Vector3,S0=yellowShape(),at=S0.at,gb=list.map(b=>bones[YMAN.map[b.name]]),gp=n=>bones[n].getWorldPosition(new V()),dir=(a,b)=>b.clone().sub(a).normalize();
   const basis=(f,s)=>{const z=f.clone().cross(s).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f,z.clone().cross(f),z))};
   const Q={},H={},A=n=>at[ix[n]],swing=(n,to,g0,g1,q0)=>{const d=dir(A(n),A(to)).applyQuaternion(q0);Q[n]=new THREE.Quaternion().setFromUnitVectors(d,dir(gp(g0),gp(g1))).multiply(q0)},id=new THREE.Quaternion();
   for(const n of['pelvis','spine1','spine2','chest','neck','head','clavL','clavR'])Q[n]=id;
@@ -1249,7 +1270,7 @@ function yellowRig(bones,scn){
       if(x.ax){qc.premultiply(qp.clone().invert());const d=qc.x*x.ax.x+qc.y*x.ax.y+qc.z*x.ax.z,k=qc.w<0?-1:1;qc.set(x.ax.x*d*k,x.ax.y*d*k,x.ax.z*d*k,qc.w*k).normalize();qp.multiply(new THREE.Quaternion().slerp(qc,.62))}else{pv.copy(at[x.i]).applyMatrix4(m);qp.slerp(qc,.5)}
       S[x.i].compose(pv,qp,sv).multiply(back(at[x.i])).premultiply(scn.matrixWorld)}
     S.forEach((s,i)=>s.toArray(skel.boneMatrices,i*16));if(skel.boneTexture)skel.boneTexture.needsUpdate=true};
-  skel.nozzle=(i,out)=>out.set(YMAN.J.nozzle[0]*(i?-1:1),YMAN.J.nozzle[1],YMAN.J.nozzle[2]).applyMatrix4(S[ix[i?'twistR':'twistL']]); // where a web leaves the reel on his wrist
+  skel.nozzle=(i,out)=>out.set(...YMAN.J.nozzle).add(S0.hand).multiply(_ws.set(i?-1:1,1,1)).applyMatrix4(S[ix[i?'twistR':'twistL']]); // where a web leaves the reel on his wrist
   return skel}
 const WEB_SEG=40;
 // his golden webs: a cord drawn as a strip facing the camera, and the knot it ends in (both follow the viewer's lines)
@@ -1264,7 +1285,7 @@ async function yellowModel(){
   const gl=await loadModel('male'),scn=gl.scene,geo=await lucyGeo('YELLOWMAN');scn.updateMatrixWorld(true);
   const drop=[],bones={};scn.traverse(o=>{if(o.isMesh)drop.push(o);if(o.isBone)bones[o.name]=o});for(const o of drop)o.parent.remove(o);
   const u={uTime:{value:0},uCharge:{value:.12},uPulse:{value:9},uSquint:{value:0},uBlink:{value:0},uLook:{value:new THREE.Vector2()},uGlowK:{value:1}},flash=new THREE.Color(0,0,0),look=yellowLook(u,flash),skel=yellowRig(bones,scn),I=new THREE.Matrix4();
-  for(const p of window.YELLOWMAN.parts){const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='yellow_'+p.name;m.receiveShadow=true;m.castShadow=YCAST.has(p.name);m.frustumCulled=false;scn.add(m);m.bind(skel,I)}
+  for(const p of window.YELLOWMAN.parts){shapeGeo(geo[p.name],yellowShape().maps);const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='yellow_'+p.name;m.receiveShadow=true;m.castShadow=YCAST.has(p.name);m.frustumCulled=false;scn.add(m);m.bind(skel,I)}
   // seven webs (six for the super, one for the special), each with its knot and the loop it leaves round the opponent
   const webs=Array.from({length:7},(_,i)=>{const cord=makeWeb(),knot=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),webKnot()),loop=new THREE.Mesh(new THREE.TorusGeometry(.3,.014,6,40),webKnot());loop.rotation.set(PI/2+[.35,-.3,.12,-.45,.5,0,0][i],[.2,-.25,.4,.1,-.35,.15,0][i],0);loop.scale.set(1,.8,1);return{cord,knot,loop,on:0,a:new THREE.Vector3(),b:new THREE.Vector3(),t:0}});
   const fly=webs.flatMap(w=>[w.cord,w.knot,w.loop]);for(const m of fly){m.visible=false;m.frustumCulled=false}
