@@ -217,13 +217,12 @@ const P3={
  spread:mp(STANCE,{Spine:[0,1,-.12],Neck:[0,1,-.1],RightArm:[-1,.18,.2],RightForeArm:[-.8,.55,.35],LeftArm:[1,.18,.2],LeftForeArm:[.8,.55,.35]}),
  none:{}};
 const CTRL=['Spine','Spine1','Spine2','Neck','RightArm','RightForeArm','LeftArm','LeftForeArm','RightUpLeg','RightLeg','LeftUpLeg','LeftLeg'];
-const _mq=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_wq=new THREE.Quaternion(),_dq=new THREE.Quaternion(),_v1=new THREE.Vector3(),_v2=new THREE.Vector3();
-// Bend bones toward a pose on top of the playing animation; w fades each bone's override in and out.
+const _pq=new THREE.Quaternion(),_wq=new THREE.Quaternion(),_dq=new THREE.Quaternion(),_v1=new THREE.Vector3(),_v2=new THREE.Vector3();
+// Bend bones toward a pose on top of the playing animation; w fades each bone's override in and out. All in the model's own space: a champion facing left is mirrored, and world rotations go wrong there.
 function applyPose(av,pose,k){
-  av.model.getWorldQuaternion(_mq);
   for(const n of CTRL){const b=av.B[n],d=pose[n];let w=av.pw[n]||0;w+=((d?1:0)-w)*k;av.pw[n]=w;
-    if(d){b.parent.getWorldQuaternion(_pq);_wq.copy(_pq).multiply(b.quaternion);
-      _v1.copy(av.axis[n]).applyQuaternion(_wq);_v2.set(d[0],d[1],d[2]).normalize().applyQuaternion(_mq);
+    if(d){_pq.identity();for(let p=b.parent;p&&p!==av.model;p=p.parent)_pq.premultiply(p.quaternion);_wq.copy(_pq).multiply(b.quaternion);
+      _v1.copy(av.axis[n]).applyQuaternion(_wq);_v2.set(d[0],d[1],d[2]).normalize();
       _dq.setFromUnitVectors(_v1,_v2).multiply(_wq);(av.aim[n]||(av.aim[n]=new THREE.Quaternion())).copy(_pq.invert().multiply(_dq))}
     if(av.aim[n]&&w>.002)b.quaternion.slerp(av.aim[n],w)}}
 //</pose>
