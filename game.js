@@ -38,7 +38,7 @@ const ROSTER=[
 {id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior who fights beside his own echo. Slow, tough, and every strike lands twice.',
  body:'male',scale:1.1,echo:true,mp:{skin:'m2',tone:'#a9b0bd',recol:1,stub:.35},hairColor:'#15110f',skin:'#b4b3b8',stance:'Sword_Idle',win:'Yes',
  suit:{pat:6,base:'#e3741c',sec:'#15110f',trim:'#c9a04a',glove:'#b4b3b8',boot:'#b4b3b8',rough:.75,metal:.02},
- hp:900,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
+ hp:870,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
  body:'female',scale:1,mp:{skin:'f1',tone:'#ead4c4',lip:'#b3262a',lid:'#a0522a',brow:'#7a2a10',eye:'brownlight'},hairColor:'#e0481c',hairGlow:.06,skin:'#d9a07c',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
@@ -2733,8 +2733,8 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv
   if(blk){const spc=sup||m.sp||!m.key; // supers, specials and projectiles chip harder than normal attacks (as in MK and SF)
     d.hp-=Math.max(1,Math.round(dmg*(sup?.2:spc?.12:.05)));d.lock=10;d.vx=-d.dir*kb*.6;if(a.state==='attack'){a.hitBlk=1;if(a.ground&&!sup)a.vx=(Math.sign(a.x-d.x)||1)*4}burst(x,y,'#bfe0ff',8);flashLight(x,y,'#bfe0ff',5);sfx('block',{x});g.hitstop=3;
     a.meter=Math.min(100,a.meter+dmg*.05); // pressure is rewarded a little; blocking itself builds no meter
-    d.guard=(d.guard??100)-(11+dmg*.06); // mostly flat per blocked hit: a guard breaks after sustained pressure, not from one or two big blows
-    if(d.guard<=0){d.guard=45;d.state='hurt';d.stun=48;d.mv=null;d.hurtId=(d.hurtId||0)+1;d.hurtClip='Hit_Head';d.vx=(Math.sign(d.x-a.x)||1)*3;d.flash=10;g.hitstop=8;g.shake=12; // guard break: open for a punish
+    d.guardT=90;d.guard=(d.guard??100)-(sup?11+dmg*.06:!m.key&&dmg<30?7:20+dmg*.07); // five blocked hits break a guard, four if they are heavy; the small parts of a split projectile count less, and a guard still lasts through a super
+    if(d.guard<=0){d.guard=100;d.state='hurt';d.stun=48;d.mv=null;d.hurtId=(d.hurtId||0)+1;d.hurtClip='Hit_Head';d.vx=(Math.sign(d.x-a.x)||1)*3;d.flash=10;g.hitstop=8;g.shake=12; // guard break: open for a punish
       sfx('hhit',{x});burst(x,y,'#9fd8ff',24);addPart({x,y:y-60,vx:0,vy:-.8,life:50,max:50,c:'#9fd8ff',txt:'GUARD BREAK',type:'text'})}}
   else{const held=d.state==='hurt'||d.state==='down'||!d.ground;d.cHits=held?(d.cHits||0)+1:1; // hits landed while still reeling from the last one
     const ck=sup?0:Math.max(0,d.cHits-2);if(ck){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-.1*ck)));stun=Math.round(stun*Math.max(.45,1-.15*ck));kb+=ck*1.5} // combo scaling: long strings lose damage and hitstun, so a mashed jab loop runs out
@@ -2756,7 +2756,7 @@ function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-
 function timeUp(){const g=game,r=g.F.map(f=>f.state==='ko'?-1:f.hp/f.ch.hp),mx=Math.max(...r);g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=r.filter(v=>v===mx).length>1?-1:r.indexOf(mx);if(g.win>=0)g.wins[g.win]++}
 function upd(f,o){
   f.t++;if(f.spam>0&&f.t%40===0)f.spam--; // a stale move freshens up when you mix things up or pause
-  if(f.state!=='block'&&f.lock<=0)f.guard=Math.min(100,(f.guard??100)+.3); // the guard recovers only while you are not blocking
+  if(f.guardT>0)f.guardT--;else if(f.state!=='block'&&f.lock<=0)f.guard=Math.min(100,(f.guard??100)+.3); // the guard recovers only while you are not blocking, and not until 1.5 s after the last blocked hit
   if(f.landT>0)f.landT--;if(f.catchT>0)f.catchT--;if(f.cd>0)f.cd--;if(f.inv>0)f.inv--;if(f.comboT>0&&--f.comboT===0)f.combo=0;
   if(f.state==='grabbed'){if(game.F[f.thrA].state!=='throw')f.state='idle';else return} // the thrower moves them
   if(f.state==='attack')updMove(f,o);

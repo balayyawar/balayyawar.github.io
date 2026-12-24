@@ -59,7 +59,7 @@ Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed
 - **Chip damage:** blocked normals still deal 5% (specials 12%, supers 20%).
 - **No meter for blocking:** only the attacker builds a little super meter on a blocked hit.
 - **Seeing a block:** a glowing shield and a BLOCK label show on anyone blocking (LOW BLOCK when crouch-blocking). It flares when it stops a hit and turns blue, orange, then red as the guard wears out.
-- **Guard meter and guard break:** every blocked hit drains the guard; when it empties the guard breaks and the blocker is stunned and open. It refills only while you're not blocking.
+- **Guard meter and guard break:** every blocked hit drains the guard: five normal hits or four heavy ones empty it, and the guard breaks and the blocker is stunned and open. It refills only while you're not blocking, from 1.5 seconds after the last blocked hit.
 Simulated bots: jump-punch spam went from winning 72% against the hard computer to 0%; hit-once-then-block went from winning 29% to 0%.
 
 ## Bone breaks and finishers
