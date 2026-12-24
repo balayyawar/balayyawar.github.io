@@ -1354,10 +1354,11 @@ const fitOf=ch=>FIT.has(ch.id)?fitP[ch.id]||(fitP[ch.id]=(async()=>{await libFil
 const kitQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{a:{value:null},b:{value:null},uM:{value:0},uP:{value:0}},depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D a,b;uniform float uM,uP;varying vec2 u;float g(vec2 o,vec2 s){vec2 q=clamp(u,uP,1.-uP);return texture2D(b,(o+q*s)/vec2(4.,3.)).r;}
   void main(){gl_FragColor=uM>.5?vec4(g(vec2(0.,1.),vec2(2.)),g(vec2(2.,1.),vec2(2.)),g(vec2(0.),vec2(1.)),g(vec2(1.,0.),vec2(1.))):vec4(texture2D(a,u).rgb,g(vec2(2.,0.),vec2(1.)));}`})),kitScene=new THREE.Scene(),kitCam=new THREE.Camera();kitQuad.frustumCulled=false;kitScene.add(kitQuad);
-async function kitTex(K){const had=fitTex.get(K.id),n=gfxQ().msaa>2?K.F.n:K.F.n/2;if(had&&had.n===n){fitTex.delete(K.id);fitTex.set(K.id,had);return had}
+// R: the renderer that will show it. A painted sheet exists only in the renderer that painted it, so the select screen's viewer needs its own (smaller, and freed with its fighter)
+async function kitTex(K,R=renderer){const own=R===renderer,had=own&&fitTex.get(K.id),n=own&&gfxQ().msaa>2?K.F.n:K.F.n/2;if(had&&had.n===n){fitTex.delete(K.id);fitTex.set(K.id,had);return had}
   const im=await Promise.all(['col','sh'].map(async k=>{const i=new Image();i.src='data:image/webp;base64,'+K.F[k];await i.decode();const t=new THREE.Texture(i);if(k==='sh')t.format=THREE.RedFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t}));
-  const U=kitQuad.material.uniforms,old=renderer.getRenderTarget(),au=renderer.autoClear;U.a.value=im[0];U.b.value=im[1];U.uP.value=1/K.F.n;const out={n,t:[0,1].map(m=>{const r=new THREE.WebGLRenderTarget(n,n,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,depthBuffer:false});r.texture.anisotropy=8;U.uM.value=m;renderer.setRenderTarget(r);renderer.render(kitScene,kitCam);return r})};
-  renderer.setRenderTarget(old);renderer.autoClear=au;im.forEach(t=>t.dispose());if(had){had.old=1;kitFree(had)}fitTex.delete(K.id);fitTex.set(K.id,out);return out}
+  const U=kitQuad.material.uniforms,old=R.getRenderTarget(),au=R.autoClear;U.a.value=im[0];U.b.value=im[1];U.uP.value=1/K.F.n;const out={n,t:[0,1].map(m=>{const r=new THREE.WebGLRenderTarget(n,n,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,depthBuffer:false});r.texture.anisotropy=8;U.uM.value=m;R.setRenderTarget(r);R.render(kitScene,kitCam);return r})};
+  R.setRenderTarget(old);R.autoClear=au;im.forEach(t=>t.dispose());if(!own){out.old=1;return out}if(had){had.old=1;kitFree(had)}fitTex.delete(K.id);fitTex.set(K.id,out);return out}
 const kitFree=T=>{if(!T.use)T.t.forEach(r=>r.dispose())};
 // the graphics chip keeps the costumes of the last few champions only
 function kitLeave(T){T.use--;if(T.old)kitFree(T);for(const[k,o]of fitTex)if(fitTex.size>5&&!o.use){kitFree(o);fitTex.delete(k)}}
@@ -1478,7 +1479,7 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh
   if(!M.hood){await strand('eyebrows',M.brow||ch.hairColor,1,.7,.62);await strand('eyelashes','#0c0908',.3)}
   const K=await fitOf(ch);
   if(geo.hair&&!M.bald&&!M.fade&&!K){const h=await strand('hair',ch.hairColor,M.hairGain||2.2);gl.hair=h}
-  if(K){gl.kit={K,T:await kitTex(K),mesh:put(K.geo[''],new THREE.MeshStandardMaterial(),'kit')}}
+  if(K){gl.kit={K,T:await kitTex(K,ch.view),mesh:put(K.geo[''],new THREE.MeshStandardMaterial(),'kit')}}
   if(geo.clothes&&!K)put(geo.clothes,new THREE.MeshStandardMaterial({color:new THREE.Color(ch.suit.boot),roughness:.42,metalness:.3,envMapIntensity:.7}),'boots');
   let jaw=geo.body;
   if(M.fade&&(!K||M.curl)){const y=heads.Head[1]+C.land.eye,z=heads.Head[2],[top,chin]=mpFade(geo.body,geo.hair,y,z,C.land,M.fade),F=chin.attributes.aFace.array.slice(),s=top.attributes.aFace.array;jaw=chin;
@@ -1558,12 +1559,12 @@ function cape(av,add,color,w,h,pos){const{X:NX,Y:NY}=CAPE,p=[],uv=[],ix=[];
 const _cM=new THREE.Matrix4(),_cV=new THREE.Vector3(),_cA=new THREE.Vector3(),_cB=new THREE.Vector3(),CAPE_BODY=[['Hips','Spine2',.165],['Spine2','Neck',.15],['RightUpLeg','RightLeg',.115],['LeftUpLeg','LeftLeg',.115],['RightLeg','RightFoot',.085],['LeftLeg','LeftFoot',.085],['RightArm','RightForeArm',.07],['LeftArm','LeftForeArm',.07]];
 function capeTick(av,C,dt,t){const m=C.mesh,b=C.base,W=CAPE.X+1,n=b.length/3;m.updateWorldMatrix(true,false);const M=m.matrixWorld,s=av.ch.scale;
   _cV.set(b[0],b[1],b[2]).applyMatrix4(M);const far=C.p&&Math.hypot(_cV.x-C.p[0],_cV.y-C.p[1],_cV.z-C.p[2])>1.1;
-  if(!C.p||far){C.p=new Float32Array(n*3);for(let i=0;i<n;i++)_cV.fromArray(b,i*3).applyMatrix4(M).toArray(C.p,i*3);C.q=C.p.slice();if(!C.unit){C.unit=_cV.setFromMatrixColumn(M,1).length()}}
+  if(!C.p||far){C.p=new Float32Array(n*3);_cA.set(0,0,1).transformDirection(av.wrap.matrixWorld);for(let i=0;i<n;i++)_cV.fromArray(b,i*3).applyMatrix4(M).addScaledVector(_cA,-.7*s*Math.floor(i/W)/(n/W-1)).toArray(C.p,i*3); /* starts blown back, so it falls behind the body and never in front */C.q=C.p.slice();if(!C.unit){C.unit=_cV.setFromMatrixColumn(M,1).length()}}
   const p=C.p,q=C.q,k=C.unit;C.left=Math.min(C.left+dt,.05);
   if(C.left>=1/75){const caps=CAPE_BODY.map(([a,c,r])=>[av.B[a].getWorldPosition(new THREE.Vector3()),av.B[c].getWorldPosition(new THREE.Vector3()),r*s*1.06]),fwd=_cA.set(0,0,1).transformDirection(av.wrap.matrixWorld).clone();
     while(C.left>=1/75){C.left-=1/60;const g=-9.8/3600,wd=.0009*(1+Math.sin(t*.031)+.6*Math.sin(t*.083));
       for(let i=0;i<W;i++){_cV.fromArray(b,i*3).applyMatrix4(M).toArray(p,i*3);_cV.toArray(q,i*3)}
-      for(let i=W;i<n;i++){const o=i*3,f=wd*(1+.7*Math.sin(i*.9+t*.11));for(let e=0;e<3;e++){const v=(p[o+e]-q[o+e])*.972;q[o+e]=p[o+e];p[o+e]+=cl(v,-.09,.09)+(e===1?g:0)-(e===0?fwd.x*f:0)}}
+      for(let i=W;i<n;i++){const o=i*3,f=wd*(1+.7*Math.sin(i*.9+t*.11));for(let e=0;e<3;e++){const v=(p[o+e]-q[o+e])*.972;q[o+e]=p[o+e];p[o+e]+=cl(v,-.09,.09)+(e===1?g:-(e?fwd.z:fwd.x)*f)}}
       for(let r=0;r<4;r++){for(const[a,c,l,w]of C.L){const A=a*3,B=c*3,x=p[B]-p[A],y=p[B+1]-p[A+1],z=p[B+2]-p[A+2],d=Math.sqrt(x*x+y*y+z*z)||1e-6,e=(d-l*k)/d*w,ka=a<W?0:.5,kb=a<W?1:.5;p[A]+=x*e*ka;p[A+1]+=y*e*ka;p[A+2]+=z*e*ka;p[B]-=x*e*kb;p[B+1]-=y*e*kb;p[B+2]-=z*e*kb}
         if(r&1)for(let i=W;i<n;i++){const o=i*3;_cV.fromArray(p,o);for(const[a,c,rr]of caps){_cB.subVectors(c,a);const u=cl(_cA.subVectors(_cV,a).dot(_cB)/_cB.lengthSq(),0,1);_cA.copy(a).addScaledVector(_cB,u);const x=_cV.x-_cA.x,y=_cV.y-_cA.y,z=_cV.z-_cA.z,d=Math.sqrt(x*x+y*y+z*z);if(d<rr){const back=Math.max(0,x*fwd.x+z*fwd.z)>rr*.3?-1:1,e=rr/(d||1);_cV.set(_cA.x+x*e*back,_cA.y+y*e,_cA.z+z*e)}}
           if(_cV.y<.03){_cV.y=.03;q[o]=lerp(q[o],_cV.x,.5);q[o+2]=lerp(q[o+2],_cV.z,.5)}_cV.toArray(p,o)}}}}
@@ -3430,21 +3431,22 @@ const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[[
 // ---- select screen: a live 3D model of the champion; drag to spin 360 degrees
 const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,tilt:.1,drag:null,idle:0,t:0,cue:0,want:null,
   init(){if(this.r)return;const cv=$('prev3d');this.r=new THREE.WebGLRenderer({canvas:cv,antialias:gfxStep()[0]!=='low',alpha:true,powerPreference:'high-performance'});this.r.setPixelRatio(gfxStep()[0]==='low'?1:Math.min(2,devicePixelRatio||1));
-    this.r.outputEncoding=THREE.sRGBEncoding;this.r.toneMapping=THREE.ACESFilmicToneMapping;this.r.toneMappingExposure=1.05;
+    this.r.outputEncoding=THREE.sRGBEncoding;this.r.toneMapping=THREE.ACESFilmicToneMapping;this.r.toneMappingExposure=.9;
     const S=this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(30,1,.05,50);
     const pm=new THREE.PMREMGenerator(this.r),es=new THREE.Scene(),sky=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,map:vgradTex(['#2a3a6a','#8a8aa8','#2a2430'])}));es.add(sky);
     for(const [c,x,y,z,sz] of[['#fff2d8',-8,10,8,14],['#9ad8ff',10,6,-6,10]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)}
     S.environment=pm.fromScene(es,.03).texture;
-    S.add(new THREE.HemisphereLight(0xd8e0ff,0x302838,1.1));const k=new THREE.DirectionalLight(0xffffff,2.6);k.position.set(2,4,4);S.add(k);
+    S.add(new THREE.HemisphereLight(0xd8e0ff,0x302838,.6));const k=new THREE.DirectionalLight(0xfff4e6,1.9);k.position.set(2,4,4);S.add(k);
     this.rim=new THREE.PointLight(0xffffff,9,8);this.rim.position.set(-1.6,2.2,-1.8);S.add(this.rim);
     const disc=new THREE.Mesh(new THREE.CircleGeometry(.85,48),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,opacity:.65,depthWrite:false}));disc.rotation.x=-PI/2;disc.position.y=.005;S.add(this.disc=disc);
     cv.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY};this.vel=0;cv.setPointerCapture(e.pointerId)});
     cv.addEventListener('pointermove',e=>{if(!this.drag)return;const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;this.drag={x:e.clientX,y:e.clientY};this.vel=dx*.012;this.rot+=dx*.012;this.tilt=cl(this.tilt+dy*.004,-.25,.45);this.idle=0});
     const up=()=>{this.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)},
   async show(ch){this.init();this.want=ch;await new Promise(r=>setTimeout(r,70));if(this.want!==ch)return; // hovering quickly across cards only builds the last one
-    let av=this.cache.get(ch.id);if(!av){av=await avatar(ch);this.cache.set(ch.id,av)}if(this.want!==ch)return;
+    let av=this.cache.get(ch.id);if(av)this.cache.delete(ch.id);else av=await avatar({...ch,view:this.r});this.cache.set(ch.id,av);if(this.want!==ch)return;
     if(this.av){this.scene.remove(this.av.wrap);if(this.av.extra.weapon)this.scene.remove(this.av.extra.weapon)}
-    this.av=av;this.scene.add(av.wrap);av.wrap.position.set(0,0,0);av.wrap.rotation.y=0;this.rot=-.5;this.vel=0;this.t=0;this.cue=0;
+    this.av=av;for(const[k,o]of this.cache)if(this.cache.size>4&&o!==av){disposeAvatar(o);this.cache.delete(k)}
+    this.scene.add(av.wrap);av.wrap.position.set(0,0,0);av.wrap.rotation.y=0;this.rot=-.5;this.vel=0;this.t=0;this.cue=0;
     this.rim.color.set(ch.accent);this.disc.material.color.set(ch.accent);this.st=av.clips.MX_fight_idle?['MX_fight_idle',{}]:[ch.stance,{once:ch.stanceOnce}];playClip(av,this.st[0],{...this.st[1],fade:.01});av.breath?.setEffectiveWeight(.3)},
   // the champion holds their stance and every few seconds shows off a strike, their finisher, then their special
   tick(dt){if(!this.r||!this.av)return;const av=this.av,ch=av.ch,cv=this.r.domElement,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
