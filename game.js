@@ -2133,13 +2133,12 @@ function fallingWater(list){const V=[],U=[],I=[];list.forEach(([x,y0,y1,z,w],i)=
 function photoArena(i,o={}){const A=window.ARENA[i],g=new THREE.Group(),F=A.floor,[H,z0,z1]=A.lmBox,tick=[],glow={value:1};
   const tex=(im,srgb,rep)=>{const t=new THREE.Texture(im);t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;t.anisotropy=rep?8:4;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t};
   // Where the camera sees past an outline, the picture has nothing to show and would be stretched into streaks. Those triangles carry how far
-  // away the background is, and their pixels continue it at that distance,
-  // mirrored across the outline.
+  // away the background is, and their pixels continue it at that distance, mirrored across the outline.
   const slope=(T,x)=>{const k=Math.min(T.length-2,Math.floor(x*(T.length-1)));return 1/((T[k+1]-T[k])*(T.length-1))};
   const layer=(L,cut)=>{const b=new THREE.BufferGeometry(),uv=bytes(L.uv,Uint16Array),I=bytes(L.i,L.w?Uint32Array:Uint16Array),P=bytes(L.p,Float32Array),[v0,v1]=L.v||[0,1],n=uv.length/2,D=new Float32Array(n*4),ex=[];
     for(let k=0;k<n;k++){const x=P[k*3],y=P[k*3+1]-1.6,z=P[k*3+2]-8.8,r=Math.hypot(x,y,z);D.set([x/r,y/r,z/r,1/r],k*4)}
     const jump=(a,c)=>Math.abs(D[a*4+3]-D[c*4+3])>2*Math.hypot(D[a*4]-D[c*4],D[a*4+1]-D[c*4+1],D[a*4+2]-D[c*4+2]);
-    if(A.warp)for(let k=0;k<I.length;k+=3){const a=I[k],c=I[k+1],e=I[k+2];if(jump(a,c)||jump(c,e)||jump(e,a)){if(cut)I[k]=I[k+1]=I[k+2]=0;else ex.push(k)}} // behind near things the far picture is already complete, so theirs are simply dropped
+    for(let k=0;k<I.length;k+=3){const a=I[k],c=I[k+1],e=I[k+2];if(jump(a,c)||jump(c,e)||jump(e,a)){if(cut)I[k]=I[k+1]=I[k+2]=0;else ex.push(k)}} // behind near things the far picture is already complete, so theirs are simply dropped
     // which way each outline faces: the direction in which things get nearer, averaged with its neighbours so diagonal outlines stay smooth
     const lon=k=>Math.atan2(D[k*4],-D[k*4+2]),lat=k=>Math.asin(D[k*4+1]);let nt=ex.map(k=>{const[a,c,e]=[I[k],I[k+1],I[k+2]],x1=lon(c)-lon(a),y1=lat(c)-lat(a),d1=D[c*4+3]-D[a*4+3],x2=lon(e)-lon(a),y2=lat(e)-lat(a),d2=D[e*4+3]-D[a*4+3],w=x1*y2-x2*y1||1e-9,gx=(d1*y2-d2*y1)/w,gy=(x1*d2-x2*d1)/w,l=Math.hypot(gx,gy)||1;return[gx/l,gy/l]}),nv;
     for(let q=0;q<3;q++){nv=new Float32Array(n*2);ex.forEach((k,j)=>{for(let w=0;w<3;w++){nv[I[k+w]*2]+=nt[j][0];nv[I[k+w]*2+1]+=nt[j][1]}});nt=ex.map(k=>{let x=0,y=0;for(let w=0;w<3;w++){const a=nv[I[k+w]*2],b=nv[I[k+w]*2+1],l=Math.hypot(a,b)||1;x+=a/l;y+=b/l}return[x/3,y/3]})}
@@ -2186,7 +2185,7 @@ function photoArena(i,o={}){const A=window.ARENA[i],g=new THREE.Group(),F=A.floo
   for(const p of o.parts||[]){const m=particles(p);g.add(m);tick.push(m)}
   for(const[k,l,q]of o.fx||[]){const m=plumes(k,l,q);g.add(m);tick.push(m)}
   if(o.falls){const m=fallingWater(o.falls);g.add(m);tick.push(m)}
-  const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*38))*(1-c/.9)*(c<.12||c>.25?1:0):0;glow.value=1+f*1.1;d.intensity=dk*(1+f*1.6)}; // lightning lights the whole valley
+  const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*15))*(1-c/.9)*(c<.12||c>.25?1:0):0;glow.value=1+f*1.1;d.intensity=dk*(1+f*1.6)}; // lightning lights the whole valley: two strikes, never a fast flicker (light-sensitive players)
   g.userData={bg:new THREE.Color(0x000000),fog:null,env,sun:d,look:{bg:1,dof:.25,ao:.3,...o.look},update:t=>{const s=t/60;for(const m of tick)m.userData.u.uTime.value=s;fu.uMir.value=mir&&mir.visible?1:0;if(o.storm)storm(s)},
     free(){env.dispose();mir?.getRenderTarget().dispose();g.traverse(m=>{m.geometry?.dispose();const M=m.material;if(M){for(const k of['map','normalMap'])M[k]?.dispose();M.uniforms?.map?.value?.dispose();M.dispose()}});lm.dispose();wear.dispose();fu.tMark.value?.dispose()}};
   return g}
