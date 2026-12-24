@@ -660,6 +660,17 @@ async function lucyGeo(key='LUCY'){const ck='geo_'+key;if(LUCY[ck])return LUCY[c
     SHARED_GEO.add(g);out[p.name]=g}
   return LUCY[ck]=out}
 // her materials, one set per fighter (so two Lucys blink and glow on their own)
+// The creator's own models wear the same scanned surfaces as everyone else (lib/surf.js), laid on in their rest pose (vRest, centimetres).
+// layer, tiles per metre, relief, how much roughness and colour follow it, cloth folds
+const WORN={skin:[0,9,.2,.3,.2,0],cloth:[1,7,.55,.4,.5,.4],tech:[7,9,.55,.35,.5,.3],leather:[2,4.5,.8,.5,.7,0],metal:[3,3.2,.5,.4,.45,0]};
+function worn(look,kinds){for(const k in kinds)for(const n of kinds[k].split(' ')){const m=look[n],f=m.onBeforeCompile,key=m.customProgramCacheKey,[L,rep,k1,k2,k3,fold]=WORN[k].map(v=>v.toFixed(2));
+  m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,SURF);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+SURF_GL).replace('#include <clearcoat_normal_fragment_begin>',`
+if(uDet>0.){vec3 wp=vRest*.01,wn=normalize(vRestN);dX=dFdx(wp);dY=dFdy(wp);vec4 g=detail(wp,wn,${L},${rep});g.xyz*=${k1};diffuseColor.rgb*=1.+(g.w-.5)*${k3};roughnessFactor=clamp(roughnessFactor+(.5-g.w)*${k2},.08,1.);
+#if ${+fold?1:0}
+vec4 wf=detail(wp+.13,wn,4.,1.5);g.xyz+=wf.xyz*${fold};diffuseColor.rgb*=1.+(wf.w-.55)*${fold};
+#endif
+diffuseColor.rgb*=.72+.28*smoothstep(.0,.32,wp.y);normal=bump(normal,g.xyz*faceDirection,vec2(0.));}
+#include <clearcoat_normal_fragment_begin>`)};m.customProgramCacheKey=()=>key()+k}return look}
 function lucyLook(u,flash){
   const T=lucyTex(),HS=1.065,FACE=LUCY.FACE;
   const LIVE=`
@@ -733,16 +744,16 @@ varying vec2 vAux; varying vec3 vTag,vRest,vRestN; vec3 hairT; float hairN;`+LSP
         clearcoatSpecular*=ao;
 #endif`)};
     m.customProgramCacheKey=()=>'lucy'+kind+(extra.lid??'')+!!extra.physical;return m};
-  const RED='#1350c0',IVORY='#e4d6c2',pearl={color:'#f4ece4',roughness:.24,clearcoat:1,clearcoatRoughness:.12,iridescence:1,iridescenceIOR:1.7,iridescenceThicknessRange:[160,420],envMapIntensity:.95},copper={color:'#d98a5c',metalness:1,roughness:.27,envMapIntensity:1.35};
-  return{
+  const RED='#173f8c',IVORY='#cfc0aa',pearl={color:'#f4ece4',roughness:.24,clearcoat:1,clearcoatRoughness:.12,iridescence:1,iridescenceIOR:1.7,iridescenceThicknessRange:[160,420],envMapIntensity:.95},copper={color:'#d98a5c',metalness:1,roughness:.27,envMapIntensity:1.35};
+  return worn({
     skin:material('SKIN',{color:'#efc3a4',roughness:.52,envMapIntensity:.7},{lid:0}),brow:material('',{color:'#8a6036',roughness:.8}),lash:material('',{color:'#140a08',roughness:.55},{lid:1}),
     cap:material('HAIR',{roughness:.6,envMapIntensity:.45}),hair:material('HAIR',{roughness:.56,envMapIntensity:.5}),
-    suit:material('CLOTH',{color:'#0b2a7c',roughness:.6}),panels:material('CLOTH',{color:RED,roughness:.52}),jacket:material('CLOTH',{color:RED,roughness:.52}),flap:material('CLOTH',{color:RED,roughness:.52}),collar:material('CLOTH',{color:RED,roughness:.52}),
-    under:material('',{color:IVORY,roughness:.46}),cord:material('CLOTH',{color:'#0f3a9c',roughness:.5}),piping:material('',{color:IVORY,roughness:.4}),legpipe:material('',{color:IVORY,roughness:.4}),lining:material('CLOTH',{color:IVORY,roughness:.5}),strip:material('TAGGED',{roughness:.3}),
+    suit:material('CLOTH',{color:'#14264e',roughness:.6}),panels:material('CLOTH',{color:RED,roughness:.52}),jacket:material('CLOTH',{color:RED,roughness:.52}),flap:material('CLOTH',{color:RED,roughness:.52}),collar:material('CLOTH',{color:RED,roughness:.52}),
+    under:material('',{color:IVORY,roughness:.46}),cord:material('CLOTH',{color:'#122f6b',roughness:.5}),piping:material('',{color:IVORY,roughness:.4}),legpipe:material('',{color:IVORY,roughness:.4}),lining:material('CLOTH',{color:IVORY,roughness:.5}),strip:material('TAGGED',{roughness:.3}),
     belt:material('',{color:'#11213a',roughness:.42}),belttrim:material('',copper),buckle:material('',pearl,{physical:1}),pauldron:material('',pearl,{physical:1}),rings1:material('',copper),rings2:material('',copper),rings3:material('',copper),
-    boots:material('',{color:IVORY,roughness:.4}),soles:material('',{color:'#0a1f5b',roughness:.5}),boottrim:material('',copper),handL:material('CLOTH',{color:'#10349a',roughness:.5}),handR:material('CLOTH',{color:'#10349a',roughness:.5}),
+    boots:material('',{color:IVORY,roughness:.4}),soles:material('',{color:'#0a1f5b',roughness:.5}),boottrim:material('',copper),handL:material('CLOTH',{color:'#12295c',roughness:.5}),handR:material('CLOTH',{color:'#12295c',roughness:.5}),
     gauntlet:material('',{color:IVORY,roughness:.38}),cuff:material('',{color:IVORY,roughness:.38}),handplate:material('',{color:IVORY,roughness:.38}),palmlens:material('',{...pearl,emissive:'#bfe6ff',emissiveIntensity:0},{physical:1}),
-    coat:material('CLOTH',{color:'#1146b5',roughness:.56}),coatin:material('CLOTH',{color:IVORY,roughness:.52})}}
+    coat:material('CLOTH',{color:'#153a80',roughness:.56}),coatin:material('CLOTH',{color:IVORY,roughness:.52})},{skin:'skin',cloth:'suit panels jacket flap collar cord lining handL handR coat coatin under',leather:'belt boots soles gauntlet cuff handplate',metal:'belttrim buckle pauldron rings1 rings2 rings3 boottrim'})}
 // her scene: the female skeleton with its main joints moved onto Lucy's, her parts skinned to it, and her eyes on the head bone
 async function lucyModel(){
   const gl=await loadModel('female'),scn=gl.scene,M=window.LUCY.meta,geo=await lucyGeo();scn.updateMatrixWorld(true);
@@ -899,13 +910,13 @@ vec3 live(vec3 p,float flex){ float w=uTime*1.8+p.x*.06+p.y*.04; return p+flex*v
         clearcoatSpecular*=ao;
 #endif`)};
     m.customProgramCacheKey=()=>'clawman'+kind+(extra.def??'')+!!extra.physical;return m};
-  const ORANGE='#f97a0a',CREAM='#e8dac4',lacquer={color:'#141317',roughness:.36,clearcoat:.8,clearcoatRoughness:.22,envMapIntensity:1.0},steel={color:'#b9bec8',metalness:1,roughness:.3,envMapIntensity:1.2},line={color:'#0b2233',emissive:'#2aa8ff',emissiveIntensity:1.5,roughness:.4},fur=c=>({color:c,roughness:.62,envMapIntensity:.45,alphaToCoverage:true,side:2});
-  return{
+  const ORANGE='#e08426',CREAM='#cdbb9c',lacquer={color:'#141317',roughness:.36,clearcoat:.8,clearcoatRoughness:.22,envMapIntensity:1.0},steel={color:'#b9bec8',metalness:1,roughness:.3,envMapIntensity:1.2},line={color:'#0b2233',emissive:'#2aa8ff',emissiveIntensity:1.5,roughness:.4},fur=c=>({color:c,roughness:.62,envMapIntensity:.45,alphaToCoverage:true,side:2});
+  return worn({
     skin:material('SKIN',{color:'#d9a47c',roughness:.54,envMapIntensity:.65},{def:'LID'}),beard:material('',{color:'#1b110d',roughness:.66}),beardfur:material('FUR',fur('#20140f')),brow:material('',{color:'#1b110d',roughness:.75}),scalp:material('',{color:'#120d0c',roughness:.6}),hair:material('FUR',{...fur('#130e0c'),envMapIntensity:.3}),
     ears:material('',{color:'#141216',roughness:.62,envMapIntensity:.7}),earin:material('',{color:'#8d7763',roughness:.85}),earfur:material('FUR',{...fur('#c9b596'),roughness:.85,envMapIntensity:.3}),mantle:material('FUR',{...fur('#0d0b0e'),envMapIntensity:.22},{def:'EMBER'}),
     suit:material('CLOTH',{color:ORANGE,roughness:.50},{def:'MUSCLE'}),blaze:material('CLOTH',{color:CREAM,roughness:.52},{def:'MUSCLE'}),cord:material('',{color:'#121014',roughness:.5},{def:'MUSCLE'}),flank:material('CLOTH',{color:'#19171c',roughness:.5},{def:'MUSCLE'}),
     belt:material('',{color:'#1a1417',roughness:.45}),belttrim:material('',steel),buckle:material('',{color:'#eadfca',roughness:.3}),gem:material('',{...line,emissiveIntensity:1.2},{def:'LINE'}),gauntlet:material('',lacquer,{physical:1}),ember1:material('',line,{def:'LINE'}),ember2:material('',line,{def:'LINE'}),
-    fistL:material('CLOTH',{color:'#17151a',roughness:.5}),fistR:material('CLOTH',{color:'#17151a',roughness:.5}),knuckL:material('',lacquer,{physical:1}),knuckR:material('',lacquer,{physical:1}),boots:material('',{color:'#161418',roughness:.42,envMapIntensity:.9}),greaves:material('',{...lacquer,roughness:.46,clearcoat:.35,clearcoatRoughness:.34},{physical:1}),talons:material('',{color:'#e9dcc4',roughness:.28}),soles:material('',{color:'#0c0b0d',roughness:.7})}}
+    fistL:material('CLOTH',{color:'#17151a',roughness:.5}),fistR:material('CLOTH',{color:'#17151a',roughness:.5}),knuckL:material('',lacquer,{physical:1}),knuckR:material('',lacquer,{physical:1}),boots:material('',{color:'#161418',roughness:.42,envMapIntensity:.9}),greaves:material('',{...lacquer,roughness:.46,clearcoat:.35,clearcoatRoughness:.34},{physical:1}),talons:material('',{color:'#e9dcc4',roughness:.28}),soles:material('',{color:'#0c0b0d',roughness:.7})},{skin:'skin',tech:'suit blaze flank',leather:'belt fistL fistR boots soles',metal:'belttrim buckle gauntlet knuckL knuckR greaves talons'})}
 // one obsidian claw blade: length 1 along y, curving towards +z, the inner edge sharp
 function clawGeo(){if(CLAW.geo)return CLAW.geo;const smooth=THREE.MathUtils.smoothstep;
   const P=[],T=[],I=[],n=30,ring=6;for(let i=0;i<=n;i++){const t=i/n,w=.088*(1-t)**.60*(1+.22*Math.sin(Math.min(1,t*2.6)*Math.PI))*smooth(t,-.06,.05),h=.034*(1-t)**.5,cy=t*(1-.07*t),cz=.44*t*t-.04*t,dy=1-.14*t,dz=.88*t-.04,l=Math.hypot(dy,dz),ny=-dz/l,nz=dy/l;for(const[a,b,e]of[[1,0,1],[.2,1,0],[-.62,.85,0],[-1,0,.35],[-.62,-.85,0],[.2,-1,0]]){P.push(b*h,cy+ny*a*w,cz+nz*a*w);T.push(t,e)}}
@@ -1080,12 +1091,12 @@ vec3 wrap(vec3 p){ float t=uWrap, s=sin(3.1416*t); p.x*=1.+.75*s; p.z=mix(p.z,-p
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{ vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection,hh=bk*mix(.022,.006,inside)-.03*hem; vec3 g=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); normal=normalize(abs(dt)*normal-g); }')
       .replace('#include <aomap_fragment>','float ao=saturate(pow(max(gl_FrontFacing?vAo.x:vAo.y,0.),.85)*1.2); reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao; float dk=mix(.42,1.,smoothstep(0.,.5,ao)); reflectedLight.directDiffuse*=dk; reflectedLight.directSpecular*=dk;\n#ifdef USE_SHEEN\n sheenSpecular*=ao;\n#endif')};
   cape.customProgramCacheKey=()=>'pandacape';
-  return{
+  return worn({
     skin:material('SKIN',skin,{physical:1,def:['FACE','LID']}),arms:material('SKIN',skin,{physical:1}),mask:material('LEATHER',{color:'#121012',roughness:.50,envMapIntensity:.8},{def:['FINE']}),
     scalp:material('',{color:'#100b09',roughness:.78,envMapIntensity:.5}),hair:material('FUR',fur('#130d0a')),ears:material('',{color:'#17120f',roughness:.72,envMapIntensity:.6}),earin:material('',{color:'#8d7763',roughness:.85}),earfur:material('FUR',{...fur('#b9a385'),roughness:.85,envMapIntensity:.3}),collar:material('FUR',fur('#2c1d13')),
     suit:material('SUIT',{color:'#868c94',roughness:.66,envMapIntensity:.62,sheen:.5,sheenColor:new THREE.Color(.50,.54,.60),sheenRoughness:.55},{physical:1}),piping:material('METAL',gold),badge:material('METAL',{...gold,roughness:.20}),enamel:material('',{color:'#030303',roughness:.70,envMapIntensity:.12}),
     belt:material('LEATHER',brown('#4a2c1b')),belttrim:material('METAL',gold),buckle:material('METAL',gold),gauntlet:material('LEATHER',brown('#573521')),ring1:material('METAL',gold),fistL:material('LEATHER',brown('#2e1c13')),fistR:material('LEATHER',brown('#2e1c13')),knuckL:material('LEATHER',brown('#573521')),knuckR:material('LEATHER',brown('#573521')),
-    boots:material('LEATHER',brown('#36211a')),greaves:material('LEATHER',brown('#573521')),soles:material('LEATHER',{color:'#120d0b',roughness:.75}),ring2:material('METAL',gold),clasp:material('METAL',gold),cape}}
+    boots:material('LEATHER',brown('#36211a')),greaves:material('LEATHER',brown('#573521')),soles:material('LEATHER',{color:'#120d0b',roughness:.75}),ring2:material('METAL',gold),clasp:material('METAL',gold),cape},{skin:'skin arms',cloth:'suit',leather:'mask belt gauntlet fistL fistR knuckL knuckR boots greaves soles',metal:'piping badge belttrim buckle ring1 ring2 clasp'})}
 // a little original panda: round white body and head, black limbs, ears and eye patches
 function makePanda(){
   const W=new THREE.MeshStandardMaterial({color:new THREE.Color('#f1ede4').convertSRGBToLinear(),roughness:.85}),B=new THREE.MeshStandardMaterial({color:new THREE.Color('#141313').convertSRGBToLinear(),roughness:.8}),E=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3});
@@ -1181,7 +1192,7 @@ function yellowLook(u,flash){
     GLOVE: `{ vec3 m=vec3(abs(vRest.x),vRest.yz)-W0; float t=dot(m,${G3(HAND.y)}), s=dot(m,${G3(HAND.x)}), n=dot(m,${G3(HAND.z)}); float tf=dot(vec3(abs(vRest.x),vRest.yz)-E0,UF); whi=0.; yel=fill(tf-${(26.6 * .865).toFixed(2)}); wire=line(tf-${(26.6 * .865 + .9).toFixed(2)},.22); float k=fill(abs(t-9.9+.16*abs(s-.3))-.95)*step(n,-.2); yel=max(yel,k); whi=max(whi,line(abs(t-9.9+.16*abs(s-.3))-1.45,.20)*step(n,-.2)); }`,
     SHOE: `{ vec3 m=vec3(abs(vRest.x),vRest.yz)-vec3(A0.x,0.,A0.z); float z=dot(m,${G3(FOOT)}), x=dot(m,vec3(${FOOT.z.toFixed(4)},0.,${(-FOOT.x).toFixed(4)})), y=m.y; float sw=y-(3.6+.62*max(0.,3.-z)+.05*z), toe=9.8+.5*abs(x)-z; float e=min(max(sw,-(y-2.)),toe); yel=fill(e*.8); whi=line(e*.8-.55,.26); }`
   };
-  const RED = 'vec3(.560,.010,.014)', BLACK = 'vec3(.0085,.0095,.0125)', WHITE = 'vec3(.80,.78,.72)', GLOW = 'vec3(4.6,.50,.30)';
+  const RED = 'vec3(.340,.010,.013)', BLACK = 'vec3(.0085,.0095,.0125)', WHITE = 'vec3(.80,.78,.72)', GLOW = 'vec3(4.6,.50,.30)';
   const material = (kind, props, physical) => {
     const M = physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial, m = new M({ roughness: .5, metalness: 0, envMapIntensity: .9, ...props }); m.emissive = flash; if (kind) m.defines = { ...m.defines, [kind]: '' };
     m.onBeforeCompile = sh => {
@@ -1210,10 +1221,10 @@ function yellowLook(u,flash){
     m.customProgramCacheKey = () => 'yellow' + kind + !!physical; return m;
   };
   const cloth = { color: 0xffffff, sheen: .35, sheenColor: new THREE.Color(.10, .11, .13), sheenRoughness: .5, envMapIntensity: .75 };
-  return {
+  return worn({
     suit: material('SUIT', cloth, 1), mask: material('MASK', { ...cloth, envMapIntensity: .8 }, 1), gloves: material('GLOVE', cloth, 1), shoes: material('SHOE', cloth, 1),
     visor: material('VISOR', { roughness: .09, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.1 }, 1), soles: material('SOLE', { color: lin(0xe9e5da) }), reels: material('METAL', { color: lin(0x23262c), metalness: .7, envMapIntensity: 1.1 }), caps: material('METAL', { color: lin(0xc4141a), metalness: .35, envMapIntensity: 1 }), cores: material('CORE', { color: lin(0x400a0a) })
-  };}
+  },{tech:'suit mask gloves shoes',leather:'soles',metal:'reels caps'})}
 // a skeleton of his 52 bones: most copy a game bone; the "half" bones take half the bend of a joint and the wrist reel part of the forearm's twist, as in his viewer
 function yellowRig(bones,scn){
   const list=window.YELLOWMAN.bones,ix=Object.fromEntries(list.map((b,i)=>[b.name,i])),V=THREE.Vector3,at=list.map(b=>new V(...b.at)),gb=list.map(b=>bones[YMAN.map[b.name]]),gp=n=>bones[n].getWorldPosition(new V()),dir=(a,b)=>b.clone().sub(a).normalize();
@@ -1311,7 +1322,7 @@ async function mpFace(G,n,p,P){const D=window.FACES?.parts[n];if(!D)return;const
   G.morphAttributes={position:mp,normal:mn};G.morphTargetsRelative=true}
 const teethTex=ctex(128,16,x=>{x.fillStyle='#d9d0c0';x.fillRect(0,0,128,16);for(let i=0;i<=11;i++){const g=x.createLinearGradient(i*11.6-2,0,i*11.6+2,0);g.addColorStop(0,'rgba(60,30,25,0)');g.addColorStop(.5,'rgba(60,30,25,.8)');g.addColorStop(1,'rgba(60,30,25,0)');x.fillStyle=g;x.fillRect(i*11.6-2,0,4,16)}});
 // ----- fitted costumes (lib/f_<id>.js): real garments and armour made in the workshop, sharing the body's skeleton. One mesh, one texture sheet
-const FIT=new Set('volkar kade ravenna bulwark chris dt ember viridia thunraz kestrel mohan brakka skein abra dhamaka onyx mayavi jamuni glint'.split(' ')),fitP={},fitTex=new Map();
+const FIT=new Set('volkar kade ravenna bulwark chris dt ember viridia thunraz kestrel mohan brakka skein abra dhamaka onyx mayavi jamuni glint pole'.split(' ')),fitP={},fitTex=new Map();
 const fitOf=ch=>FIT.has(ch.id)?fitP[ch.id]||(fitP[ch.id]=(async()=>{await libFile('f_'+ch.id);const F=window.FITS[ch.id],b=(await inflate(F.d)).buffer,n=F.v;let at=0;const take=(T,k)=>{const a=new T(b.slice(at,at+k*T.BYTES_PER_ELEMENT));at+=k*T.BYTES_PER_ELEMENT;return a},
     mix3=(a,q,T=Float32Array)=>{const o=new T(n*3);for(let i=0;i<n;i++)for(let k=0;k<3;k++)o[i*3+k]=a[k*n+i]/q;return o},P=mix3(take(Int16Array,n*3),16000),N=mix3(take(Int16Array,n*3),1,Int16Array),u=take(Uint16Array,n*2),uv=new Uint16Array(n*2);for(let i=0;i<n;i++){uv[i*2]=u[i];uv[i*2+1]=u[n+i]}
   const ix=take(Uint16Array,F.i),si=take(Uint8Array,n*4),sw=take(Uint8Array,n*4),lay=take(Uint8Array,n*2),geo={};let from=0;
@@ -1413,71 +1424,6 @@ const furMat=c=>{const m=new THREE.MeshStandardMaterial({color:new THREE.Color(c
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vL,vU;').replace('#include <color_fragment>',`{vec2 q=vU*vec2(1500.,1100.),c=floor(q),f=fract(q)-.5;float r=fract(sin(dot(c,vec2(12.99,78.23)))*43758.5),e=fract(r*37.),k=smoothstep(.04,.5,vL.y);
       if(r<vL.x*.92||e>k*1.05||length(f)>(.72-vL.x*.42)*(.55+.45*k)||vL.x>.25+.8*k)discard;diffuseColor.rgb*=(.35+.85*vL.x)*(.75+.5*e);}`)};m.customProgramCacheKey=()=>'mpfur';return m};
 // ----- Electric Pole: hard armour plates over a rubber suit. Everything is laid out on the T-pose in metres, then fixed to the bone it covers
-let poleGeo=null;
-function poleParts(){if(poleGeo)return poleGeo;const V=(x,y,z)=>new THREE.Vector3(x,y,z),bag={};
-  const put=(bone,mat,g)=>{(bag[bone+'|'+mat]=bag[bone+'|'+mat]||[]).push(g.index?g.toNonIndexed():g)};
-  // a closed eight-sided shell through rings [t, half width, half depth, centre u, centre v], running up (y) or out along an arm (x), with bevelled ends
-  const loft=(ax,rings,k=.32,bv=.007)=>{const a=rings[0],z=rings[rings.length-1],sg=Math.sign(z[0]-a[0]),R=[[a[0],a[1]-bv,a[2]-bv,a[3],a[4]],[a[0]+sg*bv,...a.slice(1)],...rings.slice(1,-1),[z[0]-sg*bv,...z.slice(1)],[z[0],z[1]-bv,z[2]-bv,z[3],z[4]]],
-      pt=([t,w,d,u,v])=>{const c=Math.min(w,d)*k*1.4;return[[w,d-c],[w-c,d],[c-w,d],[-w,d-c],[-w,c-d],[c-w,-d],[w-c,-d],[w,c-d]].map(([p,q])=>ax==='y'?V(u+p,t,v+q):V(t,v+q,u+p))},Q=R.map(pt),pos=[],tri=(...q)=>q.forEach(v=>pos.push(v.x,v.y,v.z));
-    for(let i=0;i<Q.length-1;i++)for(let j=0;j<8;j++){const n=(j+1)%8,A=Q[i][j],B=Q[i][n],C=Q[i+1][j],D=Q[i+1][n];tri(A,B,C);tri(B,D,C)}
-    for(const[q,f]of[[Q[0],1],[Q[Q.length-1],0]])for(let j=1;j<7;j++)f?tri(q[0],q[j+1],q[j]):tri(q[0],q[j],q[j+1]);
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-    // turned outward whichever way it was laid
-    let vol=0;for(let i=0;i<pos.length;i+=9)vol+=V(...pos.slice(i,i+3)).dot(V(...pos.slice(i+3,i+6)).cross(V(...pos.slice(i+6,i+9))));if(vol<0){const p=g.attributes.position.array;for(let i=0;i<p.length;i+=9)for(let e=0;e<3;e++){const h=p[i+3+e];p[i+3+e]=p[i+6+e];p[i+6+e]=h}}
-    g.computeVertexNormals();return g};
-  const flip=g=>{g=g.index?g.toNonIndexed():g.clone();const p=g.attributes.position.array;for(let i=0;i<p.length;i+=3)p[i]*=-1;for(let i=0;i<p.length;i+=9)for(let e=0;e<3;e++){const h=p[i+3+e];p[i+3+e]=p[i+6+e];p[i+6+e]=h}g.computeVertexNormals();return g};
-  const slab=(q,d,[x,y,z]=[0,0,0],[rx,ry,rz]=[0,0,0],bv=.004)=>{const sh=new THREE.Shape(q.map(a=>new THREE.Vector2(...a))),g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:1});g.applyMatrix4(new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),V(1,1,1)));return g};
-  const box=(w,h,d,p,r)=>slab([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],d,p,r,Math.min(w,h,d)*.18),rivet=p=>{const g=new THREE.CylinderGeometry(.0055,.007,.006,8);g.rotateX(PI/2);g.translate(...p);return g};
-  const both=(bone,mat,g)=>{put('Left'+bone,mat,g);put('Right'+bone,mat,flip(g))},pair=(bone,mat,g)=>{put(bone,mat,g);put(bone,mat,flip(g))};
-  // lightning cracks: glowing bars along a branching line, on a burnt bed
-  const crack=(bone,lines,zAt,w)=>{for(const l of lines)for(let i=0;i<l.length-1;i++){const[a,b]=[l[i],l[i+1]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],t=w*(1-.55*i/l.length);
-    put(bone,'burnt',slab([[-L/2-t*.6,-t*.75],[L/2+t*.6,-t*.75],[L/2+t*.6,t*.75],[-L/2-t*.6,t*.75]],.004,[...m,zAt(m[1])],[0,0,Math.atan2(dy,dx)],0));put(bone,'glow',slab([[-L/2-t*.3,-t*.5],[L/2+t*.3,-t*.36],[L/2+t*.3,t*.36],[-L/2-t*.3,t*.5]],.0075,[...m,zAt(m[1])],[0,0,Math.atan2(dy,dx)],0))}};
-  // chest
-  const CH=[[1.245,.172,.135,0,.03],[1.32,.232,.206,0,-.018],[1.44,.256,.214,0,-.036],[1.53,.222,.18,0,-.055],[1.59,.15,.115,0,-.085]],cz=y=>{let i=1;while(i<4&&y>CH[i][0])i++;const a=CH[i-1],b=CH[i],k=cl((y-a[0])/(b[0]-a[0]),0,1);return lerp(a[2]+a[4],b[2]+b[4],k)},tilt=y=>Math.atan2(cz(y-.03)-cz(y+.03),.06);
-  put('Spine2','red',loft('y',CH));
-  pair('Spine2','red',slab([[.012,-.045],[.155,-.045],[.172,0],[.15,.05],[.05,.055],[.012,.04]],.012,[0,1.44,cz(1.44)-.004],[-tilt(1.44),0,0]));
-  pair('Spine2','red',slab([[.012,-.05],[.13,-.028],[.165,.03],[.15,.042],[.012,.012]],.01,[0,1.36,cz(1.36)-.004],[-tilt(1.36),0,0]));
-  for(let i=0;i<4;i++)pair('Spine2','red',box(.085-.008*i,.009,.012,[.092+.012*i,1.375-.021*i,cz(1.375-.021*i)+.003],[0,0,.5]));
-  for(const[x,y]of[[.145,1.475],[.06,1.485],[.155,1.41],[.15,1.365],[.03,1.405]])pair('Spine2','steel',rivet([x,y,cz(y)+.013]));
-  const px=(x,y)=>[(x-655)/215*.235,1.53-(y-280)/280*.27];
-  crack('Spine2',[[[740,310],[712,345],[685,365],[660,400],[680,445],[655,480],[662,512],[645,545]],[[685,365],[650,335],[655,315]],[[685,365],[735,380],[780,365]],[[660,400],[615,400],[570,420]],[[680,445],[715,460],[750,505]],[[655,480],[620,490],[605,505]]].map(l=>l.map(q=>px(...q))),y=>cz(y)+.015,.0105);
-  put('Spine2','dark',loft('y',[[1.3,.16,.05,0,-.225],[1.4,.17,.06,0,-.245],[1.5,.13,.045,0,-.235]])); // power pack
-  for(const x of[-.07,0,.07])put('Spine2','glow',box(.03,.12,.01,[x,1.4,-.312]));
-  pair('Spine2','dark',loft('y',[[1.54,.034,.075,.125,-.06],[1.6,.03,.075,.135,-.065],[1.655,.024,.065,.142,-.07]])); // collar
-  // stomach: overlapping bands, each with a raised middle
-  [['Spine',1.05,1.12,.176],['Spine',1.112,1.18,.17],['Spine1',1.172,1.236,.168],['Spine2',1.228,1.278,.172]].forEach(([b,y0,y1,w],i)=>{put(b,'dark',loft('y',[[y0,w-.006,.125,0,.045],[y1,w+.004,.13,0,.045]],.42,.008));put(b,'dark',slab([[-.05,-.028],[0,-.04],[.05,-.028],[.05,.022],[0,.012],[-.05,.022]],.012,[0,(y0+y1)/2+.004,.17]));pair(b,'dark',box(.055,.044,.009,[.088,(y0+y1)/2,.17]))});
-  // belt
-  put('Hips','dark',loft('y',[[.995,.19,.135,0,.02],[1.05,.187,.135,0,.028]],.3,.006));pair('Hips','steel',box(.05,.036,.012,[.1,1.022,.156]));
-  const hex=r=>[[-r,.35*r],[-.6*r,.85*r],[.6*r,.85*r],[r,.35*r],[.45*r,-.95*r],[-.45*r,-.95*r]];put('Hips','steel',slab(hex(.056),.022,[0,1.02,.156]));put('Hips','dark',slab(hex(.038),.008,[0,1.02,.177]));
-  // helmet: domed shell, black face plate, brow, cheek guards and chin
-  put('Head','red',loft('y',[[1.632,.066,.08,0,-.035],[1.685,.096,.122,0,-.046],[1.765,.103,.128,0,-.05],[1.815,.09,.11,0,-.056],[1.85,.05,.07,0,-.062]],.36));
-  put('Head','visor',slab([[-.066,1.772],[0,1.758],[.066,1.772],[.074,1.725],[.046,1.672],[0,1.645],[-.046,1.672],[-.074,1.725]],.012,[0,0,.07]));
-  put('Head','red',slab([[-.066,1.818],[.066,1.818],[.086,1.79],[.08,1.768],[0,1.745],[-.08,1.768],[-.086,1.79]],.02,[0,0,.068]));put('Head','red',slab([[-.012,1.83],[.012,1.83],[.012,1.775],[0,1.752],[-.012,1.775]],.03,[0,0,.066]));
-  pair('Head','red',slab([[.07,1.765],[.1,1.775],[.104,1.69],[.06,1.625],[.02,1.608],[.0045,1.608],[.0045,1.636],[.046,1.664],[.077,1.722]],.02,[0,0,.066]));
-  put('Head','red',box(.022,.02,.13,[0,1.856,-.115]));pair('Head','dark',loft('x',[[.098,.034,.034,-.05,1.73],[.112,.028,.028,-.05,1.73]],.4,.003));
-  const vx=(x,y)=>[(x-650)/60*.068,1.768-(y-140)/95*.112];crack('Head',[[[676,143],[668,165],[650,185],[630,207]],[[650,185],[645,218]],[[668,165],[674,190],[668,216]],[[668,165],[692,186]],[[668,165],[652,152]]].map(l=>l.map(q=>vx(...q))),()=>.0815,.0048);
-  put('Head','glow',slab([[-.05,1.752],[-.018,1.738],[-.018,1.731],[-.052,1.742]],.005,[0,0,.082],[0,0,0],0));
-  // arms: shoulder plates, elbow cuff, three-piece gauntlet
-  both('Arm','red',loft('x',[[.205,.112,.05,-.165,1.55],[.27,.13,.068,-.165,1.556],[.345,.13,.066,-.168,1.55],[.385,.115,.05,-.168,1.54]]));both('Arm','red',loft('x',[[.37,.108,.045,-.168,1.53],[.425,.1,.04,-.168,1.52],[.45,.085,.03,-.168,1.51]]));
-  both('Arm','dark',loft('x',[[.262,.134,.02,-.167,1.545],[.282,.136,.02,-.167,1.545]]));both('Arm','dark',loft('x',[[.445,.083,.078,-.17,1.478],[.48,.09,.084,-.17,1.478]]));both('Arm','dark',loft('x',[[.484,.09,.084,-.17,1.478],[.522,.082,.078,-.17,1.478]]));
-  both('ForeArm','dark',loft('x',[[.56,.085,.08,-.17,1.48],[.81,.085,.08,-.165,1.48]]));
-  both('ForeArm','red',loft('x',[[.553,.1,.095,-.17,1.482],[.6,.12,.112,-.17,1.484],[.628,.122,.114,-.17,1.484]]));both('ForeArm','red',loft('x',[[.634,.126,.117,-.169,1.484],[.708,.131,.121,-.168,1.484]]));both('ForeArm','red',loft('x',[[.714,.133,.123,-.168,1.484],[.775,.13,.12,-.167,1.484],[.808,.112,.103,-.166,1.484]]));
-  both('ForeArm','dark',loft('x',[[.578,.1225,.114,-.17,1.484],[.592,.1235,.1145,-.17,1.484]]));both('ForeArm','red',loft('x',[[.52,.05,.02,-.17,1.592],[.6,.062,.026,-.17,1.602],[.79,.05,.018,-.168,1.605]]));
-  for(const x of[.655,.69,.74])for(const z of[-.24,-.095]){const g=new THREE.CylinderGeometry(.006,.008,.007,8);g.translate(x,1.607,z);both('ForeArm','steel',g)}
-  // block hands: palm, knuckle plate; the fingers are added where the bones are, further down
-  both('Hand','dark',loft('x',[[.8,.052,.036,-.155,1.476],[.845,.064,.042,-.156,1.476],[.925,.062,.036,-.158,1.474]]));both('Hand','dark',loft('x',[[.85,.048,.012,-.156,1.518],[.915,.052,.012,-.158,1.512]]));
-  // legs
-  both('UpLeg','red',loft('y',[[.965,.066,.098,.142,.025],[.9,.082,.115,.138,.026],[.872,.084,.118,.136,.026]]));both('UpLeg','red',loft('y',[[.864,.098,.122,.12,.026],[.78,.104,.128,.118,.026],[.722,.098,.12,.116,.022]]));both('UpLeg','red',loft('y',[[.714,.099,.121,.116,.021],[.66,.095,.114,.114,.016],[.638,.086,.104,.113,.013]]));
-  both('UpLeg','red',slab([[-.042,.05],[.042,.05],[.05,-.04],[.022,-.075],[-.022,-.075],[-.05,-.04]],.014,[.13,.885,.142],[.05,0,0]));both('UpLeg','red',slab([[-.045,.05],[.045,.05],[.05,-.045],[0,-.08],[-.05,-.045]],.014,[.217,.88,.026],[0,PI/2,0]));
-  both('Leg','red',loft('y',[[.615,.04,.032,.112,.055],[.572,.056,.045,.112,.055],[.562,.057,.046,.112,.055]]));both('Leg','red',loft('y',[[.556,.057,.046,.112,.052],[.52,.052,.044,.112,.046],[.495,.042,.034,.112,.04]]));
-  both('Leg','red',loft('y',[[.468,.078,.1,.112,-.046],[.4,.086,.106,.112,-.044],[.246,.09,.104,.112,-.037]]));both('Leg','red',loft('y',[[.238,.09,.104,.112,-.036],[.16,.092,.107,.112,-.034],[.132,.084,.098,.112,-.034]]));
-  both('Leg','red',slab([[-.026,.1],[.026,.1],[.032,-.085],[0,-.105],[-.032,-.085]],.016,[.112,.345,.055],[-.045,0,0]));both('Leg','red',slab([[-.034,.0],[0,.022],[.034,0],[.034,-.075],[-.034,-.075]],.014,[.112,.222,.064]));
-  // boots with treads
-  both('Foot','boot',loft('y',[[.03,.076,.162,.113,.04],[.075,.074,.15,.113,.032],[.112,.066,.112,.113,0],[.15,.06,.082,.113,-.036]],.4,.006));both('Foot','boot',loft('y',[[.0,.08,.168,.113,.04],[.027,.08,.168,.113,.04]],.4,.004));
-  for(let i=0;i<6;i++)both('Foot','dark',loft('y',[[.001,.085,.0105,.113,-.085+i*.05],[.024,.085,.0105,.113,-.085+i*.05]],.2,.002));for(let i=0;i<4;i++)both('Foot','dark',loft('y',[[.001,.0105,.012,.062+i*.034,.208],[.024,.0105,.012,.062+i*.034,.208]],.2,.002));
-  const G={};for(const k in bag){const l=bag[k],n=l.reduce((a,g)=>a+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;for(const g of l){P.set(g.attributes.position.array,o);N.set(g.attributes.normal.array,o);o+=g.attributes.position.array.length;g.dispose()}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));SHARED_GEO.add(g);G[k]=g}
-  return poleGeo=G}
 // the fists of his fight clips open flat for the super
 function openHands(f,av){const want=f.state==='ult'?1:0,e=av.extra;e.open=lerp(e.open||0,want,.25);if(e.open>.02)for(const[b,q]of e.fingers)b.quaternion.slerp(q,e.open);
   // the charge-up is filmed close and from the side, where the flat effects are off: real 3D arcs between his fingers and from hand to hand
@@ -1656,15 +1602,13 @@ const BUILD={
  viridia(av,{add,both,glow}){both((s,x)=>add(s+'Hand',new THREE.Mesh(SPH,glow(av.ch.accent,2.4)),[x*-3,0,0],[2.2,2.2,2.2]));cape(av,add,'#0b1a12',40,82,[0,14,-4])},
  mayavi(av,{add}){cape(av,add,'#0d3a22',46,100,[0,14,-4])},
  dhamaka(av,{add}){cape(av,add,'#7d8088',58,134,[0,14,-4]);av.extra.weapon=kitProp(av)},
- pole(av,{glow}){const e=av.extra,scn=av.rest.scn,plate={metalness:.55,roughness:.36,envMapIntensity:1.1},M={red:std('#80080b',plate),dark:std('#2a292c',{metalness:.7,roughness:.42}),boot:std('#2b2a2c',{metalness:.6,roughness:.5}),steel:std('#8a8582',{metalness:.95,roughness:.3}),visor:std('#050405',{metalness:.4,roughness:.12}),burnt:std('#1a0503',{roughness:.9}),glow:glow('#ff7a24',3)};
-  const fix=(b,m,g)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;scn.add(o);o.updateMatrixWorld(true);b.attach(o)},G=poleParts();for(const k in G){const[b,m]=k.split('|');fix(av.B[b],M[m],G[k])}
+ pole(av){const e=av.extra,scn=av.rest.scn,dark=std('#2a292c',{metalness:.7,roughness:.42});
   // fingers: a block on every finger bone, so they curl and open with the hand
   const at=b=>scn.worldToLocal(b.getWorldPosition(new THREE.Vector3()));e.tips=[];e.fingers=[];
-  for(const s of['l','r'])for(const n of['thumb','index','middle','ring','pinky']){for(let i=1;i<4;i++){const b=av.bones[`${n}_0${i}_${s}`],p=at(b),c=i<3?at(av.bones[`${n}_0${i+1}_${s}`]):p.clone().multiplyScalar(2).sub(at(av.bones[`${n}_02_${s}`])),L=c.distanceTo(p),o=new THREE.Mesh(BOX,M.dark);e.fingers.push([b,b.quaternion.clone()]);
+  for(const s of['l','r'])for(const n of['thumb','index','middle','ring','pinky']){for(let i=1;i<4;i++){const b=av.bones[`${n}_0${i}_${s}`],p=at(b),c=i<3?at(av.bones[`${n}_0${i+1}_${s}`]):p.clone().multiplyScalar(2).sub(at(av.bones[`${n}_02_${s}`])),L=c.distanceTo(p),o=new THREE.Mesh(BOX,dark);e.fingers.push([b,b.quaternion.clone()]);
       o.position.lerpVectors(p,c,.5);o.quaternion.setFromUnitVectors(UP,c.clone().sub(p).normalize());o.scale.set(n==='thumb'?.03:.036,L*.96,n==='thumb'?.03:.0225);o.castShadow=true;scn.add(o);o.updateMatrixWorld(true);b.attach(o);
       if(i===3){const t=new THREE.Object3D();t.position.copy(c);scn.add(t);t.updateMatrixWorld(true);b.attach(t);e.tips.push(t)}}}
-  for(const s of['l','r'])av.bones['hand_'+s].scale.setScalar(1.35);av.wrap.add(e.arcs=arcMesh());
-  const boots=av.model.getObjectByName('mp_boots');if(boots)boots.visible=false;const eyes=av.model.getObjectByName('mp_eyes');if(eyes)eyes.visible=false},
+  for(const s of['l','r'])av.bones['hand_'+s].scale.setScalar(1.35);av.wrap.add(e.arcs=arcMesh());},
  onyx(){},
  abra(av,{add,both,glow}){const core=glow(av.ch.accent,3);both((s,x)=>{for(let k=0;k<3;k++)add(s+'Hand',new THREE.Mesh(SPH,core),[x*(5+k*.1),.8,1.6-k*1.6],[.55,.55,.55])})},
  thunraz(av,{add}){cape(av,add,'#26344c',54,104,[0,14,-4]);av.extra.weapon=kitProp(av)}, // storm-blue cloak under a fur mantle
