@@ -57,6 +57,7 @@ A block held when your opponent's super starts holds for the whole super; if the
 ## Fair play
 Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed or turtled to a win:
 - **Jump-ins:** one attack per jump, a slower start-up, and landing recovery, so a blocked or whiffed jump-in can be punished; the computer anti-airs (uppercut or block).
+- **Equal supers:** every super deals 200 damage in total, however many hits it has, wherever the opponent is standing, jumping or lying (40 if they are blocking). It turns you to face them, and a hit that misses is made up by the next.
 - **Chip damage:** blocked normals still deal 5% (specials 12%, supers 20%).
 - **No meter for blocking:** only the attacker builds a little super meter on a blocked hit.
 - **Seeing a block:** a glowing shield and a BLOCK label show on anyone blocking (LOW BLOCK when crouch-blocking). It flares when it stops a hit and turns blue, orange, then red as the guard wears out.
