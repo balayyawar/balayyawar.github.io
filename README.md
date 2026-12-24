@@ -30,6 +30,7 @@ A 3D fighting game that runs in the browser. A star shattered, sixteen fighters 
 | **Pandaman** | Panda | Athletic hero in a grey suit with a gold panda badge, black eye mask, small cat ears and a long black cape, the creator's own sculpted model: Panda Roll sends a panda bowling into you; his super sweeps the cape round in front of him and five pandas burst out of it to attack, the last one a big knockdown. Ultimate: Panda Parade |
 | **Yellowman** | Web | Lean hero in a red, black and white suit with a glowing visor and a web reel on each wrist, the creator's own sculpted model: Web Shot snags you with a golden web; his super keeps shooting, three webs from each hand, until you are tied up. Ultimate: Six-Web Snare |
 | **Glint** | Laser | Street hero in a black and white jacket with glowing pink piping and a pink visor: Eye Shot snaps a quick bolt from his eyes; his super holds one long laser on you. Ultimate: Starlight Gaze |
+| **Electric Pole** | Voltage | A walking power line in heavy red armour, cracked and glowing from the charge inside: slow and hard-hitting, with a Spark Shot from range. Ultimate: High Voltage, lightning out of all ten fingers |
 
 ## Controls
 | Action | Keys |
@@ -84,7 +85,7 @@ Simulated bots: jump-punch spam went from winning 72% against the hard computer 
 
 In an online match each player sees themselves on the left: the joining player's view (and their left/right keys) is mirrored, so both of you always fight left to right.
 
-One player chooses **Play online → Host a game** and shares the 6-letter code; the other types it in and presses **Join**. The browsers connect directly to each other (WebRTC via PeerJS's public broker), with rollback netcode so your own inputs never wait for the network. Some strict networks block direct connections.
+One player chooses **Play online → Host a game** and shares the 2-digit code; the other types it in and presses **Join**. If someone leaves or reloads, the room stays open: they join again with the same code, even if it was the host who left (it closes once everyone has gone). The browsers connect directly to each other (WebRTC via PeerJS's public broker), with rollback netcode so your own inputs never wait for the network. Some strict networks block direct connections.
 
 ## Credits
 - Characters: bodies, faces, hair and boots made with *MPFB2 / MakeHuman* (generated output and system assets are CC0), on the skeletons of *Universal Base Characters* by Quaternius (CC0)

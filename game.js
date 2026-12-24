@@ -36,8 +36,8 @@ const ROSTER=[
  hp:885,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Hostile Takeover',finClip:'Sword_Regular_A',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
 {id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior who fights beside his own echo. Slow, tough, and every strike lands twice.',
- body:'male',scale:1.1,echo:true,mp:{skin:'m2',tone:'#a9b0bd',recol:1,stub:.35},hairColor:'#15110f',skin:'#b4b3b8',stance:'Sword_Idle',win:'Yes',
- suit:{pat:6,base:'#e3741c',sec:'#15110f',trim:'#c9a04a',glove:'#b4b3b8',boot:'#b4b3b8',rough:.75,metal:.02},
+ body:'male',scale:1.1,echo:true,mp:{skin:'m2',tone:'#c3af99',stub:.35},hairColor:'#15110f',skin:'#ad7a55',stance:'Sword_Idle',win:'Yes',
+ suit:{pat:6,base:'#e3741c',sec:'#15110f',trim:'#c9a04a',glove:'#ad7a55',boot:'#ad7a55',rough:.75,metal:.02},
  hp:870,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
@@ -124,9 +124,14 @@ const ROSTER=[
  body:'male',scale:1.06,mp:{skin:'m1',tone:'#bd9a82',stub:.1,brow:'#1c120c',eye:'brown',fade:[-.05,.05],curl:.017},hairColor:'#2a1a12',skin:'#c08a63',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:13,base:'#19181c',sec:'#ece6e2',trim:'#1b1a1f',glove:'#17161a',boot:'#141317',rough:.5,metal:.15},
  hp:1220,spd:5.4,jump:20,accent:'#ff4fd0',rimI:1.6,weapon:'fists',light:{dmg:35,reach:86,s:5,r:10},heavy:{dmg:72,reach:112,s:14,r:25,pose:'kick'},
- fin:'hook',finName:'Star Hook',finClip:'Melee_Hook',special:'eyeshot',sname:'Eye Shot',ult:'eyebeam',uname:'STARLIGHT GAZE'}];
+ fin:'hook',finName:'Star Hook',finClip:'Melee_Hook',special:'eyeshot',sname:'Eye Shot',ult:'eyebeam',uname:'STARLIGHT GAZE'},
+{id:'pole',name:'Electric Pole',title:'The Live Wire',style:'A walking power line in heavy red armour, cracked and glowing from the charge inside. Slow and hard-hitting; for his super he opens both hands and the current pours out of his fingers.',
+ body:'male',scale:1.14,mp:{skin:'m2',tone:'#201c1c',hood:1,as:'onyx'},hairColor:'#111111',skin:'#1a1718',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
+ suit:{pat:14,base:'#131214',sec:'#131214',trim:'#1b1a1c',glove:'#131214',boot:'#131214',rough:.62,metal:.1},
+ hp:1050,spd:4.2,jump:16,accent:'#ff9a4a',rimI:2.5,weapon:'fists',light:{dmg:42,reach:80,s:6,r:11},heavy:{dmg:86,reach:114,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
+ fin:'hook',finName:'Breaker Hook',finClip:'Melee_Hook',special:'bolt',sname:'Spark Shot',ult:'fingers',uname:'HIGH VOLTAGE'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
-  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',pandaman:'Get them, little ones!',clawman:'Every claw finds you!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!',yellowman:'Three from each hand!',glint:'Look me in the eyes!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
+  ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',pandaman:'Get them, little ones!',clawman:'Every claw finds you!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!',yellowman:'Three from each hand!',glint:'Look me in the eyes!',pole:'Danger! High voltage!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
 const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:10,a:2,r:36,pose:'swing',leap:1,clip:'NinjaJump_Start'}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',clip:'Punch_Jab'},
@@ -199,6 +204,8 @@ const P3={
  sCatch:mp(STANCE,{Spine:[0,1,.12],LeftArm:[.2,.15,1],LeftForeArm:[.06,.4,1],RightArm:[-.35,-.8,.45],RightForeArm:[-.15,.75,.65]}),
  corePress:mp(STANCE,{Spine:[0,1,-.05],RightArm:[-.3,-.75,.45],RightForeArm:[.55,.35,.75],LeftArm:[.35,-.85,.25],LeftForeArm:[.2,.6,.6]}),
  eyeCharge:mp(STANCE,{Spine:[0,1,-.04],Neck:[0,1,.3],RightArm:[-.55,-.82,.12],RightForeArm:[-.15,-.45,.85],LeftArm:[.55,-.82,.12],LeftForeArm:[.15,-.45,.85]}),
+ volt:mp(STANCE,{Spine:[0,1,-.12],Neck:[0,1,.08],RightArm:[-.85,-.6,.05],RightForeArm:[-.8,.35,.5],LeftArm:[.85,-.6,.05],LeftForeArm:[.8,.35,.5]}),
+ voltOut:mp(STANCE,{Spine:[0,.97,.2],RightArm:[-.25,.38,1],RightForeArm:[-.05,.12,1],LeftArm:[.3,-.42,1],LeftForeArm:[.05,.02,1]}),
  eyeBlast:mp(STANCE,{Spine:[0,1,.13],Neck:[0,1,.16],RightArm:[-.42,-.9,-.22],RightForeArm:[-.22,-.95,.2],LeftArm:[.42,-.9,-.22],LeftForeArm:[.22,-.95,.2]}),
  coreBrace:mp(STANCE,{Spine:[0,1,-.28],Neck:[0,1,.1],RightArm:[-.85,-.35,-.25],RightForeArm:[-.8,-.25,-.2],LeftArm:[.85,-.35,-.25],LeftForeArm:[.8,-.25,-.2],dy:-.05}),
  fists:mp(STANCE,{Spine:[0,1,-.18],Neck:[0,1,-.2],RightArm:[-.18,1,.1],RightForeArm:[-.03,1,.12],LeftArm:[.18,1,.1],LeftForeArm:[.03,1,.12]}),
@@ -418,6 +425,8 @@ void suit(){
   float n=n3(b*11.),n2=n3(b*25.);
   c=mix(uSuit,uSec,smoothstep(.3,.7,n))*(.8+.35*n2);r=.95;m=.05;
   gMask=line(n-.5,.035)*(.7+.3*sin(uTime*1.5+n2*6.));
+ }else if(uPat>13.5){ // Electric Pole: ribbed black rubber between the armour plates
+  float rib=abs(fract((arm>.5?ax:y+b.z*.18)/.017)-.5)*2.;c=uSuit*(.35+1.1*smoothstep(.1,.75,rib));r=mix(.85,.5,rib);
  }else if(uPat>12.5){ // Glint: black scale armour, a pink star on the chest with a seam running down from it, white side stripes edged in pink
   float torso=step(uWaist,y)*(1.-arm);vec2 q=legs>.5?vec2(ax-.105,b.z+.012):vec2(b.x,b.z);
   vec2 uv=vec2(atan(q.x,q.y)*(legs>.5?7.:12.),y/.0125);uv.x+=.5*mod(floor(uv.y),2.);vec2 fr=abs(fract(uv)-.5)*2.;float aa=length(fwidth(uv)),fade=clamp(1.4-aa*1.1,0.,1.);
@@ -496,7 +505,7 @@ void suit(){
  c*=.9+.12*fab;
  c=mix(c,uGlove,glove);r=mix(r,.5,glove);m=mix(m,uMetal,glove);
  c=mix(c,uBoot,boot);r=mix(r,.35,boot);m=mix(m,.3,boot);
- float belt=line(y-(uWaist+.035),.05)*(1.-arm);c=mix(c,uTrim,belt);m=mix(m,.9,belt);r=mix(r,.25,belt);
+ float belt=line(y-(uWaist+.035),.05);c=mix(c,uTrim,belt);m=mix(m,.9,belt);r=mix(r,.25,belt);
  float collar=line(y-(uNeck-.02),.025)*(1.-arm)*step(uPat,4.5)*(1.-step(6.5,uPat));c=mix(c,uTrim,collar);m=mix(m,.9,collar);
  float cuff=line(ax-(uWrist-.05),.02)+line(y-(uAnkle+.16),.02)*legs;c=mix(c,uTrim,clamp(cuff,0.,1.));
  // shard emblem: a glowing diamond on the chest
@@ -519,7 +528,7 @@ void suit(){
 function suitMaterial(src,ch,av,bones){
   const m=src,M=ch.mp,lin=c=>new THREE.Color(c).convertSRGBToLinear(),s=ch.suit,v=n=>bones[n].getWorldPosition(new THREE.Vector3());
   const U={uSuit:new THREE.Color(s.base),uSec:new THREE.Color(s.sec),uTrim:new THREE.Color(s.trim),uGlow:new THREE.Color(ch.accent),uGlove:new THREE.Color(s.glove),uBoot:new THREE.Color(s.boot),uSkin:new THREE.Color(ch.skin),uSss:ch.sss?new THREE.Color(ch.sss):new THREE.Color(1,.38,.28),
-    uNeck:v('upperarm_r').y+(ch.body==='male'?.075:.07),uTone:lin(M.tone||'#fff'),uRecol:M.recol?1:0,uLip:lin(M.lip||'#b0606a'),uLipK:M.lip?.75:0,uLid:lin(M.lid||'#8a6a70'),uLidK:M.lip?.8:0,uHairC:lin(M.brow||ch.hairColor),uStub:M.stub||0,uHood:M.hood?1:0,uShoe:bones.pelvis&&BODIES.ch[ch.id].parts.includes('clothes:shoes03')?1:0,uShoulder:Math.abs(v('upperarm_r').x),uElbow:Math.abs(v('lowerarm_r').x),uWrist:Math.abs(v('hand_r').x),uWaist:v('pelvis').y-.03,uChest:v('upperarm_r').y-(ch.body==='male'?.145:.127),uAnkle:v('foot_r').y,uArmY:v('upperarm_r').y,
+    uNeck:v('upperarm_r').y+(ch.body==='male'?.075:.07),uTone:lin(M.tone||'#fff'),uRecol:M.recol?1:0,uLip:lin(M.lip||'#b0606a'),uLipK:M.lip?.75:0,uLid:lin(M.lid||'#8a6a70'),uLidK:M.lip?.8:0,uHairC:lin(M.brow||ch.hairColor),uStub:M.stub||0,uHood:M.hood?1:0,uShoe:bones.pelvis&&mpCh(ch).parts.includes('clothes:shoes03')?1:0,uShoulder:Math.abs(v('upperarm_r').x),uElbow:Math.abs(v('lowerarm_r').x),uWrist:Math.abs(v('hand_r').x),uWaist:v('pelvis').y-.03,uChest:v('upperarm_r').y-(ch.body==='male'?.145:.127),uAnkle:v('foot_r').y,uArmY:v('upperarm_r').y,
     uPat:s.pat,uTime:0,uGlowK:1,uRough:s.rough,uMetal:s.metal,uBlood:0};
   for(const k in U)U[k]={value:U[k]};av.suitU=U;
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
@@ -1210,7 +1219,8 @@ const mpPart=n=>MP.part[n]||(MP.part[n]=(async()=>{const p=BODIES.parts[n],b=(aw
   const uv=new Uint16Array(p.s*2);for(let i=0;i<p.s;i++){uv[i*2]=u[i];uv[i*2+1]=w[i]}
   const wide=a=>{const o=new Uint8Array(p.s*4);for(let i=0;i<p.s;i++)for(let k=0;k<4;k++)o[i*4+k]=a[vi[i]*4+k];return o};
   return{...p,vi,idx,uv:new THREE.BufferAttribute(uv,2,true),si:new THREE.BufferAttribute(wide(si),4),sw:new THREE.BufferAttribute(wide(sw),4,true),face:face&&new THREE.BufferAttribute(wide(face),4,true),ref}})());
-const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{const C=BODIES.ch[ch.id],b=await inflate(C.d),g=ch.body==='female'?0:1,out={};let at=0;
+const mpCh=ch=>BODIES.ch[ch.mp.as||ch.id]; // Electric Pole's armour is fitted over another champion's body
+const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{const C=mpCh(ch),b=await inflate(C.d),g=ch.body==='female'?0:1,out={};let at=0;
   for(const n of C.parts){const p=await mpPart(n),v=p.v,P=new Float32Array(v*3),N=new Float32Array(v*3),r=p.ref[g];
     for(let k=0;k<3;k++)for(let i=0;i<v;i++)P[i*3+k]=(r[i*3+k]+((b[at+k*v+i]|b[at+(3+k)*v+i]<<8)<<16>>16))/BODIES.q;at+=v*6;
     for(let t=0;t<p.i;t+=3){const a=p.vi[p.idx[t]]*3,c=p.vi[p.idx[t+1]]*3,d=p.vi[p.idx[t+2]]*3,x=P[c]-P[a],y=P[c+1]-P[a+1],z=P[c+2]-P[a+2],X=P[d]-P[a],Y=P[d+1]-P[a+1],Z=P[d+2]-P[a+2],nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X;for(const q of[a,c,d]){N[q]+=nx;N[q+1]+=ny;N[q+2]+=nz}}
@@ -1270,17 +1280,94 @@ const furMat=c=>{const m=new THREE.MeshStandardMaterial({color:new THREE.Color(c
   m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aL;varying vec2 vL,vU;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=aL;vU=uv;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vL,vU;').replace('#include <color_fragment>',`{vec2 q=vU*vec2(1500.,1100.),c=floor(q),f=fract(q)-.5;float r=fract(sin(dot(c,vec2(12.99,78.23)))*43758.5),e=fract(r*37.);
       if(r<vL.x*.92||length(f)>.72-vL.x*.42||vL.y<.12+e*.35)discard;diffuseColor.rgb*=(.35+.85*vL.x)*(.75+.5*e);}`)};m.customProgramCacheKey=()=>'mpfur';return m};
+// ----- Electric Pole: hard armour plates over a rubber suit. Everything is laid out on the T-pose in metres, then fixed to the bone it covers
+let poleGeo=null;
+function poleParts(){if(poleGeo)return poleGeo;const V=(x,y,z)=>new THREE.Vector3(x,y,z),bag={};
+  const put=(bone,mat,g)=>{(bag[bone+'|'+mat]=bag[bone+'|'+mat]||[]).push(g.index?g.toNonIndexed():g)};
+  // a closed eight-sided shell through rings [t, half width, half depth, centre u, centre v], running up (y) or out along an arm (x), with bevelled ends
+  const loft=(ax,rings,k=.32,bv=.007)=>{const a=rings[0],z=rings[rings.length-1],sg=Math.sign(z[0]-a[0]),R=[[a[0],a[1]-bv,a[2]-bv,a[3],a[4]],[a[0]+sg*bv,...a.slice(1)],...rings.slice(1,-1),[z[0]-sg*bv,...z.slice(1)],[z[0],z[1]-bv,z[2]-bv,z[3],z[4]]],
+      pt=([t,w,d,u,v])=>{const c=Math.min(w,d)*k*1.4;return[[w,d-c],[w-c,d],[c-w,d],[-w,d-c],[-w,c-d],[c-w,-d],[w-c,-d],[w,c-d]].map(([p,q])=>ax==='y'?V(u+p,t,v+q):V(t,v+q,u+p))},Q=R.map(pt),pos=[],tri=(...q)=>q.forEach(v=>pos.push(v.x,v.y,v.z));
+    for(let i=0;i<Q.length-1;i++)for(let j=0;j<8;j++){const n=(j+1)%8,A=Q[i][j],B=Q[i][n],C=Q[i+1][j],D=Q[i+1][n];tri(A,B,C);tri(B,D,C)}
+    for(const[q,f]of[[Q[0],1],[Q[Q.length-1],0]])for(let j=1;j<7;j++)f?tri(q[0],q[j+1],q[j]):tri(q[0],q[j],q[j+1]);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    // turned outward whichever way it was laid
+    let vol=0;for(let i=0;i<pos.length;i+=9)vol+=V(...pos.slice(i,i+3)).dot(V(...pos.slice(i+3,i+6)).cross(V(...pos.slice(i+6,i+9))));if(vol<0){const p=g.attributes.position.array;for(let i=0;i<p.length;i+=9)for(let e=0;e<3;e++){const h=p[i+3+e];p[i+3+e]=p[i+6+e];p[i+6+e]=h}}
+    g.computeVertexNormals();return g};
+  const flip=g=>{g=g.index?g.toNonIndexed():g.clone();const p=g.attributes.position.array;for(let i=0;i<p.length;i+=3)p[i]*=-1;for(let i=0;i<p.length;i+=9)for(let e=0;e<3;e++){const h=p[i+3+e];p[i+3+e]=p[i+6+e];p[i+6+e]=h}g.computeVertexNormals();return g};
+  const slab=(q,d,[x,y,z]=[0,0,0],[rx,ry,rz]=[0,0,0],bv=.004)=>{const sh=new THREE.Shape(q.map(a=>new THREE.Vector2(...a))),g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:1});g.applyMatrix4(new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),V(1,1,1)));return g};
+  const box=(w,h,d,p,r)=>slab([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],d,p,r,Math.min(w,h,d)*.18),rivet=p=>{const g=new THREE.CylinderGeometry(.0055,.007,.006,8);g.rotateX(PI/2);g.translate(...p);return g};
+  const both=(bone,mat,g)=>{put('Left'+bone,mat,g);put('Right'+bone,mat,flip(g))},pair=(bone,mat,g)=>{put(bone,mat,g);put(bone,mat,flip(g))};
+  // lightning cracks: glowing bars along a branching line, on a burnt bed
+  const crack=(bone,lines,zAt,w)=>{for(const l of lines)for(let i=0;i<l.length-1;i++){const[a,b]=[l[i],l[i+1]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],t=w*(1-.55*i/l.length);
+    put(bone,'burnt',slab([[-L/2-t*.6,-t*.75],[L/2+t*.6,-t*.75],[L/2+t*.6,t*.75],[-L/2-t*.6,t*.75]],.004,[...m,zAt(m[1])],[0,0,Math.atan2(dy,dx)],0));put(bone,'glow',slab([[-L/2-t*.3,-t*.5],[L/2+t*.3,-t*.36],[L/2+t*.3,t*.36],[-L/2-t*.3,t*.5]],.0075,[...m,zAt(m[1])],[0,0,Math.atan2(dy,dx)],0))}};
+  // chest
+  const CH=[[1.245,.172,.135,0,.03],[1.32,.232,.206,0,-.018],[1.44,.256,.214,0,-.036],[1.53,.222,.18,0,-.055],[1.59,.15,.115,0,-.085]],cz=y=>{let i=1;while(i<4&&y>CH[i][0])i++;const a=CH[i-1],b=CH[i],k=cl((y-a[0])/(b[0]-a[0]),0,1);return lerp(a[2]+a[4],b[2]+b[4],k)},tilt=y=>Math.atan2(cz(y-.03)-cz(y+.03),.06);
+  put('Spine2','red',loft('y',CH));
+  pair('Spine2','red',slab([[.012,-.045],[.155,-.045],[.172,0],[.15,.05],[.05,.055],[.012,.04]],.012,[0,1.44,cz(1.44)-.004],[-tilt(1.44),0,0]));
+  pair('Spine2','red',slab([[.012,-.05],[.13,-.028],[.165,.03],[.15,.042],[.012,.012]],.01,[0,1.36,cz(1.36)-.004],[-tilt(1.36),0,0]));
+  for(let i=0;i<4;i++)pair('Spine2','red',box(.085-.008*i,.009,.012,[.092+.012*i,1.375-.021*i,cz(1.375-.021*i)+.003],[0,0,.5]));
+  for(const[x,y]of[[.145,1.475],[.06,1.485],[.155,1.41],[.15,1.365],[.03,1.405]])pair('Spine2','steel',rivet([x,y,cz(y)+.013]));
+  const px=(x,y)=>[(x-655)/215*.235,1.53-(y-280)/280*.27];
+  crack('Spine2',[[[740,310],[712,345],[685,365],[660,400],[680,445],[655,480],[662,512],[645,545]],[[685,365],[650,335],[655,315]],[[685,365],[735,380],[780,365]],[[660,400],[615,400],[570,420]],[[680,445],[715,460],[750,505]],[[655,480],[620,490],[605,505]]].map(l=>l.map(q=>px(...q))),y=>cz(y)+.015,.0105);
+  put('Spine2','dark',loft('y',[[1.3,.16,.05,0,-.225],[1.4,.17,.06,0,-.245],[1.5,.13,.045,0,-.235]])); // power pack
+  for(const x of[-.07,0,.07])put('Spine2','glow',box(.03,.12,.01,[x,1.4,-.312]));
+  pair('Spine2','dark',loft('y',[[1.54,.034,.075,.125,-.06],[1.6,.03,.075,.135,-.065],[1.655,.024,.065,.142,-.07]])); // collar
+  // stomach: overlapping bands, each with a raised middle
+  [['Spine',1.05,1.12,.176],['Spine',1.112,1.18,.17],['Spine1',1.172,1.236,.168],['Spine2',1.228,1.278,.172]].forEach(([b,y0,y1,w],i)=>{put(b,'dark',loft('y',[[y0,w-.006,.125,0,.045],[y1,w+.004,.13,0,.045]],.42,.008));put(b,'dark',slab([[-.05,-.028],[0,-.04],[.05,-.028],[.05,.022],[0,.012],[-.05,.022]],.012,[0,(y0+y1)/2+.004,.17]));pair(b,'dark',box(.055,.044,.009,[.088,(y0+y1)/2,.17]))});
+  // belt
+  put('Hips','dark',loft('y',[[.995,.19,.135,0,.02],[1.05,.187,.135,0,.028]],.3,.006));pair('Hips','steel',box(.05,.036,.012,[.1,1.022,.156]));
+  const hex=r=>[[-r,.35*r],[-.6*r,.85*r],[.6*r,.85*r],[r,.35*r],[.45*r,-.95*r],[-.45*r,-.95*r]];put('Hips','steel',slab(hex(.056),.022,[0,1.02,.156]));put('Hips','dark',slab(hex(.038),.008,[0,1.02,.177]));
+  // helmet: domed shell, black face plate, brow, cheek guards and chin
+  put('Head','red',loft('y',[[1.632,.066,.08,0,-.035],[1.685,.096,.122,0,-.046],[1.765,.103,.128,0,-.05],[1.815,.09,.11,0,-.056],[1.85,.05,.07,0,-.062]],.36));
+  put('Head','visor',slab([[-.066,1.772],[0,1.758],[.066,1.772],[.074,1.725],[.046,1.672],[0,1.645],[-.046,1.672],[-.074,1.725]],.012,[0,0,.07]));
+  put('Head','red',slab([[-.066,1.818],[.066,1.818],[.086,1.79],[.08,1.768],[0,1.745],[-.08,1.768],[-.086,1.79]],.02,[0,0,.068]));put('Head','red',slab([[-.012,1.83],[.012,1.83],[.012,1.775],[0,1.752],[-.012,1.775]],.03,[0,0,.066]));
+  pair('Head','red',slab([[.07,1.765],[.1,1.775],[.104,1.69],[.06,1.625],[.02,1.608],[.0045,1.608],[.0045,1.636],[.046,1.664],[.077,1.722]],.02,[0,0,.066]));
+  put('Head','red',box(.022,.02,.13,[0,1.856,-.115]));pair('Head','dark',loft('x',[[.098,.034,.034,-.05,1.73],[.112,.028,.028,-.05,1.73]],.4,.003));
+  const vx=(x,y)=>[(x-650)/60*.068,1.768-(y-140)/95*.112];crack('Head',[[[676,143],[668,165],[650,185],[630,207]],[[650,185],[645,218]],[[668,165],[674,190],[668,216]],[[668,165],[692,186]],[[668,165],[652,152]]].map(l=>l.map(q=>vx(...q))),()=>.0815,.0048);
+  put('Head','glow',slab([[-.05,1.752],[-.018,1.738],[-.018,1.731],[-.052,1.742]],.005,[0,0,.082],[0,0,0],0));
+  // arms: shoulder plates, elbow cuff, three-piece gauntlet
+  both('Arm','red',loft('x',[[.205,.112,.05,-.165,1.55],[.27,.13,.068,-.165,1.556],[.345,.13,.066,-.168,1.55],[.385,.115,.05,-.168,1.54]]));both('Arm','red',loft('x',[[.37,.108,.045,-.168,1.53],[.425,.1,.04,-.168,1.52],[.45,.085,.03,-.168,1.51]]));
+  both('Arm','dark',loft('x',[[.262,.134,.02,-.167,1.545],[.282,.136,.02,-.167,1.545]]));both('Arm','dark',loft('x',[[.445,.083,.078,-.17,1.478],[.48,.09,.084,-.17,1.478]]));both('Arm','dark',loft('x',[[.484,.09,.084,-.17,1.478],[.522,.082,.078,-.17,1.478]]));
+  both('ForeArm','dark',loft('x',[[.56,.085,.08,-.17,1.48],[.81,.085,.08,-.165,1.48]]));
+  both('ForeArm','red',loft('x',[[.553,.1,.095,-.17,1.482],[.6,.12,.112,-.17,1.484],[.628,.122,.114,-.17,1.484]]));both('ForeArm','red',loft('x',[[.634,.126,.117,-.169,1.484],[.708,.131,.121,-.168,1.484]]));both('ForeArm','red',loft('x',[[.714,.133,.123,-.168,1.484],[.775,.13,.12,-.167,1.484],[.808,.112,.103,-.166,1.484]]));
+  both('ForeArm','dark',loft('x',[[.578,.1225,.114,-.17,1.484],[.592,.1235,.1145,-.17,1.484]]));both('ForeArm','red',loft('x',[[.52,.05,.02,-.17,1.592],[.6,.062,.026,-.17,1.602],[.79,.05,.018,-.168,1.605]]));
+  for(const x of[.655,.69,.74])for(const z of[-.24,-.095]){const g=new THREE.CylinderGeometry(.006,.008,.007,8);g.translate(x,1.607,z);both('ForeArm','steel',g)}
+  // block hands: palm, knuckle plate; the fingers are added where the bones are, further down
+  both('Hand','dark',loft('x',[[.8,.052,.036,-.155,1.476],[.845,.064,.042,-.156,1.476],[.925,.062,.036,-.158,1.474]]));both('Hand','dark',loft('x',[[.85,.048,.012,-.156,1.518],[.915,.052,.012,-.158,1.512]]));
+  // legs
+  both('UpLeg','red',loft('y',[[.965,.066,.098,.142,.025],[.9,.082,.115,.138,.026],[.872,.084,.118,.136,.026]]));both('UpLeg','red',loft('y',[[.864,.098,.122,.12,.026],[.78,.104,.128,.118,.026],[.722,.098,.12,.116,.022]]));both('UpLeg','red',loft('y',[[.714,.099,.121,.116,.021],[.66,.095,.114,.114,.016],[.638,.086,.104,.113,.013]]));
+  both('UpLeg','red',slab([[-.042,.05],[.042,.05],[.05,-.04],[.022,-.075],[-.022,-.075],[-.05,-.04]],.014,[.13,.885,.142],[.05,0,0]));both('UpLeg','red',slab([[-.045,.05],[.045,.05],[.05,-.045],[0,-.08],[-.05,-.045]],.014,[.217,.88,.026],[0,PI/2,0]));
+  both('Leg','red',loft('y',[[.615,.04,.032,.112,.055],[.572,.056,.045,.112,.055],[.562,.057,.046,.112,.055]]));both('Leg','red',loft('y',[[.556,.057,.046,.112,.052],[.52,.052,.044,.112,.046],[.495,.042,.034,.112,.04]]));
+  both('Leg','red',loft('y',[[.468,.078,.1,.112,-.046],[.4,.086,.106,.112,-.044],[.246,.09,.104,.112,-.037]]));both('Leg','red',loft('y',[[.238,.09,.104,.112,-.036],[.16,.092,.107,.112,-.034],[.132,.084,.098,.112,-.034]]));
+  both('Leg','red',slab([[-.026,.1],[.026,.1],[.032,-.085],[0,-.105],[-.032,-.085]],.016,[.112,.345,.055],[-.045,0,0]));both('Leg','red',slab([[-.034,.0],[0,.022],[.034,0],[.034,-.075],[-.034,-.075]],.014,[.112,.222,.064]));
+  // boots with treads
+  both('Foot','boot',loft('y',[[.03,.076,.162,.113,.04],[.075,.074,.15,.113,.032],[.112,.066,.112,.113,0],[.15,.06,.082,.113,-.036]],.4,.006));both('Foot','boot',loft('y',[[.0,.08,.168,.113,.04],[.027,.08,.168,.113,.04]],.4,.004));
+  for(let i=0;i<6;i++)both('Foot','dark',loft('y',[[.001,.085,.0105,.113,-.085+i*.05],[.024,.085,.0105,.113,-.085+i*.05]],.2,.002));for(let i=0;i<4;i++)both('Foot','dark',loft('y',[[.001,.0105,.012,.062+i*.034,.208],[.024,.0105,.012,.062+i*.034,.208]],.2,.002));
+  const G={};for(const k in bag){const l=bag[k],n=l.reduce((a,g)=>a+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;for(const g of l){P.set(g.attributes.position.array,o);N.set(g.attributes.normal.array,o);o+=g.attributes.position.array.length;g.dispose()}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));SHARED_GEO.add(g);G[k]=g}
+  return poleGeo=G}
+// the fists of his fight clips open flat for the super
+function openHands(f,av){const want=f.state==='ult'?1:0,e=av.extra;e.open=lerp(e.open||0,want,.25);if(e.open>.02)for(const[b,q]of e.fingers)b.quaternion.slerp(q,e.open);
+  // the charge-up is filmed close and from the side, where the flat effects are off: real 3D arcs between his fingers and from hand to hand
+  const m=e.arcs,k=f.state==='ult'&&game?.cine?.f===f?1-game.cine.t/80:0;m.visible=k>.03&&!XR;if(!m.visible)return;av.wrap.updateMatrixWorld(true);
+  const T=e.tips.map(o=>av.wrap.worldToLocal(o.getWorldPosition(new THREE.Vector3()))),P=m.geometry.attributes.position,V=()=>new THREE.Vector3(R(-1,1),R(-1,1),R(-1,1));let n=0;
+  const bolt=(a,b,seg,j,w)=>{let p=a;for(let i=1;i<=seg;i++){const q=a.clone().lerp(b,i/seg);if(i<seg)q.addScaledVector(V(),j);const d=q.clone().sub(p).normalize(),u=V().cross(d).normalize().multiplyScalar(w),v=u.clone().cross(d).normalize().multiplyScalar(w);
+    for(const r of[u,v])for(const[o,g]of[[p,-1],[p,1],[q,1],[p,-1],[q,1],[q,-1]])if(n<P.count)P.setXYZ(n++,o.x+r.x*g,o.y+r.y*g,o.z+r.z*g);p=q}};
+  for(const h of[0,5])for(let i=0;i<3+k*5;i++){const a=T[h+(Math.random()*5|0)],b=T[h+(Math.random()*5|0)];if(a!==b)bolt(a,b,5,.025,.004+.003*k);if(Math.random()<.35+.4*k)bolt(a,a.clone().addScaledVector(V(),.12+.3*k),5,.035,.004)}
+  if(k>.35)for(let i=0;i<1+k*2;i++)bolt(T[Math.random()*5|0],T[5+(Math.random()*5|0)],11,.07,.006);
+  m.geometry.setDrawRange(0,n);P.needsUpdate=true}
+const arcMesh=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(4800*3),3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(2.6,1.05,.3),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:2,fog:false}));m.visible=false;m.frustumCulled=false;return m};
 // where the old body's landmarks were (cm from each joint, and torso rings in metres): the props below were placed on it
 const OLD={male:{top:21,eye:9.9,lip:3.4,lz:11.5,brow:10.9,back:8.9,side:7.4,ex:3.4,s3:-.145,nk:.064,s1:-.384,hip:-.507,z:{s3:.007,nk:-.041,s1:-.007,hip:-.043},r:[[.201,.125,.158],[.155,.107,.123],[.183,.093,.133]]},
  female:{top:21.7,eye:10.6,lip:4,lz:10.8,brow:10.2,back:10.2,side:7.4,ex:3.45,s3:-.127,nk:.067,s1:-.363,hip:-.486,z:{s3:-.002,nk:-.041,s1:-.015,hip:-.046},r:[[.148,.14,.116],[.155,.088,.113],[.202,.08,.162]]}};
-function mpFit(ch,pos,heads){const O=OLD[ch.body],L=BODIES.ch[ch.id].land,arm=heads.upperarm_l[1],pel=heads.pelvis[1],oldPel=ch.body==='male'?.949:.932,oldArm=ch.body==='male'?1.456:1.418,yy=d=>pel+(d+oldArm-oldPel)/(oldArm-oldPel)*(arm-pel);
+function mpFit(ch,pos,heads){const O=OLD[ch.body],L=mpCh(ch).land,arm=heads.upperarm_l[1],pel=heads.pelvis[1],oldPel=ch.body==='male'?.949:.932,oldArm=ch.body==='male'?1.456:1.418,yy=d=>pel+(d+oldArm-oldPel)/(oldArm-oldPel)*(arm-pel);
   const ring=(y,mx)=>{let w=0,f=-9,b=9;for(let i=0;i<pos.length;i+=3)if(Math.abs(pos[i+1]-y)<.02&&Math.abs(pos[i])<mx){w=Math.max(w,Math.abs(pos[i]));f=Math.max(f,pos[i+2]);b=Math.min(b,pos[i+2])}return[w,f,-b]};
   const pl=(x,xs,ys)=>{if(x<=xs[0])return ys[0]+x-xs[0];for(let i=1;i<xs.length;i++)if(x<=xs[i])return ys[i-1]+(x-xs[i-1])/(xs[i]-xs[i-1])*(ys[i]-ys[i-1]);return ys[ys.length-1]+x-xs[xs.length-1]};
   const at=(y,z,k,mx)=>{const R=ring(y,mx),o=O.r[k];return{y,s:(R[0]/o[0]+(R[1]+R[2])/(o[1]+o[2]))/2,f:p=>{const Z=z+p[2]/100;return[p[0]*R[0]/o[0],p[1],100*((Z+o[2])/(o[1]+o[2])*(R[1]+R[2])-R[2])]}}};
   const nk=ring(arm+.1,.09),nz=((nk[1]-nk[2])/2)*100+1.5;
   return{Head:{o:heads.Head,s:1,f:p=>{const y=p[1],k=cl((y-O.lip)/(O.eye-O.lip),0,1);return[p[0]*L.side*100/O.side,pl(y,[O.lip,O.eye,O.top],[L.lip*100,L.eye*100,L.top*100]),p[2]>0?p[2]*lerp(L.lz*100/O.lz,L.brow*100/O.brow,k):p[2]*-L.back*100/O.back]}},
     Neck:{y:yy(O.nk)-.03,s:1,f:p=>[p[0],p[1],nz+p[2]]},Spine2:at(yy(O.s3),O.z.s3,0,.24),Spine:at(yy(O.s1),O.z.s1,1,.24),Hips:{...at(pel-.02,O.z.hip,2,.3),y:pel-.06}}}
-async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=BODIES.ch[ch.id],geo=await mpGeo(ch),M=ch.mp,heads={};scn.updateMatrixWorld(true);
+async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh(ch),geo=await mpGeo(ch),M=ch.mp,heads={};scn.updateMatrixWorld(true);
   const drop=[];scn.traverse(o=>{if(o.isMesh)drop.push(o)});for(const o of drop)o.parent.remove(o);
   const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o});BODIES.bones.forEach((n,i)=>heads[n]=C.heads[i]);
   for(const n of BODIES.bones){const b=bones[n];b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(new THREE.Vector3(...heads[n])));b.updateMatrixWorld(true)}
@@ -1416,8 +1503,8 @@ const BUILD={
  dt(av,{add,both,glow}){
   const hair=std('#15110f',{roughness:.9}),bead=std('#4a2a18',{roughness:.6}),coil=std('#2f6f66',{metalness:.7,roughness:.35});
   add('Head',new THREE.Mesh(SPH,hair),[0,22,-3],[6.5,6,6.5]);
-  const beads=new THREE.Group();for(let i=0;i<22;i++){const a=i/22*PI*2,m=new THREE.Mesh(SPH,bead);m.position.set(Math.sin(a)*13.5,-Math.max(0,Math.cos(a))*9,Math.cos(a)*11+4.5);m.scale.setScalar(1.25);beads.add(m)}
-  add('Neck',beads,[0,-1,7.5]);
+  const beads=new THREE.Group();for(let i=0;i<22;i++){const a=i/22*PI*2,m=new THREE.Mesh(SPH,bead);m.position.set(Math.sin(a)*13.5,-Math.max(0,Math.cos(a))*9,Math.cos(a)*(Math.cos(a)>0?14:11)+5);m.scale.setScalar(1.25);beads.add(m)}
+  av.B.Spine2.attach(add('Neck',beads,[0,-1,7.5])); // hangs from the neck, moves with the chest
   both((s,x)=>{const t=add(s+'Arm',new THREE.Mesh(new THREE.TorusGeometry(8,1.1,8,20),coil),[x*13,0,0],[1,1,1],[0,PI/2,0]);t.castShadow=true});
   const g=new THREE.Group(),silver=std('#d8e0ea',{metalness:1,roughness:.2,emissive:new THREE.Color(av.ch.accent),emissiveIntensity:.3}),wood=std('#3a2618',{roughness:.6}),tipM=glow(av.ch.accent,3);
   const shaft=new THREE.Mesh(CYL,wood);shaft.scale.set(.022,1.75,.022);shaft.position.y=.33;g.add(shaft);
@@ -1496,6 +1583,15 @@ const BUILD={
   both((s,x)=>add(s+'Foot',new THREE.Mesh(new THREE.TorusGeometry(2.2,.9,6,12,PI*1.2),std('#6a3f22',{roughness:.7})),[0,-5.5,15.5],[1,1,1],[0,PI/2,.4])); // curled toes
   const g=new THREE.Group(),rod=new THREE.Mesh(CYL,white);rod.scale.set(.009,.5,.009);rod.position.y=.22;g.add(rod);const grip=new THREE.Mesh(SPH,std('#5a3a22',{roughness:.6}));grip.scale.set(.022,.04,.022);grip.position.y=-.02;g.add(grip);
   const tip=new THREE.Mesh(SPH,spark);tip.scale.setScalar(.02);tip.position.y=.48;g.add(tip);g.traverse(o=>o.castShadow=true);av.extra.weapon=g},
+ pole(av,{glow}){const e=av.extra,scn=av.rest.scn,plate={metalness:.55,roughness:.36,envMapIntensity:1.1},M={red:std('#80080b',plate),dark:std('#2a292c',{metalness:.7,roughness:.42}),boot:std('#2b2a2c',{metalness:.6,roughness:.5}),steel:std('#8a8582',{metalness:.95,roughness:.3}),visor:std('#050405',{metalness:.4,roughness:.12}),burnt:std('#1a0503',{roughness:.9}),glow:glow('#ff7a24',3)};
+  const fix=(b,m,g)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;scn.add(o);o.updateMatrixWorld(true);b.attach(o)},G=poleParts();for(const k in G){const[b,m]=k.split('|');fix(av.B[b],M[m],G[k])}
+  // fingers: a block on every finger bone, so they curl and open with the hand
+  const at=b=>scn.worldToLocal(b.getWorldPosition(new THREE.Vector3()));e.tips=[];e.fingers=[];
+  for(const s of['l','r'])for(const n of['thumb','index','middle','ring','pinky']){for(let i=1;i<4;i++){const b=av.bones[`${n}_0${i}_${s}`],p=at(b),c=i<3?at(av.bones[`${n}_0${i+1}_${s}`]):p.clone().multiplyScalar(2).sub(at(av.bones[`${n}_02_${s}`])),L=c.distanceTo(p),o=new THREE.Mesh(BOX,M.dark);e.fingers.push([b,b.quaternion.clone()]);
+      o.position.lerpVectors(p,c,.5);o.quaternion.setFromUnitVectors(UP,c.clone().sub(p).normalize());o.scale.set(n==='thumb'?.03:.036,L*.96,n==='thumb'?.03:.0225);o.castShadow=true;scn.add(o);o.updateMatrixWorld(true);b.attach(o);
+      if(i===3){const t=new THREE.Object3D();t.position.copy(c);scn.add(t);t.updateMatrixWorld(true);b.attach(t);e.tips.push(t)}}}
+  for(const s of['l','r'])av.bones['hand_'+s].scale.setScalar(1.35);av.wrap.add(e.arcs=arcMesh());
+  const boots=av.model.getObjectByName('mp_boots');if(boots)boots.visible=false;const eyes=av.model.getObjectByName('mp_eyes');if(eyes)eyes.visible=false},
  onyx(av,{add,both,glow}){
   const plate=std('#16171c',{metalness:.9,roughness:.32}),edge=std('#34373f',{metalness:1,roughness:.25}),red=glow(av.ch.accent,3);
   const helm=new THREE.Mesh(DOD,std('#16171c',{metalness:.9,roughness:.32,flatShading:true}));add('Head',helm,[0,11.5,1.5],[11.6,13,13.2]);
@@ -1722,7 +1818,7 @@ function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-9
 function poseFor(f){switch(f.state){
   case'doom':return P3.send;
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
-    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='eyebeam')return game?.cine?.f===f?P3.eyeCharge:P3.eyeBlast;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
+    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='eyebeam')return game?.cine?.f===f?P3.eyeCharge:P3.eyeBlast;if(f.ch.ult==='fingers')return game?.cine?.f===f?P3.volt:P3.voltOut;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'walk':return P3.none;case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;
   case'idle':if(f.landT>0||f.av.clips.MX_fight_idle)break;return idlePose(f); // the captured stance already has its own legs
   case'attack':{const m=f.mv;if(m.clip||(m.mx&&mxOk(f.av,m.mx)))return P3.none;const ph=f.mt<m.s?'0':f.mt<m.s+m.a+2?'1':'2';return P3[m.pose+ph]||(ph==='2'?P3.none:P3[m.pose+'1'])||P3.none}}return P3.none}
@@ -1747,7 +1843,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   if(av.suitU.uBlood){av.bl=Math.max(av.bl||0,cl((1-f.hp/f.ch.hp)*1.15-.12,0,1));av.suitU.uBlood.value=lerp(av.suitU.uBlood.value,av.bl,.12)} // wounds stay for the whole match
   if(f.state==='ko'&&f.ground&&f.koT>18&&av.pool!==game?.round&&game?.fk!==2){av.pool=game.round;splat(wx(f.x)-f.dir*.55,.05,1.9,.35)}
   av.suitU.uGlowK.value=gk;av.suitU.uTime.value=t/60;
-  const e=av.extra;if(av.lucy)lucyTick(f,av,t);if(av.hero?.kind==='claw')clawTick(f,av,t);if(av.hero?.kind==='panda')pandaTick(f,av,t);if(av.hero?.kind==='yellow')yellowTick(f,av,t);if(e.eye)glintTick(f,av,t);
+  const e=av.extra;if(av.lucy)lucyTick(f,av,t);if(av.hero?.kind==='claw')clawTick(f,av,t);if(av.hero?.kind==='panda')pandaTick(f,av,t);if(av.hero?.kind==='yellow')yellowTick(f,av,t);if(e.eye)glintTick(f,av,t);if(e.tips)openHands(f,av);
   if(e.cape){const a=e.cape.mesh.geometry.attributes.position,b=e.cape.base,C=e.cape.sp||(e.cape.sp={x:0,v:0,y:0,vy:0,px:av.wrap.position.x,py:av.wrap.position.y});
     if(dt>0){const vx=(av.wrap.position.x-C.px)/dt,vy=(av.wrap.position.y-C.py)/dt;C.px=av.wrap.position.x;C.py=av.wrap.position.y;spring(C,Math.abs(vx)*4.5+Math.max(0,vy)*3,40,6,dt);C.x=Math.max(-4,C.x)} // the cape trails behind movement and settles with a little sway
     const sw=C.x+Math.sin(t*.06)*2.5;
@@ -2575,7 +2671,7 @@ const foes=f=>game.F.filter(o=>o!==f&&o.state!=='ko').sort((p,q)=>Math.abs(p.x-f
 const hurtBox=o=>o.state==='crouch'?{x:o.x,y:o.y-60*o.ch.scale,w:66*o.ch.scale,h:120*o.ch.scale}:{x:o.x,y:o.y-90*o.ch.scale,w:60*o.ch.scale,h:180*o.ch.scale};
 const ov=(a,b)=>Math.abs(a.x-b.x)*2<a.w+b.w&&Math.abs(a.y-b.y)*2<a.h+b.h;
 // how much damage each champion takes in 3-player free-for-all (1 = normal); tuned from 2,400-match simulations, 1v1 is unaffected
-const FFA_TAKEN={lucy:1.05,mayavi:0.95,jamuni:1.052,dt:0.98,bulwark:0.99,dhamaka:0.968,chris:0.93,ember:1.021,skein:0.919,viridia:1.0,kade:1.058,ravenna:1.054,kestrel:0.97,abra:0.945,brakka:0.886,volkar:0.97,mohan:0.975,onyx:1.071,thunraz:1.015};
+const FFA_TAKEN={pole:1.05,lucy:1.05,mayavi:0.95,jamuni:1.052,dt:0.98,bulwark:0.99,dhamaka:0.968,chris:0.93,ember:1.021,skein:0.919,viridia:1.0,kade:1.058,ravenna:1.054,kestrel:0.97,abra:0.945,brakka:0.886,volkar:0.97,mohan:0.975,onyx:1.071,thunraz:1.015};
 function mkF(ch,x,dir,pi){return{guard:100,airUsed:0,juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0}}
 async function newMatch(mode,picks,stage,diff){const no=++loadNo; // true once the match is on screen
   setXray(null);clearCarnage();show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
@@ -2770,7 +2866,7 @@ function upd(f,o){
         g.shake=34;g.flashV=.4;g.punch=.5;burst(x,G,f.ch.accent,34);breakGround(x,2,f.ch.accent);shockAt(x,G-20,1.3);sfx('sub');for(let i=0;i<26;i++)addPart({x:x+R(-120,120),y:G,vx:R(-7,7),vy:R(-16,-6),g:.7,life:44,max:44,c:'#5a4a3a',sz:R(6,14),type:'rock'});
         flashLight(x,G-80,f.ch.accent,40);sfx('boom',{x});sfx('hhit',{x});sfx('boom',{x})}}
     else if(++f.smashT>34){f.state='idle';f.smashT=0}}
-  else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>(f.ch.ult==='claws'?72:f.ch.ult==='pandas'?66:f.ch.ult==='webs'?78:f.ch.ult==='eyebeam'?80:45)&&!(f.ch.ult==='discshot'&&(game.proj.some(p=>p.o===f&&p.kind==='disc')||f.catchT>0)))f.state='idle'}
+  else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>(f.ch.ult==='claws'?72:f.ch.ult==='pandas'?66:f.ch.ult==='webs'?78:f.ch.ult==='eyebeam'||f.ch.ult==='fingers'?80:45)&&!(f.ch.ult==='discshot'&&(game.proj.some(p=>p.o===f&&p.kind==='disc')||f.catchT>0)))f.state='idle'}
   else if(f.state==='ko'&&f.ground)f.koT++;
   f.vy+=.9;f.x+=f.vx;f.y+=f.vy;
   if(f.y>=G){if(!f.ground&&f.vy>5){dust(f.x);sfx('land',{x:f.x});f.landT=10;f.landId=(f.landId||0)+1}f.y=G;f.vy=0;f.ground=true;if(f.state==='jump'||(f.state==='attack'&&f.mv.air)){if(f.mv?.dive){game.shake=8;breakGround(f.x,.55,f.ch.accent);burst(f.x,G,f.ch.accent,10)}f.lock=Math.max(f.lock||0,f.airUsed?11:3);f.state='idle';f.mv=null}f.airUsed=f.djump=0} // landing recovery: a jump-in can be punished if it is blocked or whiffedelse f.ground=false;
@@ -2815,6 +2911,7 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;
   case'field':proj(f,{kind:'field',x:f.x+d*70*s,y:f.y-128*s,vx:d*13,delay:26,w:130,h:220,dmg:205,kb:16,stun:48,kd:1,unb:1,life:110,dir:d});sfx('zap',{x:f.x});game.flashV=.2;break;
   case'portal':proj(f,{kind:'portal',x:o.x,y:G,vi:game.F.indexOf(o),w:1,h:1,life:400});game.flashV=.25;break;
   case'eyebeam':{const x0=f.x+d*34,x1=d>0?W+300:-300;proj(f,{kind:'beam',eye:1,x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:110,delay:14,life:66,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.3;break}
+  case'fingers':{const x0=f.x+d*60,x1=d>0?W+300:-300;proj(f,{kind:'beam',volt:1,x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:120,delay:14,life:66,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.3;break}
   case'corebeam':{const x0=f.x+d*28,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:110,delay:16,life:62,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});game.flashV=.3;break}
   case'beam':{const x0=f.x+d*55,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-118*s,w:Math.abs(x1-x0),h:120,delay:18,life:55,dmg:19,kb:2,stun:16,tick:5,unb:1,dir:d});break}
   case'clones':for(let i=0;i<7;i++){const r=i%2;proj(f,{kind:'slash',x:r?W+150:-150,y:G-95,vx:r?-34:34,w:100,h:180,delay:i*9,life:70,dmg:36,kb:3,stun:30,unb:1,pierce:1})}break;
@@ -3006,52 +3103,73 @@ const NET={SN:48,delay:2,maxPred:12,
   onSync(f,s){if(this.frame-f>=this.SN-2)return;this.resyncs++;restore(game,JSON.parse(JSON.stringify(s)));quiet=true;for(let k=f;k<this.frame;k++)this.simFrame(k);quiet=false;this.hashes[f]=undefined}};
 
 // ----- connection, lobby and match flow (PeerJS: a public broker only introduces the two browsers)
-const ON={peer:null,conns:[],role:null,me:0,n:2,picks:[],stage:0,ready:[],want:[],ping:0,pings:{},timer:null};
+const ON={peer:null,conns:[],role:null,me:0,n:2,picks:[],stage:0,ready:[],want:[],ping:0,pings:{},timer:null,joined:false,full:false}; // joined: the host gave this guest a seat; full: everyone is here
 function onlineStatus(t){$('netStatus').textContent=t}
 // which kind of room this is, spelled out in big letters; n is null while there is no room (or a guest has not been told yet)
 function onlineMode(n){const host=ON.role==='host';$('netMode').hidden=!n;if(n){$('netMode').querySelector('b').textContent=n>2?'1 v 1 v 1':'1 v 1';$('netMode').querySelector('span').textContent=(n>2?'3 players, everyone for themselves':'2 players')+(host?' · you are the host':'')}
   for(const[id,k]of[['hostBtn',2],['host3Btn',3]]){const b=$(id),on=!!n&&host&&n===k;b.classList.toggle('sel',on);b.classList.toggle('off',!!n&&!on);b.setAttribute('aria-pressed',on)}}
-function onlineReset(){clearInterval(ON.timer);for(const c of ON.conns)try{c.c.close()}catch(e){}try{ON.peer?.destroy()}catch(e){}Object.assign(ON,{code:null,peer:null,conns:[],role:null,me:0,n:2,picks:[],ready:[],want:[],pings:{}});NET.transport=null;$('hostCode').textContent='';onlineMode(null)}
+function onlineReset(){const{conns,peer}=ON;clearInterval(ON.timer);Object.assign(ON,{code:null,peer:null,conns:[],role:null,me:0,n:2,picks:[],ready:[],want:[],pings:{},timer:null,joined:false,full:false}); // forgotten first, so closing them below is not taken for a player leaving
+  for(const r of conns)try{r.c.close()}catch(e){}try{peer?.destroy()}catch(e){}NET.transport=null;$('hostCode').textContent='';onlineMode(null)}
 const playersLeft=()=>ON.n-1-ON.conns.filter(c=>c.open).length;
-function onlineHost(n=2,tries=0){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');onlineReset();ON.n=n;ON.me=0;
-  const code=String(10+(Math.random()*90|0)); // 2 digits, easy to read out
-  ON.role='host';ON.code=code;onlineMode(n);ON.peer=new Peer('balayyawar-'+code);onlineStatus('Creating room…');
-  ON.peer.on('open',()=>{$('hostCode').textContent=code;onlineStatus(n>2?'Send this code to two friends. Waiting for them to join…':'Send this code to your friend. Waiting for them to join…')});
-  ON.peer.on('connection',c=>{if(ON.conns.length>=ON.n-1||game?.net){c.close();return}const pi=ON.conns.length+1;wire(c,pi)});
-  ON.peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<12){try{ON.peer.destroy()}catch(_){}return onlineHost(n,tries+1)} // that code is in use right now: quietly pick another
-    onlineStatus(e.type==='unavailable-id'?'All room codes are busy right now, press Host again.':'Connection problem: '+e.type)})}
-function onlineJoin(){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');
-  const code=$('joinCode').value.replace(/\D/g,'');if(code.length!==2)return onlineStatus('Room codes are 2 digits.');onlineReset();
-  ON.role='guest';ON.code=code;ON.peer=new Peer();onlineStatus('Connecting…');
-  ON.peer.on('open',()=>wire(ON.peer.connect('balayyawar-'+code,{reliable:true}),0));
-  ON.peer.on('error',e=>onlineStatus(e.type==='peer-unavailable'?'No room with that code. Check it and try again.':'Connection problem: '+e.type))}
+const NO_NET='Online play needs an internet connection (the connection library did not load).',MISSED=4; // a player who missed this many one-second pings loses the seat to someone who is knocking
+function waitText(){const left=playersLeft();return ON.conns.some(c=>c.open)?`Connected ${ON.n-1-left} of ${ON.n-1}. Waiting for ${left} more…`:ON.n>2?'Send this code to two friends. Waiting for them to join…':'Send this code to your friend. Waiting for them to join…'}
+function onlineHost(n=2,tries=0){if(!window.Peer)return onlineStatus(NO_NET);
+  hostRoom(n,String(10+(Math.random()*90|0)),'Creating room…',type=>{if(type==='unavailable-id'&&tries<12)return onlineHost(n,tries+1); // 2 digits, easy to read out; a code that is in use right now is quietly swapped for another
+    onlineStatus(type==='unavailable-id'?'All room codes are busy right now, press Host again.':'Connection problem: '+type)})}
+function hostRoom(n,code,text,fail){onlineReset();ON.n=n;ON.role='host';ON.code=code;onlineMode(n);onlineStatus(text);let up=false;const peer=ON.peer=new Peer('balayyawar-'+code);
+  peer.on('open',()=>{if(ON.peer!==peer)return;up=true;$('hostCode').textContent=code;if(!ON.full)onlineStatus(waitText())});
+  peer.on('disconnected',()=>setTimeout(()=>{if(ON.peer===peer&&up&&peer.disconnected&&!peer.destroyed)peer.reconnect()},2000)); // lost the broker, not the players: get the code back so people can still join
+  peer.on('connection',c=>{if(ON.peer!==peer)return c.close();
+    if(ON.conns.length>=n-1){const gone=ON.conns.find(r=>r.miss>=MISSED);if(gone)drop(gone);else{c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),1000)});return}}
+    let pi=1;while(ON.conns.some(r=>r.pi===pi))pi++;wire(c,pi)}); // the lowest free seat
+  peer.on('error',e=>{if(ON.peer===peer&&!up)fail(e.type)})}
+function onlineJoin(){if(!window.Peer)return onlineStatus(NO_NET);
+  const code=$('joinCode').value.replace(/\D/g,'');if(code.length!==2)return onlineStatus('Room codes are 2 digits.');
+  joinRoom(code,null,performance.now()+18000,type=>onlineStatus(type==='none'?`No room answered on code ${code}. Check it and try again.`:type==='full'?'That room is full.':'Connection problem: '+type))}
+// keeps trying until the deadline: right after a reload the others may not have noticed yet that the seat is free
+function joinRoom(code,n,until,fail){onlineReset();ON.role='guest';ON.code=code;if(n){ON.n=n;onlineMode(n)}else onlineStatus('Connecting…');let tries=0;const peer=ON.peer=new Peer();
+  const knock=()=>{if(ON.peer!==peer||peer.destroyed)return;ON.why='none';if(peer.disconnected)peer.reconnect();else wire(peer.connect('balayyawar-'+code,{reliable:true}),0,5*++tries)}; // the broker is slow to say that nobody is there, so give up after 5 s, then 10, then 15 for slow connections
+  ON.refused=()=>{if(performance.now()>until)return fail(ON.why);if(!n)onlineStatus(ON.why==='full'?`Room ${code} is full. Waiting a moment for a seat…`:`No answer from room ${code} yet, still trying…`);setTimeout(knock,1000)};
+  peer.on('open',()=>{if(!ON.joined&&!ON.conns.length)knock()});
+  peer.on('error',e=>{if(ON.peer!==peer||ON.joined)return;if(e.type==='peer-unavailable')ON.conns.forEach(drop);else fail(e.type)})}
+// The room code is the host's address, so it goes away with the host. A guest who is still here opens it again;
+// whoever comes second (the other guest, or a host who had only lost the connection for a moment) finds it taken and joins.
+function takeOver(n,code,until=performance.now()+90000){const text=`The host left. Keeping room ${code} open…`;
+  const again=()=>{const p=ON.peer;if(performance.now()>until){onlineReset();return onlineStatus(`Room ${code} could not be kept open. Host a new one.`)}setTimeout(()=>{if(ON.peer===p)takeOver(n,code,until)},500+Math.random()*1500)};
+  hostRoom(n,code,text,type=>type==='unavailable-id'?joinRoom(code,n,performance.now()+4000,again):again())}
+// back to the waiting screen, still in the room
+function waitRoom(){ON.full=false;if(game||!showcase)leaveFight(); // also stops a match that is still loading
+  sel.mode='online';show('online');onlineMode(ON.n);$('hostCode').textContent=ON.code;onlineStatus(`A player left. Room ${ON.code} is still open, they can join again with the same code.`)}
+// a connection ended or went silent
+function drop(rec){const i=ON.conns.indexOf(rec);if(i<0)return;ON.conns.splice(i,1);delete ON.pings[rec.pi];try{rec.c.close()}catch(e){}
+  if(ON.role==='host'){if(rec.open){netSend({t:'left'});waitRoom()}}
+  else if(ON.joined){const{n,code}=ON;waitRoom();takeOver(n,code)}else ON.refused()}
 // the host talks to every guest; a guest only to the host
 function netSend(o,opt){for(const c of ON.conns){if(!c.open)continue;if(opt?.to!==undefined&&c.pi!==opt.to)continue;if(opt?.except!==undefined&&c.pi===opt.except)continue;try{if(opt?.fast&&c.fastOk&&c.fast.readyState==='open')c.fast.send(JSON.stringify(o));else c.c.send(o)}catch(e){}}}
 // Inputs travel on their own unordered channel: one lost packet no longer holds back the ones after it (each packet repeats the last few inputs).
 // It is used only once something has arrived on it, so the reliable channel still carries the inputs if it can't open.
 function openFast(rec,pi){try{const d=rec.c.peerConnection.createDataChannel('inputs',{negotiated:true,id:100,ordered:false});rec.fast=d;
   d.onmessage=e=>{rec.fastOk=true;const m=JSON.parse(e.data);if(m.t==='i')onNet(m,pi)}}catch(e){}}
-function wire(c,pi){const rec={c,pi,open:false,at:0};ON.conns.push(rec);
-  c.on('open',()=>{rec.open=true;rec.at=performance.now();openFast(rec,pi);NET.transport={send:netSend};
-    if(!ON.timer)ON.timer=setInterval(()=>{netSend({t:'ping',ts:performance.now()});
-      if(game?.net&&!game.paused&&!game.over)for(const r of ON.conns)if(r.open&&performance.now()-r.at>10000)r.c.close(); // silent for ten seconds in a fight: they are gone
-      for(const r of ON.conns)if(r.fast?.readyState==='open')try{r.fast.send('{"t":"hi"}')}catch(e){}},1000);
-    if(ON.role==='host'){netSend({t:'hello',me:pi,n:ON.n},{to:pi});const left=playersLeft();
-      if(left>0)onlineStatus(`Connected ${ON.n-1-left} of ${ON.n-1}. Waiting for ${left} more…`);else{netSend({t:'lobby'});onlinePick()}}
-    else onlineStatus('Connected! Waiting for the room to fill…')});
-  c.on('data',m=>{rec.at=performance.now();onNet(m,pi)});
-  c.on('close',()=>{if(!rec.open)return;rec.open=false;if(ON.role==='host')netSend({t:'bye'});clearInterval(ON.timer);ON.timer=null;
-    if(game?.net&&!game.over){game.over=true;$('endT').textContent='A player left';show('end');$('again').hidden=true;$('rechar').hidden=true}
-    else if($('loading').classList.contains('on')||$('pick').classList.contains('on')||$('stg').classList.contains('on')||$('online').classList.contains('on')){backToMenu();show('online');onlineStatus('A player disconnected.')}})}
+function wire(c,pi,wait=15){const rec={c,pi,open:false,miss:0};ON.conns.push(rec);
+  if(!ON.timer)ON.timer=setInterval(()=>{netSend({t:'ping',ts:performance.now()});
+    const max=$('loading').classList.contains('on')?30:10;for(const r of[...ON.conns])if(++r.miss>(r.open?max:wait))drop(r); // silent for ten seconds: they are gone (a slow PC may be busy for longer while it loads)
+    for(const r of ON.conns)if(r.fast?.readyState==='open')try{r.fast.send('{"t":"hi"}')}catch(e){}},1000);
+  c.on('open',()=>{if(!ON.conns.includes(rec))return c.close();rec.open=true;rec.miss=0;openFast(rec,pi);NET.transport={send:netSend};
+    if(ON.role==='host'){netSend({t:'hello',me:pi,n:ON.n},{to:pi});if(playersLeft()>0)onlineStatus(waitText());else{ON.full=true;netSend({t:'lobby'});onlinePick()}}});
+  c.on('data',m=>{rec.miss=0;if(ON.conns.includes(rec))onNet(m,pi)});
+  c.on('close',()=>drop(rec))}
 addEventListener('pagehide',()=>netSend({t:'bye'})); // closing the tab tells the others at once
 function relay(m,from){if(ON.role==='host'&&ON.n>2)netSend(m,{except:from})}
-function onNet(m,from){switch(m.t){
+function onNet(m,from){if(!ON.full&&/^(pick|start|ready|rematch|repick)$/.test(m.t))return; // sent before they heard that someone left
+  switch(m.t){
   case'i':case'h':case'sync':NET.handle(m,from);break;
   case'ping':netSend({t:'pong',ts:m.ts},ON.role==='host'?{to:from}:undefined);break;
   case'pong':{const a=ON.pings[from]=ON.pings[from]||[];a.push(Math.round(performance.now()-m.ts));if(a.length>7)a.shift();ON.ping=Math.max(...Object.values(ON.pings).map(a=>[...a].sort((x,y)=>x-y)[a.length>>1]));break} // middle of the last 7, so one spike changes nothing
-  case'hello':ON.me=m.me;ON.n=m.n;onlineMode(m.n);onlineStatus(`Connected as Player ${m.me+1} of ${m.n}. Waiting for the room to fill…`);break;
-  case'lobby':onlinePick();break;
-  case'bye':relay(m,from);for(const c of ON.conns)if(c.open&&(ON.role!=='host'||c.pi===from))c.c.close();break;
+  case'hello':ON.joined=true;ON.me=m.me;ON.n=m.n;onlineMode(m.n);onlineStatus(`Connected as Player ${m.me+1} of ${m.n}. Waiting for the room to fill…`);break;
+  case'lobby':ON.full=true;onlinePick();break;
+  case'full':ON.why='full';ON.conns.forEach(drop);break;
+  case'left':waitRoom();break;
+  case'bye':{const r=ON.conns.find(c=>c.pi===from);if(r)drop(r);break}
   case'pick':ON.picks[m.p]=m.i;relay(m,from);pickedCheck();break;
   case'start':netStart(m.picks,m.stage,m.seed);break;
   case'ready':ON.ready[m.p]=true;relay(m,from);readyCheck();break;
@@ -3095,6 +3213,15 @@ function stormSky(a,t,col){X.save();const g=X.createLinearGradient(0,0,0,330);g.
 const glowPics=new Map();
 function glow(x,y,r,col,a=1){let c=glowPics.get(col);if(!c){if(glowPics.size>150)glowPics.clear();c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d'),g=q.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.35,col);g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,128,128);glowPics.set(col,c)}
   X.globalAlpha=a;X.drawImage(c,x-r,y-r,r*2,r*2);X.globalAlpha=1}
+// Electric Pole's lightning: one bolt from each fingertip to the opponent, and small sparks around his fists and chest the rest of the time
+function voltFx(f,t){const e=f.av.extra,s=f.ch.scale,c=f.ch.accent,p=game?.proj?.find(p=>p.o===f&&p.volt&&p.delay<=0),tip=o=>{o.getWorldPosition(_hp);return[sx(_hp.x),sy(_hp.y)]};
+  if(p){const foe=other(f),ahead=(foe.x-f.x)*f.dir>30,solo=game.F.length<3&&ahead&&foe.state!=='down'&&Math.abs(foe.y-118*foe.ch.scale-p.y)<110,D=solo?Math.max(90,Math.abs(foe.x-f.x)-14):900,a=Math.min(1,p.life/9),hx=f.x+f.dir*D,hs=foe.ch.scale;
+    for(const o of e.tips){const[x,y]=tip(o),ty=solo?foe.y-R(45,175)*hs:p.y+R(-70,70),mx=x+(hx-x)*R(.35,.6),my=(y+ty)/2+R(-55,55);glow(x,y,13,c,.9*a);X.globalAlpha=a;jag(x,y,mx,my,6,13,c,1.9);jag(mx,my,hx+R(-16,16),ty,6,13,c,1.9);if(Math.random()<.3)jag(mx,my,mx+f.dir*R(30,110),my+R(-90,90),4,11,c,1.3);X.globalAlpha=1}
+    if(solo){glow(hx,foe.y-115*hs,95+Math.sin(t*1.7)*18,c,.6*a);for(let i=0;i<3;i++)jag(hx+R(-34,34),foe.y-R(20,190)*hs,hx+R(-34,34),foe.y-R(20,190)*hs,4,11,c,1.6)}
+    return}
+  if(f.state==='ult')return;
+  if(f.state==='attack'&&f.mv.heavyish||t%70<5)for(const i of[1,6]){const[x,y]=tip(e.tips[i]);jag(x,y,x+R(-32,32),y+R(-32,32),4,7,c,1.4)}
+  if(t%90<4){const y=f.y-135*s;jag(f.x+R(-18,18),y-R(0,25),f.x+R(-22,22),y+R(0,30),4,7,c,1.3)}}
 function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOperation='lighter';
   if(c.id==='kestrel'&&!f.ground)for(let i=0;i<2;i++)glow(f.x+(i?8:-8),f.y+6,16+Math.sin(t*.9+i)*4,'rgba(255,170,60,.85)',.9);
   if(f.meter>=100||f.state==='ult')glow(f.x,f.y-95*s,120*s+Math.sin(t*.2)*8,c.accent+'55',.6);
@@ -3103,6 +3230,7 @@ function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOpe
     if(k>.02){E.eye.getWorldPosition(_hp);const x=sx(_hp.x),y=sy(_hp.y),r=(18+46*k)*(.9+Math.sin(t*.9)*.12);glow(x,y,r,'rgba(255,70,205,.85)',.95);
       X.fillStyle='#ffc4f0';for(const[a,l,w]of[[0,2.6,.05],[PI/2,1.3,.06],[PI/4,.7,.05],[-PI/4,.7,.05]]){X.globalAlpha=.8*k;X.beginPath();X.ellipse(x,y,r*l,r*w,a,0,7);X.fill()}X.globalAlpha=1;}
     if(on&&E.beamHit){const[x,y]=E.beamHit;glow(x,y,62+Math.sin(t*1.3)*14,'rgba(255,70,205,.8)',.9);for(let i=0;i<5;i++)jag(x,y,x-f.dir*R(10,90),y+R(-80,80),4,9,c.accent,1.6)}}
+  if(f.av.extra.tips)voltFx(f,t);
   if(c.id==='onyx'){const ch=f.state==='ult',k=ch&&game.cine?.f===f?1-game.cine.t/80:ch?1:0,cx=f.x+f.dir*16*s,cy=f.y-132*s;glow(cx,cy,(12+40*k)+Math.sin(t*.4)*2,'rgba(255,60,90,.9)',.9);if(k>.3)for(let i=0;i<3;i++)jag(cx,cy,cx+R(-60,60)*k,cy+R(-60,60)*k,4,8,c.accent,1.5)}
   if(c.weapon==='palms')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side),hot=f.state==='attack'||f.state==='ult';glow(hx,hy,(hot?20:9)+Math.sin(t*.5)*2,'rgba(255,190,80,.85)',.9)}
   if(c.ult==='thunder'&&f.state==='ult'&&f.mt<9){const [hx,hy]=handSim(f),k=game.cine?1-game.cine.t/80:1,ty=hy-46*s; // the storm pours into the raised hammer
@@ -3190,7 +3318,7 @@ function drawProj(p){const c=p.col,t=game.t;X.save();X.globalCompositeOperation=
     const g=X.createLinearGradient(0,-hh*.28,0,hh*.28);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'rgba(255,255,255,0)');X.globalAlpha=1;X.fillStyle=g;X.fillRect(Math.min(0,d*Wd),-hh*.28,Wd,hh*.56);X.restore();
     glow(fx,fy,60+Math.sin(t*.6)*8,'#ffffff',.95);break}
   case'ray':{const L=p.w*1.5,g2=X.createLinearGradient(p.x-p.dir*L,0,p.x+p.dir*20,0);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(.7,c);g2.addColorStop(1,'#fff');X.fillStyle=g2;for(const[h,a]of[[15,.4],[8,.9],[3,1]]){X.globalAlpha=a;X.beginPath();X.ellipse(p.x-p.dir*L*.4,p.y,L*.62,h,0,0,7);X.fill()}X.globalAlpha=1;glow(p.x+p.dir*12,p.y,30,c);break}
-  case'beam':if(p.eye)break; // Glint's is a real 3D beam: glintTick
+  case'beam':if(p.eye||p.volt)break; // Glint's is a real 3D beam (glintTick); Electric Pole's comes out of his fingers (voltFx)
     if(p.delay>0){glow(p.x0,p.y,10+(18-p.delay)*2.5,c)}
     else{const hh=p.h*(.85+Math.sin(t*.9)*.15)*Math.min(1,p.life/10),g=X.createLinearGradient(0,p.y-hh/2,0,p.y+hh/2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.3,c);g.addColorStop(.5,'#fff');g.addColorStop(.7,c);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(p.x-p.w/2,p.y-hh/2,p.w,hh)}break;
   case'slash':if(p.delay<=0){const d=Math.sign(p.vx);X.fillStyle='rgba(120,60,220,.55)';X.beginPath();X.ellipse(p.x,p.y,28,85,0,0,7);X.fill();
@@ -3364,7 +3492,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     else if(g.cine){const f=g.cine.f,k=1-g.cine.t/80;tx=wx(f.x)+f.dir*.3;ty=.75+k*.25;tz=4.2-k*.9} // movie hero shot: low, looking up, swinging around the champion
     else if(E){const f=E.f,s=f.ch.scale*(f.ch.rscale||1);tx=wx(f.x);ty=(.8+E.k*.35)*s;tz=(4.6-E.k*.5)*s;E.ly=f.av.B.Head.getWorldPosition(_hp).y-.5*s;if(g.entF!==f){g.entF=f;c.x=tx;c.y=ty;c.z=tz;c.yaw=f.dir*.7;c.ly=E.ly}} // cut to each champion as they walk in
     else if(g.phase==='end'&&g.endText==='K.O.'&&g.pt<110){const l=g.F.find(f=>f.state==='ko')||a;tx=wx(l.x);ty=.9;tz=5.2}
-    else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.1+6.4,8.6,17);ty=1.5+air*.55;if(g.proj.some(p=>p.eye)){g.punch=0;tz+=.7;if(c.z<tz-1)c.z=lerp(c.z,tz,.2)}} // the laser needs both ends in view
+    else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.1+6.4,8.6,17);ty=1.5+air*.55;if(g.proj.some(p=>p.eye||p.volt)){g.punch=0;tz+=.7;if(c.z<tz-1)c.z=lerp(c.z,tz,.2)}} // the laser needs both ends in view
     {const f=g.cine?.f,k=g.cine?1-g.cine.t/80:0;if(cut){c.yaw=lerp(c.yaw||0,cut[0],dk(.09,dt));c.ly=lerp(c.ly??c.y,cut[1],dk(.14,dt))}else if(E){c.yaw=lerp(c.yaw,E.f.dir*(.7-E.k*.45),dk(.07,dt));c.ly=lerp(c.ly,E.ly,dk(.08,dt))}else{c.yaw=lerp(c.yaw||0,f?f.dir*(-.75+k*1.05):0,dk(f?.07:.35,dt));c.ly=lerp(c.ly??c.y,f?1.55*f.ch.scale:c.y,dk(f?.08:.35,dt))}} // snap back fast so the super's effects are visible as it fires
     c.x=lerp(c.x,tx,dk(.08,dt));{const y0=c.y;c.y=lerp(c.y,ty,dk(.08,dt));if(!cut&&!E&&!g.cine)c.ly+=c.y-y0} /* look height rises with the camera, or every 2D effect would drop out during jumps */ c.z=lerp(c.z,tz-(g.punch||0),dk(.06+(g.punch||0)*.5,dt));g.punch=(g.punch||0)*fall(.9);
     const sh=g.shake>0?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=fall(.88);if(g.shake<.5)g.shake=0}
@@ -3391,7 +3519,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
 // ================= menus =================
 const ovs=['loading','menu','pick','stg','end','pause','online','moves'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')setTimeout(()=>$('bAI').focus({preventScroll:true}),30)}
-const ELEMENT={glint:'Laser',yellowman:'Web',pandaman:'Panda',clawman:'Claw',lucy:'Spectrum',volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion',jamuni:'Prism'};
+const ELEMENT={pole:'Voltage',glint:'Laser',yellowman:'Web',pandaman:'Panda',clawman:'Claw',lucy:'Spectrum',volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion',jamuni:'Prism'};
 const ARENA_NOTE=['A wrecked avenue mid-invasion: warships overhead, burning cabs, falling debris','Sunlit airport apron with parked jets and a plane taking off','Scorched battlefield at dusk as two armies charge','Waterfall jungle ruled by a stone colossus','Station deck in orbit above a living planet','Golden city of the gods at sunset, under twin moons','Sun-bleached deep desert: rock massifs, a sandstorm wall, and sandworms the size of mountains','A colossal steelworks: a river of molten metal, pouring ladles and roaring furnaces','The roof of the world in a thunderstorm, where a titan\'s sword draws the lightning','A helipad above a burning metropolis at sunset, gunships circling'];
 // a champion's numbers as 0-100 bars for the select screen
 const STATS=ch=>{const r=(v,a,b)=>Math.round(20+80*cl((v-a)/(b-a),0,1));return[['Health',r(ch.hp,800,1200)],['Speed',r(ch.spd,3.5,6.3)],['Reach',r(ch.heavy.reach*ch.scale,100,175)],['Power',r((ch.light.dmg+ch.heavy.dmg)/2,45,70)]]};
@@ -3472,11 +3600,12 @@ function pickScreen(){sel.picks=[];clearTags();$('pickT').textContent=sel.mode==
 function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online'){champInfo(ROSTER[i]);return onlineChose(i)}
   sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
-function backToMenu(){setXray(null);clearCarnage();Music.play('menu');if(game?.net||ON.conns.length){onlineReset()}$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();show('menu')}
+function leaveFight(){setXray(null);clearCarnage();Music.play('menu');$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase()}
+function backToMenu(){if(ON.peer)onlineReset();leaveFight();show('menu')}
 $('bAI').onclick=()=>{sel.mode='ai';roomBadge();pickScreen()};$('roomBadge').onclick=()=>{navigator.clipboard?.writeText(ON.code||'').catch(()=>{});const b=$('roomBadge').querySelector('small');b.textContent='Copied!';setTimeout(()=>b.textContent='Click to copy',1200)};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
 $('hostBtn').onclick=()=>onlineHost(2);$('host3Btn').onclick=()=>onlineHost(3);$('joinBtn').onclick=onlineJoin;$('joinCode').onkeydown=e=>{if(e.key==='Enter')onlineJoin()};$('back3').onclick=()=>{onlineReset();show('menu')};$('bPVP').onclick=()=>{sel.mode='pvp';pickScreen()};
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sel.diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('sel',x===b))});
-$('back1').onclick=()=>show('menu');$('back2').onclick=pickScreen;
+$('back1').onclick=()=>{if(ON.peer)onlineReset();show('menu')};$('back2').onclick=pickScreen;
 $('again').onclick=()=>{if(game?.net){ON.want[ON.me]=true;netSend({t:'rematch',p:ON.me});$('endT').textContent='Waiting for the other players…';rematchCheck();return}go()};
 $('rechar').onclick=()=>{if(game?.net){netSend({t:'repick'});if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();return}if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();pickScreen()};$('home').onclick=backToMenu;
 $('resume').onclick=()=>setPause(false);$('quit').onclick=backToMenu;
