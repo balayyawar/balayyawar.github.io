@@ -1380,8 +1380,8 @@ const clipCache={};
 // the four biggest models are separate files, fetched the first time someone looks at or picks that champion
 const HERO_FILE={lucy:'LUCY',clawman:'CLAWMAN',pandaman:'PANDAMAN',yellowman:'YELLOWMAN'},heroLoad={},VER=(document.querySelector('script[src*="game.js"]')?.src||'').split('?')[1]||'';
 function libFile(m){return heroLoad[m]||(heroLoad[m]=new Promise((ok,no)=>{const go=left=>{const e=document.createElement('script');e.src=`lib/${m}.js?${VER}`;e.onload=ok;
-  e.onerror=()=>{e.remove();if(left)return setTimeout(go,1200,left-1);delete heroLoad[m];no(new Error('could not load '+m))};document.head.append(e)};go(2)}))}
-function heroFile(m){if(window[HERO_FILE[m]])return;return libFile(m).catch(e=>{$('loadT').textContent='A champion could not be loaded. Check your connection, then reload the page.';throw e})}
+  e.onerror=()=>{e.remove();if(left)return setTimeout(go,1200,left-1);delete heroLoad[m];$('loadT').textContent='Part of the game could not be loaded. Check your connection, then reload the page.';no(new Error('could not load '+m))};document.head.append(e)};go(2)}))}
+function heroFile(m){if(window[HERO_FILE[m]])return;return libFile(m)}
 async function avatar(ch){
   if(HERO_FILE[ch.model])await heroFile(ch.model);
   const gl=ch.model==='lucy'?await lucyModel():ch.model==='clawman'?await clawModel():ch.model==='pandaman'?await pandaModel():ch.model==='yellowman'?await yellowModel():await mpModel(ch),scn=gl.scene,wrap=new THREE.Group(),tip=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
@@ -1931,7 +1931,7 @@ function photoArena(i,o={}){const A=window.ARENA[i],g=new THREE.Group(),F=A.floo
   const layer=(L,cut)=>{const b=new THREE.BufferGeometry(),uv=bytes(L.uv,Uint16Array),I=bytes(L.i,L.w?Uint32Array:Uint16Array),P=bytes(L.p,Float32Array),[v0,v1]=L.v||[0,1],n=uv.length/2,D=new Float32Array(n*4),ex=[];
     for(let k=0;k<n;k++){const x=P[k*3],y=P[k*3+1]-1.6,z=P[k*3+2]-8.8,r=Math.hypot(x,y,z);D.set([x/r,y/r,z/r,1/r],k*4)}
     const jump=(a,c)=>Math.abs(D[a*4+3]-D[c*4+3])>2*Math.hypot(D[a*4]-D[c*4],D[a*4+1]-D[c*4+1],D[a*4+2]-D[c*4+2]);
-    if(A.warp)for(let k=0;k<I.length;k+=3){const a=I[k],c=I[k+1],e=I[k+2];if(jump(a,c)||jump(c,e)||jump(e,a))ex.push(k)}
+    if(A.warp)for(let k=0;k<I.length;k+=3){const a=I[k],c=I[k+1],e=I[k+2];if(jump(a,c)||jump(c,e)||jump(e,a)){if(cut)I[k]=I[k+1]=I[k+2]=0;else ex.push(k)}} // behind near things the far picture is already complete, so theirs are simply dropped
     // which way each outline faces: the direction in which things get nearer, averaged with its neighbours so diagonal outlines stay smooth
     const lon=k=>Math.atan2(D[k*4],-D[k*4+2]),lat=k=>Math.asin(D[k*4+1]);let nt=ex.map(k=>{const[a,c,e]=[I[k],I[k+1],I[k+2]],x1=lon(c)-lon(a),y1=lat(c)-lat(a),d1=D[c*4+3]-D[a*4+3],x2=lon(e)-lon(a),y2=lat(e)-lat(a),d2=D[e*4+3]-D[a*4+3],w=x1*y2-x2*y1||1e-9,gx=(d1*y2-d2*y1)/w,gy=(x1*d2-x2*d1)/w,l=Math.hypot(gx,gy)||1;return[gx/l,gy/l]}),nv;
     for(let q=0;q<3;q++){nv=new Float32Array(n*2);ex.forEach((k,j)=>{for(let w=0;w<3;w++){nv[I[k+w]*2]+=nt[j][0];nv[I[k+w]*2+1]+=nt[j][1]}});nt=ex.map(k=>{let x=0,y=0;for(let w=0;w<3;w++){const a=nv[I[k+w]*2],b=nv[I[k+w]*2+1],l=Math.hypot(a,b)||1;x+=a/l;y+=b/l}return[x/3,y/3]})}
@@ -2000,7 +2000,7 @@ const STAGES=[
 {name:'Asgard',build(){return photoArena(5,{glare:.4,mirror:.3, // a marble terrace over the sea, the golden city on the cliffs beyond
   parts:[{n:260,box:[-26,26,0,14,-30,8],vel:[.5,.25,0],size:3,color:'#ffd88a',opacity:.7,sway:1,flicker:1}],
   fx:[['fire',[[-2.6,1.36,-10.4,1.5],[2.6,1.36,-10.4,1.5],[-12.4,1.36,-10.4,1.5],[12.4,1.36,-10.4,1.5]]]]})}},
-{name:'Wyrm Dunes',build(){return photoArena(6,{glare:.7, // a sea of sand, and something enormous coming up through it
+{name:'Wyrm Dunes',build(){return photoArena(6,{glare:.7,env:1.7,fill:['#ffe6c4',1.3,[-4,5,10]], // a sea of sand, and something enormous coming up through it
   parts:[{n:500,box:[-28,28,0,5,-30,8],vel:[5,.1,.6],size:2,color:'#ffd8a0',opacity:.4,sway:.6},{n:70,box:[-60,60,0,5,-60,-18],vel:[6,.1,0],size:230,color:'#e0a870',opacity:.05,sway:2,additive:false}],
   fx:[['smoke',[[60,-4,-146,34,.7],[70,-4,-150,28,.7],[-146,-4,-326,60,.7],[-34,-4,-334,56,.7]],{col:[1.5,1.05,.68],fps:10,wide:.9}]]})}},
 {name:'Molten Foundry',build(){return photoArena(7,{ // an old steelworks at work: a ladle pours, a river of steel crosses the hall
