@@ -1925,20 +1925,24 @@ function fallingWater(list){const V=[],U=[],I=[];list.forEach(([x,y0,y1,z,w],i)=
 function photoArena(i,o={}){const A=window.ARENA[i],g=new THREE.Group(),F=A.floor,[H,z0,z1]=A.lmBox,tick=[],glow={value:1};
   const tex=(im,srgb,rep)=>{const t=new THREE.Texture(im);t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;t.anisotropy=rep?8:4;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t};
   // Where the camera sees past an outline, the picture has nothing to show and would be stretched into streaks. Those triangles carry how far
-  // away the background is, and their pixels continue it as a mirror image at that distance.
+  // away the background is, and their pixels continue it at that distance,
+  // mirrored across the outline.
   const slope=(T,x)=>{const k=Math.min(T.length-2,Math.floor(x*(T.length-1)));return 1/((T[k+1]-T[k])*(T.length-1))};
   const layer=(L,cut)=>{const b=new THREE.BufferGeometry(),uv=bytes(L.uv,Uint16Array),I=bytes(L.i,L.w?Uint32Array:Uint16Array),P=bytes(L.p,Float32Array),[v0,v1]=L.v||[0,1],n=uv.length/2,D=new Float32Array(n*4),ex=[];
     for(let k=0;k<n;k++){const x=P[k*3],y=P[k*3+1]-1.6,z=P[k*3+2]-8.8,r=Math.hypot(x,y,z);D.set([x/r,y/r,z/r,1/r],k*4)}
     const jump=(a,c)=>Math.abs(D[a*4+3]-D[c*4+3])>2*Math.hypot(D[a*4]-D[c*4],D[a*4+1]-D[c*4+1],D[a*4+2]-D[c*4+2]);
     if(A.warp)for(let k=0;k<I.length;k+=3){const a=I[k],c=I[k+1],e=I[k+2];if(jump(a,c)||jump(c,e)||jump(e,a))ex.push(k)}
-    const N=n+ex.length*3,p=new Float32Array(N*3),v=new Float32Array(N*2),far=new Float32Array(N*3),ix=new Uint32Array(I);p.set(P);
+    // which way each outline faces: the direction in which things get nearer, averaged with its neighbours so diagonal outlines stay smooth
+    const lon=k=>Math.atan2(D[k*4],-D[k*4+2]),lat=k=>Math.asin(D[k*4+1]);let nt=ex.map(k=>{const[a,c,e]=[I[k],I[k+1],I[k+2]],x1=lon(c)-lon(a),y1=lat(c)-lat(a),d1=D[c*4+3]-D[a*4+3],x2=lon(e)-lon(a),y2=lat(e)-lat(a),d2=D[e*4+3]-D[a*4+3],w=x1*y2-x2*y1||1e-9,gx=(d1*y2-d2*y1)/w,gy=(x1*d2-x2*d1)/w,l=Math.hypot(gx,gy)||1;return[gx/l,gy/l]}),nv;
+    for(let q=0;q<3;q++){nv=new Float32Array(n*2);ex.forEach((k,j)=>{for(let w=0;w<3;w++){nv[I[k+w]*2]+=nt[j][0];nv[I[k+w]*2+1]+=nt[j][1]}});nt=ex.map(k=>{let x=0,y=0;for(let w=0;w<3;w++){const a=nv[I[k+w]*2],b=nv[I[k+w]*2+1],l=Math.hypot(a,b)||1;x+=a/l;y+=b/l}return[x/3,y/3]})}
+    const N=n+ex.length*3,p=new Float32Array(N*3),v=new Float32Array(N*2),far=new Float32Array(N*3),face=new Float32Array(N*2),ix=new Uint32Array(I);p.set(P);
     for(let k=0;k<n;k++){v[k*2]=uv[k*2]/512;v[k*2+1]=(uv[k*2+1]/512-v0)/(v1-v0)}
-    ex.forEach((k,j)=>{const R=1/Math.min(...[0,1,2].map(q=>D[I[k+q]*4+3]));for(let q=0;q<3;q++){const f=I[k+q],t=n+j*3+q;ix[k+q]=t;for(let w=0;w<3;w++)p[t*3+w]=P[f*3+w];v[t*2]=v[f*2];v[t*2+1]=v[f*2+1];far.set([R,slope(A.warp[0],uv[f*2]/512),slope(A.warp[1],uv[f*2+1]/512)/(v1-v0)],t*3)}});
-    b.setAttribute('position',new THREE.BufferAttribute(p,3));b.setAttribute('uv',new THREE.BufferAttribute(v,2));b.setAttribute('far',new THREE.BufferAttribute(far,3));b.setIndex(new THREE.BufferAttribute(ix,1));
-    const m=new THREE.Mesh(b,new THREE.ShaderMaterial({uniforms:{map:{value:tex(L.img,1)},uK:glow},transparent:cut,side:THREE.DoubleSide,fog:false,vertexShader:'attribute vec3 far;varying vec2 vUv;varying vec3 vP,vF;void main(){vUv=uv;vP=position;vF=far;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:`uniform sampler2D map;uniform float uK;varying vec2 vUv;varying vec3 vP,vF;${HDR_GL}void main(){vec2 u=vUv;
+    ex.forEach((k,j)=>{const R=1/Math.min(...[0,1,2].map(q=>D[I[k+q]*4+3]));for(let q=0;q<3;q++){const f=I[k+q],t=n+j*3+q;ix[k+q]=t;for(let w=0;w<3;w++)p[t*3+w]=P[f*3+w];v[t*2]=v[f*2];v[t*2+1]=v[f*2+1];far.set([R,slope(A.warp[0],uv[f*2]/512),slope(A.warp[1],uv[f*2+1]/512)/(v1-v0)],t*3);face[t*2]=nv[f*2];face[t*2+1]=nv[f*2+1]}});
+    b.setAttribute('position',new THREE.BufferAttribute(p,3));b.setAttribute('uv',new THREE.BufferAttribute(v,2));b.setAttribute('far',new THREE.BufferAttribute(far,3));b.setAttribute('face',new THREE.BufferAttribute(face,2));b.setIndex(new THREE.BufferAttribute(ix,1));
+    const m=new THREE.Mesh(b,new THREE.ShaderMaterial({uniforms:{map:{value:tex(L.img,1)},uK:glow},transparent:cut,side:THREE.DoubleSide,fog:false,vertexShader:`attribute vec3 far;attribute vec2 face;varying vec2 vUv,vN;varying vec3 vP,vF;void main(){vUv=uv;vP=position;vF=far;vN=face;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);${cut?'gl_Position.z+=projectionMatrix[3][2]*.03;':''}}`, // near things count as 3% closer, so the ground never cuts into their feet
+      fragmentShader:`uniform sampler2D map;uniform float uK;varying vec2 vUv,vN;varying vec3 vP,vF;${HDR_GL}void main(){vec2 u=vUv;
        if(vF.x>0.){vec3 o=vec3(0.,1.6,8.8),c=cameraPosition-o,d=normalize(vP-cameraPosition),e=normalize(vP-o);float b=dot(c,d);vec3 q=normalize(c+d*(sqrt(max(b*b-dot(c,c)+vF.x*vF.x,0.))-b));
-        u-=vec2(atan(q.x,-q.z)-atan(e.x,-e.z),asin(clamp(q.y,-1.,1.))-asin(clamp(e.y,-1.,1.)))*vF.yz;}
+        vec2 a=vec2(atan(q.x,-q.z)-atan(e.x,-e.z),asin(clamp(q.y,-1.,1.))-asin(clamp(e.y,-1.,1.))),f=normalize(vN+1e-5);u+=(a-2.*dot(a,f)*f)*vF.yz;}
        vec4 t=texture2D(map,u);${cut?'if(t.a<.03||u.y<0.||u.y>1.)discard;':''}gl_FragColor=vec4(hdr(t.rgb)*uK,${cut?'t.a':'1.'});\n#include <tonemapping_fragment>\n}`}));
     m.frustumCulled=false;m.renderOrder=cut?-3:0;g.add(m);return m};
   layer(A.far,false);if(A.near)layer(A.near,true);
@@ -2004,7 +2008,7 @@ const STAGES=[
   fx:[['smoke',[[-4.6,1.4,-26.8,15,.35],[3.5,2,-50,20,.35]],{col:[.5,.36,.28],fps:14}],['fire',[[-4.9,1.35,-26.6,1.8],[-4,1.35,-26.4,1.3],[3.2,1.6,-50.4,3],[-11.6,.9,-9.2,1.1]]]]})}},
 {name:'Stormbreak Summit',build(){return photoArena(8,{glare:.5,storm:1, // a titan's sword standing in a glacier, the highest peaks behind it, a storm rolling in
   parts:[{n:900,box:[-22,22,0,13,-26,8],vel:[3.4,-1.6,.4],size:3,color:'#ffffff',opacity:.8,sway:.9,additive:false},{n:60,box:[-50,50,0,7,-50,-14],vel:[7,0,0],size:240,color:'#e8f0ff',opacity:.05,sway:2,additive:false}]})}},
-{name:'Skyline Rooftop',build(){return photoArena(9,{ // a helipad over a burning city at the end of the day
+{name:'Skyline Rooftop',build(){return photoArena(9,{env:2,fill:['#ffdcc2',1.7,[-4,5,10]], // a helipad over a burning city at the end of the day
   parts:[{n:380,box:[-26,26,0,16,-26,8],vel:[1.8,.5,0],size:2.4,color:'#ffa060',opacity:.8,sway:1.2,flicker:1}],
   fx:[['smoke',[[-96,-20,-300,130,.8],[60,-10,-380,170,.8],[190,-30,-420,150,.7]],{col:[.22,.15,.13],fps:9}],['fire',[[-92,-22,-298,26],[-104,-24,-300,18],[64,-12,-378,34]]]]})}}];
 for(const s of STAGES){let g;Object.defineProperty(s,'g',{get:()=>g||(g=s.build())});s.drop=()=>{g?.userData.free?.();g=null}} // built the first time it is needed
