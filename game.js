@@ -1924,10 +1924,22 @@ function fallingWater(list){const V=[],U=[],I=[];list.forEach(([x,y0,y1,z,w],i)=
   m.frustumCulled=false;m.renderOrder=-2;m.userData.u=m.material.uniforms;return m}
 function photoArena(i,o={}){const A=window.ARENA[i],g=new THREE.Group(),F=A.floor,[H,z0,z1]=A.lmBox,tick=[],glow={value:1};
   const tex=(im,srgb,rep)=>{const t=new THREE.Texture(im);t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;t.anisotropy=rep?8:4;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t};
-  const layer=(L,cut)=>{const b=new THREE.BufferGeometry(),uv=bytes(L.uv,Uint16Array),v=new Float32Array(uv.length),[v0,v1]=L.v||[0,1];for(let k=0;k<uv.length;k+=2){v[k]=uv[k]/512;v[k+1]=(uv[k+1]/512-v0)/(v1-v0)}
-    b.setAttribute('position',new THREE.BufferAttribute(bytes(L.p,Float32Array),3));b.setAttribute('uv',new THREE.BufferAttribute(v,2));b.setIndex(new THREE.BufferAttribute(bytes(L.i,L.w?Uint32Array:Uint16Array),1));
-    const m=new THREE.Mesh(b,new THREE.ShaderMaterial({uniforms:{map:{value:tex(L.img,1)},uK:glow},transparent:cut,side:THREE.DoubleSide,fog:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:`uniform sampler2D map;uniform float uK;varying vec2 vUv;${HDR_GL}void main(){vec4 t=texture2D(map,vUv);${cut?'if(t.a<.03||vUv.y<0.||vUv.y>1.)discard;':''}gl_FragColor=vec4(hdr(t.rgb)*uK,${cut?'t.a':'1.'});\n#include <tonemapping_fragment>\n}`}));
+  // Where the camera sees past an outline, the picture has nothing to show and would be stretched into streaks. Those triangles carry how far
+  // away the background is, and their pixels continue it as a mirror image at that distance.
+  const slope=(T,x)=>{const k=Math.min(T.length-2,Math.floor(x*(T.length-1)));return 1/((T[k+1]-T[k])*(T.length-1))};
+  const layer=(L,cut)=>{const b=new THREE.BufferGeometry(),uv=bytes(L.uv,Uint16Array),I=bytes(L.i,L.w?Uint32Array:Uint16Array),P=bytes(L.p,Float32Array),[v0,v1]=L.v||[0,1],n=uv.length/2,D=new Float32Array(n*4),ex=[];
+    for(let k=0;k<n;k++){const x=P[k*3],y=P[k*3+1]-1.6,z=P[k*3+2]-8.8,r=Math.hypot(x,y,z);D.set([x/r,y/r,z/r,1/r],k*4)}
+    const jump=(a,c)=>Math.abs(D[a*4+3]-D[c*4+3])>2*Math.hypot(D[a*4]-D[c*4],D[a*4+1]-D[c*4+1],D[a*4+2]-D[c*4+2]);
+    if(A.warp)for(let k=0;k<I.length;k+=3){const a=I[k],c=I[k+1],e=I[k+2];if(jump(a,c)||jump(c,e)||jump(e,a))ex.push(k)}
+    const N=n+ex.length*3,p=new Float32Array(N*3),v=new Float32Array(N*2),far=new Float32Array(N*3),ix=new Uint32Array(I);p.set(P);
+    for(let k=0;k<n;k++){v[k*2]=uv[k*2]/512;v[k*2+1]=(uv[k*2+1]/512-v0)/(v1-v0)}
+    ex.forEach((k,j)=>{const R=1/Math.min(...[0,1,2].map(q=>D[I[k+q]*4+3]));for(let q=0;q<3;q++){const f=I[k+q],t=n+j*3+q;ix[k+q]=t;for(let w=0;w<3;w++)p[t*3+w]=P[f*3+w];v[t*2]=v[f*2];v[t*2+1]=v[f*2+1];far.set([R,slope(A.warp[0],uv[f*2]/512),slope(A.warp[1],uv[f*2+1]/512)/(v1-v0)],t*3)}});
+    b.setAttribute('position',new THREE.BufferAttribute(p,3));b.setAttribute('uv',new THREE.BufferAttribute(v,2));b.setAttribute('far',new THREE.BufferAttribute(far,3));b.setIndex(new THREE.BufferAttribute(ix,1));
+    const m=new THREE.Mesh(b,new THREE.ShaderMaterial({uniforms:{map:{value:tex(L.img,1)},uK:glow},transparent:cut,side:THREE.DoubleSide,fog:false,vertexShader:'attribute vec3 far;varying vec2 vUv;varying vec3 vP,vF;void main(){vUv=uv;vP=position;vF=far;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:`uniform sampler2D map;uniform float uK;varying vec2 vUv;varying vec3 vP,vF;${HDR_GL}void main(){vec2 u=vUv;
+       if(vF.x>0.){vec3 o=vec3(0.,1.6,8.8),c=cameraPosition-o,d=normalize(vP-cameraPosition),e=normalize(vP-o);float b=dot(c,d);vec3 q=normalize(c+d*(sqrt(max(b*b-dot(c,c)+vF.x*vF.x,0.))-b));
+        u-=vec2(atan(q.x,-q.z)-atan(e.x,-e.z),asin(clamp(q.y,-1.,1.))-asin(clamp(e.y,-1.,1.)))*vF.yz;}
+       vec4 t=texture2D(map,u);${cut?'if(t.a<.03||u.y<0.||u.y>1.)discard;':''}gl_FragColor=vec4(hdr(t.rgb)*uK,${cut?'t.a':'1.'});\n#include <tonemapping_fragment>\n}`}));
     m.frustumCulled=false;m.renderOrder=cut?-3:0;g.add(m);return m};
   layer(A.far,false);if(A.near)layer(A.near,true);
   // light on the fighters: everything around the fight, plus one lamp where the scene's sun stands
