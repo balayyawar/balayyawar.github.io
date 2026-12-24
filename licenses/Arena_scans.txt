@@ -1,0 +1,18 @@
+Arena pictures (lib/arena0.js to lib/arena9.js)
+Assembled and rendered in Blender for this game from free scans. No attribution is required for CC0 and public domain works; they are listed here as a record.
+
+Poly Haven, https://polyhaven.com, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+Models: Barrel_01, Barrel_02, anthurium_botany_01, barrel_03, barrel_stove, boulder_01, calathea_orbifolia_01, cannon_01, coast_rocks_05, concrete_road_barrier, concrete_road_barrier_02, covered_car, dead_quiver_trunk, dead_tree_trunk, dead_tree_trunk_02, exterior_aircon_unit, fern_02, fire_hydrant, flood_lights, gothic_statue, grass_medium_01, grass_medium_02, hand_truck, horse_statue_01, industrial_wall_lamp, island_tree_01, island_tree_02, ladder_sectioned_01, lion_head, metal_tool_chest, metal_trash_can, modular_airduct_rectangular_01, modular_fort_01, modular_urban_apartments_facade, mountainside, namaqualand_boulder_02, namaqualand_boulder_03, namaqualand_boulder_04, namaqualand_boulder_05, namaqualand_boulder_06, namaqualand_cliff_01, namaqualand_cliff_02, nettle_plant, old_military_compressor, old_military_crate, old_tyre, ornate_war_hammer, portable_generator, portable_searchlight, propane_tank, quiver_tree_01, rock_face_01, rock_moss_set_01, rock_moss_set_02, rollershutter_door, root_cluster_02, rusted_wheel_rim_01, sand_rocks_small_01, shrub_02, shrub_03, shrub_04, street_lamp_01, tree_small_02, utility_box_01, utility_box_02, wooden_military_crate
+Textures: aerial_rocks_02, aerial_sand, asphalt_04, blue_metal_plate, brick_gravel, broken_wall, brown_leather, burned_ground_01, castle_brick_broken_06, concrete_debris, concrete_floor_worn_02, concrete_pavers_02, concrete_wall_007, corrugated_iron, cracked_concrete, damaged_concrete_floor, dark_rock, dark_rock_02, fabric_leather_01, forest_ground_04, grey_cartago_01, marble_01, metal_grate_rusty, metal_plate_02, mossy_cobblestone, mossy_rock, rabdentse_ruins_wall, rock_04, rock_face_03, rocks_ground_05, rusty_metal_02, rusty_metal_03, rusty_metal_04, rusty_painted_metal, snow_02
+Skies: belfast_sunset_puresky, industrial_sunset_puresky, kloofendal_48d_partly_cloudy_puresky, kloppenheim_03_puresky, kloppenheim_06_puresky, overcast_soil_puresky, qwantani_afternoon_puresky, the_sky_is_on_fire
+
+ambientCG, https://ambientcg.com, CC0 1.0
+Facades: Facade001, Facade006, Facade018A, Facade018B, Facade019B, Facade020B, Facade021B, Facade022B, Facade023B, Facade024B, Facade025B
+
+NASA, public domain
+Earth: Blue Marble Next Generation, December (NASA Earth Observatory). Stars: Deep Star Maps 2020 (NASA Goddard Scientific Visualization Studio).
+Use of these pictures does not imply any endorsement by NASA.
+
+Mountain shapes: Terrain Tiles on AWS (https://registry.opendata.aws/terrain-tiles/), from SRTM and GMTED2010 data courtesy of the U.S. Geological Survey, and ETOPO1 courtesy of NOAA.
+
+Fire and smoke (lib/fx.js): simulated and rendered in Blender for this game.
