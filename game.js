@@ -1907,13 +1907,14 @@ const fxTex={};
 async function fxReady(){if(fxTex.fire)return;await libFile('fx');await Promise.all(Object.keys(window.FXS).map(async k=>{const im=new Image();im.src=window.FXS[k];await im.decode();const t=new THREE.Texture(im);t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;fxTex[k]=t}));delete window.FXS}
 // list: [x, y of the base, z, height, strength, seed]; one draw call for all of them. Smoke is depth-tested as if somewhat nearer, so the
 // scenery's coarse outlines never cut into it
-function plumes(kind,list,o={}){const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1).translate(0,.5,0);g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);
+function plumes(kind,list,o={}){ // the smoke pictures are nearly black soot: a col around 12 makes steam or dust of them
+  const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1).translate(0,.5,0);g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);
   g.setAttribute('aP',new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(l=>l.slice(0,4))),4));g.setAttribute('aS',new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((l,i)=>[l[4]??1,l[5]??i*.37])),2));
   const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{map:{value:fxTex[kind]},uTime:{value:0},uCol:{value:new THREE.Color(...(o.col||[1,1,1]))},uFps:{value:o.fps||22},uW:{value:o.wide||.5}},transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
     vertexShader:`attribute vec4 aP;attribute vec2 aS;uniform float uW;varying vec2 vUv;varying vec2 vS;void main(){vUv=uv;vS=aS;vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));float fl=fract(aS.y*7.3)>.5?1.:-1.;vec3 p=aP.xyz+r*position.x*fl*aP.w*uW+vec3(0.,position.y*aP.w,0.);vec4 mv=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
       float d=-mv.z,e=min(d,max(d*${kind==='smoke'?'.62':'.97'},cameraPosition.z+9.));vec4 q=projectionMatrix*vec4(0.,0.,-e,1.);gl_Position.z=q.z/q.w*gl_Position.w;}`,
     fragmentShader:`uniform sampler2D map;uniform float uTime,uFps;uniform vec3 uCol;varying vec2 vUv,vS;${HDR_GL}vec4 f(float n){n=mod(n,50.);vec2 c=vec2(mod(n,10.),floor(n/10.));return texture2D(map,(vec2(c.x,4.-c.y)+clamp(vUv,.004,.996))/vec2(10.,5.));}
-     void main(){float n=uTime*uFps+vS.y*50.;vec4 t=mix(f(floor(n)),f(floor(n)+1.),fract(n));gl_FragColor=vec4(hdr(min(t.rgb,vec3(.93)))*uCol*vS.x,t.a*min(vS.x,1.));\n#include <tonemapping_fragment>\n}`}));
+     void main(){float n=uTime*uFps+vS.y*50.;vec4 t=mix(f(floor(n)),f(floor(n)+1.),fract(n));gl_FragColor=vec4(hdr(min(t.rgb,vec3(.93)))*uCol*vS.x,t.a*min(vS.x,1.))${kind==='smoke'?'*(1.-smoothstep(.55,.97,vUv.y))':''};\n#include <tonemapping_fragment>\n}`}));
   m.frustumCulled=false;m.renderOrder=o.order??-1;m.userData.u=m.material.uniforms;return m}
 // falling water over the painted falls: torn streaks that speed up as they drop. list: [x, y bottom, y top, z, width]
 function fallingWater(list){const V=[],U=[],I=[];list.forEach(([x,y0,y1,z,w],i)=>{V.push(x-w/2,y1,z,x+w/2,y1,z,x-w/2*1.12,y0,z,x+w/2*1.12,y0,z);U.push(0,1,w,1,0,0,w,0);const q=i*4;I.push(q,q+2,q+1,q+1,q+2,q+3)});
@@ -1994,7 +1995,7 @@ const STAGES=[
 {name:'Jungle Falls',build(){return photoArena(3,{ // a drowned fort in the rainforest, a great waterfall behind it
   falls:[[3,-1.2,28.4,-48,9.6],[-7.5,-1.2,29.6,-50.6,2.7],[13.4,-1.2,30.2,-50.6,1.9]],
   parts:[{n:260,box:[-26,26,0,14,-30,6],vel:[.3,-.15,0],size:2.6,color:'#fff0c0',opacity:.6,sway:.8},{n:120,box:[-22,22,.3,6,-18,6],vel:[.2,.1,.1],size:4,color:'#d8ff7a',flicker:1,sway:1.2}],
-  fx:[['smoke',[[-1,-2,-46.5,13,.5],[4,-2,-46,15,.5],[8,-2,-46.5,12,.5],[-7.6,-2,-49,9,.4],[13.4,-2,-49,8,.4]],{col:[1.5,1.7,1.65],fps:14,wide:.9}]]})}},
+  fx:[['smoke',[[-1,-2,-46.5,13,.5],[4,-2,-46,15,.5],[8,-2,-46.5,12,.5],[-7.6,-2,-49,9,.4],[13.4,-2,-49,8,.4]],{col:[12,14,13.5],fps:14,wide:.9}]]})}},
 {name:'Orbital Ring',build(){return photoArena(4,{glare:.5,mirror:.16, // the open deck of a station as big as a moon, the Earth below
   parts:[{n:300,box:[-30,30,-2,16,-34,6],vel:[.15,.05,.3],size:2,color:'#a8c8ff',opacity:.5,sway:.3}]})}},
 {name:'Asgard',build(){return photoArena(5,{glare:.4,mirror:.3, // a marble terrace over the sea, the golden city on the cliffs beyond
@@ -2002,10 +2003,10 @@ const STAGES=[
   fx:[['fire',[[-2.6,1.36,-10.4,1.5],[2.6,1.36,-10.4,1.5],[-12.4,1.36,-10.4,1.5],[12.4,1.36,-10.4,1.5]]]]})}},
 {name:'Wyrm Dunes',build(){return photoArena(6,{glare:.7,env:1.7,fill:['#ffe6c4',1.3,[-4,5,10]], // a sea of sand, and something enormous coming up through it
   parts:[{n:500,box:[-28,28,0,5,-30,8],vel:[5,.1,.6],size:2,color:'#ffd8a0',opacity:.4,sway:.6},{n:70,box:[-60,60,0,5,-60,-18],vel:[6,.1,0],size:230,color:'#e0a870',opacity:.05,sway:2,additive:false}],
-  fx:[['smoke',[[60,-4,-146,34,.7],[70,-4,-150,28,.7],[-146,-4,-326,60,.7],[-34,-4,-334,56,.7]],{col:[1.5,1.05,.68],fps:10,wide:.9}]]})}},
+  fx:[['smoke',[[60,-4,-146,34,.7],[70,-4,-150,28,.7],[-146,-4,-326,60,.7],[-34,-4,-334,56,.7]],{col:[12,8.2,5.2],fps:10,wide:.9}]]})}},
 {name:'Molten Foundry',build(){return photoArena(7,{ // an old steelworks at work: a ladle pours, a river of steel crosses the hall
   parts:[{n:260,box:[-24,24,0,12,-26,4],vel:[.3,1.1,.1],size:2.6,color:'#ff9a40',opacity:.8,sway:.7,flicker:1},{n:220,box:[-7.6,-1.8,1.2,4.6,-29,-25],vel:[.7,2.4,.5],size:3.4,color:'#ffc070',opacity:1,sway:.5,flicker:1}],
-  fx:[['smoke',[[-4.6,1.4,-26.8,15,.35],[3.5,2,-50,20,.35]],{col:[.5,.36,.28],fps:14}],['fire',[[-4.9,1.35,-26.6,1.8],[-4,1.35,-26.4,1.3],[3.2,1.6,-50.4,3],[-11.6,.9,-9.2,1.1]]]]})}},
+  fx:[['smoke',[[-4.6,1.4,-26.8,15,.35],[3.5,2,-50,20,.35]],{col:[4,2.6,1.7],fps:14}],['fire',[[-4.9,1.35,-26.6,1.8],[-4,1.35,-26.4,1.3],[3.2,1.6,-50.4,3],[-11.6,.9,-9.2,1.1]]]]})}},
 {name:'Stormbreak Summit',build(){return photoArena(8,{glare:.5,storm:1, // a titan's sword standing in a glacier, the highest peaks behind it, a storm rolling in
   parts:[{n:900,box:[-22,22,0,13,-26,8],vel:[3.4,-1.6,.4],size:3,color:'#ffffff',opacity:.8,sway:.9,additive:false},{n:60,box:[-50,50,0,7,-50,-14],vel:[7,0,0],size:240,color:'#e8f0ff',opacity:.05,sway:2,additive:false}]})}},
 {name:'Skyline Rooftop',build(){return photoArena(9,{env:2,fill:['#ffdcc2',1.7,[-4,5,10]], // a helipad over a burning city at the end of the day
