@@ -77,16 +77,17 @@ Simulated bots: jump-punch spam went from winning 72% against the hard computer 
 - Blood, wounds, cracks and rubble are display only, so they never affect the fight or online sync.
 
 ## Arenas
-- **Molten Foundry**: a steelworks with a river of molten metal, pouring ladles, turning gears and barred furnaces.
-- **Stormbreak Summit**: a mountain top in a thunderstorm, where a titan's sword draws the lightning.
-- **Skyline Rooftop**: a helipad above a burning city at sunset, with gunships and a searchlight.
-- **City Siege**: a wrecked avenue mid-invasion: a rift in the clouds, warships and fighter craft overhead, burning cabs, an overturned bus, a gutted tower, smoke, ash and explosions.
-- **Airport Showdown**: a sunlit airport apron with parked airliners, the terminal's glass front and jet bridges, a control tower, ground crew and a jet taking off.
-- **Last Stand**: a scorched battlefield at dusk: ruined compound walls with exposed rebar, a crashed warship, two armies charging across the plain, a beam of light from the sky, lightning and embers.
-- **Jungle Falls**: golden-hour jungle ruins, a waterfall behind a colossal stone guardian, light shafts and fireflies.
-- **Orbital Ring**: a station deck above a living blue planet, a turning habitat ring and passing ships.
-- **Asgard**: a golden city of spires floating over a sea of clouds at sunset, waterfalls spilling off its cliffs, twin moons and the rainbow bridge.
-- **Wyrm Dunes**: a sun-bleached deep desert: towering rock massifs, a sandstorm wall on the horizon, a buried colossus, and sandworms up to the size of mountains.
+Each arena is a scene built from real 3D scans and rendered with real light in Blender, then wrapped over its own depth so it shifts correctly as the camera moves. The ground under the fighters is live: it takes their shadows, lights and reflections. Fire, smoke, water, snow, sand and sparks move.
+- **City Siege**: a wrecked avenue at dusk, warships hanging over it, cars and rubble on fire, puddles on the road.
+- **Airport Showdown**: the apron of a big airport on a bright afternoon, with parked airliners, luggage carts and the control tower.
+- **Last Stand**: a ruined fort at the end of a battle, with a warship torn open in the hills behind it.
+- **Jungle Falls**: a drowned fort in the rainforest under a great waterfall.
+- **Orbital Ring**: the open deck of a space station, the Earth turning below.
+- **Asgard**: a marble terrace with burning braziers, the golden city on the cliffs across the water.
+- **Wyrm Dunes**: a sea of sand, old ribs, and enormous worms coming up through it.
+- **Molten Foundry**: an old steelworks: a ladle pours, a river of steel crosses the hall.
+- **Stormbreak Summit**: a glacier under the highest peaks, a titan's sword standing in the ice, lightning and driving snow.
+- **Skyline Rooftop**: a helipad over a burning city at the end of the day.
 
 ## Online play
 **3-player free-for-all:** choose *Host a 3-player room*, send the code to two friends, and everyone joins the same room. Everyone can hit everyone; a knocked-out fighter is eliminated and the last one standing wins the round (first to two rounds wins). Starting spots rotate each round so nobody is always stuck in the middle.
@@ -102,6 +103,7 @@ One player chooses **Play online → Host a game** and shares the 2-digit code; 
 - Facial expressions: mixed from *MakeHuman* expression units (CC0)
 - Surface detail: leather, rock and cloth from *Poly Haven* scans (CC0), the rest generated
 - Sounds: *Voiceover Pack: Fighter* by Kenney, *37 hits/punches* by independent.nu, *Punch* by qubodup, *10 impact/shield blocks* by StarNinjas, all CC0 via OpenGameArt
+- Arenas: 3D scans, textures and skies by *Poly Haven* and *ambientCG* (CC0); Earth and stars by NASA (public domain); mountain shapes from *Terrain Tiles* (SRTM, GMTED2010, ETOPO1). Full list in `licenses/Arena_scans.txt`
 - Music: generated live by the game
 - Libraries: three.js r147 (MIT), PeerJS 1.5.4 (MIT)
 
