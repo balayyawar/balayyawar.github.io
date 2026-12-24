@@ -55,11 +55,12 @@ Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed
 - **Jump-ins:** one attack per jump, a slower start-up, and landing recovery, so a blocked or whiffed jump-in can be punished; the computer anti-airs (uppercut or block).
 - **Chip damage:** blocked normals still deal 5% (specials 12%, supers 20%).
 - **No meter for blocking:** only the attacker builds a little super meter on a blocked hit.
+- **Seeing a block:** a glowing shield and a BLOCK label show on anyone blocking (LOW BLOCK when crouch-blocking). It flares when it stops a hit and turns blue, orange, then red as the guard wears out.
 - **Guard meter and guard break:** every blocked hit drains the guard; when it empties the guard breaks and the blocker is stunned and open. It refills only while you're not blocking.
 Simulated bots: jump-punch spam went from winning 72% against the hard computer to 0%; hit-once-then-block went from winning 29% to 0%.
 
 ## Bone breaks and finishers
-- **Bone breaks:** each super that lands, and once per round a heavy blow that catches a wind-up, cuts to an X-ray of the bone giving way. They add no damage.
+- **Bone breaks:** the X-ray of the bone giving way appears only inside the finishers, never in the middle of a fight.
 - **Finishers:** win the deciding round and the loser is left swaying. Punch breaks the skull, kick breaks the spine, grab (or super) tears them apart with your champion's power. Do nothing for about five seconds and they simply fall.
 - Blood, wounds, cracks and rubble are display only, so they never affect the fight or online sync.
 

@@ -2585,7 +2585,7 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
 
 // ----- fighter logic
 function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k!=='fdash'&&k!=='roll'){const fam=k.startsWith('light')?'light':k;if(fam===f.lastMv)f.spam=Math.min(8,(f.spam||0)+1);else{f.spam=0;f.lastMv=fam}} /* the same move again and again goes stale */if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.hitBlk=0;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=100;if(f.ground)f.vx*=.3}
-function startUlt(f){f.xs=f.xd=0;f.meter=0;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80};Music.intensity=1} // a recorded line plays on its own
+function startUlt(f){f.meter=0;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80};Music.intensity=1} // a recorded line plays on its own
 function control(f,o,i){
   const fwd=f.dir>0?i.R:i.L,back=f.dir>0?i.L:i.R;
   if(i.P&&i.K){i.G=true;i.P=i.K=false} // J+K together is a grab
@@ -2650,7 +2650,6 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
 function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv>0)return false;
   const sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a),m0=[a.meter,d.meter]; // hits from a super never change either super meter
   if(a.ch.rage)dmg=Math.round(dmg*(1+.25*(1-Math.max(0,a.hp)/a.ch.hp))); // Brakka hits harder the more hurt he is
-  const ctr=d.state==='attack'&&!!d.mv&&d.mt<d.mv.s; // caught winding up
   const blk=d.state==='block'&&(d.lowGuard?!m.air:!m.low); // standing block: everything but crouching attacks; crouch-block (down + block): crouching and ground attacks, but not jump-ins
   if(!sup&&a.spam>1)dmg=Math.max(1,Math.round(dmg*Math.max(.5,1-.1*(a.spam-1)))); // stale-move scaling: spamming one move weakens it (as in Smash)
   if(g.F.length>2)dmg=Math.round(dmg*(FFA_TAKEN[d.ch.id]||1)); // free-for-all only: area supers shine with two targets, so damage taken is evened out per champion
@@ -2670,10 +2669,7 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game;if(d.state==='ko'||d.inv
     if(m.name)addPart({x,y:y-50,vx:0,vy:-.8,life:40,max:40,c:a.ch.accent,txt:m.name.toUpperCase(),type:'text'});
     a.combo++;a.comboT=70;burst(x,y,a.ch.accent,12+dmg/5);addPart({x,y,vx:0,vy:0,life:7,max:7,c:a.ch.accent,sz:18+dmg*.35,type:'star',rot:R(0,PI)});flashLight(x,y,a.ch.accent,7+dmg/9);
     {const bd=Math.sign(d.x-a.x)||1;blood(x+bd*8,y,bd,Math.min(1.7,.7+dmg/110),Math.min(150,20+dmg*.9|0));if(dmg>=45)sfx('wet',{x});if(dmg>=60)shockAt(x,y,Math.min(1.1,.25+dmg/190));if(dmg>=95){sfx('sub');lensBlood(3);nova(x,y,a.ch.accent,.75+dmg/260,.34)}if(dmg>=110&&d.y>G-140)breakGround(d.x,Math.min(1.5,dmg/130),a.ch.accent)}
-    if(g.phase==='fight'){const z=m.launch||m.pose==='upper'?0:m.low?3:m.pose==='round'||m.pose==='kick'?4:1; // one bone break per super, and one per round for a heavy blow that catches a wind-up
-      if(sup){a.xs=(a.xs||0)+dmg;if(a.xs>=85&&!a.xd){a.xd=1;xray(d,a,[1,0,2][(d.hurtId+a.pi+g.round)%3])}}else if(ctr&&dmg>=60&&!a.kx){a.kx=1;xray(d,a,z)}}
-    
-    sfx(dmg>=70?'hhit':'hit',{x});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.22;g.punch=.35}g.hitstop=g.xrT>0?0:dmg>=60?Math.min(13,6+dmg/16|0):3+dmg/14|0;g.shake=Math.min(18,dmg/6);a.meter=Math.min(100,a.meter+dmg*.14);d.meter=Math.min(100,d.meter+dmg*.09)}
+    sfx(dmg>=70?'hhit':'hit',{x});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.22;g.punch=.35}g.hitstop=dmg>=60?Math.min(13,6+dmg/16|0):3+dmg/14|0;g.shake=Math.min(18,dmg/6);a.meter=Math.min(100,a.meter+dmg*.14);d.meter=Math.min(100,d.meter+dmg*.09)}
   if(sup){a.meter=m0[0];d.meter=m0[1]}
   if(d.hp<=0){d.hp=0;ko(d,a)}return true}
 function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;sfx('ko',{x:d.x});
@@ -2704,6 +2700,7 @@ function upd(f,o){
   f.x=cl(f.x,45,W-45)}
 
 // ----- bone breaks and finishers (fight state: every number here is saved with the match, so online play stays in step)
+// bone breaks are shown only inside a finisher
 function xray(d,a,b){const g=game;g.xrT=XR_T;g.xrV=d.pi;g.xrA=a.pi;g.xrB=b;g.hitstop=0;g.ultEnd=(g.ultEnd||0)+XR_T;sfx('whoosh',{heavy:1});sfx('sub')}
 function xrSnap(g){const v=g.F[g.xrV],a=g.F[g.xrA],y=v.y-XR_H[g.xrB]*v.ch.scale,d=Math.sign(v.x-a.x)||1;g.shake=16;sfx('bone',{x:v.x});sfx('wet',{x:v.x});sfx('boom',{x:v.x});blood(v.x,y,d,1.1,46);for(let i=0;i<9;i++)if(!quiet)chunk(wx(v.x),wy(y),.1,R(-2,2)+d,R(0,3),R(-1,2),R(.006,.018),'#e8dcc0');shockAt(v.x,y,.9);lensBlood(4)}
 // The match is won: the loser sways on their feet and the winner chooses how it ends.
@@ -3045,6 +3042,18 @@ function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOpe
     else{X.strokeStyle='#6e6680';X.lineWidth=2.5;X.beginPath();X.arc(hx,hy+16,10,0,7);X.stroke()}}}
 // marker over each fighter's head: YOU / CPU against the AI and online, P1 / P2 on one keyboard
 function tagFor(f){const g=game;if(g.net)return f.pi===NET.me?['YOU','#ffd24a']:g.F.length>2?['P'+(f.pi+1),['#5fd0ff','#ff6a8a','#9dff6a'][f.pi]]:null;if(g.mode==='ai')return f.pi===0?['YOU','#ffd24a']:['CPU','#9aa3c7'];if(g.mode==='pvp')return f.pi===0?['P1','#5fd0ff']:['P2','#ff6a8a'];return null}
+// blocking, impossible to miss: a shield in front of the fighter (low when crouch-blocking) and a label overhead. It flares when it stops a hit and goes blue, orange, red as the guard wears out
+let _hex=null;const hexPath=()=>{if(_hex)return _hex;_hex=new Path2D();for(let i=-6;i<=6;i++)for(let j=-9;j<=9;j++){const x=i*21,y=j*24.2+(i&1?12.1:0);for(let k=0;k<=6;k++){const a=k*PI/3;_hex[k?'lineTo':'moveTo'](x+Math.cos(a)*14,y+Math.sin(a)*14)}}return _hex};
+function drawGuard(f,t){const av=f.av,on=f.state==='block';if(!av)return;av.shA=lerp(av.shA||0,on?1:0,on?.45:.25);const a=av.shA;if(a<.04)return;if(on)av.shLow=f.lowGuard;
+  const s=f.ch.scale*(f.ch.rscale||1),low=av.shLow,hit=on?cl((f.lock||0)/10,0,1):0,q=f.guard??100,c=q>55?'#58bcff':q>25?'#ffa52e':'#ff4436',rx=(58+hit*10)*s,ry=(low?64:104)*s*(1+hit*.06);
+  X.save();X.translate(f.x+f.dir*14*s,f.y-(low?60:100)*s);X.scale(f.dir,1);X.globalAlpha=a;
+  const arc=()=>{X.beginPath();X.ellipse(0,0,rx,ry,0,-1.35,1.35);X.quadraticCurveTo(rx*.62,0,rx*Math.cos(-1.35),ry*Math.sin(-1.35));X.closePath()};
+  arc();X.fillStyle='rgba(4,10,26,.3)';X.fill();X.save();X.clip();X.globalAlpha=a*(.42+hit*.5);X.fillStyle=c;X.fillRect(-rx,-ry,rx*2.2,ry*2);X.globalAlpha=a*(.75+hit*.25);X.strokeStyle='#fff';X.lineWidth=1.5;X.stroke(hexPath());
+  X.globalAlpha=a*.5;const sw=((t*3)%(ry*2.6))-ry*1.3;X.fillStyle='#fff';X.fillRect(-rx,sw,rx*2.2,10);X.restore();
+  X.shadowColor=c;X.shadowBlur=18+hit*26;X.lineCap='round';X.beginPath();X.ellipse(0,0,rx,ry,0,-1.35,1.35);X.strokeStyle=c;X.lineWidth=8+hit*5;X.stroke();X.shadowBlur=0;X.strokeStyle='#fff';X.lineWidth=2.5+hit*3;X.stroke();X.restore();
+  if(!on)return;const label=()=>{const x=f.x,y=f.y-205*f.ch.scale-22+Math.sin(t*.08)*4,txt=hit>.05?'BLOCKED!':low?'LOW BLOCK':'BLOCK';X.save();X.globalAlpha=a;X.font=`${30+hit*8}px "Bebas Neue",Impact,sans-serif`;X.textAlign='left';X.textBaseline='middle';const w=X.measureText(txt).width+44,h=38+hit*6;
+    X.fillStyle=c;X.strokeStyle='#fff';X.lineWidth=2.5;X.beginPath();X.roundRect(x-w/2,y-h/2,w,h,9);X.fill();X.stroke();X.fillStyle='#06101f';const ix=x-w/2+18;X.beginPath();X.moveTo(ix-9,y-10);X.lineTo(ix,y-13);X.lineTo(ix+9,y-10);X.quadraticCurveTo(ix+9,y+6,ix,y+13);X.quadraticCurveTo(ix-9,y+6,ix-9,y-10);X.fill();X.fillText(txt,ix+15,y+2);X.restore()};
+  mirrored()?upright(f.x,label):label()}
 function drawTag(f,t){if(mirrored())return upright(f.x,()=>drawTag0(f,t));drawTag0(f,t)}
 function drawTag0(f,t){const tg=tagFor(f);if(!tg||f.state==='ko')return;const [txt,col]=tg,s=f.ch.scale,x=f.x,y=f.y-205*s+Math.sin(t*.08)*4;
   X.save();X.font=`${txt==='CPU'?20:26}px "Bebas Neue",Impact,sans-serif`;X.textAlign='center';X.textBaseline='bottom';
@@ -3264,13 +3273,13 @@ function frame(ts){const gap=(ts-last)/1000||0,dt=Math.min(.1,gap);last=ts;acc+=
     else if(g.phase==='end'&&g.endText==='K.O.'&&g.pt<110){const l=g.F.find(f=>f.state==='ko')||a;tx=wx(l.x);ty=.9;tz=5.2}
     else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.1+6.4,8.6,17);ty=1.5+air*.55;if(g.proj.some(p=>p.eye)){g.punch=0;tz+=.7;if(c.z<tz-1)c.z=lerp(c.z,tz,.2)}} // the laser needs both ends in view
     {const f=g.cine?.f,k=g.cine?1-g.cine.t/80:0;if(cut){c.yaw=lerp(c.yaw||0,cut[0],.09);c.ly=lerp(c.ly??c.y,cut[1],.14)}else if(E){c.yaw=lerp(c.yaw,E.f.dir*(.7-E.k*.45),.07);c.ly=lerp(c.ly,E.ly,.08)}else{c.yaw=lerp(c.yaw||0,f?f.dir*(-.75+k*1.05):0,f?.07:.35);c.ly=lerp(c.ly??c.y,f?1.55*f.ch.scale:c.y,f?.08:.35)}} // snap back fast so the super's effects are visible as it fires
-    c.x=lerp(c.x,tx,.08);c.y=lerp(c.y,ty,.08);c.z=lerp(c.z,tz-(g.punch||0),.06+(g.punch||0)*.5);g.punch=(g.punch||0)*.9;
+    c.x=lerp(c.x,tx,.08);{const y0=c.y;c.y=lerp(c.y,ty,.08);if(!cut&&!E&&!g.cine)c.ly+=c.y-y0} /* look height rises with the camera, or every 2D effect would drop out during jumps */ c.z=lerp(c.z,tz-(g.punch||0),.06+(g.punch||0)*.5);g.punch=(g.punch||0)*.9;
     const sh=g.shake>0?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=.88;if(g.shake<.5)g.shake=0}
     placeCamera(c,sh);
     {const u=grade.uniforms,p=_hp.set(SHK.x,SHK.y,0).project(camera);u.uShock.value.set(p.x*.5+.5,p.y*.5+.5,SHK.t*.9,SHK.t<1.1?SHK.str*(1-SHK.t/1.1):0);g.finK=lerp(g.finK||0,g.phase==='finish'?.55:fatal&&g.pt<150?.85:0,dk(.08,dt));u.uFx.value.set(SHK.chroma+(xr?.35:0),SHK.rad,g.finK,xr?1:0);u.uTime.value=t%100}
     composer.render();
     const flat=!E&&Math.abs(c.yaw||0)<.03&&Math.abs((c.ly??c.y)-c.y)<.03; // 2D effects line up only with the normal side-on camera
-    fxTransform(c,sh);if(flat){for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts()}if(!g.cine&&flat)g.F.forEach(f=>drawTag(f,t));X.setTransform(1,0,0,1,0,0);
+    fxTransform(c,sh);if(flat){for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts()}if(!g.cine&&flat)g.F.forEach(f=>{drawGuard(f,t);if(f.state!=='block')drawTag(f,t)});X.setTransform(1,0,0,1,0,0);
     {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,sp?.07:.05);if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}
     if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
       {const bar=Math.min(1,k*6)*H*.11;X.fillStyle='#000';X.fillRect(0,0,W,bar);X.fillRect(0,H-bar,W,bar)} // cinema letterbox
