@@ -2796,14 +2796,23 @@ function updXray(g){const on=g.xrT>0,S=finS(g),fm=S?finM(g,S):-1,sk=S?.sk&&fm>=S
   if(!XR)return;if(on){const k=cl((XR_K-g.xrT)/7,0,1);boneU.uHit.value.copy(boneAt(g.F[g.xrV],g.xrB));boneU.uBreak.value=k*(1+.16*(XR_K-g.xrT)/XR_K);boneU.uRad.value=(g.xrB===1?.27:.21)*g.F[g.xrV].ch.scale}
   else if(XR.key==='m'){boneU.uBreak.value=0;ghostV.uniforms.k.value=1.7}
   if(on)ghostV.uniforms.k.value=1}
+// three.js builds shaders one by one and waits for each, which costs a first-time visitor many seconds. This asks for all of them at once, for every look given, and lets the browser build them side by side.
+async function linkAhead(looks){const P=renderer.info.programs,fresh=[],mats=new Set(),gl=renderer.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile');
+  P.push=function(p){p.usedTimes++;fresh.push([p,p.getUniforms]);p.getUniforms=()=>({seq:[],map:{}});return Array.prototype.push.call(this,p)};renderer.debug.checkShaderErrors=false; // both would wait for the result
+  try{for(const go of looks){go();renderer.compile(scene,camera);scene.traverse(o=>{for(const m of[].concat(o.material||[]))mats.add(m)})}}catch(e){console.warn('shaders ahead',e)}
+  delete P.push;renderer.debug.checkShaderErrors=true;for(const[p,f]of fresh)p.getUniforms=f;for(const m of mats){const q=renderer.properties.get(m);q.currentProgram=undefined;q.__version=-1} // so the next draw picks up the finished program
+  const t=performance.now();while(ext&&performance.now()-t<3e4&&fresh.some(([p])=>!gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)))await new Promise(r=>setTimeout(r,30));
+  for(const[p]of fresh)if(!--p.usedTimes){P.splice(P.indexOf(p),1);p.destroy()}} // held until now: a shader deleted while it is still being built makes the browser complain
+// the looks a fight can need: bone breaks, the white flash and the finishers
+function fightLooks(avs){for(const a of avs)if(!a.xs&&a.rest)makeSkeleton(a);const F=avs.map(av=>({av,ch:av.ch}));return[...F.map((v,i)=>()=>setXray(v,F[(i+1)%F.length])),()=>setXray(F[0],null,'#ffffff'),...finWarm(avs)]}
 // everything the first bone break needs is compiled while the match loads, so the first one never stutters
 // looks only needed later (bone breaks, finishers) are built one at a time behind the versus screen, so a match does not start with one long freeze
 let warmQ=[],warmN=0;
 function warmStep(){const[avs,go]=warmQ.shift();try{avs.forEach((a,i)=>{a.wrap.position.set(i-.5,0,0);a.inner.visible=true});placeCamera({x:0,y:1.3,z:7},[0,0]);go();composer.render()}catch(e){console.warn('effects warm-up',e)}setXray(null);finG.visible=false}
-function warmTick(g){if(!warmQ.length||g.paused)return;const left=g.vsT-g.F.length*ENT_T;if(left>0){if(left<VS_T-55&&++warmN%12===0)warmStep()}else while(warmQ.length)warmStep()} // skipped the versus screen: do the rest at the cut
-function warmCarnage(avs){for(const a of avs)if(!a.xs&&a.rest)makeSkeleton(a);clearCarnage();const F=avs.map(av=>({av,ch:av.ch})),show=[...novas,...crackGlow,...puffs,...avs.flatMap(a=>a.extra.beam?[a.extra.beam,a.extra.star]:[]),...avs.map(a=>a.guard)];
+function warmTick(g){if(!warmQ.length||g.paused)return;const left=g.vsT-g.F.length*ENT_T;if(left>0){if(left<VS_T-55&&++warmN%4===0)warmStep()}else while(warmQ.length)warmStep()} // skipped the versus screen: do the rest at the cut
+function warmCarnage(avs){clearCarnage();const show=[...novas,...crackGlow,...puffs,...avs.flatMap(a=>a.extra.beam?[a.extra.beam,a.extra.star]:[]),...avs.map(a=>a.guard)];
   try{avs.forEach((a,i)=>{a.wrap.position.set(i-.5,0,0);a.inner.visible=true});placeCamera({x:0,y:1.3,z:7},[0,0]);show.forEach(m=>m.visible=true);for(let k=0;k<5;k++)launch(k,0,1,0,0,.1,0,.05,9,'#fff');updFly(.001); // drawn for real, behind the loading screen: compiling alone still left a hitch
-    composer.render();warmQ=[...F.map((v,i)=>()=>setXray(v,F[(i+1)%F.length])),()=>setXray(F[0],null,'#ffffff'),...finWarm(avs)].map(go=>[avs,go]);warmN=0;if(avs.length>2)while(warmQ.length)warmStep()}catch(e){console.warn('effects warm-up',e)}setXray(null);clearCarnage();for(const a of avs){a.guard.visible=false;if(a.extra.beam)a.extra.beam.visible=a.extra.star.visible=false}}
+    composer.render();warmQ=fightLooks(avs).map(go=>[avs,go]);warmN=0;if(avs.length>2)while(warmQ.length)warmStep()}catch(e){console.warn('effects warm-up',e)}setXray(null);clearCarnage();for(const a of avs){a.guard.visible=false;if(a.extra.beam)a.extra.beam.visible=a.extra.star.visible=false}}
 
 // ----- finisher stage: props, body looks and the loser's tumbling. Drawn from the clock alone, so rewinding online play needs nothing here
 const finG=new THREE.Group();finG.visible=false;scene.add(finG);
@@ -3015,9 +3024,12 @@ function mkF(ch,x,dir,pi){return{guard:100,supLeft:0,airUsed:0,juggle:0,downT:0,
 async function newMatch(mode,picks,stage,diff){const no=++loadNo; // true once the match is on screen
   warmQ=[];setXray(null);clearCarnage();show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
   const avs=await Promise.all(picks.map(avatar));if(no!==loadNo){avs.forEach(disposeAvatar);return false}
+  game=null;avs.forEach(a=>scene.add(a.wrap));useStage(stage);applyGfx(true);
+  const ex=avs.flatMap(a=>[a.extra?.field,a.extra?.weapon,...(a.hero?.fly||[])]).filter(Boolean).map(o=>{if(!o.parent)scene.add(o);const v=o.visible;o.visible=true;return[o,v]});
+  const linked=linkAhead([()=>{},...fightLooks(avs)]);setXray(null);finG.visible=false;for(const[o,v]of ex)o.visible=v;avs.forEach(a=>scene.remove(a.wrap));await linked;if(no!==loadNo){avs.forEach(disposeAvatar);return false}
   game={mode,picks,stage,diff,wins:picks.map(()=>0),round:1,t:0,proj:[],parts:[],meters:picks.map(()=>0),avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
   avs.forEach(a=>scene.add(a.wrap));useStage(stage);applyGfx(true);startRound();warmCarnage(avs);
-  {const ex=[];avs.forEach(a=>{for(const o of[a.extra?.field,...(a.hero?.fly||[])])if(o){if(!o.parent)scene.add(o);ex.push([o,o.visible]);o.visible=true}});try{renderer.compile(scene,camera)}catch(e){}gfxCalibrate();for(const[o,v]of ex)o.visible=v}Object.assign(perf,{sum:0,n:0,bad:0,sec:-1});game.vsT=(picks.length===2?VS_T:0)+picks.length*ENT_T;pressed.clear();show(null);Music.play(stage);return true}
+  gfxCalibrate();Object.assign(perf,{sum:0,n:0,bad:0,sec:-1});game.vsT=(picks.length===2?VS_T:0)+picks.length*ENT_T;pressed.clear();show(null);Music.play(stage);return true}
 const VS_T=150,ENT_T=130; // frames: the VS splash (1v1 only), then one entrance per champion; g.vsT counts all of it down
 // whose entrance is playing and how far along it is (0..1); null during the VS splash and once the round starts
 function entrance(g){const n=g.F.length*ENT_T;if(!(g.vsT>0)||g.phase!=='intro'||g.vsT>n)return null;const p=n-g.vsT;return{f:g.F[Math.floor(p/ENT_T)],k:p%ENT_T/ENT_T}}
@@ -4034,6 +4046,7 @@ addEventListener('keydown',e=>{if(!$('menu').classList.contains('on')||!/ArrowUp
 function setPause(v){game.paused=v;gfxLabel();show(v?'pause':null)}
 let showcase=null,loadNo=0; // each menu or match load gets a number; if a newer one starts while the models load, the older one throws its fighters away
 async function startShowcase(){const no=++loadNo;clearShowcase();const picks=[ROSTER[0],ROSTER[3]];const avs=await Promise.all(picks.map(avatar));if(no!==loadNo){avs.forEach(disposeAvatar);return}
+  avs.forEach(a=>scene.add(a.wrap));useStage(0);const linked=linkAhead([()=>{}]);avs.forEach(a=>scene.remove(a.wrap));await linked;if(no!==loadNo){avs.forEach(disposeAvatar);return}
   showcase={F:picks.map((ch,i)=>({...mkF(ch,i?780:500,i?-1:1,i),av:avs[i]}))};showcase.F.forEach(f=>{scene.add(f.av.wrap);f.av.wrap.rotation.y=f.dir*PI/2});useStage(0)}
 function clearShowcase(){if(!showcase)return;showcase.F.forEach(f=>disposeAvatar(f.av));showcase=null}
 // The champion and arena pictures are ready-made files in lib/pics; ~/hero-clash3d-tools/pics.md says how to remake them after changing a champion or arena.
