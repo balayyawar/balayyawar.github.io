@@ -45,7 +45,7 @@ A 3D fighting game that runs in the browser. A star shattered, twenty-four fight
 | Dodge roll | Double-tap back |
 | Dash | Double-tap forward (attack out of it for a running strike). From close up it goes through the opponent to their other side |
 | Turn round | Fighters do not turn by themselves: press towards the opponent when they are behind you |
-| Graphics | Main menu or pause: Auto, Low, Medium, High. Auto lowers the detail when the frame rate drops |
+| Graphics | Main menu or pause: Auto, Low, Medium, High, Ultra. Auto lowers the detail when the frame rate drops, down to Low; Ultra is only ever chosen by hand and wants a strong graphics card |
 
 Specials: forward + punch for your element's special, forward + kick for a heavy strike, down + kick to sweep, down + punch to launch. Combos: punch punch punch, punch punch kick, punch kick kick, kick kick. In the air, punch is a flying kick and kick a dive stomp.
 
@@ -53,6 +53,13 @@ A block held when your opponent's super starts holds for the whole super; if the
 
 ## Cinematic supers
 - Supers open with a low hero-shot camera that swings around the champion, with cinema letterbox bars and the super's title banner.
+
+## Look
+All of this is for display only, so it never changes the fight or online play.
+- **Materials:** skin, cloth, leather, metal and mail have their own surface detail (`lib/surf.js`), on every level except Low.
+- **Faces:** champions blink, shout through heavy blows, grimace when hit and close their eyes when out cold (`lib/faces.js`). Suzie, Clawman, Pandaman, Yellowman and Electric Pole keep their own fixed faces.
+- **Movement:** capes are simulated cloth; planted feet stay on their spot and step when the body moves on; changes of pose glide instead of jumping.
+- **Picture:** contact shading, bloom, a soft background blur and colour grading. Low turns off the expensive ones.
 
 ## Fair play
 Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed or turtled to a win:
@@ -92,6 +99,8 @@ One player chooses **Play online → Host a game** and shares the 2-digit code; 
 - Characters: bodies, faces, hair and boots made with *MPFB2 / MakeHuman* (generated output and system assets are CC0), on the skeletons of *Universal Base Characters* by Quaternius (CC0)
 - Animations: *Universal Animation Library* 1 and 2 by Quaternius (CC0), retargeted
 - Fighting motion capture (stance, steps, punches, kicks, hit reactions, knockdowns, wins): Mixamo by Adobe, retargeted to the game skeleton; used under Mixamo's terms for use in games
+- Facial expressions: mixed from *MakeHuman* expression units (CC0)
+- Surface detail: leather, rock and cloth from *Poly Haven* scans (CC0), the rest generated
 - Sounds: *Voiceover Pack: Fighter* by Kenney, *37 hits/punches* by independent.nu, *Punch* by qubodup, *10 impact/shield blocks* by StarNinjas, all CC0 via OpenGameArt
 - Music: generated live by the game
 - Libraries: three.js r147 (MIT), PeerJS 1.5.4 (MIT)
