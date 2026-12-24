@@ -41,7 +41,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 /* champion select */
 #pick{justify-content:flex-start;padding-top:3vh;padding-bottom:12px;gap:min(18px,2.2vh)}
 .roomBadge{position:absolute;right:28px;top:22px;display:grid;justify-items:center;gap:0;padding:8px 18px;border-radius:14px;border:1px solid var(--line);background:var(--panel);backdrop-filter:var(--glass);color:#fff;cursor:pointer;font:inherit}
-.roomBadge[hidden]{display:none}.roomBadge span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}.roomBadge b{font:400 34px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:4px;color:#ffd24a}.roomBadge small{font-size:11px;color:var(--muted)}.roomBadge:hover{border-color:#ffd24a}
+.roomBadge[hidden]{display:none}.roomBadge em{font:700 15px Barlow,sans-serif;color:#1a0d02;background:#ffcf47;border-radius:8px;padding:2px 10px;margin-bottom:4px}.roomBadge span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}.roomBadge b{font:400 34px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:4px;color:#ffd24a}.roomBadge small{font-size:11px;color:var(--muted)}.roomBadge:hover{border-color:#ffd24a}
 #prevWrap{position:relative;margin:-16px -18px 0;border-radius:18px 18px 0 0;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--c,#ffd24a) 38%,transparent),transparent 62%),linear-gradient(180deg,rgba(8,10,26,.2),rgba(8,10,26,.65))}
 #prev3d{display:block;width:100%;height:clamp(170px,calc(100vh - 530px),460px);cursor:grab;touch-action:none}#prev3d:active{cursor:grabbing}
 #prevWrap .hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;letter-spacing:.5px;color:rgba(255,255,255,.55);pointer-events:none}
@@ -114,6 +114,13 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 #joinCode:focus-visible{outline:3px solid var(--gold)}
 .or{color:var(--muted);font-size:14px}
 #netStatus{color:#cfe3ff;min-height:24px}
+#hostBtn small,#host3Btn small{display:block;font-size:13px;font-weight:600;opacity:.8}
+#online .off{background:rgba(14,18,42,.8);color:var(--muted);border:1px solid var(--line)}
+#online .sel{outline:3px solid #fff;outline-offset:3px}
+#netMode{display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px auto 6px;padding:10px 28px;width:max-content;max-width:100%;border-radius:14px;border:2px solid #ffcf47;background:rgba(255,190,50,.14)}
+#netMode[hidden]{display:none}
+#netMode b{font:400 46px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:2px;color:#ffcf47}
+#netMode span{font-weight:600;color:#fff}
 #loading{gap:20px}.shard{width:46px;height:74px;background:linear-gradient(180deg,#fff,var(--gold),var(--ember));clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:spin 1.6s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,140,40,.8))}
 @keyframes spin{50%{transform:rotateY(180deg) scale(.85)}}
 #loadT{font:400 34px 'Bebas Neue',Impact,sans-serif;letter-spacing:2px;color:#e6e9ff}
@@ -153,7 +160,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 </div>
 
 <div class="ov" id="pick">
-  <div class="head"><h2 id="pickT"></h2><p id="pickSub">Hover a champion to see their stats.</p><div id="matchBar" class="matchBar"></div><button id="roomBadge" class="roomBadge" hidden title="Copy the room code"><span>Room code</span><b></b><small>Click to copy</small></button></div>
+  <div class="head"><h2 id="pickT"></h2><p id="pickSub">Hover a champion to see their stats.</p><div id="matchBar" class="matchBar"></div><button id="roomBadge" class="roomBadge" hidden title="Copy the room code"><em></em><span>Room code</span><b></b><small>Click to copy</small></button></div>
   <div class="bar" id="diffRow"><span class="note">Computer</span><div class="seg" id="diff" role="group" aria-label="Computer difficulty"><button data-d="easy">Easy</button><button data-d="normal" class="sel">Normal</button><button data-d="hard">Hard</button></div></div>
   <div id="cards"><div class="side"></div><aside id="pickInfo" aria-live="polite"><div id="prevWrap"><canvas id="prev3d" aria-label="3D preview of the champion: drag to rotate"></canvas><span class="hint">Drag to rotate</span></div><div id="pickText"></div></aside><div class="side"></div></div>
   <button class="ghost" id="back1">← Back</button>
@@ -210,12 +217,13 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
   <button class="ghost" id="back4">← Back</button>
 </div>
 
-<div class="ov" id="online"><div class="head"><h2>Play Online</h2><p>Your browsers connect directly. 1 v 1 with a friend, or a 3-player free-for-all: share the code and everyone joins the same room.</p></div>
+<div class="ov" id="online"><div class="head"><h2>Play Online</h2><p>Pick a mode, then share the code. Everyone joins the same room.</p></div>
   <div class="panel">
-    <div class="bar"><button class="primary" id="hostBtn">Host a 1 v 1 room</button><button class="primary" id="host3Btn">Host a 3-player room</button></div>
+    <div class="bar"><button class="primary" id="hostBtn">Host 1 v 1<small>2 players</small></button><button class="primary" id="host3Btn">Host 1 v 1 v 1<small>3 players</small></button></div>
     <p id="hostCode" class="code" aria-live="polite"></p>
     <p class="or">or join a friend</p>
     <div class="join"><label for="joinCode" class="note">Room code</label><input id="joinCode" maxlength="2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="42"><button id="joinBtn">Join</button></div>
+    <div id="netMode" role="status" hidden><b></b><span></span></div>
     <p id="netStatus" aria-live="polite"></p>
   </div>
   <button class="ghost" id="back3">← Back</button></div>
@@ -228,24 +236,24 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261224153145"></script>
-<script src="lib/three.min.js?v=20261224153145"></script>
-<script src="lib/GLTFLoader.js?v=20261224153145"></script>
-<script src="lib/CopyShader.js?v=20261224153145"></script>
-<script src="lib/LuminosityHighPassShader.js?v=20261224153145"></script>
-<script src="lib/GammaCorrectionShader.js?v=20261224153145"></script>
-<script src="lib/EffectComposer.js?v=20261224153145"></script>
-<script src="lib/RenderPass.js?v=20261224153145"></script>
-<script src="lib/ShaderPass.js?v=20261224153145"></script>
-<script src="lib/UnrealBloomPass.js?v=20261224153145"></script>
-<script src="lib/Reflector.js?v=20261224153145"></script>
-<script src="lib/assets.js?v=20261224153145"></script>
-<script src="lib/audio.js?v=20261224153145"></script>
-<script src="lib/bodies.js?v=20261224153145"></script>
-<script src="lib/lucy.js?v=20261224153145"></script>
-<script src="lib/clawman.js?v=20261224153145"></script>
-<script src="lib/pandaman.js?v=20261224153145"></script>
-<script src="lib/yellowman.js?v=20261224153145"></script>
-<script src="lib/fightanims.js?v=20261224153145"></script>
-<script src="game.js?v=20261224153145"></script>
+<script src="lib/peerjs.min.js?v=20261224153657"></script>
+<script src="lib/three.min.js?v=20261224153657"></script>
+<script src="lib/GLTFLoader.js?v=20261224153657"></script>
+<script src="lib/CopyShader.js?v=20261224153657"></script>
+<script src="lib/LuminosityHighPassShader.js?v=20261224153657"></script>
+<script src="lib/GammaCorrectionShader.js?v=20261224153657"></script>
+<script src="lib/EffectComposer.js?v=20261224153657"></script>
+<script src="lib/RenderPass.js?v=20261224153657"></script>
+<script src="lib/ShaderPass.js?v=20261224153657"></script>
+<script src="lib/UnrealBloomPass.js?v=20261224153657"></script>
+<script src="lib/Reflector.js?v=20261224153657"></script>
+<script src="lib/assets.js?v=20261224153657"></script>
+<script src="lib/audio.js?v=20261224153657"></script>
+<script src="lib/bodies.js?v=20261224153657"></script>
+<script src="lib/lucy.js?v=20261224153657"></script>
+<script src="lib/clawman.js?v=20261224153657"></script>
+<script src="lib/pandaman.js?v=20261224153657"></script>
+<script src="lib/yellowman.js?v=20261224153657"></script>
+<script src="lib/fightanims.js?v=20261224153657"></script>
+<script src="game.js?v=20261224153657"></script>
 </body></html>

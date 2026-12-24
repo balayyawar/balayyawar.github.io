@@ -2931,11 +2931,14 @@ const NET={SN:48,delay:2,maxPred:12,
 // ----- connection, lobby and match flow (PeerJS: a public broker only introduces the two browsers)
 const ON={peer:null,conns:[],role:null,me:0,n:2,picks:[],stage:0,ready:[],want:[],ping:0,pings:{},timer:null};
 function onlineStatus(t){$('netStatus').textContent=t}
-function onlineReset(){clearInterval(ON.timer);for(const c of ON.conns)try{c.c.close()}catch(e){}try{ON.peer?.destroy()}catch(e){}Object.assign(ON,{code:null,peer:null,conns:[],role:null,me:0,n:2,picks:[],ready:[],want:[],pings:{}});NET.transport=null}
+// which kind of room this is, spelled out in big letters; n is null while there is no room (or a guest has not been told yet)
+function onlineMode(n){const host=ON.role==='host';$('netMode').hidden=!n;if(n){$('netMode').querySelector('b').textContent=n>2?'1 v 1 v 1':'1 v 1';$('netMode').querySelector('span').textContent=(n>2?'3 players, everyone for themselves':'2 players')+(host?' · you are the host':'')}
+  for(const[id,k]of[['hostBtn',2],['host3Btn',3]]){const b=$(id),on=!!n&&host&&n===k;b.classList.toggle('sel',on);b.classList.toggle('off',!!n&&!on);b.setAttribute('aria-pressed',on)}}
+function onlineReset(){clearInterval(ON.timer);for(const c of ON.conns)try{c.c.close()}catch(e){}try{ON.peer?.destroy()}catch(e){}Object.assign(ON,{code:null,peer:null,conns:[],role:null,me:0,n:2,picks:[],ready:[],want:[],pings:{}});NET.transport=null;$('hostCode').textContent='';onlineMode(null)}
 const playersLeft=()=>ON.n-1-ON.conns.filter(c=>c.open).length;
 function onlineHost(n=2,tries=0){if(!window.Peer)return onlineStatus('Online play needs an internet connection (the connection library did not load).');onlineReset();ON.n=n;ON.me=0;
   const code=String(10+(Math.random()*90|0)); // 2 digits, easy to read out
-  ON.role='host';ON.code=code;ON.peer=new Peer('balayyawar-'+code);onlineStatus('Creating room…');
+  ON.role='host';ON.code=code;onlineMode(n);ON.peer=new Peer('balayyawar-'+code);onlineStatus('Creating room…');
   ON.peer.on('open',()=>{$('hostCode').textContent=code;onlineStatus(n>2?'Send this code to two friends. Waiting for them to join…':'Send this code to your friend. Waiting for them to join…')});
   ON.peer.on('connection',c=>{if(ON.conns.length>=ON.n-1||game?.net){c.close();return}const pi=ON.conns.length+1;wire(c,pi)});
   ON.peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<12){try{ON.peer.destroy()}catch(_){}return onlineHost(n,tries+1)} // that code is in use right now: quietly pick another
@@ -2966,7 +2969,7 @@ function onNet(m,from){switch(m.t){
   case'i':case'h':case'sync':NET.handle(m,from);break;
   case'ping':netSend({t:'pong',ts:m.ts},ON.role==='host'?{to:from}:undefined);break;
   case'pong':{const a=ON.pings[from]=ON.pings[from]||[];a.push(Math.round(performance.now()-m.ts));if(a.length>7)a.shift();ON.ping=Math.max(...Object.values(ON.pings).map(a=>[...a].sort((x,y)=>x-y)[a.length>>1]));break} // middle of the last 7, so one spike changes nothing
-  case'hello':ON.me=m.me;ON.n=m.n;onlineStatus(`Connected as Player ${m.me+1} of ${m.n}. Waiting for the room to fill…`);break;
+  case'hello':ON.me=m.me;ON.n=m.n;onlineMode(m.n);onlineStatus(`Connected as Player ${m.me+1} of ${m.n}. Waiting for the room to fill…`);break;
   case'lobby':onlinePick();break;
   case'pick':ON.picks[m.p]=m.i;relay(m,from);pickedCheck();break;
   case'start':netStart(m.picks,m.stage,m.seed);break;
@@ -2976,7 +2979,7 @@ function onNet(m,from){switch(m.t){
 function onlinePick(){ON.picks=Array(ON.n).fill(null);ON.want=Array(ON.n).fill(false);$('again').hidden=false;$('rechar').hidden=false;
   sel.mode='online';sel.picks=[];$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent='Hover a champion to see their stats.';$('diffRow').classList.remove('show');clearTags();roomBadge();show('pick');matchBar();champInfo(ROSTER[0])}
 // the room code stays on screen while picking, so it can still be shared or read out
-function roomBadge(){const b=$('roomBadge');b.hidden=!(sel.mode==='online'&&ON.code);if(!b.hidden)b.querySelector('b').textContent=ON.code}
+function roomBadge(){const b=$('roomBadge');b.hidden=!(sel.mode==='online'&&ON.code);if(!b.hidden){b.querySelector('b').textContent=ON.code;b.querySelector('em').textContent=ON.n>2?'1 v 1 v 1':'1 v 1'}}
 function pickedCheck(){const others=ON.picks.filter((v,i)=>i!==ON.me&&v!==null).length,need=ON.n-1;
   if(ON.picks[ON.me]===null){$('pickSub').textContent=others?`${others} of ${need} opponent${need>1?'s':''} picked. Your turn!`:'Hover a champion to see their stats.';return}
   if(ON.picks.some(v=>v===null)){$('pickT').textContent=`Waiting for ${ON.picks.filter(v=>v===null).length} more pick${ON.picks.filter(v=>v===null).length>1?'s':''}…`;return}
