@@ -1482,7 +1482,7 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh
   const put=(g,mat,name)=>{const m=new THREE.SkinnedMesh(g,mat);m.name='mp_'+name;scn.add(m);m.bind(skel,m.matrixWorld);return m};
   gl.body=put(geo.body,new THREE.MeshStandardMaterial({map:await mpTex('skin:'+M.skin),roughness:.52,envMapIntensity:.7}),'body');
   put(geo.eyes,new THREE.MeshPhysicalMaterial({map:await mpTex('eye:'+(M.eye||'brown')),roughness:.15,clearcoat:1,clearcoatRoughness:.04}),'eyes');
-  const strand=async(k,c,gain,rough=.6,base=.28)=>{const soft=k!=='hair',m=new THREE.MeshStandardMaterial({map:await mpTex(key(k)),roughness:rough,envMapIntensity:.4,side:2,alphaTest:soft?.03:.4,transparent:soft,depthWrite:!soft}),l=new THREE.Color(c).convertSRGBToLinear();m.onBeforeCompile=s=>{s.uniforms.uHair={value:l};s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nuniform vec3 uHair;`).replace('#include <map_fragment>',`#include <map_fragment>\ndiffuseColor.rgb=uHair*(${base.toFixed(2)}+dot(diffuseColor.rgb,vec3(.3,.6,.1))*${gain.toFixed(2)});`)};m.customProgramCacheKey=()=>'mpstrand'+gain+base;return put(geo[k],m,k)};
+  const strand=async(k,c,gain,rough=.6,base=.28)=>{const soft=k!=='hair',m=new THREE.MeshStandardMaterial({map:await mpTex(key(k)),roughness:rough,envMapIntensity:.4,side:soft?0:2,alphaTest:soft?.03:.4,transparent:soft,depthWrite:!soft}),l=new THREE.Color(c).convertSRGBToLinear();m.onBeforeCompile=s=>{s.uniforms.uHair={value:l};s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nuniform vec3 uHair;`).replace('#include <map_fragment>',`#include <map_fragment>\ndiffuseColor.rgb=uHair*(${base.toFixed(2)}+dot(diffuseColor.rgb,vec3(.3,.6,.1))*${gain.toFixed(2)});`)};m.customProgramCacheKey=()=>'mpstrand'+gain+base;return put(geo[k],m,k)};
   if(!M.hood){await strand('eyebrows',M.brow||ch.hairColor,1,.7,.62);await strand('eyelashes','#0c0908',.3)}
   if(geo.hair&&!M.bald&&!M.fade){const h=await strand('hair',ch.hairColor,M.hairGain||2.2);gl.hair=h}
   if(geo.clothes)put(geo.clothes,new THREE.MeshStandardMaterial({color:new THREE.Color(ch.suit.boot),roughness:.42,metalness:.3,envMapIntensity:.7}),'boots');
@@ -2797,9 +2797,13 @@ function updXray(g){const on=g.xrT>0,S=finS(g),fm=S?finM(g,S):-1,sk=S?.sk&&fm>=S
   else if(XR.key==='m'){boneU.uBreak.value=0;ghostV.uniforms.k.value=1.7}
   if(on)ghostV.uniforms.k.value=1}
 // everything the first bone break needs is compiled while the match loads, so the first one never stutters
+// looks only needed later (bone breaks, finishers) are built one at a time behind the versus screen, so a match does not start with one long freeze
+let warmQ=[],warmN=0;
+function warmStep(){const[avs,go]=warmQ.shift();try{avs.forEach((a,i)=>{a.wrap.position.set(i-.5,0,0);a.inner.visible=true});placeCamera({x:0,y:1.3,z:7},[0,0]);go();composer.render()}catch(e){console.warn('effects warm-up',e)}setXray(null);finG.visible=false}
+function warmTick(g){if(!warmQ.length||g.paused)return;const left=g.vsT-g.F.length*ENT_T;if(left>0){if(left<VS_T-55&&++warmN%12===0)warmStep()}else while(warmQ.length)warmStep()} // skipped the versus screen: do the rest at the cut
 function warmCarnage(avs){for(const a of avs)if(!a.xs&&a.rest)makeSkeleton(a);clearCarnage();const F=avs.map(av=>({av,ch:av.ch})),show=[...novas,...crackGlow,...puffs,...avs.flatMap(a=>a.extra.beam?[a.extra.beam,a.extra.star]:[]),...avs.map(a=>a.guard)];
   try{avs.forEach((a,i)=>{a.wrap.position.set(i-.5,0,0);a.inner.visible=true});placeCamera({x:0,y:1.3,z:7},[0,0]);show.forEach(m=>m.visible=true);for(let k=0;k<5;k++)launch(k,0,1,0,0,.1,0,.05,9,'#fff');updFly(.001); // drawn for real, behind the loading screen: compiling alone still left a hitch
-    composer.render();for(let i=0;i<F.length;i++){setXray(F[i],F[(i+1)%F.length]);composer.render()}setXray(F[0],null,'#ffffff');composer.render();finWarm(avs)}catch(e){console.warn('effects warm-up',e)}setXray(null);clearCarnage();for(const a of avs){a.guard.visible=false;if(a.extra.beam)a.extra.beam.visible=a.extra.star.visible=false}}
+    composer.render();warmQ=[...F.map((v,i)=>()=>setXray(v,F[(i+1)%F.length])),()=>setXray(F[0],null,'#ffffff'),...finWarm(avs)].map(go=>[avs,go]);warmN=0;if(avs.length>2)while(warmQ.length)warmStep()}catch(e){console.warn('effects warm-up',e)}setXray(null);clearCarnage();for(const a of avs){a.guard.visible=false;if(a.extra.beam)a.extra.beam.visible=a.extra.star.visible=false}}
 
 // ----- finisher stage: props, body looks and the loser's tumbling. Drawn from the clock alone, so rewinding online play needs nothing here
 const finG=new THREE.Group();finG.visible=false;scene.add(finG);
@@ -2887,8 +2891,8 @@ function finDraw(g){const S=g&&finS(g),m0=S?finM(g,S):-1,on=S&&m0>0&&!g.xrT&&g.F
     else if(!p.lean){o.quaternion.setFromAxisAngle(ZA,rz);if(p.wy)o.quaternion.multiply(_fR.setFromAxisAngle(UP,p.wy*sec*PI*2))}
     const fl=o.children[0].userData.flap;if(fl){const k=Math.sin(m*.9+i)*1.1;fl[0].rotation.y=k;fl[1].children[0].rotation.y=k;o.rotation.z=h(5)*.8}}}}
 // the props of the winner's endings are built and drawn once behind the loading screen, so none of them stutters in
-function finWarm(avs){for(const k in propPool)for(const o of propPool[k])if(!avs.some(a=>k.endsWith(a.ch.accent)))o.visible=false;finG.visible=true;for(const av of avs)for(const S of FIN[av.ch.id])for(const p of S.p){const c=p.c||(p.k==='flame'?'x':av.ch.accent);for(let i=0;i<(p.n||1);i++){const o=finProp(p.k,c,i);o.visible=true;o.position.set(R(-1,1),1,0);o.scale.setScalar(.1)}}
-  for(const av of avs){setXray({av,ch:av.ch},null,'#fff','stone');composer.render()}finG.visible=false}
+function finWarm(avs){return[()=>{for(const k in propPool)for(const o of propPool[k])if(!avs.some(a=>k.endsWith(a.ch.accent)))o.visible=false;finG.visible=true;for(const av of avs)for(const S of FIN[av.ch.id])for(const p of S.p){const c=p.c||(p.k==='flame'?'x':av.ch.accent);for(let i=0;i<(p.n||1);i++){const o=finProp(p.k,c,i);o.visible=true;o.position.set(R(-1,1),1,0);o.scale.setScalar(.1)}}},
+  ...avs.map(av=>()=>setXray({av,ch:av.ch},null,'#fff','stone'))]}
 // a body turned to stone, ash, glass or light keeps its costume: the same picture, drained of colour and tinted
 const LOOK={stone:['#8a8177',1,0,0],char:['#0f0c0a',.9,0,.012,'#ff4a10'],ash:['#a39d96',1,0,0],green:['#22c46e',.1,.35,.3],purple:['#8a48f0',.1,.35,.3],light:['#ffe9a8',1,0,1.6]},lookM=new Map();
 function lookMat(m,k){if(Array.isArray(m))return m.map(x=>lookMat(x,k));if(!m.isMeshStandardMaterial)return m;const key=k+m.uuid;if(lookM.has(key))return lookM.get(key);const[c,rough,metal,glow,ec]=LOOK[k],u=m.userData;m.userData={};const n=m.clone();m.userData=u;lookM.set(key,n);n.roughness=rough;n.metalness=metal;n.envMapIntensity=.6;
@@ -3009,7 +3013,7 @@ const ov=(a,b)=>Math.abs(a.x-b.x)*2<a.w+b.w&&Math.abs(a.y-b.y)*2<a.h+b.h;
 const FFA_TAKEN={pole:1.05,lucy:1.05,mayavi:0.95,jamuni:1.052,dt:0.98,bulwark:0.99,dhamaka:0.968,chris:0.93,ember:1.021,skein:0.919,viridia:1.0,kade:1.058,ravenna:1.054,kestrel:0.97,abra:0.945,brakka:0.886,volkar:0.97,mohan:0.975,onyx:1.071,thunraz:1.015};
 function mkF(ch,x,dir,pi){return{guard:100,supLeft:0,airUsed:0,juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0}}
 async function newMatch(mode,picks,stage,diff){const no=++loadNo; // true once the match is on screen
-  setXray(null);clearCarnage();show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
+  warmQ=[];setXray(null);clearCarnage();show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
   const avs=await Promise.all(picks.map(avatar));if(no!==loadNo){avs.forEach(disposeAvatar);return false}
   game={mode,picks,stage,diff,wins:picks.map(()=>0),round:1,t:0,proj:[],parts:[],meters:picks.map(()=>0),avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
   avs.forEach(a=>scene.add(a.wrap));useStage(stage);applyGfx(true);startRound();warmCarnage(avs);
@@ -3943,7 +3947,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
   const t=ts/16.67,fall=k=>Math.pow(k,dt*60),shown=game?.F||$('menu').classList.contains('on');if(curStage>=0&&shown)STAGES[curStage].g.userData.update(t);
   hitLights.forEach(l=>l.intensity*=fall(.85));if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*fall(.8)}else grade.uniforms.uFlash.value=0;
   X.setTransform(HR,0,0,HR,0,0);X.clearRect(0,0,W,H);
-  if(game&&game.F){const g=game,held=g.paused||g.over?[]:between(cl(acc*60,0,1)),E=entrance(g),frozen=g.hitstop>0||g.paused||g.over,xr=g.xrT>0,fatal=g.phase==='fatal'||(g.phase==='end'&&g.fk>=0);if(!g.paused)tickShock(dt);if(!g.paused&&!frozen)updCarnage(dt*(xr?.3:g.slow>0?.35:1));
+  if(game&&game.F){const g=game,held=g.paused||g.over?[]:between(cl(acc*60,0,1)),E=entrance(g),frozen=g.hitstop>0||g.paused||g.over,xr=g.xrT>0,fatal=g.phase==='fatal'||(g.phase==='end'&&g.fk>=0);warmTick(g);if(!g.paused)tickShock(dt);if(!g.paused&&!frozen)updCarnage(dt*(xr?.3:g.slow>0?.35:1));
     for(const f of g.F)f.vsep=0;for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state==='ko'||b.state==='ko'||Math.abs(a.y-b.y)>140)continue;
       const want=78*(a.ch.scale+b.ch.scale)/2,gap=Math.abs(b.x-a.x);if(gap<want){const sh=(want-gap)/200,sg=Math.sign(b.x-a.x)||1;a.vsep-=sg*sh;b.vsep+=sg*sh}} // visual push boxes: bodies never sink into each other
     for(const f of g.F){const live=!g.cine||g.cine.f===f;f.av&&(f.av.vsep=lerp(f.av.vsep||0,f.vsep,frozen?0:dk(.35,dt)));const d=g.over&&!g.paused&&g.wins[f.pi]>=2?dt:frozen||!live?0:dt*(xr?.12:g.slow>0?.35:1);g.vsT>0?updEntrance(f,E,d,t):updAvatar(f,d,t)}
