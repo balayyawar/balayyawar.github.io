@@ -611,7 +611,7 @@ function suitMaterial(src,ch,av,bones){
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,SURF);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aBind;attribute vec4 aFace;attribute float aDip;varying float vDip;varying vec4 vFace;'+LIFT_GL).replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=aBind;vBn=normal;vFace=aFace;vDip=aDip;transformed+=normal*lift(aBind);');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBlood;float bloodM=0.;\n'+SURF_GL+LIFT_GL+SUIT_FRAG)
-      .replace('#include <map_fragment>','#include <map_fragment>\nif(uShoe>.5&&vBind.y<uAnkle+.035)discard;suit();diffuseColor.rgb=mix(skinTone(diffuseColor.rgb),sCol,sMask)*(1.-vDip*(vBind.y>uNeck?.0:.5));if(uBlood>.01){float bn=n3(vBind*11.)*.55+n3(vBind*37.)*.3+n3(vec3(vBind.x*60.,vBind.y*7.,vBind.z*60.))*.15+.07*smoothstep(uWaist,uNeck+.1,vBind.y),th=.86-uBlood*.25;bloodM=smoothstep(th,th+.03,bn);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.003,.005),bloodM*.92);}')
+      .replace('#include <map_fragment>','#include <map_fragment>\nif(uShoe>.5&&vBind.y<uAnkle+.035)discard;suit();diffuseColor.rgb=mix(skinTone(diffuseColor.rgb),sCol,sMask);if(vBind.y<uNeck)diffuseColor.rgb*=1.-vDip*.5;else if(sMask<.5)diffuseColor.rgb=vDip>.55?diffuseColor.rgb*vec3(.1,.05,.05):mix(diffuseColor.rgb,uHairC*.5+diffuseColor.rgb*.18,vDip*1.5);if(uBlood>.01){float bn=n3(vBind*11.)*.55+n3(vBind*37.)*.3+n3(vec3(vBind.x*60.,vBind.y*7.,vBind.z*60.))*.15+.07*smoothstep(uWaist,uNeck+.1,vBind.y),th=.86-uBlood*.25;bloodM=smoothstep(th,th+.03,bn);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.003,.005),bloodM*.92);}')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,sRough,sMask),.2,bloodM);')
       .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,sMetal,sMask)*(1.-bloodM);')
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nvec3 baseN=normal;')
@@ -1309,19 +1309,32 @@ function trousers(P,p,waist,ankle,[out,hem,fold,drape]){const lo=ankle+hem,ss=(a
     const f=drape?fold*(.4+u)*Math.sin(a*7+Math.sin(y*9)*1.2):fold*(bunch*Math.sin(y*120+Math.sin(a*2+(x>0?1:0))*2.4)+.35*Math.sin(a*3+y*26));
     const want=(out*(.35+.65*u)+f)*(.35+.65*inner);let g=0;for(let k=0;k<3;k++)g+=(o[i*3+k]+M[i*3+k]*want-P[i*3+k])*N0[i*3+k];const d=want+Math.max(0,.004-g);for(let k=0;k<3;k++)P[i*3+k]=lerp(P[i*3+k],o[i*3+k]+M[i*3+k]*d,W[i])}}
 const mpCh=ch=>BODIES.ch[ch.mp.as||ch.id]; // Electric Pole's armour is fitted over another champion's body
-const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{const C=mpCh(ch),b=await inflate(C.d),g=ch.body==='female'?0:1,out={};let at=0;
+// expressions: blink, pain, shout, focused. Small moves of the head's points (lib/faces.js), shared by the skin, brows, lashes and beard. Without the file faces simply stay still
+let faceP=null;const loadFaces=()=>faceP||(faceP=libFile('faces').catch(e=>console.warn('expressions off',e)));
+async function mpFace(G,n,p,P){const D=window.FACES?.parts[n];if(!D)return;const b=await inflate(D.d),m=D.n,k=new Uint16Array(b.buffer.slice(0,m*2)),v=new Int8Array(b.buffer,m*2),on=new Uint8Array(p.v),mp=[],mn=[],N0=G.attributes.normal.array;for(const i of k)on[i]=1;
+  for(let e=0;e<4;e++){const Q=P.slice(),d=new Float32Array(p.s*3),dn=new Float32Array(p.s*3),N=new Float32Array(p.v*3);for(let j=0;j<m;j++)for(let a=0;a<3;a++)Q[k[j]*3+a]+=v[(e*3+a)*m+j]*FACES.q;
+    for(let t=0;t<p.i;t+=3){const a=p.vi[p.idx[t]]*3,c=p.vi[p.idx[t+1]]*3,f=p.vi[p.idx[t+2]]*3;if(!on[a/3]&&!on[c/3]&&!on[f/3])continue;const x=Q[c]-Q[a],y=Q[c+1]-Q[a+1],z=Q[c+2]-Q[a+2],X=Q[f]-Q[a],Y=Q[f+1]-Q[a+1],Z=Q[f+2]-Q[a+2];for(const q of[a,c,f]){N[q]+=y*Z-z*Y;N[q+1]+=z*X-x*Z;N[q+2]+=x*Y-y*X}}
+    for(let i=0;i<p.s;i++){const q=p.vi[i];if(!on[q])continue;const l=Math.hypot(N[q*3],N[q*3+1],N[q*3+2])||1;for(let a=0;a<3;a++){d[i*3+a]=Q[q*3+a]-P[q*3+a];dn[i*3+a]=N[q*3+a]/l-N0[i*3+a]}}
+    mp.push(new THREE.BufferAttribute(d,3));mn.push(new THREE.BufferAttribute(dn,3))}
+  G.morphAttributes={position:mp,normal:mn};G.morphTargetsRelative=true}
+const teethTex=ctex(128,16,x=>{x.fillStyle='#d9d0c0';x.fillRect(0,0,128,16);for(let i=0;i<=11;i++){const g=x.createLinearGradient(i*11.6-2,0,i*11.6+2,0);g.addColorStop(0,'rgba(60,30,25,0)');g.addColorStop(.5,'rgba(60,30,25,.8)');g.addColorStop(1,'rgba(60,30,25,0)');x.fillStyle=g;x.fillRect(i*11.6-2,0,4,16)}});
+const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{await loadFaces();const C=mpCh(ch),b=await inflate(C.d),g=ch.body==='female'?0:1,out={};let at=0;
   for(const n of C.parts){const p=await mpPart(n),v=p.v,P=new Float32Array(v*3),N=new Float32Array(v*3),r=p.ref[g];
     for(let k=0;k<3;k++)for(let i=0;i<v;i++)P[i*3+k]=(r[i*3+k]+((b[at+k*v+i]|b[at+(3+k)*v+i]<<8)<<16>>16))/BODIES.q;at+=v*6;
+    if(n==='body')for(const i of window.FACES?.mouth||[])P[i*3]*=.68; // the mouth cavity is drawn in, or an open jaw pushes it through the cheeks
     if(n==='body'&&LOOSE[ch.suit.pat]){const h=k=>C.heads[BODIES.bones.indexOf(k)][1];trousers(P,p,h('pelvis')-.03,h('foot_r'),LOOSE[ch.suit.pat])}
     for(let t=0;t<p.i;t+=3){const a=p.vi[p.idx[t]]*3,c=p.vi[p.idx[t+1]]*3,d=p.vi[p.idx[t+2]]*3,x=P[c]-P[a],y=P[c+1]-P[a+1],z=P[c+2]-P[a+2],X=P[d]-P[a],Y=P[d+1]-P[a+1],Z=P[d+2]-P[a+2],nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X;for(const q of[a,c,d]){N[q]+=nx;N[q+1]+=ny;N[q+2]+=nz}}
     const pos=new Float32Array(p.s*3),nor=new Float32Array(p.s*3);for(let i=0;i<p.s;i++){const q=p.vi[i]*3,l=Math.hypot(N[q],N[q+1],N[q+2])||1;for(let k=0;k<3;k++){pos[i*3+k]=P[q+k];nor[i*3+k]=N[q+k]/l}}
     const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));G.setAttribute('uv',p.uv);G.setAttribute('skinIndex',p.si);G.setAttribute('skinWeight',p.sw);if(p.face){G.setAttribute('aFace',p.face); // creases between muscles, from how hollow the surface is at each point
       const S=new Float32Array(v*3),c=new Uint16Array(v),dk=new Uint8Array(p.s);for(let t=0;t<p.i;t+=3)for(let k=0;k<3;k++){const a=p.vi[p.idx[t+k]],q=p.vi[p.idx[t+(k+1)%3]];c[a]++;for(let j=0;j<3;j++)S[a*3+j]+=P[q*3+j]-P[a*3+j]}
       for(let i=0;i<p.s;i++){const a=p.vi[i]*3;dk[i]=cl((S[a]*nor[i*3]+S[a+1]*nor[i*3+1]+S[a+2]*nor[i*3+2])/(c[p.vi[i]]||1)*900,0,1)*255}G.setAttribute('aDip',new THREE.BufferAttribute(dk,1,true))}
-    G.setIndex(new THREE.BufferAttribute(p.idx,1));SHARED_GEO.add(G);out[n.split(':')[0]]=G}
+    G.setIndex(new THREE.BufferAttribute(p.idx,1));await mpFace(G,n,p,P);SHARED_GEO.add(G);out[n.split(':')[0]]=G}
+  // on the head the crease channel carries two other things: skin darkening into the hairline (up to a half) and the inside of the mouth (full)
+  if(out.body){const G=out.body,p=await mpPart('body'),V=G.attributes.position.array,D=G.attributes.aDip.array,H=out.hair?.attributes.position.array,nk=C.heads[BODIES.bones.indexOf('upperarm_r')][1]+.045,ey=C.heads[BODIES.bones.indexOf('Head')][1]+C.land.eye,mouth=new Set(window.FACES?.mouth||[]);
+    for(let i=0;i<p.s;i++){const x=V[i*3],y=V[i*3+1],z=V[i*3+2];if(y<nk||Math.abs(x)>.12)continue;D[i]=0;if(mouth.has(p.vi[i])){D[i]=255;continue}if(!H||y<ey-.03||Math.abs(x)<.045&&y<ey+.035)continue;let d=1;for(let j=0;j<H.length;j+=9)d=Math.min(d,(H[j]-x)**2+(H[j+1]-y)**2+(H[j+2]-z)**2);D[i]=127*cl((.024-Math.sqrt(d))/.016,0,1)}}
   return out})());
 // a beard as short fur: the jaw's own skin repeated in thin layers that shrink to strands, combed down and forward
-function mpBeard(B,len,scalp){const n=B.attributes.position.count,f=B.attributes.aFace.array,P=B.attributes.position.array,N=B.attributes.normal.array,ix=B.index.array,map=new Int32Array(n).fill(-1),src=[];
+function mpBeard(B,len,scalp,face){const n=B.attributes.position.count,f=B.attributes.aFace.array,P=B.attributes.position.array,N=B.attributes.normal.array,ix=B.index.array,map=new Int32Array(n).fill(-1),src=[];
   const keep=[];for(let t=0;t<ix.length;t+=3)if(f[ix[t]*4+2]>12&&f[ix[t+1]*4+2]>12&&f[ix[t+2]*4+2]>12)for(let k=0;k<3;k++){const v=ix[t+k];if(map[v]<0){map[v]=src.length;src.push(v)}keep.push(map[v])}
   const m=src.length,LN=12,pos=new Float32Array(m*LN*3),nor=new Float32Array(m*LN*3),uv=new Float32Array(m*LN*2),aL=new Float32Array(m*LN*2),si=new Uint8Array(m*LN*4),sw=new Uint8Array(m*LN*4),idx=[];const u0=B.attributes.uv.array,s0=B.attributes.skinIndex.array,w0=B.attributes.skinWeight.array;
   let zf=-1e9,yl=1e9;for(const v of src){zf=Math.max(zf,P[v*3+2]);yl=Math.min(yl,P[v*3+1])}
@@ -1329,7 +1342,9 @@ function mpBeard(B,len,scalp){const n=B.attributes.position.count,f=B.attributes
       pos[o*3]=P[v*3]+d*h*(q[0]*(.75-c*.35)-P[v*3]*c*4*(len>.03?1:0));pos[o*3+1]=P[v*3+1]+d*(q[1]*h*.4-c*.9);pos[o*3+2]=P[v*3+2]+d*h*q[2]*(.75-c*.3);
       for(let k=0;k<3;k++)nor[o*3+k]=q[k];uv[o*2]=u0[v*2]/65535;uv[o*2+1]=u0[v*2+1]/65535;aL[o*2]=h;aL[o*2+1]=b;for(let k=0;k<4;k++){si[o*4+k]=s0[v*4+k];sw[o*4+k]=w0[v*4+k]}}
     for(const k of keep)idx.push(k+l*m)}
-  const G=new THREE.BufferGeometry(),A=(k,a,s,z)=>G.setAttribute(k,new THREE.BufferAttribute(a,s,z));A('position',pos,3);A('normal',nor,3);A('uv',uv,2);A('aL',aL,2);A('skinIndex',si,4);A('skinWeight',sw,4,true);G.setIndex(idx);return G}
+  const G=new THREE.BufferGeometry(),A=(k,a,s,z)=>G.setAttribute(k,new THREE.BufferAttribute(a,s,z));A('position',pos,3);A('normal',nor,3);A('uv',uv,2);A('aL',aL,2);A('skinIndex',si,4);A('skinWeight',sw,4,true);G.setIndex(idx);
+  if(face){G.morphAttributes.position=face.map(a=>{const d=new Float32Array(m*LN*3);for(let l=0;l<LN;l++)for(let i=0;i<m;i++)for(let k=0;k<3;k++)d[(l*m+i)*3+k]=a.array[src[i]*3+k];return new THREE.BufferAttribute(d,3)});G.morphTargetsRelative=true}
+  return G}
 // a fade: two copies of the body, one masked for the scalp (0 at the skin line, full on top, plus sideburns) and one for a beard that thins out on the cheeks. The hair part only marks where hair grows. Heights are above the eyes, metres
 function mpFade(B,hair,eyeY,headZ,L,[lo,hi]){const P=B.attributes.position.array,H=hair.attributes.position.array,n=B.attributes.position.count,f=B.attributes.aFace.array,F=f.slice(),D=f.slice(),lipY=eyeY-L.eye+L.lip,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
   for(let i=0;i<n;i++){const x=Math.abs(P[i*3]),y=P[i*3+1],z=P[i*3+2]-headZ,u=y-eyeY;D[i*4+2]=f[i*4+2]*(1-.62*ss(.026,.045,x)*ss(lipY-.035,lipY+.02,y));F[i*4+2]=0;if(u<-.07)continue;
@@ -1473,8 +1488,17 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh
   if(M.fade){const y=heads.Head[1]+C.land.eye,z=heads.Head[2],[top,chin]=mpFade(geo.body,geo.hair,y,z,C.land,M.fade),F=chin.attributes.aFace.array.slice(),s=top.attributes.aFace.array;jaw=chin;
     put(mpBeard(top,.016,true),furMat(ch.hairColor),'fade');M.curl?put(mpCurls(top,M.curl,y,ch.hairColor),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,envMapIntensity:.5}),'curls'):put(mpTufts(top,M.tuft,y,z,ch.hairColor),tuftMat(),'tufts');
     for(let i=2;i<F.length;i+=4)F[i]=Math.max(F[i],s[i]);gl.body.geometry=geo.body.clone();gl.body.geometry.setAttribute('aFace',new THREE.BufferAttribute(F,4,true))} // the skin under it is tinted like stubble
-  if(M.beard)put(mpBeard(jaw,M.beard/100),furMat(M.brow||ch.hairColor),'beard');
+  if(M.beard)put(mpBeard(jaw,M.beard/100,false,geo.body.morphAttributes.position),furMat(M.brow||ch.hairColor),'beard');
+  const fm=[];scn.traverse(o=>{if(o.isSkinnedMesh&&o.morphTargetInfluences)fm.push(o)});
+  if(fm.length&&!M.hood){const I=gl.face=fm[0].morphTargetInfluences;for(const o of fm)o.morphTargetInfluences=I;const tm=new THREE.MeshStandardMaterial({map:teethTex,roughness:.3,envMapIntensity:.5}),h=heads.Head,L=C.land;
+    gl.teeth=[1,-1].map(k=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.021,.0205,.009,16,1,true,-1.05,2.1),tm);t.position.set(h[0],h[1]+L.lip+k*.0062,h[2]+L.lz-.0335);scn.add(t);t.updateMatrixWorld(true);bones.Head.attach(t);t.visible=false;t.userData.y=t.position.clone();return t})}
   gl.fit=mpFit(ch,geo.body.attributes.position.array,heads);return gl}
+// what the face is doing: hit, shouting through a blow, set behind a guard, spent, or out cold
+function faceTick(av,f,dt){const I=av.faceI;if(!I)return;let blink=0,pain=0,shout=0,set=.45;const s=f?.state;
+  if(f){if(s==='ko'){blink=1;pain=.3;set=0}else if(['hurt','held','daze','grabbed','down'].includes(s)){pain=1;set=0}else if(s==='attack'||s==='throw'){const m=f.mv;shout=m&&f.mt>=m.s-4&&f.mt<m.s+m.a+6?(m.dmg>=60||m.sp?1:.5):.15;set=.7}else if(s==='ult'||s==='doom'){shout=.9;set=.6}else if(s==='block'){set=1;pain=(f.lock||0)>0?.6:0}else if(s==='win'){set=0;shout=.12}else if(f.hp<f.ch.hp*.25)pain=.35}
+  av.blT=(av.blT??2)-dt;if(av.blT<0)av.blT=1.6+Math.random()*3.4;if(av.blT<.13)blink=1;
+  const k=dk(.3,dt),to=[blink,pain,shout,set];for(let i=0;i<4;i++)I[i]=lerp(I[i],to[i],i?k:dk(.6,dt));
+  const open=I[1]*.42+I[2]*.85;av.teeth.forEach((t,i)=>{t.visible=open>.12;t.position.copy(t.userData.y);if(i)t.position.y-=open*.021})}
 const clipCache={};
 // the four biggest models are separate files, fetched the first time someone looks at or picks that champion
 const HERO_FILE={lucy:'LUCY',clawman:'CLAWMAN',pandaman:'PANDAMAN',yellowman:'YELLOWMAN'},heroLoad={},VER=(document.querySelector('script[src*="game.js"]')?.src||'').split('?')[1]||'';
@@ -1515,7 +1539,7 @@ async function avatar(ch){
   const both=fn=>{fn('Right',-1);fn('Left',1)};
   if(ch.ghost){const gm=new THREE.MeshBasicMaterial({color:new THREE.Color(ch.accent),transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});
     scn.traverse(o=>{if(o.isMesh){o.material=gm;o.castShadow=false}});av.bodyM={emissive:new THREE.Color()};av.suitU={uGlowK:{},uTime:{}};av.mixer=new THREE.AnimationMixer(scn);av.clips={};av.rim={dispose(){}};return av}
-  BUILD[ch.id](av,{add,seg,both,glow});if(!av.lucy&&!av.hero)dress(av);
+  av.faceI=gl.face;av.teeth=gl.teeth;BUILD[ch.id](av,{add,seg,both,glow});if(!av.lucy&&!av.hero)dress(av);
   av.clips=clipCache[ch.model||ch.id]||(clipCache[ch.model||ch.id]=withFight(buildClips(window.ANIMS[ch.body],scn),ch.body,scn));
   av.mixer=new THREE.AnimationMixer(scn);
   // breathing: the idle loop layered additively on whatever stance is playing
@@ -1980,6 +2004,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;
   const e=av.extra;if(av.lucy)lucyTick(f,av,t);if(av.hero?.kind==='claw')clawTick(f,av,t);if(av.hero?.kind==='panda')pandaTick(f,av,t);if(av.hero?.kind==='yellow')yellowTick(f,av,t);if(e.eye)glintTick(f,av,t);if(e.tips)openHands(f,av);
   if(e.cape&&dt>0)capeTick(av,e.cape,dt,t);
   if(av.guard)tickGuard(f,av,dt,t);
+  faceTick(av,f,dt);
   if(e.shield){const fp=game?.proj?.find(p=>p.o===f&&p.kind==='disc'&&p.delay<=0);e.shield.visible=!fp&&!game?.proj?.some(p=>p.o===f&&p.kind==='shield')&&!(game?.fk===1&&f.pi===game.win&&game.phase==='fatal'&&game.pt>24&&game.pt<108);
     if(e.fly){const T=e.fly.tilt;if(!T.parent)scene.add(T);T.visible=!!fp;if(fp){e.shield.getWorldScale(_ep);T.scale.copy(_ep);T.position.set(wx(fp.x),wy(fp.y),.15);T.rotation.set(.55,0,Math.sin(t*.12)*.18);e.fly.spin.rotation.y-=fp.dir*.55}}}
   if(e.flames)e.flames.forEach((m,i)=>m.scale.copy(m.userData.s).multiplyScalar(1+Math.sin(t*.4+i*1.9)*.2));
@@ -3938,7 +3963,7 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     this.t+=dt;if(this.t>3.6){this.t=0;const seq=av.clips.MX_jabcross?['MX_jabcross',ch.mv.heavy.mx?'MX_'+ch.mv.heavy.mx:ch.heavy.clip||'MX_kick_high','MX_kick_round',ch.mv.special.mx?'MX_cast':'MX_uppercut']:[ch.heavy.clip||'Punch_Cross',ch.finClip||'Melee_Hook','Spell_Simple_Shoot'],name=seq[this.cue++%seq.length];if(av.clips[name]){playClip(av,name,{once:1,key:'pv'+this.cue,fade:.12});this.back=av.clips[name].duration*.95}}
     if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,this.st[0],{...this.st[1],key:'st'+this.cue,fade:.25})}
     if(!this.drag){this.idle+=dt;this.rot+=this.vel;this.vel*=.92;if(this.idle>1.5)this.rot+=dt*.35}
-    av.wrap.rotation.y=this.rot;av.mixer.update(dt);av.wrap.updateMatrixWorld(true);if(av.extra.cape)capeTick(av,av.extra.cape,dt,this.t*60);
+    av.wrap.rotation.y=this.rot;av.mixer.update(dt);av.wrap.updateMatrixWorld(true);if(av.extra.cape)capeTick(av,av.extra.cape,dt,this.t*60);faceTick(av,null,dt);
     const e=av.extra;if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(ch.scale);if(e.weapon.parent!==this.scene)this.scene.add(e.weapon)}
     if(e.flames)e.flames.forEach((m,i)=>m.scale.copy(m.userData.s).multiplyScalar(1+Math.sin(this.t*7+i*1.9)*.2));
     const s=ch.scale*(ch.rscale||1),z=4.7*Math.max(1,s*.95);this.cam.position.set(0,.9*s+Math.sin(this.tilt)*z,Math.cos(this.tilt)*z);this.cam.lookAt(0,.9*s,0);this.r.render(this.scene,this.cam)}};
