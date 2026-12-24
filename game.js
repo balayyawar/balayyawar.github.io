@@ -1348,7 +1348,10 @@ const fitOf=ch=>FIT.has(ch.id)?fitP[ch.id]||(fitP[ch.id]=(async()=>{await libFil
   const ix=take(Uint16Array,F.i),si=take(Uint8Array,n*4),sw=take(Uint8Array,n*4),lay=take(Uint8Array,n*2),geo={};let from=0;
   const A={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3,true),uv:new THREE.BufferAttribute(uv,2,true),skinIndex:new THREE.BufferAttribute(si,4),skinWeight:new THREE.BufferAttribute(sw,4,true),aLay:new THREE.BufferAttribute(lay,2)};
   for(const[g,k]of F.g){const G=new THREE.BufferGeometry();for(const a in A)G.setAttribute(a,A[a]);G.setIndex(new THREE.BufferAttribute(ix.slice(from,from+k),1));from+=k;SHARED_GEO.add(G);geo[g]=G}
-  const s=await inflate(F.skin),m=F.q+7>>3;F.d=F.skin=null;return{id:ch.id,F,geo,seen:i=>s[i>>3]>>(i&7)&1,soft:s.subarray(m)}})()):null;
+  // a costume file may bring its own finer skin for the bare torso and arms (made by bodies/sculpt.py)
+  let fine=null;if(F.x){const x=F.x,b=(await inflate(x.d)).buffer,n=x.v;let at=0;const take=(T,k)=>{const a=new T(b.slice(at,at+k*T.BYTES_PER_ELEMENT));at+=k*T.BYTES_PER_ELEMENT;return a},by=(a,w,f,T)=>{const o=new T(n*w);for(let i=0;i<n;i++)for(let k=0;k<w;k++)o[i*w+k]=a[k*n+i]*f;return o};
+    fine={position:by(take(Int16Array,n*3),3,1/16000,Float32Array),normal:by(take(Int16Array,n*3),3,1/32767,Float32Array),uv:by(take(Uint16Array,n*2),2,1,Uint16Array),ix:take(Uint16Array,x.i),skinIndex:take(Uint8Array,n*4),skinWeight:take(Uint8Array,n*4),aDip:take(Uint8Array,n),aFace:new Uint8Array(n*4)};x.d=null}
+  const s=await inflate(F.skin),m=F.q+7>>3;F.d=F.skin=null;return{id:ch.id,F,geo,fine,seen:i=>s[i>>3]>>(i&7)&1,soft:s.subarray(m)}})()):null;
 // colour, slopes, roughness, shading and metal arrive as two pictures; the graphics chip sorts them into two textures at the size this level needs
 const kitQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{a:{value:null},b:{value:null},uM:{value:0},uP:{value:0}},depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D a,b;uniform float uM,uP;varying vec2 u;float g(vec2 o,vec2 s){vec2 q=clamp(u,uP,1.-uP);return texture2D(b,(o+q*s)/vec2(4.,3.)).r;}
@@ -1390,6 +1393,8 @@ const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{await loadFaces();const C
   // on the head the crease channel carries two other things: skin darkening into the hairline (up to a half) and the inside of the mouth (full)
   if(out.body){const G=out.body,p=await mpPart('body'),V=G.attributes.position.array,D=G.attributes.aDip.array,H=out.hair?.attributes.position.array,nk=C.heads[BODIES.bones.indexOf('upperarm_r')][1]+.045,ey=C.heads[BODIES.bones.indexOf('Head')][1]+C.land.eye,mouth=new Set(window.FACES?.mouth||[]);
     for(let i=0;i<p.s;i++){const x=V[i*3],y=V[i*3+1],z=V[i*3+2];if(y<nk||Math.abs(x)>.12)continue;D[i]=0;if(mouth.has(p.vi[i])){D[i]=255;continue}if(K&&y>ey+.03)D[i]=(255-K.soft[p.vi[i]])*.35;if(!H||y<ey-.03||Math.abs(x)<.045&&y<ey+.035)continue;let d=1;for(let j=0;j<H.length;j+=9)d=Math.min(d,(H[j]-x)**2+(H[j+1]-y)**2+(H[j+2]-z)**2);D[i]=127*cl((.024-Math.sqrt(d))/.016,0,1)}}
+  if(K?.fine){const G=out.body,X=K.fine,n=G.attributes.position.count,add=(o,x)=>{const z=new o.constructor(o.length+x.length);z.set(o);z.set(x,o.length);return z};G.setIndex(new THREE.BufferAttribute(add(G.index.array,X.ix.map(i=>i+n)),1));
+    for(const k in G.attributes){const a=G.attributes[k];G.setAttribute(k,new THREE.BufferAttribute(add(a.array,X[k]),a.itemSize,a.normalized))}for(const k in G.morphAttributes)G.morphAttributes[k]=G.morphAttributes[k].map(a=>new THREE.BufferAttribute(add(a.array,new Float32Array(K.F.x.v*3)),3))}
   return out})());
 // a beard as short fur: the jaw's own skin repeated in thin layers that shrink to strands, combed down and forward
 function mpBeard(B,len,scalp,face){const n=B.attributes.position.count,f=B.attributes.aFace.array,P=B.attributes.position.array,N=B.attributes.normal.array,ix=B.index.array,map=new Int32Array(n).fill(-1),src=[];
