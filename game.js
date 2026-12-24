@@ -1559,12 +1559,17 @@ function capeTick(av,C,dt,t){const m=C.mesh,b=C.base,W=CAPE.X+1,n=b.length/3;m.u
   _cV.set(b[0],b[1],b[2]).applyMatrix4(M);const far=C.p&&Math.hypot(_cV.x-C.p[0],_cV.y-C.p[1],_cV.z-C.p[2])>1.1;
   if(!C.p||far){C.p=new Float32Array(n*3);for(let i=0;i<n;i++)_cV.fromArray(b,i*3).applyMatrix4(M).toArray(C.p,i*3);C.q=C.p.slice();if(!C.unit){C.unit=_cV.setFromMatrixColumn(M,1).length()}}
   const p=C.p,q=C.q,k=C.unit;C.left=Math.min(C.left+dt,.05);
-  if(C.left>=1/75){const caps=CAPE_BODY.map(([a,c,r])=>[av.B[a].getWorldPosition(new THREE.Vector3()),av.B[c].getWorldPosition(new THREE.Vector3()),r*s*1.06]),fwd=_cA.set(0,0,1).transformDirection(av.wrap.matrixWorld).clone();
+  // the cloth turns with the body: left behind, it would end up hanging in front of the chest
+  _cA.set(0,0,1).transformDirection(av.wrap.matrixWorld);const yaw=Math.atan2(_cA.x,_cA.z),dy=Math.atan2(Math.sin(yaw-C.yaw),Math.cos(yaw-C.yaw));C.yaw=yaw;
+  if(Math.abs(dy)>.002){const c=Math.cos(dy),z=Math.sin(dy),ox=av.wrap.matrixWorld.elements[12],oz=av.wrap.matrixWorld.elements[14];for(const a of[p,q])for(let i=0;i<n*3;i+=3){const x=a[i]-ox,y=a[i+2]-oz;a[i]=ox+x*c+y*z;a[i+2]=oz-x*z+y*c}}
+  if(C.left>=1/75){const caps=CAPE_BODY.map(([a,c,r])=>[av.B[a].getWorldPosition(new THREE.Vector3()),av.B[c].getWorldPosition(new THREE.Vector3()),r*s*1.06]),fwd=_cA.setFromMatrixColumn(M,2).normalize().clone(),up=Math.abs(fwd.y)<.8;up?fwd.setY(0).normalize():fwd.set(0,0,1).transformDirection(av.wrap.matrixWorld); // where the chest points, twists of a move included
+    const ox=M.elements[12],oz=M.elements[14];
     while(C.left>=1/75){C.left-=1/60;const g=-9.8/3600,wd=.0009*(1+Math.sin(t*.031)+.6*Math.sin(t*.083));
       for(let i=0;i<W;i++){_cV.fromArray(b,i*3).applyMatrix4(M).toArray(p,i*3);_cV.toArray(q,i*3)}
       for(let i=W;i<n;i++){const o=i*3,f=wd*(1+.7*Math.sin(i*.9+t*.11));for(let e=0;e<3;e++){const v=(p[o+e]-q[o+e])*.972;q[o+e]=p[o+e];p[o+e]+=cl(v,-.09,.09)+(e===1?g:0)-(e===0?fwd.x*f:0)}}
       for(let r=0;r<4;r++){for(const[a,c,l,w]of C.L){const A=a*3,B=c*3,x=p[B]-p[A],y=p[B+1]-p[A+1],z=p[B+2]-p[A+2],d=Math.sqrt(x*x+y*y+z*z)||1e-6,e=(d-l*k)/d*w,ka=a<W?0:.5,kb=a<W?1:.5;p[A]+=x*e*ka;p[A+1]+=y*e*ka;p[A+2]+=z*e*ka;p[B]-=x*e*kb;p[B+1]-=y*e*kb;p[B+2]-=z*e*kb}
-        if(r&1)for(let i=W;i<n;i++){const o=i*3;_cV.fromArray(p,o);for(const[a,c,rr]of caps){_cB.subVectors(c,a);const u=cl(_cA.subVectors(_cV,a).dot(_cB)/_cB.lengthSq(),0,1);_cA.copy(a).addScaledVector(_cB,u);const x=_cV.x-_cA.x,y=_cV.y-_cA.y,z=_cV.z-_cA.z,d=Math.sqrt(x*x+y*y+z*z);if(d<rr){const back=Math.max(0,x*fwd.x+z*fwd.z)>rr*.3?-1:1,e=rr/(d||1);_cV.set(_cA.x+x*e*back,_cA.y+y*e,_cA.z+z*e)}}
+        if(r&1)for(let i=W;i<n;i++){const o=i*3;_cV.fromArray(p,o);if(up){const x=_cV.x-ox,z=_cV.z-oz,over=x*fwd.x+z*fwd.z-(.03+Math.max(0,Math.abs(x*fwd.z-z*fwd.x)-.2*s));if(over>0){_cV.addScaledVector(fwd,-over);q[o]-=fwd.x*over;q[o+2]-=fwd.z*over}} // never in front of the chest
+          for(const[a,c,rr]of caps){_cB.subVectors(c,a);const u=cl(_cA.subVectors(_cV,a).dot(_cB)/_cB.lengthSq(),0,1);_cA.copy(a).addScaledVector(_cB,u);const x=_cV.x-_cA.x,y=_cV.y-_cA.y,z=_cV.z-_cA.z,d=Math.sqrt(x*x+y*y+z*z);if(d<rr&&up){const k=x*fwd.x+z*fwd.z;_cV.addScaledVector(fwd,-k-Math.sqrt(Math.max(0,rr*rr-d*d+k*k)))}else if(d<rr){const back=Math.max(0,x*fwd.x+z*fwd.z)>rr*.3?-1:1,e=rr/(d||1);_cV.set(_cA.x+x*e*back,_cA.y+y*e,_cA.z+z*e)}}
           if(_cV.y<.03){_cV.y=.03;q[o]=lerp(q[o],_cV.x,.5);q[o+2]=lerp(q[o+2],_cV.z,.5)}_cV.toArray(p,o)}}}}
   _cM.copy(M).invert();const a=m.geometry.attributes.position;for(let i=0;i<n;i++)_cV.fromArray(p,i*3).applyMatrix4(_cM).toArray(a.array,i*3);a.needsUpdate=true;m.geometry.computeVertexNormals()}
 // ----- props and armour pieces: plain boxes get bevelled edges, and every metal, leather, wood and stone surface its own grain
