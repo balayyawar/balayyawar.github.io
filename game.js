@@ -31,12 +31,12 @@ const ROSTER=[
  suit:{pat:3,base:'#5d564f',sec:'#3b3530',trim:'#ff8a2a',glove:'#4a433c',boot:'#3b3530',rough:.95,metal:.05},
  hp:1125,spd:3.7,jump:15,accent:'#ffae4a',weapon:'fists',light:{dmg:46,reach:75,s:6,r:11},heavy:{dmg:95,reach:110,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
  fin:'hook',finName:'Boulder Hook',finClip:'Melee_Hook',special:'shock',sname:'Rift Slam',ult:'quake',uname:'TECTONIC RAGE'},
-{id:'chris',name:'Prajwalas Chris',title:'The Executive',style:'Shirtless, extra-muscular swordsman who kept only the suit trousers and the tie. Slow, huge reach, every slash a board decision.',
+{id:'chris',name:'Prajwalas Chris',title:'The Executive',style:'Shirtless swordsman in suit trousers and a tie. Slow, huge reach, every slash a board decision.',
  body:'male',scale:1.15,mp:{skin:'m1',tone:'#f6e8dc',beard:.9,stub:.7,eye:'blue'},hairColor:'#3a2a1e',skin:'#d9a27a',stance:'Sword_Idle',win:'Idle_FoldArms_Loop',
  suit:{pat:5,base:'#2b2f36',sec:'#7a1620',trim:'#3a3f48',glove:'#e2b18c',boot:'#0e0f12',rough:.55,metal:.05},
  hp:870,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Hostile Takeover',finClip:'Sword_Regular_A',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
-{id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior who fights beside his own echo. Slow, tough, and every strike lands twice.',
+{id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior with his own echo. Slow and tough; every strike lands twice.',
  body:'male',scale:1.1,echo:true,mp:{skin:'m2',tone:'#c3af99',stub:.35},hairColor:'#15110f',skin:'#ad7a55',stance:'Sword_Idle',win:'Yes',
  suit:{pat:6,base:'#e3741c',sec:'#15110f',trim:'#c9a04a',glove:'#ad7a55',boot:'#ad7a55',rough:.75,metal:.02},
  hp:740,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
@@ -46,87 +46,87 @@ const ROSTER=[
  suit:{pat:4,base:'#4a0c10',sec:'#ffb020',trim:'#ffb020',glove:'#2a0608',boot:'#2a0608',rough:.4,metal:.3},
  hp:1455,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
  fin:'round',finName:'Flame Kick',special:'fireball',sname:'Phoenix Orb',ult:'meteor',uname:'CINDERFALL'},
-{id:'viridia',name:'Viridia',title:'The Emerald Hex',style:'Masked witch of green hex magic. Lifts you off your feet, then floats above the fight and hunts you with homing hexes.',
+{id:'viridia',name:'Viridia',title:'The Emerald Hex',style:'Masked witch of green hex magic. Lifts you off your feet and hunts you with homing hexes.',
  body:'female',scale:1,mp:{skin:'f1',tone:'#fff0e6',lip:'#c23a55',lid:'#4a7a5a',brow:'#a5823c',eye:'green'},hairColor:'#e9c76a',skin:'#efc6a6',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#0c0d10',sec:'#16261c',trim:'#39ff88',glove:'#08090b',boot:'#08090b',rough:.4,metal:.25},
  hp:1100,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'},
-{id:'thunraz',name:'Odinson',title:'Hammer of the North',style:'Bearded thunder god of the old Norse sagas, in mail, iron gauntlets and a belt of strength. His short-handled hammer flies out and comes back, and his super gathers a storm overhead and brings the thunder down on you.',
+{id:'thunraz',name:'Odinson',title:'Hammer of the North',style:'Bearded Norse thunder god. His hammer flies out and comes back; his super calls down a storm.',
  body:'male',scale:1.15,mp:{skin:'m1',tone:'#ffe6d8',beard:1.4,stub:.6,eye:'blue',brow:'#9c6a42',fade:[-.05,.05],tuft:.034},hairColor:'#80593c',skin:'#efc09c',stance:'Sword_Idle',win:'Yes',
  suit:{pat:7,base:'#3d2d22',sec:'#9aa3ad',trim:'#d4a843',glove:'#7d858e',boot:'#2a2019',rough:.72,metal:.2},
  hp:995,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Thunder Uppercut',finClip:'Sword_Regular_A',special:'hammer',sname:'Hammer Throw',ult:'thunder',uname:'BRING THE THUNDER'},
-{id:'kestrel',name:'Kestrel',title:'The Sky Forge',style:'Armoured tech flyer. Palm repulsors from range, and her super takes off and rains homing micro-missiles.',
+{id:'kestrel',name:'Kestrel',title:'The Sky Forge',style:'Armoured flyer with palm repulsors. Her super takes off and rains homing micro-missiles.',
  body:'female',scale:1.02,mp:{skin:'f1',hood:1},hairColor:'#222',skin:'#d9b08c',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#2a3346',sec:'#9aa6b8',trim:'#ffb43a',glove:'#5a6474',boot:'#3a4252',rough:.3,metal:.75},
  hp:1100,spd:5.3,jump:19,accent:'#ffb43a',weapon:'palms',light:{dmg:37,reach:82,s:5,r:9},heavy:{dmg:78,reach:132,s:11,r:20,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'hook',finName:'Thruster Hook',finClip:'Melee_Hook',special:'repulsor',sname:'Repulsor Blast',ult:'barrage',uname:'SKY BARRAGE'},
-{id:'mohan',name:'Captain Mohan',title:'The Lighthouse',style:'Veteran guardian of the coast in charcoal armour with a round shield that never leaves his arm. Hits like a breakwater, fires a beacon from his shield, and for his super hurls the shield so it boomerangs into you three times before it flies back to his arm.',
+{id:'mohan',name:'Captain Mohan',title:'The Lighthouse',style:'Veteran guardian of the coast. Fires a beacon; his super hurls his shield into you three times.',
  body:'male',scale:1.12,mp:{skin:'m2',tone:'#f0dfd0',stub:.3,brow:'#8f6f30',eye:'blue'},hairColor:'#e0bf62',skin:'#fff3ea',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:11,base:'#33363c',sec:'#128a8a',trim:'#c9a04a',glove:'#c9a04a',boot:'#0f7474',rough:.85,metal:.1},
  hp:1230,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Shield Breaker',finClip:'Melee_Hook',special:'beacon',sname:'Beacon Flash',ult:'discshot',uname:'TRIPLE RETURN'},
-{id:'brakka',name:'Bulky',title:'The Unchained',style:'Giant green brute who broke his own chains. Slow, huge, and the more you hurt him the harder he hits.',
+{id:'brakka',name:'Bulky',title:'The Unchained',style:'Giant green brute who broke his chains. Slow, huge, and hits harder the more you hurt him.',
  body:'male',scale:1.15,rscale:1.1,mp:{skin:'m2',tone:'#6f9e4c',recol:1,stub:.15,eye:'green'},hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
  suit:{pat:8,base:'#4a3826',sec:'#2a2018',trim:'#5a4630',glove:'#5fa83a',boot:'#5fa83a',rough:.9,metal:.05},
  hp:690,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:97,s:7,r:13},heavy:{dmg:91,reach:134,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Chain Breaker',finClip:'Melee_Hook',special:'leap',sname:'Crater Leap',ult:'smash',uname:'GROUND BREAKER'},
-{id:'skein',name:'Chipkali',title:'Silk Striker',style:'Masked acrobat who shoots silk lines. Yanks you in, jumps highest, and cocoons you for her super.',
+{id:'skein',name:'Chipkali',title:'Silk Striker',style:'Masked acrobat with silk lines. Yanks you in, jumps highest; her super cocoons you.',
  body:'female',scale:.97,mp:{skin:'f2',hood:1},hairColor:'#222',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:9,base:'#111216',sec:'#ffd21a',trim:'#ffd21a',glove:'#111216',boot:'#111216',rough:.45,metal:.15},
  hp:1535,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
  fin:'round',finName:'Silk Spin Kick',special:'silk',sname:'Silk Yank',ult:'cocoon',uname:'CAUGHT IN SILK'},
-{id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Moustached field magician with a glowing bronze shell. Throws spinning seconds; his super buries you in butterflies.',
+{id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Moustached field magician. Throws spinning seconds; his super buries you in butterflies.',
  body:'male',scale:1.08,mp:{skin:'m2',tone:'#c4b29e',stub:.35},hairColor:'#2a2624',skin:'#a8714f',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:10,base:'#5a5854',sec:'#d9733a',trim:'#a8843e',glove:'#26221f',boot:'#2b2724',rough:.75,metal:.05},
  hp:975,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Pendulum Swing',finClip:'Sword_Regular_A',special:'seconds',sname:'Three Seconds',ult:'swarm',uname:'A THOUSAND WINGS'},
-{id:'dhamaka',name:'Dr Dhamaka',title:'Maestro of Mayhem',style:'Mad fireworks inventor with a sparking baton. Sends spinning chakris down the floor; his super buries you in green smoke.',
+{id:'dhamaka',name:'Dr Dhamaka',title:'Maestro of Mayhem',style:'Mad fireworks inventor. Sends chakris down the floor; his super buries you in green smoke.',
  body:'male',scale:1.15,mp:{skin:'m2',tone:'#cbb09c',stub:.2,brow:'#d8d8da'},hairColor:'#f2f2f4',skin:'#a8734a',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:12,base:'#0f3d24',sec:'#06200f',trim:'#e6b93e',glove:'#a8734a',boot:'#6a3f22',rough:.5,metal:.08},
  hp:1000,spd:3.9,jump:15,accent:'#ffd34a',weapon:'baton',light:{dmg:41,reach:84,s:7,r:13},heavy:{dmg:88,reach:124,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Crescendo',finClip:'Sword_Regular_A',special:'chakri',sname:'Chakri Spin',ult:'smog',uname:'THE GREEN CURTAIN'},
-{id:'onyx',name:'Vendiman',title:'Heart of the Furnace',style:'Black-armoured powerhouse with a red core in his chest. Twin homing micro-missiles; his super burns a beam straight out of the core.',
+{id:'onyx',name:'Vendiman',title:'Heart of the Furnace',style:'Black-armoured powerhouse. Twin homing missiles; his super fires a beam from his red core.',
  body:'male',scale:1.1,mp:{skin:'m1',hood:1},hairColor:'#111',skin:'#c9906a',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:1,base:'#141519',sec:'#2c2f36',trim:'#ff3355',glove:'#1c1e24',boot:'#1c1e24',rough:.35,metal:.8},
  hp:1365,spd:4.6,jump:18,accent:'#ff3355',weapon:'fists',light:{dmg:38,reach:80,s:6,r:11},heavy:{dmg:80,reach:112,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Piston Hook',finClip:'Melee_Hook',special:'micro',sname:'Twin Missiles',ult:'corebeam',uname:'CORE BURN'},
-{id:'mayavi',name:'Mayavi',title:'The Trickster',style:'Horned illusionist in emerald and gold. Throws a fan of phantom daggers; his super opens a trapdoor under you and drops you out of the sky.',
+{id:'mayavi',name:'Mayavi',title:'The Trickster',style:'Horned illusionist with phantom daggers. His super drops you out of the sky by trapdoor.',
  body:'male',scale:1.04,mp:{skin:'m1',tone:'#ffe9dc',stub:.12,eye:'green'},hairColor:'#0c0c10',skin:'#e8c4a8',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:2,base:'#0e4a2a',sec:'#07110b',trim:'#e8b848',glove:'#0a0d0b',boot:'#0a0d0b',rough:.4,metal:.35},
  hp:1175,spd:5.1,jump:19,accent:'#3dff7a',weapon:'hex',light:{dmg:36,reach:84,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Sleight of Hand',special:'daggers',sname:'Phantom Daggers',ult:'portal',uname:'TRAPDOOR OF ILLUSIONS'},
-{id:'jamuni',name:'Baingan Baba',title:'The Prism Fist',style:'Purple-skinned giant with a golden war-gauntlet on his left hand. Shakes the ground with it; his super splits his power through the prism crystal into a rainbow beam.',
+{id:'jamuni',name:'Baingan Baba',title:'The Prism Fist',style:'Purple giant with a golden gauntlet that shakes the ground. His super is a rainbow beam.',
  body:'male',scale:1.15,rscale:1.1,mp:{skin:'m2',tone:'#7e569c',recol:1,eye:'brownlight'},hairColor:'#1a1420',skin:'#6a4ccc',sss:'#9a70ff',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:8,base:'#22263e',sec:'#141626',trim:'#e8b848',glove:'#e8b848',boot:'#e8b848',rough:.45,metal:.6},
  hp:675,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:98,s:7,r:13},heavy:{dmg:80,reach:136,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'upper',finName:'Gauntlet Uppercut',special:'shock',sname:'Gauntlet Quake',ult:'prism',uname:'PRISM CANNON'},
-{id:'lucy',name:'Suzie',title:'The Spectrum Shield',style:'Guardian in a blue-and-ivory tailcoat with a lens set in her left palm. She raises a cut-glass rainbow force field; her super hurls that shield straight into the enemy.',
+{id:'lucy',name:'Suzie',title:'The Spectrum Shield',style:'Guardian with a lens in her palm. Raises a rainbow force field; her super hurls it at you.',
  body:'female',model:'lucy',scale:1,hair:[],hairColor:'#c8954a',skin:'#efc3a4',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
  suit:{pat:2,base:'#1350c0',sec:'#e4d6c2',trim:'#d98a5c',glove:'#10349a',boot:'#e4d6c2',rough:.5,metal:.1},
  hp:1295,spd:5,jump:19,accent:'#5aa0ff',weapon:'fists',light:{dmg:36,reach:92,s:6,r:11},heavy:{dmg:78,reach:126,s:14,r:24,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Prism Uppercut',special:'repulsor',sname:'Spectrum Pulse',ult:'field',uname:'SPECTRUM SHIELD'},
-{id:'clawman',name:'Clawman',title:'The Night Hunter',style:'Muscular hunter in a bright orange suit with long black cat ears, blue cat eyes and a black fur mantle. Hurls an obsidian claw; his super raises the twelve blades from his fur and throws them into you one after another.',
+{id:'clawman',name:'Clawman',title:'The Night Hunter',style:'Hunter with black cat ears. Hurls an obsidian claw; his super throws twelve blades into you.',
  body:'male',model:'clawman',scale:1,hair:[],hairColor:'#130e0c',skin:'#d9a47c',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:2,base:'#f97a0a',sec:'#e8dac4',trim:'#2aa8ff',glove:'#17151a',boot:'#161418',rough:.5,metal:.1},
  hp:1315,spd:4.6,jump:17,accent:'#ff8a1e',weapon:'fists',light:{dmg:40,reach:92,s:6,r:12},heavy:{dmg:84,reach:126,s:15,r:25,pose:'swing',clip:'Melee_Hook'},
  fin:'upper',finName:'Fur Hook',special:'clawshot',sname:'Claw Shot',ult:'claws',uname:'CLAW STORM'},
-{id:'pandaman',name:'Pandaman',title:'The Panda Keeper',style:'Athletic hero in a grey suit with a gold panda badge, a black eye mask, small cat ears and a long black cape. Sends a panda bowling into you; his super sweeps the cape round in front of him and five pandas burst out of it to attack.',
+{id:'pandaman',name:'Pandaman',title:'The Panda Keeper',style:'Caped hero with cat ears. Bowls a panda at you; his super sends five out of his cape.',
  body:'male',model:'pandaman',scale:1,hair:[],hairColor:'#130d0a',skin:'#c8997a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:2,base:'#868c94',sec:'#121012',trim:'#e8b04a',glove:'#2e1c13',boot:'#36211a',rough:.6,metal:.1},
  hp:1350,spd:4.9,jump:18,accent:'#e8b04a',weapon:'fists',light:{dmg:38,reach:92,s:6,r:11},heavy:{dmg:80,reach:126,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'upper',finName:'Panda Palm',special:'pandaroll',sname:'Panda Roll',ult:'pandas',uname:'PANDA PARADE'},
-{id:'yellowman',name:'Yellowman',title:'The Golden Line',style:'Lean young hero in a red, black and white suit with a full-face mask, a glowing visor and a web reel on each wrist. Snags you with a golden web; his super keeps shooting, three webs from each hand, until you are tied up.',
+{id:'yellowman',name:'Yellowman',title:'The Golden Line',style:'Lean hero with a web reel on each wrist. Snags you with a web; his super ties you up.',
  body:'male',model:'yellowman',scale:1,hair:[],hairColor:'#14161a',skin:'#c4141a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:2,base:'#c4141a',sec:'#14161a',trim:'#f4efe6',glove:'#14161a',boot:'#14161a',rough:.5,metal:.1},
  hp:1200,spd:5.6,jump:21,accent:'#ff3b30',weapon:'fists',light:{dmg:35,reach:92,s:5,r:10},heavy:{dmg:74,reach:126,s:12,r:21,pose:'kick'},
  fin:'round',finName:'Spin Kick',special:'webshot',sname:'Web Shot',ult:'webs',uname:'SIX-WEB SNARE'},
-{id:'glint',name:'Glint',title:'The Dockside Star',style:'Street hero in a black and white jacket with glowing pink piping and a visor that holds back the light in his eyes. Snaps off quick eye shots; for his super he lets it all out in one long laser.',
+{id:'glint',name:'Glint',title:'The Dockside Star',style:'Street hero with a visor over glowing eyes. Quick eye shots; his super is one long laser.',
  body:'male',scale:1.06,mp:{skin:'m1',tone:'#bd9a82',stub:.1,brow:'#1c120c',eye:'brown',fade:[-.05,.05],curl:.017},hairColor:'#2a1a12',skin:'#c08a63',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:13,base:'#19181c',sec:'#ece6e2',trim:'#1b1a1f',glove:'#17161a',boot:'#141317',rough:.5,metal:.15},
  hp:1290,spd:5.4,jump:20,accent:'#ff4fd0',rimI:1.6,weapon:'fists',light:{dmg:35,reach:86,s:5,r:10},heavy:{dmg:72,reach:112,s:14,r:25,pose:'kick'},
  fin:'hook',finName:'Star Hook',finClip:'Melee_Hook',special:'eyeshot',sname:'Eye Shot',ult:'eyebeam',uname:'STARLIGHT GAZE'},
-{id:'pole',name:'Electric Pole',title:'The Live Wire',style:'A walking power line in heavy red armour, cracked and glowing from the charge inside. Slow and hard-hitting; for his super he opens both hands and the current pours out of his fingers.',
+{id:'pole',name:'Electric Pole',title:'The Live Wire',style:'A walking power line in red armour. Slow and hard-hitting; his super is raw current.',
  body:'male',scale:1.14,mp:{skin:'m2',tone:'#201c1c',hood:1,as:'onyx'},hairColor:'#111111',skin:'#1a1718',stance:'Punch_Enter',stanceOnce:1,win:'Idle_FoldArms_Loop',
  suit:{pat:14,base:'#131214',sec:'#131214',trim:'#1b1a1c',glove:'#131214',boot:'#131214',rough:.62,metal:.1},
  hp:1110,spd:4.2,jump:16,accent:'#ff9a4a',rimI:2.5,weapon:'fists',light:{dmg:42,reach:80,s:6,r:11},heavy:{dmg:86,reach:114,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
@@ -2358,7 +2358,7 @@ function initAudio(){if(AC){AC.state==='suspended'&&AC.resume();return}
   musBus=AC.createGain();musBus.gain.value=musicMuted?0:.32;musBus.connect(master);
   const n=AC.sampleRate,b=AC.createBuffer(1,n,n),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;noiseBuf=b;
   for(const [k,b64] of Object.entries(window.SOUNDS||{})){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
-    AC.decodeAudioData(u.buffer,buf=>SND[k]=buf,()=>{})}
+    AC.decodeAudioData(u.buffer,buf=>{SND[k]=buf;if(k===lateVox)sample(k,{bus:voxBus})},()=>{})}
   Music.init()}
 addEventListener('pointerdown',initAudio);
 const pick=a=>a[Math.random()*a.length|0];
@@ -2404,7 +2404,8 @@ function sayLine(ch){if(!AC||master.gain.value===0)return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line),female=ch.body==='female',vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
     const pick=vs.find(v=>female?/female|samantha|zira|karen|victoria|google uk english female/i.test(v.name):/male|daniel|david|alex|fred|google uk english male/i.test(v.name)&&!/female/i.test(v.name))||vs[0];
     if(pick)u.voice=pick;u.pitch=female?1.1:.6;u.rate=.95;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
-let lastVox=0;function voice(k,at=0){if(!AC||quiet||performance.now()-lastVox<250&&!at)return;lastVox=performance.now();sample('v_'+k,{bus:voxBus,at})}
+let lastVox=0,lateVox=null; // lateVox: a line asked for by the very first click, before the sounds are unpacked; it plays as soon as it is ready
+function voice(k,at=0){if(!AC||quiet||performance.now()-lastVox<250&&!at)return;lastVox=performance.now();lateVox=SND['v_'+k]?null:'v_'+k;sample('v_'+k,{bus:voxBus,at})}
 
 // ---- original music, composed live: drums, bass, arpeggio and pads over a chord progression per arena
 const SONGS={
@@ -3171,12 +3172,12 @@ function onNet(m,from){if(!ON.full&&/^(pick|start|ready|rematch|repick)$/.test(m
   case'rematch':ON.want[m.p]=true;relay(m,from);rematchCheck();break;
   case'repick':relay(m,from);if(game)game.F?.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();break}}
 function onlinePick(){sel.cur=null;ON.picks=Array(ON.n).fill(null);ON.want=Array(ON.n).fill(false);$('again').hidden=false;$('rechar').hidden=false;
-  sel.mode='online';sel.picks=[];$('diffRow').classList.remove('show');roomBadge();show('pick');champInfo(ROSTER[0]);pickedCheck()}
+  sel.mode='online';sel.picks=[];$('diffRow').classList.remove('show');roomBadge();show('pick');champInfo(ROSTER[0]);pickedCheck();voice('choose_your_champion')}
 // the room code stays on screen while picking, so it can still be shared or read out
 function roomBadge(){const b=$('roomBadge');b.hidden=!(sel.mode==='online'&&ON.code);if(!b.hidden){b.querySelector('b').textContent=ON.code;b.querySelector('em').textContent=ON.n>2?'1 v 1 v 1':'1 v 1'}}
 function pickedCheck(){clearTags();ON.picks.forEach((v,p)=>{if(v!==null)tagCard(document.querySelectorAll('#cards .card')[v],p===ON.me?'YOU':'P'+(p+1))});matchBar(); // everyone sees what everyone picked
   const others=ON.picks.filter((v,i)=>i!==ON.me&&v!==null).length,need=ON.n-1;
-  if(ON.picks[ON.me]===null){$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent=(others?`${others} of ${need} opponent${need>1?'s':''} locked in. Take your time. `:'')+PICK_HINT;return show('pick')}
+  if(ON.picks[ON.me]===null){$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent=others?`${others} of ${need} opponent${need>1?'s':''} locked in. Take your time.`:'';return show('pick')}
   $('pickSub').textContent=`${ROSTER[ON.picks[ON.me]].name} is locked in.`;
   if(others<need){$('pickT').textContent=`Waiting for ${need-others} more pick${need-others>1?'s':''}…`;return show('pick')} // also brings the host back from the arenas when someone changes their mind
   if(ON.role==='host')show('stg');else{$('pickT').textContent='The host is choosing the arena…'}}
@@ -3586,15 +3587,15 @@ function matchBar(){const P=sel.mode==='online'?ON.picks.map((v,p)=>[p===ON.me?'
     [0,1].map(p=>[(sel.mode==='ai'?['YOU','CPU']:['P1','P2'])[p],sel.picks[p],p>sel.picks.length?'—':'Choose…']);
   lockBtn();$('matchBar').innerHTML=P.map(([l,c,t])=>`<span class="slot ${c?'on':''}" style="--c:${c?.accent||'#555'}"><i>${l}</i>${c?`<img alt="" src="${c.portrait}">${c.name}`:t}</span>`).join('<em>VS</em>')}
 // One click only looks: it shows the champion in the middle and tells nobody. A double click (or the button, or Enter twice) locks them in.
-const PICK_HINT='Click a champion to look, double-click to lock in.',myLock=()=>sel.mode==='online'?ON.picks[ON.me]??null:null;
-function lockBtn(){const b=$('lockBtn'),mine=myLock();b.hidden=mine===null&&sel.cur===null;b.classList.toggle('change',mine!==null);b.textContent=mine!==null?'Change champion':sel.cur!==null?`Lock in ${ROSTER[sel.cur].name}`:'';document.querySelectorAll('#cards .card').forEach((c,i)=>c.classList.toggle('cur',mine===null&&i===sel.cur))}
+const myLock=()=>sel.mode==='online'?ON.picks[ON.me]??null:null;
+function lockBtn(){const b=$('lockBtn'),mine=myLock();b.hidden=mine===null&&sel.cur===null;b.classList.toggle('change',mine!==null);b.textContent=mine!==null?'Change champion':sel.cur!==null?'Lock in':'';document.querySelectorAll('#cards .card').forEach((c,i)=>c.classList.toggle('cur',mine===null&&i===sel.cur))}
 function lookAt(i){if(myLock()!==null)return;sfx('ui');sel.cur=i;champInfo(ROSTER[i]);lockBtn()}
 function lockIn(){const i=sel.cur;if(i===null||myLock()!==null)return;sel.cur=null;pickChar(i)}
 function unlock(){sel.cur=ON.picks[ON.me];onlineChose(null)}
 $('lockBtn').onclick=()=>myLock()!==null?unlock():lockIn();
-function pickScreen(){sel.cur=null;sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent=PICK_HINT;$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
+function pickScreen(){sel.cur=null;sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_champion')}
 function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online'){champInfo(ROSTER[i]);return onlineChose(i)}
-  sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is locked in. ${PICK_HINT}`}else show('stg')}
+  sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is locked in.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
 function leaveFight(){setXray(null);Music.play('menu');$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase()}
 function backToMenu(){if(ON.peer)onlineReset();leaveFight();show('menu')}

@@ -46,7 +46,6 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 .roomBadge[hidden]{display:none}.roomBadge em{font:700 15px Barlow,sans-serif;color:#1a0d02;background:#ffcf47;border-radius:8px;padding:2px 10px;margin-bottom:4px}.roomBadge span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}.roomBadge b{font:400 34px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:4px;color:#ffd24a}.roomBadge small{font-size:11px;color:var(--muted)}.roomBadge:hover{border-color:#ffd24a}
 #prevWrap{position:relative;margin:-16px -18px 0;border-radius:18px 18px 0 0;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--c,#ffd24a) 38%,transparent),transparent 62%),linear-gradient(180deg,rgba(8,10,26,.2),rgba(8,10,26,.65))}
 #prev3d{display:block;width:100%;height:clamp(170px,calc(100vh - 530px),460px);cursor:grab;touch-action:none}#prev3d:active{cursor:grabbing}
-#prevWrap .hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;letter-spacing:.5px;color:rgba(255,255,255,.55);pointer-events:none}
 #pickText{display:grid;gap:7px}
 .lockBtn{background:var(--gold);color:#1a0d02;border-color:transparent;padding:9px 14px}.lockBtn.change{background:rgba(30,36,72,.7);color:var(--ink);border-color:var(--line)}
 #cards .card{touch-action:manipulation;user-select:none}#cards .card.cur{outline:3px dashed #ffd24a;outline-offset:-3px}
@@ -168,7 +167,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 <div class="ov" id="pick">
   <div class="head"><h2 id="pickT"></h2><p id="pickSub"></p><div id="matchBar" class="matchBar"></div><button id="roomBadge" class="roomBadge" hidden title="Copy the room code"><em></em><span>Room code</span><b></b><small>Click to copy</small></button></div>
   <div class="bar" id="diffRow"><span class="note">Computer</span><div class="seg" id="diff" role="group" aria-label="Computer difficulty"><button data-d="easy">Easy</button><button data-d="normal" class="sel">Normal</button><button data-d="hard">Hard</button></div></div>
-  <div id="cards"><div class="side"></div><aside id="pickInfo" aria-live="polite"><div id="prevWrap"><canvas id="prev3d" aria-label="3D preview of the champion: drag to rotate"></canvas><span class="hint">Drag to rotate</span></div><button id="lockBtn" class="lockBtn" hidden></button><div id="pickText"></div></aside><div class="side"></div></div>
+  <div id="cards"><div class="side"></div><aside id="pickInfo" aria-live="polite"><div id="prevWrap"><canvas id="prev3d" aria-label="3D preview of the champion: drag to rotate"></canvas></div><button id="lockBtn" class="lockBtn" hidden></button><div id="pickText"></div></aside><div class="side"></div></div>
   <button class="ghost" id="back1">← Back</button>
 </div>
 
@@ -245,17 +244,17 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261225034644"></script>
-<script src="lib/three.min.js?v=20261225034644"></script>
-<script src="lib/GLTFLoader.js?v=20261225034644"></script>
-<script src="lib/CopyShader.js?v=20261225034644"></script>
-<script src="lib/EffectComposer.js?v=20261225034644"></script>
-<script src="lib/RenderPass.js?v=20261225034644"></script>
-<script src="lib/ShaderPass.js?v=20261225034644"></script>
-<script src="lib/Reflector.js?v=20261225034644"></script>
-<script src="lib/assets.js?v=20261225034644"></script>
-<script src="lib/audio.js?v=20261225034644"></script>
-<script src="lib/bodies.js?v=20261225034644"></script>
-<script src="lib/fightanims.js?v=20261225034644"></script>
-<script src="game.js?v=20261225034644"></script>
+<script src="lib/peerjs.min.js?v=20261225035234"></script>
+<script src="lib/three.min.js?v=20261225035234"></script>
+<script src="lib/GLTFLoader.js?v=20261225035234"></script>
+<script src="lib/CopyShader.js?v=20261225035234"></script>
+<script src="lib/EffectComposer.js?v=20261225035234"></script>
+<script src="lib/RenderPass.js?v=20261225035234"></script>
+<script src="lib/ShaderPass.js?v=20261225035234"></script>
+<script src="lib/Reflector.js?v=20261225035234"></script>
+<script src="lib/assets.js?v=20261225035234"></script>
+<script src="lib/audio.js?v=20261225035234"></script>
+<script src="lib/bodies.js?v=20261225035234"></script>
+<script src="lib/fightanims.js?v=20261225035234"></script>
+<script src="game.js?v=20261225035234"></script>
 </body></html>
