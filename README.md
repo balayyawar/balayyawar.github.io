@@ -57,7 +57,15 @@ Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed
 - **Guard meter and guard break:** every blocked hit drains the guard; when it empties the guard breaks and the blocker is stunned and open. It refills only while you're not blocking.
 Simulated bots: jump-punch spam went from winning 72% against the hard computer to 0%; hit-once-then-block went from winning 29% to 0%.
 
+## Bone breaks and finishers
+- **Bone breaks:** each super that lands, and once per round a heavy blow that catches a wind-up, cuts to an X-ray of the bone giving way. They add no damage.
+- **Finishers:** win the deciding round and the loser is left swaying. Punch breaks the skull, kick breaks the spine, grab (or super) tears them apart with your champion's power. Do nothing for about five seconds and they simply fall.
+- Blood, wounds, cracks and rubble are display only, so they never affect the fight or online sync.
+
 ## Arenas
+- **Molten Foundry**: a steelworks with a river of molten metal, pouring ladles, turning gears and barred furnaces.
+- **Stormbreak Summit**: a mountain top in a thunderstorm, where a titan's sword draws the lightning.
+- **Skyline Rooftop**: a helipad above a burning city at sunset, with gunships and a searchlight.
 - **City Siege**: a wrecked avenue mid-invasion: a rift in the clouds, warships and fighter craft overhead, burning cabs, an overturned bus, a gutted tower, smoke, ash and explosions.
 - **Airport Showdown**: a sunlit airport apron with parked airliners, the terminal's glass front and jet bridges, a control tower, ground crew and a jet taking off.
 - **Last Stand**: a scorched battlefield at dusk: ruined compound walls with exposed rebar, a crashed warship, two armies charging across the plain, a beam of light from the sky, lightning and embers.

@@ -88,7 +88,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 .seg button{border:0;background:transparent;padding:8px 16px;min-height:40px;border-radius:9px}
 .seg button.sel{background:var(--gold);color:#1a0d02}
 /* arenas */
-#stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;width:min(1180px,100%)}
+#stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;width:min(1320px,100%)}
 .stage{display:grid;gap:4px;padding:8px 8px 14px;text-align:left;background:rgba(14,18,42,.75);border-radius:16px}
 .stage img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
 .stage b{font:400 28px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px;padding:0 4px}.stage small{color:var(--muted);padding:0 4px}
@@ -180,6 +180,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
           <div class="mrow"><span>Kick</span><em><kbd>→</kbd></em></div>
           <div class="mrow"><span>Grab</span><em>left <kbd>Shift</kbd></em></div>
           <div class="mrow"><span>Super (bar full)</span><em><kbd>Space</kbd></em></div>
+          <div class="mrow"><span>End the match on &ldquo;End them&rdquo;</span><em><kbd>←</kbd>, <kbd>→</kbd> or <kbd>Shift</kbd></em></div>
           <div class="mrow"><span>Pause</span><em><kbd>Esc</kbd></em></div>
           <div class="mrow"><span>Music / mute all</span><em><kbd>M</kbd> / <kbd>N</kbd></em></div></div>
       </div>
@@ -227,24 +228,24 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261224150625"></script>
-<script src="lib/three.min.js?v=20261224150625"></script>
-<script src="lib/GLTFLoader.js?v=20261224150625"></script>
-<script src="lib/CopyShader.js?v=20261224150625"></script>
-<script src="lib/LuminosityHighPassShader.js?v=20261224150625"></script>
-<script src="lib/GammaCorrectionShader.js?v=20261224150625"></script>
-<script src="lib/EffectComposer.js?v=20261224150625"></script>
-<script src="lib/RenderPass.js?v=20261224150625"></script>
-<script src="lib/ShaderPass.js?v=20261224150625"></script>
-<script src="lib/UnrealBloomPass.js?v=20261224150625"></script>
-<script src="lib/Reflector.js?v=20261224150625"></script>
-<script src="lib/assets.js?v=20261224150625"></script>
-<script src="lib/audio.js?v=20261224150625"></script>
-<script src="lib/bodies.js?v=20261224150625"></script>
-<script src="lib/lucy.js?v=20261224150625"></script>
-<script src="lib/clawman.js?v=20261224150625"></script>
-<script src="lib/pandaman.js?v=20261224150625"></script>
-<script src="lib/yellowman.js?v=20261224150625"></script>
-<script src="lib/fightanims.js?v=20261224150625"></script>
-<script src="game.js?v=20261224150625"></script>
+<script src="lib/peerjs.min.js?v=20261224151824"></script>
+<script src="lib/three.min.js?v=20261224151824"></script>
+<script src="lib/GLTFLoader.js?v=20261224151824"></script>
+<script src="lib/CopyShader.js?v=20261224151824"></script>
+<script src="lib/LuminosityHighPassShader.js?v=20261224151824"></script>
+<script src="lib/GammaCorrectionShader.js?v=20261224151824"></script>
+<script src="lib/EffectComposer.js?v=20261224151824"></script>
+<script src="lib/RenderPass.js?v=20261224151824"></script>
+<script src="lib/ShaderPass.js?v=20261224151824"></script>
+<script src="lib/UnrealBloomPass.js?v=20261224151824"></script>
+<script src="lib/Reflector.js?v=20261224151824"></script>
+<script src="lib/assets.js?v=20261224151824"></script>
+<script src="lib/audio.js?v=20261224151824"></script>
+<script src="lib/bodies.js?v=20261224151824"></script>
+<script src="lib/lucy.js?v=20261224151824"></script>
+<script src="lib/clawman.js?v=20261224151824"></script>
+<script src="lib/pandaman.js?v=20261224151824"></script>
+<script src="lib/yellowman.js?v=20261224151824"></script>
+<script src="lib/fightanims.js?v=20261224151824"></script>
+<script src="game.js?v=20261224151824"></script>
 </body></html>
