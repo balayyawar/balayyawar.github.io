@@ -66,9 +66,9 @@ const ROSTER=[
  hp:1230,spd:4.7,jump:18,accent:'#ffc21a',weapon:'disc',light:{dmg:40,reach:82,s:6,r:11},heavy:{dmg:86,reach:114,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Shield Breaker',finClip:'Melee_Hook',special:'beacon',sname:'Beacon Flash',ult:'discshot',uname:'TRIPLE RETURN'},
 {id:'brakka',name:'Bulky',title:'The Unchained',style:'Giant green brute who broke his own chains. Slow, huge, and the more you hurt him the harder he hits.',
- body:'male',scale:1.61,rscale:1.1,mp:{skin:'m2',tone:'#6f9e4c',recol:1,stub:.15,eye:'green'},hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
+ body:'male',scale:1.15,rscale:1.1,mp:{skin:'m2',tone:'#6f9e4c',recol:1,stub:.15,eye:'green'},hairColor:'#1d2414',skin:'#5fa83a',stance:'Punch_Enter',stanceOnce:1,win:'Yes',rage:1,
  suit:{pat:8,base:'#4a3826',sec:'#2a2018',trim:'#5a4630',glove:'#5fa83a',boot:'#5fa83a',rough:.9,metal:.05},
- hp:685,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:69,s:7,r:13},heavy:{dmg:91,reach:96,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
+ hp:685,spd:3.6,jump:15,accent:'#9dff4a',weapon:'fists',light:{dmg:41,reach:97,s:7,r:13},heavy:{dmg:91,reach:134,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Chain Breaker',finClip:'Melee_Hook',special:'leap',sname:'Crater Leap',ult:'smash',uname:'GROUND BREAKER'},
 {id:'skein',name:'Chipkali',title:'Silk Striker',style:'Masked acrobat who shoots silk lines. Yanks you in, jumps highest, and cocoons you for her super.',
  body:'female',scale:.97,mp:{skin:'f2',hood:1},hairColor:'#222',skin:'#e6bc9e',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
@@ -96,9 +96,9 @@ const ROSTER=[
  hp:1065,spd:5.1,jump:19,accent:'#3dff7a',weapon:'hex',light:{dmg:36,reach:84,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Sleight of Hand',special:'daggers',sname:'Phantom Daggers',ult:'portal',uname:'TRAPDOOR OF ILLUSIONS'},
 {id:'jamuni',name:'Baingan Baba',title:'The Prism Fist',style:'Purple-skinned giant with a golden war-gauntlet on his left hand. Shakes the ground with it; his super splits his power through the prism crystal into a rainbow beam.',
- body:'male',scale:1.61,rscale:1.1,mp:{skin:'m2',tone:'#7d5fd6',recol:1,eye:'brownlight'},hairColor:'#1a1420',skin:'#6a4ccc',sss:'#9a70ff',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
+ body:'male',scale:1.15,rscale:1.1,mp:{skin:'m2',tone:'#7d5fd6',recol:1,eye:'brownlight'},hairColor:'#1a1420',skin:'#6a4ccc',sss:'#9a70ff',stance:'Punch_Enter',stanceOnce:1,win:'Yes',
  suit:{pat:8,base:'#22263e',sec:'#141626',trim:'#e8b848',glove:'#e8b848',boot:'#e8b848',rough:.45,metal:.6},
- hp:675,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:70,s:7,r:13},heavy:{dmg:80,reach:97,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
+ hp:675,spd:3.5,jump:15,accent:'#c890ff',weapon:'fists',light:{dmg:36,reach:98,s:7,r:13},heavy:{dmg:80,reach:136,s:17,r:28,pose:'swing',clip:'Melee_Hook'},
  fin:'upper',finName:'Gauntlet Uppercut',special:'shock',sname:'Gauntlet Quake',ult:'prism',uname:'PRISM CANNON'},
 {id:'lucy',name:'Suzie',title:'The Spectrum Shield',style:'Guardian in a blue-and-ivory tailcoat with a lens set in her left palm. She raises a cut-glass rainbow force field; her super hurls that shield straight into the enemy.',
  body:'female',model:'lucy',scale:1,hair:[],hairColor:'#c8954a',skin:'#efc3a4',stance:'Punch_Enter',stanceOnce:1,win:'Dance_Loop',
@@ -3469,8 +3469,8 @@ function matchBar(){const P=sel.mode==='online'?ON.picks.map((v,p)=>[p===ON.me?'
     [0,1].map(p=>[(sel.mode==='ai'?['YOU','CPU']:['P1','P2'])[p],sel.picks[p],p>sel.picks.length?'—':'Choose…']);
   $('matchBar').innerHTML=P.map(([l,c,t])=>`<span class="slot ${c?'on':''}" style="--c:${c?.accent||'#555'}"><i>${l}</i>${c?`<img alt="" src="${c.portrait}">${c.name}`:t}</span>`).join('<em>VS</em>')}
 function pickScreen(){sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='Hover a champion to see their stats.';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
-function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online')return onlineChose(i);
-  sel.picks.push(ROSTER[i]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
+function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online'){champInfo(ROSTER[i]);return onlineChose(i)}
+  sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is ready.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
 function backToMenu(){setXray(null);clearCarnage();Music.play('menu');if(game?.net||ON.conns.length){onlineReset()}$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();show('menu')}
 $('bAI').onclick=()=>{sel.mode='ai';roomBadge();pickScreen()};$('roomBadge').onclick=()=>{navigator.clipboard?.writeText(ON.code||'').catch(()=>{});const b=$('roomBadge').querySelector('small');b.textContent='Copied!';setTimeout(()=>b.textContent='Click to copy',1200)};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
@@ -3493,7 +3493,7 @@ if(!window.__NOBOOT)(async()=>{
   ROSTER.forEach(ch=>{ch.portrait=pic(ch.id,ch,'img');pic(ch.id+'_face',ch,'face')});
   ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',ch.accent);b.style.setProperty('--i',i);b.innerHTML='<img alt=""><span class="el"></span><b></b><small></small>';
     b.querySelector('img').src=ch.portrait;b.querySelector('.el').textContent=ELEMENT[ch.id];b.querySelector('b').textContent=ch.name;b.querySelector('small').textContent=ch.title;
-    b.onmouseenter=b.onfocus=()=>{document.querySelectorAll('#cards .card.prev').forEach(c=>c.classList.remove('prev'));b.classList.add('prev');champInfo(ch)};b.onclick=()=>pickChar(i);document.querySelectorAll('#cards .side')[i<ROSTER.length/2?0:1].append(b)});
+    b.onmouseenter=b.onfocus=()=>{/* hovering previews a champion only until you have picked: then yours stays in the middle */document.querySelectorAll('#cards .card.prev').forEach(c=>c.classList.remove('prev'));b.classList.add('prev');champInfo((sel.mode==='online'?ROSTER[ON.picks[ON.me]]:sel.picks[0])||ch)};b.onclick=()=>pickChar(i);document.querySelectorAll('#cards .side')[i<ROSTER.length/2?0:1].append(b)});
   // champions tab of the moves list
   for(const ch of ROSTER){const d=document.createElement('div');d.className='champ';d.style.setProperty('--c',ch.accent);d.innerHTML='<img alt=""><div><b></b><p></p><p class="note"></p></div>';
     d.querySelector('img').src=ch.portrait;d.querySelector('b').textContent=`${ch.name} · ${ELEMENT[ch.id]}`;d.querySelector('p').textContent=ch.style;
