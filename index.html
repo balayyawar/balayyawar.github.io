@@ -3,7 +3,7 @@
 <title>Balayya War</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M32 2 48 32 32 62 16 32Z%27 fill=%27%23ffd24a%27/%3E%3Cpath d=%27M32 2 40 32 32 62 24 32Z%27 fill=%27%23ff5a1f%27/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="lib/pics/menu.webp?v=20261227200130">
+<link rel="preload" as="image" href="lib/pics/menu.webp?v=20261227204506">
 <style>
 :root{--gold:#ffd24a;--ember:#ff5a1f;--ink:#f4f6ff;--muted:#aeb6da;--panel:rgba(12,15,36,.72);--line:rgba(140,155,230,.22);--glass:blur(14px)}
 *{box-sizing:border-box;min-width:0}
@@ -85,12 +85,18 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 .seg button{border:0;background:transparent;padding:8px 16px;min-height:40px;border-radius:9px}
 .seg button.sel{background:var(--gold);color:#1a0d02}
 /* arenas */
-#stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;width:min(1320px,100%)}
-.stage{display:grid;gap:4px;padding:8px 8px 14px;text-align:left;background:rgba(14,18,42,.75);border-radius:16px}
-.stage img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
-.stage b{font:400 28px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px;padding:0 4px}.stage small{color:var(--muted);padding:0 4px}
-.stage:hover,.stage:focus-visible{border-color:var(--gold);transform:translateY(-3px)}
-.stage.rand{place-content:center;text-align:center;border-style:dashed;background:rgba(14,18,42,.5)}.stage.rand i{font:400 72px/1 'Bebas Neue',Impact,sans-serif;font-style:normal;color:var(--gold)}
+#stg{justify-content:flex-end;align-items:stretch;gap:0;padding:0 4vw 4vh;background:#05070e}#stg>:not(button){position:relative;flex:none}
+#stg .head{margin:22px 0 auto}#stg .head h2{font-size:26px;letter-spacing:3px;text-shadow:0 2px 14px #000}
+#stgBg,#stgBg::after{position:absolute!important;inset:0}#stgBg{overflow:hidden;isolation:isolate;pointer-events:none;transition:filter .35s}#stgBg.any{filter:blur(14px) brightness(.5)}#stgBg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}#stgBg img.on{opacity:1}
+#stgBg::after{content:"";z-index:1;background:linear-gradient(0deg,rgba(4,6,14,.94),rgba(4,6,14,.62) var(--a,190px),transparent var(--b,370px)),linear-gradient(180deg,rgba(4,6,14,.6),transparent 18%)}
+#stgName{font:400 38px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1.5px;text-shadow:0 2px 16px #000}#stgNote{min-height:22px;margin:4px 0 16px;font-size:15px;color:#d5daea;text-shadow:0 1px 8px #000}
+#stages{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:10px;align-items:start}
+.stage{display:block;min-width:0;padding:0;text-align:left;background:none;border:0;border-radius:0;color:rgba(232,238,248,.72)}.stage:hover{background:none}
+.stage img,.stage i{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:4px;opacity:.72;box-shadow:0 0 0 1px rgba(255,255,255,.2);transition:opacity .15s,box-shadow .15s}
+.stage i{display:grid;place-items:center;font:400 30px/1 'Bebas Neue',Impact,sans-serif;background:rgba(10,13,26,.75)}
+.stage b{display:block;margin-top:7px;font:600 12.5px/1.2 Barlow,sans-serif}
+.stage.sel{color:var(--gold)}.stage.sel img,.stage.sel i{opacity:1;box-shadow:0 0 0 2px var(--gold)}.stage:focus-visible{outline:0}
+@media(max-width:900px){#stages{grid-template-columns:repeat(6,minmax(0,1fr))}#stgBg{--a:270px;--b:460px}}@media(max-width:560px){#stages{grid-template-columns:repeat(4,minmax(0,1fr))}#stg .head{text-align:right}#stgBg{--a:340px;--b:520px}}
 /* moves list */
 #moves{justify-content:flex-start;padding-top:5vh}
 .tabs{display:inline-flex;gap:4px;background:rgba(14,18,42,.8);border:1px solid var(--line);border-radius:14px;padding:5px}
@@ -121,7 +127,7 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 #netMode b{font:400 46px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:2px;color:#ffcf47}
 #netMode span{font-weight:600;color:#fff}
 #loading{align-items:flex-start;justify-content:center;gap:0;padding:0 0 4vh 8vw;overflow:hidden;animation:none;background:#0a1322}
-#loading::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%),var(--pic,url("lib/pics/menu.webp?v=20261227200130")) 50% 50%/max(100vw,177.78vh) max(56.25vw,100vh) no-repeat;background-size:auto,auto,max(100vw,177.78vh) max(56.25vw,100vh)}
+#loading::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%),var(--pic,url("lib/pics/menu.webp?v=20261227204506")) 50% 50%/max(100vw,177.78vh) max(56.25vw,100vh) no-repeat;background-size:auto,auto,max(100vw,177.78vh) max(56.25vw,100vh)}
 #loading.match::before{inset:-40px;background-size:auto,auto,cover;filter:blur(14px)}
 .loadbox{height:calc(min(52px,6vh) + 3*max(44px,min(30px,4.4vh)*1.1 + 16px) + 2*min(6px,.8vh) );padding-top:min(64px,7.4vh);width:min(420px,76vw)} /* as tall as the menu's list, so the title does not move when the menu arrives */
 #loadBar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(232,238,248,.18);overflow:hidden}#loadBar i{display:block;height:100%;background:var(--gold);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .5s ease-out}
@@ -173,7 +179,7 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
   <button class="ghost" id="back1">← Back</button>
 </div>
 
-<div class="ov" id="stg"><div class="head"><h2>Choose the arena</h2><p>Each one is a place where a shard fell.</p></div><div id="stages"></div><button class="ghost" id="back2">← Back</button></div>
+<div class="ov" id="stg"><div id="stgBg"></div><div class="head"><h2>Choose the arena</h2></div><div id="stgName" aria-live="polite"></div><p id="stgNote"></p><div id="stages"></div><button class="ghost" id="back2">← Back</button></div>
 
 <div class="ov" id="moves">
   <div class="head"><h2>Moves List</h2></div>
@@ -246,17 +252,17 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261227200130"></script>
-<script src="lib/three.min.js?v=20261227200130"></script>
-<script src="lib/GLTFLoader.js?v=20261227200130"></script>
-<script src="lib/CopyShader.js?v=20261227200130"></script>
-<script src="lib/EffectComposer.js?v=20261227200130"></script>
-<script src="lib/RenderPass.js?v=20261227200130"></script>
-<script src="lib/ShaderPass.js?v=20261227200130"></script>
-<script src="lib/Reflector.js?v=20261227200130"></script>
-<script src="lib/assets.js?v=20261227200130"></script>
-<script src="lib/audio.js?v=20261227200130"></script>
-<script src="lib/bodies.js?v=20261227200130"></script>
-<script src="lib/fightanims.js?v=20261227200130"></script>
-<script src="game.js?v=20261227200130"></script>
+<script src="lib/peerjs.min.js?v=20261227204506"></script>
+<script src="lib/three.min.js?v=20261227204506"></script>
+<script src="lib/GLTFLoader.js?v=20261227204506"></script>
+<script src="lib/CopyShader.js?v=20261227204506"></script>
+<script src="lib/EffectComposer.js?v=20261227204506"></script>
+<script src="lib/RenderPass.js?v=20261227204506"></script>
+<script src="lib/ShaderPass.js?v=20261227204506"></script>
+<script src="lib/Reflector.js?v=20261227204506"></script>
+<script src="lib/assets.js?v=20261227204506"></script>
+<script src="lib/audio.js?v=20261227204506"></script>
+<script src="lib/bodies.js?v=20261227204506"></script>
+<script src="lib/fightanims.js?v=20261227204506"></script>
+<script src="game.js?v=20261227204506"></script>
 </body></html>

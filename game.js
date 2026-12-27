@@ -2928,7 +2928,7 @@ function pickedCheck(){clearTags();ON.picks.forEach((v,p)=>{if(v!==null)tagCard(
   if(ON.picks[ON.me]===null){$('pickT').textContent=`Choose your champion · you are Player ${ON.me+1}${ON.n>2?' of 3':''}`;$('pickSub').textContent=others?`${others} of ${need} opponent${need>1?'s':''} locked in. Take your time.`:'';return show('pick')}
   $('pickSub').textContent=`${ROSTER[ON.picks[ON.me]].name} is locked in.`;
   if(others<need){$('pickT').textContent=`Waiting for ${need-others} more pick${need-others>1?'s':''}…`;return show('pick')} // also brings the host back from the arenas when someone changes their mind
-  if(ON.role==='host')show('stg');else{$('pickT').textContent='The host is choosing the arena…'}}
+  if(ON.role==='host')pickArena();else{$('pickT').textContent='The host is choosing the arena…'}}
 function onlineChose(i){ON.picks[ON.me]=i;netSend({t:'pick',p:ON.me,i});pickedCheck()} // null: unlocked again
 function onlineStage(i){const picks=[...ON.picks],seed=Math.random()*2**31|0;netSend({t:'start',picks,stage:i,seed});netStart(picks,i,seed)}
 const netDelay=()=>ON.n>2?cl(Math.round(ON.ping/16.7)-4,2,8):cl(Math.round(ON.ping/2/16.7)-3,2,6);
@@ -3295,6 +3295,8 @@ let movesBack='menu';
 function openMoves(from){movesBack=from;show('moves');document.querySelector('#moves .tabs button[aria-selected=true]').focus()}
 document.querySelectorAll('#moves .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#moves .tabs button').forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.t).hidden=x!==b})});
 // main menu: arrow keys move between the big buttons
+addEventListener('keydown',e=>{if(!$('stg').classList.contains('on')||!/^Arrow/.test(e.code))return;const list=[...document.querySelectorAll('.stage')],n=list.length,i=list.findIndex(b=>b.classList.contains('sel')),row=list.filter(b=>b.offsetTop===list[0].offsetTop).length; // arrow keys walk the arenas
+  const j=i+{ArrowLeft:-1,ArrowRight:1,ArrowUp:-row,ArrowDown:row}[e.code];if(/Left|Right/.test(e.code)||(j>=0&&j<n))list[(j+n)%n].focus();e.preventDefault()});
 addEventListener('keydown',e=>{if(!$('menu').classList.contains('on')||!/ArrowUp|ArrowDown/.test(e.code))return;const list=[...document.querySelectorAll('#menu .mbtn')].filter(b=>!b.hidden),i=list.indexOf(document.activeElement);
   list[(i<0?0:i+(e.code==='ArrowDown'?1:-1)+list.length)%list.length].focus();e.preventDefault()});
 function setPause(v){game.paused=v;gfxLabel();show(v?'pause':null)}
@@ -3323,6 +3325,10 @@ async function portraits(){ // draws those pictures; used only by the tool that 
     const s=ch.scale*(ch.rscale||1),fp=av.B.Head.getWorldPosition(_hp),fy=fp.y+.03*s,fd=.27*s/Math.tan(camera.fov*PI/360);camera.position.set(fp.x+fd*.1,fy+fd*.03,fp.z+fd);camera.lookAt(fp.x,fy,fp.z);renderer.render(scene,camera);
     const fc=ch.face=document.createElement('canvas');fc.width=fc.height=460;fc.getContext('2d').drawImage(glc,(sw-shh)/2,0,shh,shh,0,0,460,460);disposeAvatar(av)}
   scene.remove(pl);scene.background=keepBg;scene.fog=keepFog;if(curStage>=0)scene.add(STAGES[curStage].g)}
+function lookArena(i){const st=STAGES[i],bg=$('stgBg');document.querySelectorAll('.stage').forEach((b,k)=>b.classList.toggle('sel',k===i));$('stgName').textContent=st?st.name:'Random arena';$('stgNote').textContent=st?ARENA_NOTE[i]:'';bg.classList.toggle('any',!st);
+  if(!st||bg.now===i)return;bg.now=i;const im=new Image();im.alt='';im.src=arenaPic(i);im.decode().then(()=>{if(bg.now!==i)return;bg.append(im);im.offsetWidth;im.classList.add('on');setTimeout(()=>{while(bg.firstChild!==im&&im.parentNode)bg.firstChild.remove()},400)}).catch(()=>{if(bg.now===i)bg.now=-1})} // the old picture stays under the new one until it has faded in
+const arenaPic=i=>`lib/pics/arena${i}_l.webp?${VER}`;
+function pickArena(){show('stg');STAGES.forEach((_,i)=>{new Image().src=arenaPic(i)});document.querySelectorAll('.stage')[sel.stage].focus({preventScroll:true});lookArena(sel.stage)}
 async function stageThumb(i){await arenaReady(i);useStage(i);STAGES[i].g.userData.update(420);placeCamera({x:0,y:2,z:11},[0,0]);
   composer.render();const c=document.createElement('canvas');c.width=480;c.height=270;c.getContext('2d').drawImage(glc,0,0,glc.width,glc.height,0,0,480,270);return c.toDataURL()}
 let sel={cur:null,mode:'ai',diff:'normal',picks:[],stage:0};
@@ -3344,7 +3350,7 @@ function unlock(){sel.cur=ON.picks[ON.me];onlineChose(null)}
 $('lockBtn').onclick=()=>myLock()!==null?unlock():lockIn();
 function pickScreen(){sel.cur=null;sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
 function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online'){champInfo(ROSTER[i]);return onlineChose(i)}
-  sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is locked in.`}else show('stg')}
+  sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is locked in.`}else pickArena()}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
 const dropFight=()=>{game?.F?.forEach(f=>disposeAvatar(f.av));game=null};
 function leaveFight(){setXray(null);Music.play('menu');$('again').hidden=false;$('rechar').hidden=false;dropFight();startShowcase()}
@@ -3375,8 +3381,9 @@ if(!window.__NOBOOT)(async()=>{
   for(const ch of ROSTER){const d=document.createElement('div');d.className='champ';d.style.setProperty('--c',ch.accent);d.innerHTML='<img alt=""><div><b></b><p></p><p class="note"></p></div>';
     d.querySelector('img').src=ch.portrait;d.querySelector('b').textContent=`${ch.name} · ${ELEMENT[ch.id]}`;d.querySelector('p').textContent=ch.style;
     d.querySelector('.note').textContent=`Special (forward + ←): ${ch.sname} · Finisher (← ← ←): ${ch.finName} · Super (Space): ${ch.uname} · Endings: ← ${cap(FIN[ch.id][0].t)}, → ${cap(FIN[ch.id][1].t)}, Shift ${cap(FIN[ch.id][2].t)}`;$('mvChamps').append(d)}
-  STAGES.forEach((s,i)=>{const b=document.createElement('button');b.className='stage';b.innerHTML=`<img alt=""><b></b><small></small>`;b.querySelector('img').src=`lib/pics/arena${i}.webp?${VER}`;b.querySelector('b').textContent=s.name;b.querySelector('small').textContent=ARENA_NOTE[i];b.onclick=()=>{if(sel.mode==='online')return onlineStage(i);sel.stage=i;go()};$('stages').append(b)});
-  {const b=document.createElement('button');b.className='stage rand';b.innerHTML='<i aria-hidden="true">?</i><b>Random arena</b><small>Let the shards decide</small>';b.onclick=()=>{const r=Math.random()*STAGES.length|0;if(sel.mode==='online')return onlineStage(r);sel.stage=r;go()};$('stages').append(b)}
+  // arena screen: pointing at an arena (mouse or keyboard) fills the window with it and names it above the row; one click starts there. The last tile picks one at random
+  [...STAGES,null].forEach((st,i)=>{const b=document.createElement('button');b.className='stage';b.innerHTML=(st?`<img alt="" src="lib/pics/arena${i}.webp?${VER}">`:'<i aria-hidden="true">?</i>')+'<b></b>';b.querySelector('b').textContent=st?st.name:'Random';
+    b.onmouseenter=()=>b.focus({preventScroll:true});b.onfocus=()=>lookArena(i);b.onclick=()=>{const r=st?i:Math.random()*STAGES.length|0;if(sel.mode==='online')return onlineStage(r);sel.stage=r;go()};$('stages').append(b)});
   applyGfx(true);await startShowcase();
   initAudio(); // plays at once where the browser allows it, otherwise from the first key or click anywhere
   show('menu');requestAnimationFrame(frame);
