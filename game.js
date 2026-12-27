@@ -187,6 +187,7 @@ THREE.ColorManagement.legacyMode=false; // treat hex colors as sRGB so the final
 const glc=$('gl'),hc=$('hud');let X=hc.getContext('2d'),HR=1; // HR: overlay pixels per game unit, sharper text on the higher quality levels
 const renderer=new THREE.WebGLRenderer({canvas:glc,antialias:false,powerPreference:'high-performance'}); // the post chain smooths edges itself; laptops with two graphics chips should use the fast one
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(W,H,false);
+renderer.domElement.addEventListener('webglcontextrestored',()=>location.reload()); // after a driver reset the costumes, light and arena pictures are gone: they lived only on the graphics chip
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,W/H,.1,600);
