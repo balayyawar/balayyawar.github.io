@@ -124,6 +124,34 @@ for(const c of ROSTER)c.mv={
   air:{s:7,a:6,r:8,dmg:42,reach:90,kb:6,stun:18,pose:'akick',air:1,name:'Flying Kick',mx:'kick_bicycle',lean:1},
   stomp:{s:6,a:14,r:12,dmg:58,reach:75,kb:8,stun:22,pose:'stomp',air:1,dive:1,name:'Dive Stomp',heavyish:1,lean:1},
   special:{s:12,a:4,r:22,pose:'cast',clip:'Spell_Simple_Enter',...SPECIAL[c.special],sp:1,name:c.sname,heavyish:1}};
+// Back + punch and back + kick: two moves of their own for every champion. The punch is slow, hits hard and goes through a crouching block; the kick gets people away from you.
+// two: more hits, frames after the first · go: [frame, speed, lift] the attacker moves · round: hits both sides · tele: vanishes and strikes from behind, or leaves after the kick · shot: throws something too · fx: what it looks and sounds like · flip: turns over backwards
+const BACK={
+ volkar:[{name:'Stormfall',clip:'Sword_Attack',s:17,dmg:80,reach:140,kd:1,fx:'zap gr'},{name:'Gale Kick',mx:'kick_side',kb:25,fx:'zap'}],
+ kade:[{name:'Cross Cut',clip:'Sword_Regular_C',s:10,a:12,r:20,dmg:42,two:[8],go:[8,9],fx:'steel'},{name:'Phase Heel',mx:'kick_spin',go:[1,-10],s:13,reach:165,dmg:56,fx:'zap'}],
+ ravenna:[{name:'Reel In',clip:'Sword_Regular_B',pose:'swing',s:15,dmg:48,reach:195,kb:-15,stun:32,fx:'shadow'},{name:'Shadow Wheel',mx:'kick_hurricane',a:11,dmg:34,two:[7],go:[6,12],fx:'shadow'}],
+ bulwark:[{name:'Rockslide',pose:'dbl',s:18,dmg:84,reach:120,round:1,kd:1,fx:'gr'},{name:'Faultline Stomp',pose:'qs',s:13,dmg:60,reach:125,round:1,low:1,kd:1,kb:12,fx:'gr'}],
+ chris:[{name:'Hostile Takeover',clip:'Sword_Regular_B',s:16,dmg:78,reach:140,go:[13,15],kd:1,fx:'steel'},{name:"You're Fired",mx:'kick_front',dmg:62,kb:29}],
+ dt:[{name:'Trident Toss',clip:'Sword_Regular_A',s:14,dmg:62,reach:130,kb:4,stun:34,launch:13,fx:'zap'},{name:'Thunder Knee',mx:'knee',s:12,dmg:60,reach:92,go:[7,15],fx:'zap'}],
+ ember:[{name:'Flare Burst',pose:'push',s:14,dmg:72,reach:125,kb:23,fx:'fire'},{name:'Phoenix Wheel',mx:'kick_spin',s:12,dmg:56,kb:5,stun:32,launch:12,fx:'fire'}],
+ viridia:[{name:'Hex Drop',pose:'drop',s:16,dmg:68,reach:160,kd:1,fx:'shadow gr'},{name:'Hex Heel',mx:'kick_high',s:12,kd:1,kb:14,fx:'shadow'}],
+ thunraz:[{name:'Anvil Drop',clip:'Sword_Attack',s:18,dmg:62,reach:118,kb:8,shot:{kind:'shock',y:580,vx:12,w:56,h:60,dmg:34,kb:9,stun:26,life:34},fx:'gr zap'},{name:'Longship Boot',mx:'kick_front',s:13,dmg:62,go:[9,15],kd:1,kb:16}],
+ kestrel:[{name:'Rocket Hook',mx:'hook_rear',s:14,dmg:72,reach:100,go:[8,19],kb:17,fx:'fire'},{name:'Thruster Kick',mx:'kick_side',go:[18,-15],kb:22,fx:'fire'}],
+ mohan:[{name:'Shield Bash',clip:'Shield_OneShot',s:13,dmg:66,reach:100,go:[9,15],kb:13,stun:36,fx:'steel'},{name:'Anchor Drag',mx:'kick_low',s:10,reach:125,low:1,kd:1,kb:-9}],
+ brakka:[{name:'Wrecking Fists',pose:'dbl',s:19,dmg:88,reach:128,kd:1,fx:'gr'},{name:'Boulder Boot',mx:'kick_side',s:14,dmg:70,reach:130,kb:30}],
+ skein:[{name:'Silk Slingshot',mx:'elbow',s:13,dmg:64,reach:95,go:[6,21],kb:13},{name:'Silk Flip',mx:'kick_high',s:10,dmg:54,kb:5,stun:32,launch:13,go:[7,-5,-9],flip:1}],
+ abra:[{name:'Stopped Clock',clip:'Spell_Simple_Shoot',s:14,dmg:46,reach:150,kb:1,stun:48,fx:'light'},{name:'Rewind Kick',mx:'kick_round',go:[17,-18],kb:18,fx:'light'}],
+ dhamaka:[{name:'Short Fuse',clip:'Sword_Regular_A',s:14,dmg:74,reach:125,kb:20,go:[17,-13],fx:'fire'},{name:'Rocket Boot',mx:'kick_front',s:14,dmg:60,go:[7,20],kb:22,fx:'fire'}],
+ onyx:[{name:'Furnace Fist',mx:'hook',s:16,dmg:84,reach:105,go:[11,11],kb:15,fx:'fire'},{name:'Piston Kick',mx:'knee',a:12,dmg:36,reach:98,two:[8],go:[7,10],fx:'steel'}],
+ mayavi:[{name:'Mirror Trick',mx:'hook_rear',s:17,dmg:58,reach:95,tele:1,fx:'shadow'},{name:'Vanishing Heel',mx:'kick_high',s:12,dmg:56,tele:-1,fx:'shadow'}],
+ jamuni:[{name:'Golden Backhand',mx:'hook',s:17,dmg:76,reach:135,kb:29,fx:'light'},{name:'Royal Stomp',pose:'qs',s:14,dmg:56,reach:140,kb:4,stun:34,launch:12,fx:'gr light'}],
+ lucy:[{name:'Prism Push',pose:'push',s:14,dmg:68,reach:135,kb:26,fx:'light'},{name:'Spectrum Spin',mx:'kick_spin',a:11,dmg:34,two:[7],go:[8,8],fx:'light'}],
+ clawman:[{name:'Claw Rake',clip:'Sword_Regular_A',s:12,a:15,r:20,dmg:32,reach:112,two:[6,12],go:[9,9],fx:'steel'},{name:'Night Pounce',mx:'knee',s:13,dmg:62,reach:100,go:[4,11,-8],kd:1,kb:12}],
+ pandaman:[{name:'Panda Paws',mx:'jabcross',s:11,a:13,r:20,dmg:42,reach:112,two:[9],go:[8,8]},{name:'Panda Tumble',clip:'Roll',s:10,a:8,dmg:54,reach:80,go:[3,17],low:1,kd:1,kb:12}],
+ yellowman:[{name:'Golden Yank',pose:'yank',s:12,shot:{kind:'silk',vx:23,w:46,h:40,dmg:58,kb:0,stun:32,life:22,pull:1}},{name:'Swing Kick',mx:'kick_hurricane',s:12,dmg:60,go:[4,15,-6]}],
+ glint:[{name:'Visor Crash',pose:'butt',s:13,dmg:68,reach:82,go:[9,13],kb:6,stun:42,fx:'light'},{name:'Dockside Dropkick',mx:'kick_front',s:12,dmg:64,go:[4,12,-7],kd:1,kb:18}],
+ pole:[{name:'Short Circuit',pose:'clap',s:15,dmg:66,reach:118,kb:5,stun:42,fx:'zap'},{name:'Live Wire Kick',mx:'kick_round',s:12,dmg:60,stun:36,kb:14,fx:'zap'}]};
+for(const c of ROSTER){const[p,k]=BACK[c.id];c.mv.bpunch={s:15,a:5,r:24,dmg:p.shot&&!p.dmg?0:70,reach:110,kb:11,stun:28,pose:'hand',over:1,heavyish:1,...p};c.mv.bkick={s:11,a:5,r:22,dmg:58,reach:118,kb:20,stun:24,pose:'kick',heavyish:1,...k}}
 for(const c of ROSTER)for(const k in c.mv)c.mv[k].key=k;
 // A move plays a motion-captured fighting clip (mx, Mixamo) or a library clip (clip). Display only: the frame data above decides every hit.
 // Weapon users keep their weapon swings; everything thrown with fists or feet uses the fight capture. lean: the clip does not throw the body into the blow itself.
@@ -134,9 +162,9 @@ for(const c of ROSTER){const armed=ARMED(c),sword=n=>/^Sword/.test(n||''),mocap=
   if(special.clip==='Spell_Simple_Enter'&&!['hammer','beacon','shock'].includes(c.special))mocap(special,'cast')}
 const MX_WIN={jamuni:'win_flex',bulwark:'win_flex',brakka:'win_flex',dt:'win_flex',thunraz:'win_flex'};
 // how high above the feet each kind of attack hits (sim pixels, before scale)
-const HY={kick:95,round:118,upper:140,sweep:25,stomp:55,akick:95};
+const HY={qs:35,dbl:90,kick:95,round:118,upper:140,sweep:25,stomp:55,akick:95};
 // seconds into each animation where the blow lands (measured offline from the clips)
-const IMPACT={Sword_Attack:.433,Sword_Regular_A:.233,Sword_Regular_B:.233,Spell_Simple_Enter:.5};
+const IMPACT={Sword_Regular_C:.5,Shield_OneShot:.3,Roll:.35,Sword_Attack:.433,Sword_Regular_A:.233,Sword_Regular_B:.233,Spell_Simple_Enter:.5};
 
 //<pose>
 // Hand-made poses for what no clip covers: blocks, the dive stomp, supers, finishers.
@@ -171,6 +199,15 @@ const P3={
  choke:mp(STANCE,{Spine:[0,1,.1],RightArm:[-.1,.42,1],RightForeArm:[-.02,.5,1],LeftArm:[.4,-.85,-.1],LeftForeArm:[.2,-.5,.6]}),
  spread:mp(STANCE,{Spine:[0,1,-.12],Neck:[0,1,-.1],RightArm:[-1,.18,.2],RightForeArm:[-.8,.55,.35],LeftArm:[1,.18,.2],LeftForeArm:[.8,.55,.35]}),
  none:{}};
+// back + punch and back + kick moves no clip covers: 0 wind-up, 1 the blow, 2 after it
+Object.assign(P3,{dbl0:P3.fists,dbl1:P3.pound,dbl2:P3.pound,drop0:P3.raise,drop1:P3.slam,drop2:P3.slam,clap0:P3.spread,clap1:P3.send,clap2:P3.send,yank0:P3.webR,yank1:P3.webR,push1:P3.send,push2:P3.send,
+ yank2:mp(STANCE,{Spine:[0,1,-.22],RightArm:[-.4,-.7,-.35],RightForeArm:[-.1,.35,.9],LeftArm:[.4,-.7,-.2],LeftForeArm:[.1,.35,.9]}),
+ push0:mp(STANCE,{Spine:[0,1,-.16],RightArm:[-.45,-.75,-.4],RightForeArm:[-.05,.35,.9],LeftArm:[.45,-.75,-.4],LeftForeArm:[.05,.35,.9]}),
+ butt0:mp(STANCE,{Spine:[0,1,-.38],Neck:[0,1,-.4],RightArm:[-.6,-.7,-.2],RightForeArm:[-.2,-.2,.95],LeftArm:[.6,-.7,-.2],LeftForeArm:[.2,-.2,.95]}),
+ butt1:mp(STANCE,{Spine:[0,.72,.7],Neck:[0,.5,.85],RightArm:[-.5,-.7,-.45],RightForeArm:[-.2,-.8,.4],LeftArm:[.5,-.7,-.45],LeftForeArm:[.2,-.8,.4]}),
+ qs0:mp(STANCE,{Spine:[0,1,-.16],RightUpLeg:[-.14,.12,1],RightLeg:[-.08,-1,.12],RightArm:[-.8,.1,.3],RightForeArm:[-.4,.75,.4],LeftArm:[.8,.1,.3],LeftForeArm:[.4,.75,.4]}),
+ qs1:mp(STANCE,{Spine:[0,.92,.34],RightUpLeg:[-.2,-.78,.62],RightLeg:[-.08,-1,-.18],LeftUpLeg:[.2,-.85,.3],LeftLeg:[.1,-.9,-.5],RightArm:[-.75,-.55,.2],RightForeArm:[-.4,-.7,.5],LeftArm:[.75,-.55,.2],LeftForeArm:[.4,-.7,.5],dy:-.13})});
+P3.butt2=P3.butt1;P3.qs2=P3.qs1;
 const CTRL=['Spine','Spine1','Spine2','Neck','RightArm','RightForeArm','LeftArm','LeftForeArm','RightUpLeg','RightLeg','LeftUpLeg','LeftLeg'];
 const _pq=new THREE.Quaternion(),_wq=new THREE.Quaternion(),_dq=new THREE.Quaternion(),_v1=new THREE.Vector3(),_v2=new THREE.Vector3();
 // Bend bones toward a pose on top of the playing animation; w fades each bone's override in and out. All in the model's own space: a champion facing left is mirrored, and world rotations go wrong there.
@@ -346,7 +383,8 @@ function buildClips(data,root){
     c.bones.forEach((b,i)=>{if(!by[b])return;const q=new Int16Array(unb64(c.q[i]).buffer),v=new Float32Array(q.length);for(let j=0;j<q.length;j++)v[j]=q[j]/32767;
       tracks.push(new THREE.QuaternionKeyframeTrack(b+'.quaternion',times,v))});
     const pv=new Float32Array(c.n*3),v=new THREE.Vector3();
-    for(let f=0;f<c.n;f++){v.set(c.pel[f*3],c.pel[f*3+1],c.pel[f*3+2]).add(restW).applyMatrix4(pinv);pv.set([v.x,v.y,v.z],f*3)}
+    const walk=name.startsWith('Sword_Regular'); // recorded as one walking combo: the body stays where the fighter is, the game does the lunging
+    for(let f=0;f<c.n;f++){v.set(walk?0:c.pel[f*3],c.pel[f*3+1],walk?cl(c.pel[f*3+2]-c.pel[2],-.1,.15):c.pel[f*3+2]).add(restW).applyMatrix4(pinv);pv.set([v.x,v.y,v.z],f*3)}
     tracks.push(new THREE.VectorKeyframeTrack('pelvis.position',times,pv));
     clips[name]=new THREE.AnimationClip(name,(c.n-1)/data.fps,tracks)}
   return clips}
@@ -1470,7 +1508,7 @@ function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,st
   case'grabbed':case'held':return['MX_launched',{once:1,time:f.state==='held'?.3:.15+.45*cl((game.F[f.thrA].mt-GRAB_HOLD)/(THROW_AT-GRAB_HOLD),0,1),key:'held',fade:.2}];
   case'win':{const w=actOf(f);if(w)return w.clip}return['MX_'+(MX_WIN[c.id]||(f.turn?'jabcross':'win_box')),{once:1}];
   case'attack':if(m.mx)return['MX_'+m.mx,{once:1,time:mxTime(f,f.av,MX_META[c.body+'MX_'+m.mx]),key:'a'+f.mvId,fade:.06}];
-    if(m.clip)return[m.clip,{once:1,time:attackTime(f,f.av),key:'a'+f.mvId,fade:.05}];return['NinjaJump_Idle_Loop',{}]} // the dive stomp
+    if(m.clip)return[m.clip,{once:1,time:attackTime(f,f.av),key:'a'+f.mvId,fade:.05}];return[m.air?'NinjaJump_Idle_Loop':'MX_fight_idle',{fade:.08}]} // the dive stomp, and moves posed by hand
   return stance}
 // angle from Jamuni's shoulder down (or up) to the opponent's chest, in screen terms
 function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
@@ -2011,6 +2049,7 @@ function finDraw(g){const S=g&&finS(g),m0=S?finM(g,S):-1,on=S&&m0>0&&!g.xrT&&g.F
     const T=f.av.tip,h=.95*f.ch.scale*(f.ch.rscale||1);T.quaternion.setFromAxisAngle(_fA.set(1,0,0),A.f0*PI*2);_fB.set(0,h,0).applyQuaternion(T.quaternion);T.position.set(-_fB.x,h-_fB.y,-_fB.z);drawProps(A.S,A.m,f,f,f.dir,g.over?640+f.av.wrap.position.x*100:f.x,used,[0,0,0],[0,0,0])}
   for(const f of g?.F||[]){const tip=f.av?.tip;if(!tip)continue;const V=on||(S&&m0>0)?f.pi===g.fv&&finAt(S.v,m0):null,gone=S&&g.phase==='end'&&f.pi===g.fv&&FIN_HIDE.has(S.e),hid=gone||(g.vsT>0&&f.wait)||(A?.f===f&&A.S.ha?.some(([a,b])=>A.m>=a&&A.m<b))||(on&&(f.pi===g.fv?S.hv:f.pi===g.win?S.ha:null)?.some(([a,b])=>m0>=a&&m0<b));
     if(tip.visible===!!hid){tip.visible=!hid;for(const o of[f.av.extra.weapon])if(o)o.visible=!hid}
+    const fm=f.state==='attack'&&f.mv?.flip?f.mv:null;if(fm&&!V){const q=easeInOut(cl((f.mt+(f.av.frac||0)-fm.s+4)/(fm.a+14),0,1)),h=.95*f.ch.scale*(f.ch.rscale||1);f.av.tipped=1;tip.quaternion.setFromAxisAngle(_fA.set(1,0,0),-q*PI*2);_fB.set(0,h,0).applyQuaternion(tip.quaternion);tip.position.set(-_fB.x,h-_fB.y,-_fB.z);continue} // heels over head
     if(!V){if(f.av.tipped){tip.position.set(0,0,0);tip.quaternion.identity();tip.scale.set(1,1,1);f.av.tipped=0;if(f.av.echo)f.av.echo.wrap.visible=true}continue}
     f.av.tipped=1;const free=g.phase==='end'&&!f.fz,k=free?cl(1-(g.pt-(finKeep(S)?FIN_FALL:0))/9,0,1):1,th=-(free?((V[3]%1)+1.5)%1-.5:V[3])*k*PI*2*finD(g),h=.95*f.ch.scale*(f.ch.rscale||1)*V[6],c=Math.cos(th),s=Math.sin(th),lie=Math.abs(s)>.5?V[5]:1;
     tip.quaternion.setFromAxisAngle(_fA.copy(ZA).applyAxisAngle(UP,-f.av.wrap.rotation.y),th);tip.scale.set(V[6]/Math.sqrt(V[5]),V[6]*V[5],V[6]/Math.sqrt(V[5]));if(lie<1)tip.scale.set(V[6]*1.25,V[6]*1.1,V[6]*V[5]); /* pressed flat while lying: thin front to back would face the wrong way, so it is thinned below */
@@ -2132,7 +2171,7 @@ const hurtBox=o=>o.state==='crouch'?{x:o.x,y:o.y-60*o.ch.scale,w:66*o.ch.scale,h
 const ov=(a,b)=>Math.abs(a.x-b.x)*2<a.w+b.w&&Math.abs(a.y-b.y)*2<a.h+b.h;
 // how much damage each champion takes in 3-player free-for-all (1 = normal); tuned from 32,000 simulated matches (ffa_par.js in the tools folder), 1v1 is unaffected
 const FFA_TAKEN={pole:1.08,lucy:1.02,mayavi:0.95,jamuni:0.95,dt:1.08,bulwark:1.08,dhamaka:1.04,chris:0.94,ember:1,skein:1,viridia:0.9,kade:0.96,ravenna:1.13,kestrel:0.94,abra:0.9,brakka:0.81,volkar:0.95,mohan:1.02,onyx:1.14,thunraz:0.99,clawman:1.05,pandaman:1.09,yellowman:0.9,glint:0.94};
-function mkF(ch,x,dir,pi){return{guard:100,supLeft:0,airUsed:0,juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0}}
+function mkF(ch,x,dir,pi){return{guard:100,supLeft:0,airUsed:0,juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0,hx:0,hu:0,tapX:0,tapT:99,dbl:0,dblT:0,upT:0,hxL:0,hxT:99,hdT:99,pn:99,pk:'',pd:0,px:0,pm:-1}}
 // before a match the loading screen shows the chosen arena, softly blurred
 function loadLook(i){const e=$('loading');e.classList.add('match');e.style.setProperty('--pic',`url("lib/pics/arena${i}.webp?${VER}")`);$('loadH').textContent=STAGES[i].name;$('loadT').textContent='Loading the fighters…'}
 async function newMatch(mode,picks,stage,diff){const no=++loadNo; // true once the match is on screen
@@ -2172,12 +2211,13 @@ addEventListener('keydown',e=>{initAudio();if(e.target instanceof HTMLInputEleme
   if(e.code==='Escape'&&game&&!game.over&&game.F&&!game.net)setPause(!game.paused)});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 function readInput(maps){const h=v=>maps.some(m=>[].concat(m[v]).some(k=>keys.has(k))),p=v=>maps.some(m=>[].concat(m[v]).some(k=>pressed.has(k)));
-  return{L:h('L'),R:h('R'),U:h('U'),D:h('D'),P:p('P'),K:p('K'),G:p('G'),S:p('S'),B:h('B')}}
+  const q=v=>h(v)||p(v); // a tap shorter than one frame still counts
+  return{L:q('L'),R:q('R'),U:q('U'),D:q('D'),P:p('P'),K:p('K'),G:p('G'),S:p('S'),B:q('B')}}
 
 // ----- AI
 const DIFF={easy:{turn:28,react:22,block:.2,agg:.35,ult:.3},normal:{turn:18,react:13,block:.5,agg:.55,ult:.6},hard:{turn:9,react:6,block:.82,agg:.75,ult:.9}};
 function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,fw=i=>tw?i.R=1:i.L=1,bk=i=>tw?i.L=1:i.R=1;
-  if(f.state==='attack'&&f.hitDone&&(f.mv.chain||f.mv.kchain)&&Math.random()<D.agg*.3)return Math.random()<.6&&f.mv.chain?{P:1}:{K:1};
+  if(f.state==='attack'&&f.hitDone&&!f.hitBlk&&(f.mv.chain||f.mv.kchain)&&Math.random()<D.agg*.3)return Math.random()<.6&&f.mv.chain?{P:1}:{K:1};
   if(f.state==='jump'&&Math.abs(o.x-f.x)<150&&Math.random()<D.agg*.08)return Math.random()<.5?{P:1}:{K:1};
   if(f.state==='grabbed')return Math.random()<D.block*.04?{G:1}:{};
   if(f.ground&&FREE.includes(f.state)&&(o.x-f.x)*f.dir<0){a.tn=(a.tn||0)+1;if(a.tn<D.turn+Math.random()*8)return{};a.tn=a.t=0;return tw?{R:1}:{L:1}}a.tn=0; // someone got behind: it takes a moment to notice and turn
@@ -2195,19 +2235,20 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
   else if(f.ground&&o.state==='walk'&&Math.sign(o.vx)===(f.x>o.x?1:-1)&&d<f.ch.mv.light.reach*f.ch.scale*1.3&&Math.random()<D.block*.8)i.P=1; // check someone walking in with a quick jab
   else if(f.ground&&jumpIn&&Math.random()<D.block){if(d<130&&Math.random()<.55){i.D=1;i.P=1}else i.B=1} // anti-air: uppercut a close jump-in, otherwise block it
   else if(f.meter>=100&&rnd<D.ult)i.S=1;
+  else if(o.state==='block'&&o.lowGuard&&f.ground&&d<110&&rnd<D.agg*.3){bk(i);i.P=1} // the back punch goes through a crouching block
   else if(o.state==='block'&&f.ground&&d<140&&rnd<D.agg*.55){if(d<140*f.ch.scale&&rnd<D.agg*.35)i.G=1;else{i.X=1;a.inp={};a.tn=99;a.t=0;return i}} // open a guard up: throw them, or dash through and hit their back
   else if(threat&&Math.random()<D.block){if(near&&d>240&&near.kind!=='bolt'&&near.kind!=='fire'&&Math.random()<.6)i.U=1; // jump a projectile only from far away; up close, block it
     else{i.B=1;if(o.mv?.low)i.D=1}} // block; crouch-block a crouching attack
   else if(d>260){if(f.cd<=0&&rnd<.3){fw(i);i.P=1}else{fw(i);if(rnd>.93)i.U=1}}
   else if(d>f.ch.mv.heavy.reach*f.ch.scale*.95){fw(i);if(rnd<.08)i.U=1;else if(rnd<.2&&f.cd<=0)i.P=1}
   else{if(rnd<D.agg*.45)i.P=1;else if(rnd<D.agg*.58){i.D=1;i.K=1}else if(rnd<D.agg*.7)i.K=1;else if(rnd<D.agg*.8){i.D=1;i.P=1}
-    else if(rnd<D.agg*.88&&d<140*f.ch.scale)i.G=1;else if(rnd<D.agg){fw(i);i.K=1}else if(rnd<D.agg+.15)bk(i);else{bk(i);if(rnd>.97){a.inp=i;return{...i}}}}
+    else if(rnd<D.agg*.88&&d<140*f.ch.scale)i.G=1;else if(rnd<D.agg*.96){bk(i);i[Math.random()<.5?'P':'K']=1}else if(rnd<D.agg){fw(i);i.K=1}else if(rnd<D.agg+.15)bk(i);else{bk(i);if(rnd>.97){a.inp=i;return{...i}}}}
   a.inp=i;return{...i}}
 
 // ----- fighter logic
-function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k!=='fdash'&&k!=='roll'){const fam=k.startsWith('light')?'light':k;if(fam===f.lastMv)f.spam=Math.min(8,(f.spam||0)+1);else{f.spam=0;f.lastMv=fam}} /* the same move again and again goes stale */if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.hitBlk=0;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=100;if(f.ground)f.vx*=.3}
+function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k!=='fdash'&&k!=='roll'){const fam=k.startsWith('light')?'light':k;if(fam===f.lastMv)f.spam=Math.min(8,(f.spam||0)+1);else{f.spam=0;f.lastMv=fam}} /* the same move again and again goes stale */if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.hitBlk=0;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=SP_WAIT;if(f.mv.name&&!f.mv.chain&&k!=='fdash'&&k!=='roll'&&!quiet)Object.assign(hudFx[f.pi]||={},{mv:f.mv.name.toUpperCase(),mvT:54});if(f.ground)f.vx*=.3}
 function startUlt(f){for(const e of foes(f))e.open=(f.x-e.x)*e.dir<0; // whether a guard held now faces this super
-  f.dir=Math.sign(other(f).x-f.x)||f.dir;f.meter=0;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80}}
+  f.dir=Math.sign(other(f).x-f.x)||f.dir;f.meter=0;f.buf=null;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80}}
 const FREE=['idle','walk','block','jump','crouch'],GRAB_HOLD=10,THROW_AT=26,THROW_END=42;
 function breakThrow(a,b){const d=Math.sign(b.x-a.x)||a.dir,x=(a.x+b.x)/2,y=G-130;a.dir=d;b.dir=-d;for(const f of[a,b]){f.state='idle';f.mv=null;f.lock=16;f.vx=-f.dir*11;f.vy=0;f.y=G}
   sfx('block',{x});burst(x,y,'#ffffff',16);game.shake=8;addPart({x,y:y-60,vx:0,vy:-.8,life:46,max:46,c:'#ffffff',txt:'THROW BREAK',type:'text'})}
@@ -2219,39 +2260,44 @@ function updThrow(f){const v=game.F[f.thrV],t=++f.mt,s=f.ch.scale;f.vx=0;if(t>TH
   const q=cl((t-GRAB_HOLD)/(THROW_AT-GRAB_HOLD),0,1),e=q*q*(3-2*q);f.inv=v.inv=2;if(f.thrBack&&q>=.5)f.dir=-f.thrD;
   v.x=cl(f.x+f.thrD*s*lerp(lerp(f.thrX/s,56,Math.min(1,t/6)),f.thrBack?-20:20,e),45,W-45);v.y=G-100*s*e;v.vx=v.vy=0;v.dir=-f.dir;if(t===GRAB_HOLD+2)sfx('whoosh',{heavy:1});
   if(t===THROW_AT){v.inv=0;v.ground=false;v.state='hurt';v.stun=20;const m=f.ch.mv.throw;if(game.phase==='fight')hit(f,v,m.dmg,m.kb,m.stun,v.x,v.y-60,m)}}
-function control(f,o,i){
-  if(i.P&&i.K){i.G=true;i.P=i.K=false} // J+K together is a grab
-  const tapU=i.U&&!f.prevU;f.prevU=!!i.U;
-  if(f.state==='grabbed'){const a=game.F[f.thrA];if(i.G&&a.state==='throw'&&a.mt<=GRAB_HOLD)breakThrow(a,f);return} // grab back in time to break the throw
-  // nobody turns by themselves: with the opponent behind you, press towards them to face them
-  if(FREE.includes(f.state)||(f.state==='attack'&&f.mv.fdash&&f.mt>=7&&(i.P||i.K||i.G))){const tw=Math.sign(o.x-f.x);if(tw&&tw!==f.dir&&(tw>0?i.R&&!i.L:i.L&&!i.R))f.dir=tw}
-  const fwd=f.dir>0?i.R:i.L,back=f.dir>0?i.L:i.R;
-  const tapBack=back&&!f.prevBack,tapFwd=fwd&&!f.prevFwd;f.prevBack=back;f.prevFwd=fwd;
-  if(f.state==='attack'){const m=f.mv;
-    if(m.fdash&&f.mt>=7&&(i.P||i.K||i.G)){if(i.G)f.thrBack=0;return startMv(f,i.G?'throw':i.K?(i.D?'sweep':'heavy'):'light')} // attack straight out of a dash
-    if(i.P)f.buf={k:'P',t:12};else if(i.K)f.buf={k:'K',t:12,mv:i.D?'sweep':fwd?'heavy':'fheavy'};else if(i.G)f.buf={k:'G',t:12};
-    if(f.buf&&--f.buf.t<0)f.buf=null;
-    if(f.hitDone&&!f.hitBlk&&f.buf&&f.mt>=m.s+m.a-1&&f.ground){const b=f.buf; // cancel a landed hit into the next move of the combo
-      if(b.k==='P'&&m.chain)return startMv(f,m.chain);
-      if(b.k==='K'&&m.kchain)return startMv(f,m.kchain);
-      if(b.k==='K'&&!m.heavyish)return startMv(f,b.mv)}
+// ----- from keys to moves. A press is never dropped: it is remembered for a moment and comes out as soon as the fighter can move (after a recovery, a block, a landing, a hit).
+// The direction held with it decides the move, always by the same rule: down beats back or forward, then back, then forward. Fingers are never perfectly together, so a direction that comes a little late or was let go a little early still counts.
+const BUF=24,LATE=4,EARLY=3,SP_WAIT=54;
+const moveFor=(k,d,x)=>k==='P'?d?'bheavy':x<0?'bpunch':x>0?'special':'light':d?'sweep':x<0?'bkick':x>0?'heavy':'fheavy'; // x: 1 the way the fighter faces, -1 away from it
+function hear(f,i,still){const x=(i.R?1:0)-(i.L?1:0),d=i.D?1:0,k=i.S?'S':i.G||(i.P&&i.K)?'G':i.P?'P':i.K?'K':''; // still: the picture is frozen by a hit; presses count, time does not
+  if(!still){if(f.buf&&--f.buf.t<0)f.buf=null;if(f.dblT>0)f.dblT--;if(f.upT>0)f.upT--}
+  f.tapT++;f.pn++;if(x&&x!==f.hx){if(x===f.tapX&&f.tapT<=14){f.dbl=x;f.dblT=12;f.tapX=0}else{f.tapX=x;f.tapT=0}}f.hx=x; // the same direction tapped twice: dash or roll
+  if(i.U&&!f.hu)f.upT=8;f.hu=i.U?1:0;
+  if(k){const calm=!x&&!d;f.pd=d||(calm&&f.hdT<=EARLY?1:0);f.px=x||(calm&&!f.pd&&f.hxT<=EARLY?f.hxL:0);f.buf={k,t:BUF,d:f.pd,x:f.px};f.pn=0;f.pk=k;f.pm=-1;f.dblT=0}
+  else if(f.pn<=LATE&&((d&&!f.pd)||(x&&!f.px&&!f.pd))){f.pd=d||f.pd;f.px=x||f.px;
+    if(f.buf){f.buf.d=f.pd;f.buf.x=f.px}
+    else if(f.state==='attack'&&f.mvId===f.pm&&f.mt<=LATE+1&&!f.hitDone&&f.ground&&(f.pk==='P'||f.pk==='K')){const n=moveFor(f.pk,f.pd,f.px*f.dir);if(f.mv.sp)f.cd=0;if(n==='special'&&f.cd>0)f.buf={k:f.pk,t:BUF,d:f.pd,x:f.px};else if(n!==f.mv.key){startMv(f,n);f.pm=f.mvId}}} // it has only just begun: switch to the move that was meant
+  if(x&&(f.state==='throw'&&f.mt<GRAB_HOLD||f.state==='attack'&&f.mv.throwIt))f.thrBack=x===-(f.state==='throw'?f.thrD:f.dir)?1:0;
+  if(x){f.hxL=x;f.hxT=0}else f.hxT++;if(d)f.hdT=0;else f.hdT++}
+function control(f,o,i){const b=f.buf,m=f.mv,go=k=>{startMv(f,k);f.pm=f.mvId};
+  if(f.state==='grabbed'){const a=game.F[f.thrA];if(b?.k==='G'&&b.t>=BUF-4&&a.state==='throw'&&a.mt<=GRAB_HOLD)breakThrow(a,f);return} // grab back in time to break the throw
+  const quick=f.state==='attack'&&f.ground&&b&&b.k!=='S'&&(m.fdash&&f.mt>=7||(m.fdash||m.roll)&&f.mt<=LATE); // attack straight out of a dash; a dash or roll that has only just begun gives way to the attack
+  if(f.state==='attack'&&!quick){
+    if(f.hitDone&&!f.hitBlk&&b&&(b.k==='P'||b.k==='K')&&f.mt>=m.s+m.a-1&&f.ground){const k=moveFor(b.k,b.d,b.x*f.dir),n=b.k==='P'?m.chain:m.kchain; // cancel a landed hit into the next move of the combo
+      if(n&&(!b.d&&!b.x||b.d&&m.low||n===k))return go(n);
+      if(!m.heavyish&&(k!=='special'||f.cd<=0))return go(k)}
     return}
-  if(!FREE.includes(f.state))return;
-  if(i.S&&f.meter>=100&&f.ground)return startUlt(f);
-  if(!f.ground){if(f.airUsed)return;if(tapU&&!f.djump){f.djump=1;f.vy=-f.ch.jump*.88;f.vx=((i.R?1:0)-(i.L?1:0))*f.ch.spd;sfx('jump');burst(f.x,f.y,f.ch.accent,10);return} // one more jump in mid-air, in any direction
-    if(i.P)return startMv(f,'air');if(i.K)return startMv(f,'stomp')} // one air attack per jump
-  else{
-    if(i.G){f.thrBack=back?1:0;return startMv(f,'throw')} // hold back to throw them behind you
-    if(i.P){if(fwd&&f.cd<=0&&!game.proj.some(p=>p.o===f&&!p.ult))return startMv(f,'special');return startMv(f,i.D?'bheavy':'light')}
-    if(i.K)return startMv(f,i.D?'sweep':fwd?'heavy':'fheavy')}
-  const mx=(i.R?1:0)-(i.L?1:0);
-  if(!f.ground){f.vx=lerp(f.vx,mx*f.ch.spd,.08);return}
-  if(tapFwd||i.X){if((i.X||f.t-(f.fwdT??-99)<14)&&f.t-(f.dashT??-99)>45){const gap=(o.x-f.x)*f.dir;f.pass=gap>0&&gap<150&&o.ground?1:0;f.fwdT=-99;f.dashT=f.t;startMv(f,'fdash');sfx('whoosh',{heavy:1});dust(f.x);return}f.fwdT=f.t}
-  if(tapBack){if(f.t-(f.backT??-99)<14){f.backT=-99;startMv(f,'roll');sfx('roll',{x:f.x});return}f.backT=f.t}
+  if(!quick&&!FREE.includes(f.state))return;
+  const x=(i.R?1:0)-(i.L?1:0),tw=Math.sign(o.x-f.x);if(tw&&tw!==f.dir&&(b?.x||x)===tw)f.dir=tw; // nobody turns by themselves: with the opponent behind you, press towards them to face them
+  if(!f.ground){if(f.airUsed)return;if(f.upT>0&&!f.djump){f.upT=0;f.djump=1;f.vy=-f.ch.jump*.88;f.vx=x*f.ch.spd;sfx('jump');burst(f.x,f.y,f.ch.accent,10);return} // one more jump in mid-air, in any direction
+    if(b?.k==='P')return go('air');if(b?.k==='K')return go('stomp'); // one air attack per jump
+    f.vx=lerp(f.vx,x*f.ch.spd,.08);return}
+  if(b){if(b.k==='S'){if(f.meter>=100)return startUlt(f);f.buf=null}
+    else if(b.k==='G'){f.thrBack=b.x===-f.dir?1:0;return go('throw')} // hold back to throw them behind you
+    else{const k=moveFor(b.k,b.d,b.x*f.dir);if(k!=='special'||f.cd<=0)return go(k);b.t=Math.max(b.t,f.cd+1)}} // the special needs a breath between two uses: it waits those few frames, it never turns into something else
+  if(quick)return;
+  const dx=f.dblT>0?f.dbl*f.dir:0;
+  if((dx>0||i.X)&&f.t-(f.dashT??-99)>33){const gap=(o.x-f.x)*f.dir;f.pass=gap>0&&gap<150&&o.ground?1:0;f.dblT=0;f.dashT=f.t;startMv(f,'fdash');sfx('whoosh',{heavy:1});dust(f.x);return}
+  if(dx<0){f.dblT=0;startMv(f,'roll');sfx('roll',{x:f.x});return}
   if(i.B){f.state='block';f.vx=0;f.lowGuard=!!i.D;return} // W blocks everything: high, low, jump-ins and supers
-  if(i.U){f.vy=-f.ch.jump;f.vx=mx*f.ch.spd;f.ground=false;f.state='jump';sfx('jump');return}
+  if(i.U||f.upT>0){f.upT=0;f.vy=-f.ch.jump;f.vx=x*f.ch.spd;f.ground=false;f.state='jump';sfx('jump');return}
   if(i.D){f.state='crouch';f.vx=0;f.lowGuard=false;return}
-  f.vx=mx*f.ch.spd;f.state=mx?'walk':'idle'}
+  f.vx=x*f.ch.spd;f.state=x?'walk':'idle'}
 function special(f,o){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   switch(c.special){
   case'bolt':proj(f,{kind:'bolt',x:f.x+d*70,y,vx:d*17,w:90,h:26,dmg:80,kb:9,stun:22,life:90});sfx('zap',{x:f.x});break;
@@ -2274,6 +2320,10 @@ function special(f,o){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'blink':{sfx('shadow',{x:f.x});burst(f.x,f.y-90*s,c.accent,18);let side=Math.sign(o.x-f.x)||1;
     if(game.F.length>2){const rest=foes(f).filter(q=>q!==o),gap=x=>Math.min(...rest.map(q=>Math.abs(q.x-x)));if(gap(cl(o.x-side*90,45,W-45))>gap(cl(o.x+side*90,45,W-45)))side=-side} // in free-for-all, land on the side away from the third fighter instead of between two enemies
     f.x=cl(o.x+side*90,45,W-45);if(Math.abs(f.x-o.x)<60)f.x=cl(o.x-side*90,45,W-45);f.dir=o.x>f.x?1:-1;burst(f.x,f.y-90*s,c.accent,18);break}}}
+// what the back + punch and back + kick moves look and sound like
+function moveFx(f,m){const s=f.ch.scale,x=f.x+f.dir*(24+m.reach*.55)*s,y=f.y-(HY[m.pose]??125)*s,c=f.ch.accent;for(const k of m.fx.split(' ')){
+  if(k==='gr'){breakGround(m.round?f.x:x,.8,c);dust(x);game.shake=Math.max(game.shake,10);sfx('boom',{x})}
+  else{sfx(k==='light'?'zap':k,{x});burst(x,y,k==='fire'?'#ff8a3a':c,k==='steel'?8:14);if(k!=='steel'){flashLight(x,y,k==='fire'?'#ff8a3a':c,12);nova(x,y,k==='fire'?'#ff8a3a':c,.22,.3)}}}}
 function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(t===m.s){if(!m.roll)sfx('whoosh',{heavy:m.heavyish});if(f.ch.echo)sfx('drum',{x:f.x});if(m.sp)special(f,o)}
   if(m.dash&&t>=m.s&&t<m.s+m.a){f.vx=f.dir*19;if(t%2)addPart({x:f.x,y:f.y-90*s,vx:0,vy:0,life:10,max:10,c:f.ch.accent,sz:50,type:'ghost'})}
@@ -2282,13 +2332,17 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
     if(t%3===0)addPart({x:f.x,y:f.y-90*s,vx:0,vy:0,life:10,max:10,c:f.ch.accent,sz:50,type:'ghost'})}
   if(m.dive&&t>=m.s){f.vy=Math.max(f.vy,13);f.vx=f.dir*6}
   if(m.leap){if(t===m.s){f.vy=-15;f.vx=f.dir*10;f.ground=false;f.y-=1;f.leapHit=0}else if(t>m.s+3&&f.ground&&!f.leapHit){f.leapHit=1;proj(f,{kind:'slam',x:f.x+f.dir*30,y:G-45,w:170,h:110,life:8,dmg:74,kb:10,stun:28,kd:1});dust(f.x)}}
-  if(m.dmg&&!f.hitDone&&t>=m.s&&t<m.s+m.a){const box={x:f.x+f.dir*(18+m.reach/2)*s,y:f.y-(HY[m.pose]??125)*s,w:m.reach*s,h:70*s};
-    for(const o of(game.F.length>2?foes(f):[other(f)])){if(m.throwIt&&(o.y<G-20||o.state==='down'))continue;if(ov(box,hurtBox(o))){f.hitDone=true;if(m.throwIt){grab(f,o);return}if(hit(f,o,m.dmg,m.kb,m.stun,o.x-f.dir*20,box.y,m)&&f.ch.echo)proj(f,{kind:'echohit',x:o.x,follow:1,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9});break}}}
+  if(m.go&&t===m.go[0]){f.vx=f.dir*m.go[1];if(m.go[2]){f.vy=m.go[2];f.y-=1;f.ground=false}}
+  if(m.tele&&t===(m.tele>0?m.s-6:m.s+m.a+5)&&(m.tele<0||Math.abs(o.x-f.x)<420)){sfx('shadow',{x:f.x});burst(f.x,f.y-90*s,f.ch.accent,18);if(m.tele>0){const sd=Math.sign(o.x-f.x)||1;f.x=cl(o.x+sd*80,45,W-45);if(Math.abs(f.x-o.x)<60)f.x=cl(o.x-sd*80,45,W-45);f.dir=o.x>f.x?1:-1}else f.x=cl(f.x-f.dir*200,45,W-45);burst(f.x,f.y-90*s,f.ch.accent,18)}
+  if(t===m.s&&m.fx)moveFx(f,m);if(t===m.s&&m.shot)proj(f,{x:f.x+f.dir*60,y:f.y-118*s,dir:f.dir,...m.shot,vx:f.dir*m.shot.vx});
+  const last=!m.two||t>=m.s+m.two.at(-1);if(m.two?.includes(t-m.s))f.hitDone=false;
+  if(m.dmg&&!f.hitDone&&t>=m.s&&t<m.s+m.a){const box={x:f.x+(m.round?0:f.dir*(18+m.reach/2)*s),y:f.y-(HY[m.pose]??125)*s,w:m.reach*s*(m.round?2:1),h:70*s};
+    for(const o of(game.F.length>2?foes(f):[other(f)])){if(m.throwIt&&(o.y<G-20||o.state==='down'))continue;if(ov(box,hurtBox(o))){f.hitDone=true;if(m.throwIt){grab(f,o);return}if(hit(f,o,m.dmg,last?m.kb:3,m.stun,o.x-f.dir*20,box.y,last?m:{...m,kd:0,launch:0})&&f.ch.echo)proj(f,{kind:'echohit',x:o.x,follow:1,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9});break}}}
   if(t>=m.s+m.a+m.r){f.state=f.ground?'idle':'jump';f.mv=null;if(f.hitBlk&&f.ground)f.lock=Math.max(f.lock||0,4)}} // minus on block: a blocked attack leaves you open for a moment
 function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a);if(d.state==='ko'||d.inv>(sup?999:0))return false; // lying down or just getting up is no escape from a super
   const m0=[a.meter,d.meter]; // hits from a super never change either super meter
   if(a.ch.rage&&!sup)dmg=Math.round(dmg*(1+.25*(1-Math.max(0,a.hp)/a.ch.hp))); // Brakka hits harder the more hurt he is
-  const guard=d.state==='block'&&(d.lowGuard?!m.air:!m.low),behind=sup?d.open:(a.x-d.x)*d.dir<0&&!(a.ch.special==='blink'&&(m.sp||!m.key)),blk=guard&&!behind; // a guard only covers the front (a teleport strike can still be guarded: it gives no time to turn)
+  const guard=d.state==='block'&&(d.lowGuard?!m.air&&!m.over:!m.low),behind=sup?d.open:(a.x-d.x)*d.dir<0&&!(m.tele||a.ch.special==='blink'&&(m.sp||!m.key)),blk=guard&&!behind; // a guard only covers the front (a teleport strike can still be guarded: it gives no time to turn)
   if(guard&&behind)addPart({x,y:y-90,vx:0,vy:-.8,life:46,max:46,c:'#ffd24a',txt:'FROM BEHIND',type:'text'}); // standing block: everything but crouching attacks; crouch-block (down + block): crouching and ground attacks, but not jump-ins
   if(!sup&&a.spam>1)dmg=Math.max(1,Math.round(dmg*Math.max(.5,1-.1*(a.spam-1)))); // stale-move scaling: spamming one move weakens it (as in Smash)
   if(g.F.length>2&&!sup)dmg=Math.round(dmg*(FFA_TAKEN[d.ch.id]||1)); // free-for-all only: area supers shine with two targets, so damage taken is evened out per champion
@@ -2300,7 +2354,7 @@ function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.
       sfx('hhit',{x});burst(x,y,'#9fd8ff',24);addPart({x,y:y-60,vx:0,vy:-.8,life:50,max:50,c:'#9fd8ff',txt:'GUARD BREAK',type:'text'})}}
   else{const held=d.state==='hurt'||d.state==='down'||!d.ground;d.cHits=held?(d.cHits||0)+1:1; // hits landed while still reeling from the last one
     const ck=sup?0:Math.max(0,d.cHits-2);if(ck){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-.1*ck)));stun=Math.round(stun*Math.max(.45,1-.15*ck));kb+=ck*1.5} // combo scaling: long strings lose damage and hitstun, so a mashed jab loop runs out
-    d.hp-=dmg;d.state='hurt';d.hurtId=(d.hurtId||0)+1;d.hurtClip=dmg>=60?'Hit_Head':'Hit_Chest';d.mv=null;d.stun=stun;d.vx=(Math.sign(d.x-a.x)||1)*kb;if(!m.mid&&(dmg>=70||!d.ground))d.vy=-7;d.flash=6;d.ai&&(d.ai.t=0);
+    d.hp-=dmg;d.buf=null;d.dblT=d.upT=0;d.state='hurt';d.hurtId=(d.hurtId||0)+1;d.hurtClip=dmg>=60?'Hit_Head':'Hit_Chest';d.mv=null;d.stun=stun;d.vx=(Math.sign(d.x-a.x)||1)*kb;if(!m.mid&&(dmg>=70||!d.ground))d.vy=-7;d.flash=6;d.ai&&(d.ai.t=0);
     if(!m.mid&&!d.ground&&++d.juggle>3)m={...m,kd:1};              // juggles end in a knockdown
     if(m.launch)d.vy=-m.launch;
     if(m.throwIt){d.ground=false;d.vy=-6;d.vx=a.dir*9;g.shake=14}
@@ -2751,13 +2805,16 @@ function updParts(){for(const p of game.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g||0;
 
 // ----- main step (60 per second)
 const passing=f=>f.pass&&f.state==='attack'&&f.mv.fdash; // a dash from close up goes through to the other side
+const cpuFighter=(g,f)=>!g.net&&(g.mode==='cpu'||g.mode!=='pvp'&&f.pi>0);
 function step(){const g=game;g.t++;updParts();
   if(g.vsT>0&&g.phase==='intro'){const n=g.F.length*ENT_T,skip=(g.net?g.netIn:g.mode==='pvp'?MAP.map(m=>readInput([m])):[readInput([SOLO])]).some(i=>i&&(i.P||i.K||i.S));if(!g.net)pressed.clear();
     if(skip)g.vsT=g.vsT>n?n:Math.floor((g.vsT-1)/ENT_T)*ENT_T;else g.vsT--; // punch, kick or super skips to the next part
     if(g.vsT===n+VS_T-6)sfx('whoosh',{heavy:1});if(g.vsT===n+VS_T-44){sfx('boom');sfx('steel')}return} // VS screen and entrances
   if(g.xrT>0){if(--g.xrT===XR_K)xrSnap(g);return}
   if(g.cine){const cf=g.cine.f;if(FLOAT[cf.ch.ult]){cf.y+=(G-FLOAT[cf.ch.ult]-cf.y)*.05;cf.vy=0;cf.ground=false;if(g.t%3===0)addPart({x:cf.x+R(-30,30),y:cf.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:cf.ch.accent,sz:R(3,6),type:'dot',add:1})}
-    if(--g.cine.t<=0){const f=g.cine.f,n=g.proj.length;ultFx(f,other(f));for(let i=n;i<g.proj.length;i++)g.proj[i].ult=1;g.ultEnd=g.t+300;g.cine=null}return}
+    if(--g.cine.t<=0){const f=g.cine.f,n=g.proj.length;ultFx(f,other(f));for(let i=n;i<g.proj.length;i++)g.proj[i].ult=1;g.ultEnd=g.t+300;g.cine=null}if(!g.net)pressed.clear();return}
+  const ins=[];if(g.phase==='fight'){const still=g.hitstop>0||(g.slow>0&&g.t%3); // every frame is listened to, also the ones a hit freezes
+    for(const f of g.F)if(!cpuFighter(g,f)){const i=ins[f.pi]=g.net?g.netIn[f.pi]:g.mode==='pvp'?readInput([MAP[f.pi]]):readInput([SOLO]);hear(f,i,still)}if(!g.net)pressed.clear()}
   if(g.hitstop>0){g.hitstop--;return}
   if(g.slow>0){g.slow--;if(g.t%3)return}
   if(g.phase==='fatal'){fatalStep(g);if(!g.net)pressed.clear();return}
@@ -2772,7 +2829,7 @@ function step(){const g=game;g.t++;updParts();
       upd(f,o);if(f.pi===g.fv&&f.state==='idle'){f.state='daze';f.vx=0;f.mv=null}continue}
     const superOn=g.phase==='fight'&&g.t<(g.ultEnd||0)&&g.F.some(x=>x.state==='ult'||g.proj.some(p=>p.ult&&p.o===x));
     if(superOn){if(f.state==='walk'){f.state='idle';f.vx=0}if(f.lock>0)f.lock--}
-    else if(g.phase==='fight'){const inp=g.net?g.netIn[f.pi]:g.mode==='pvp'?readInput([MAP[f.pi]]):f.pi||g.mode==='cpu'?ai(f,o):readInput([SOLO]);if(f.lock>0)f.lock--;else control(f,o,inp)}
+    else if(g.phase==='fight'){const cpu=cpuFighter(g,f),inp=cpu?ai(f,o):ins[f.pi]||{};if(cpu){if(f.state!=='attack')f.buf=null;if(!(f.lock>0)&&(f.state==='attack'||f.state==='grabbed'||FREE.includes(f.state)))hear(f,inp)} /* the computer gets no remembered presses: it decides afresh each time */if(f.lock>0)f.lock--;else control(f,o,inp)}
     else if(['walk','block','crouch'].includes(f.state))f.state='idle',f.vx=0;
     upd(f,o)}
   if(!g.net)pressed.clear();
