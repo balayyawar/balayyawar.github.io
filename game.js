@@ -2502,6 +2502,7 @@ function updEntrance(f,E,dt,t){const g=game,i=g.F.indexOf(f),cur=E?g.F.indexOf(E
     f.dir=av.ms=-d;av.wrap.rotation.y=d*.5;if(av.yaw)av.yaw.v=0;updAvatar(f,dt,t);f.dir=av.ms=d;f.state=st;f.pose3=null;return}
   f.wait=i>cur;if(i!==cur)return updAvatar(f,dt,t);f.state='win';updAvatar(f,dt,t);f.state=st}
 const VS_EYE=1.62,VS_LOW={yellowman:1.12},vsK=g=>1-(g.vsT-g.F.length*ENT_T)/VS_T; // VS_LOW: head height of those who crouch
+const finalRound=g=>g.wins.every(w=>w===1); // everyone is one win away, so this round decides the match
 function startRound(){const g=game;if(g.picks.length>2&&g.round===1)g.seatOff=Math.floor(rnd()*3); // who starts in the middle spot is drawn from the synced seed, so no player slot is favoured
   g.F=g.picks.length>2?[0,1,2].map(i=>{const seat=(i+g.seatOff+g.round-1)%3,x=[260,640,1020][seat];return mkF(g.picks[i],x,seat===2?-1:1,i)}):[mkF(g.picks[0],420,1,0),mkF(g.picks[1],860,-1,1)];g.F.forEach((f,i)=>{f.meter=g.meters[i];f.av=g.avs[i];if(f.av){f.av.wrap.rotation.y=f.dir*PI/2;f.av.prev={}}});
   Object.assign(g,{proj:[],phase:'intro',pt:0,timer:60,ft:0,shake:0,hitstop:0,cine:null,slow:0,endText:'',xrT:0,fk:-1,fv:-1})}
@@ -3117,7 +3118,7 @@ function step(){const g=game;g.t++;updParts();
   if(g.hitstop>0){g.hitstop--;return}
   if(g.slow>0){g.slow--;if(g.t%3)return}
   if(g.phase==='fatal'){fatalStep(g);if(!g.net)pressed.clear();return}
-  if(g.phase==='intro'){g.pt++;if(g.pt===8)voice(g.wins[0]===1&&g.wins[1]===1?'final_round':'round_'+Math.min(3,g.round));if(g.pt===62)voice('fight');if(g.pt>=100)g.phase='fight'}
+  if(g.phase==='intro'){g.pt++;if(g.pt===8)voice(finalRound(g)?'final_round':'round_'+Math.min(3,g.round));if(g.pt===62)voice('fight');if(g.pt>=100)g.phase='fight'}
   else if(g.phase==='end'){g.pt++;if(g.fk>=0&&g.pt===FIN_FALL)finFall(g);if(g.pt===70)g.F.forEach(f=>{if(f.pi===g.win&&f.state!=='ko'){f.state='win';f.mv=null}});if(g.pt===220)nextRound()}
   const fin=g.phase==='finish';if(fin){const v=g.F[g.fv],a=g.F[g.win];if(++g.pt===20)sfx('roar');if(g.pt%64===40)sfx('sub');
     if(g.pt>FIN_WAIT){endFatal(g,'K.O.');v.vy=-5;v.vx=(Math.sign(v.x-a.x)||1)*4;v.ground=false;sfx('ko',{x:v.x})}}
@@ -3604,7 +3605,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
       const q=1-Math.pow(1-cl(k*5,0,1),3);bigText(cc.uname,H-170,92,cc.accent,q);X.save();X.globalAlpha=q;X.textAlign='center';X.letterSpacing='4px';label(cc.name.toUpperCase()+' · ULTIMATE',W/2,H-92,24,'#fff');X.restore();
       if(SUPER_LINE[cc.id]&&!(window.SOUNDS||{})['super_'+cc.id]){X.font='italic 600 26px Barlow,sans-serif';X.fillStyle='#fff';X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=5;X.strokeText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268);X.fillText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268)}}
     drawLens();superAudio();if(xr)drawXray(g);else if(E)drawEntrance(E);else{if(g.phase==='fatal')bars(.1);else if(!g.cine&&!g.over&&!(g.vsT>0))hud();if(g.vsT>0)drawVS(g,t)}
-    if(g.phase==='intro'&&!g.vsT)g.pt<55?bigText(`ROUND ${g.round}`,H/2-80,120,'#ffd24a',Math.min(1,g.pt/10)):bigText('FIGHT!',H/2-80,150,'#ff5a1f');
+    if(g.phase==='intro'&&!g.vsT)g.pt<55?bigText(finalRound(g)?'FINAL ROUND':`ROUND ${g.round}`,H/2-80,120,'#ffd24a',Math.min(1,g.pt/10)):bigText('FIGHT!',H/2-80,150,'#ff5a1f');
     if(g.phase==='finish'&&!xr&&g.pt>20){const me=g.mode!=='cpu'&&!(g.mode==='ai'&&g.win)&&!(g.net&&g.win!==NET.me);bigText('END THEM',H*.235,88+Math.sin(t*.1)*2,'#d3121c');if(me&&g.pt>34)bigText('PUNCH  ·  KICK  ·  GRAB',H*.92,38,'#ffe2c8')}
     if(g.phase==='end'&&!g.over&&g.pt<160&&!xr&&(g.fk<0||g.pt>16)){bigText(g.endText,H*.28,g.endText==='K.O.'?140:Math.min(112,2100/g.endText.length),g.fk>=0?'#d3121c':'#ff3a2a');if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS THE ROUND`,H*.28+(g.endText==='K.O.'?112:92),42,'#ffd24a')}
     for(const[o,x,y]of held){o.x=x;o.y=y}}
