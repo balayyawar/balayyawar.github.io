@@ -215,7 +215,7 @@ Object.assign(P3,{
  scoop:mp(STANCE,{Spine:[0,.72,.7],Neck:[0,.85,.5],RightUpLeg:[-.42,-.62,.66],RightLeg:[-.1,-.85,-.5],LeftUpLeg:[.42,-.62,.66],LeftLeg:[.1,-.85,-.5],RightArm:[-.5,-.6,.6],RightForeArm:[.1,-.2,1],LeftArm:[.5,-.6,.6],LeftForeArm:[-.1,-.2,1],dy:-.24}),
  hoist:mp(STANCE,{Spine:[0,1,-.1],Neck:[0,1,-.2],RightUpLeg:[-.34,-1,.16],RightLeg:[-.1,-1,-.1],LeftUpLeg:[.34,-1,-.1],LeftLeg:[.1,-1,-.12],RightArm:[-.5,.85,.1],RightForeArm:[-.1,1,.06],LeftArm:[.5,.85,.1],LeftForeArm:[.1,1,.06]}),
  hurl:mp(STANCE,{Spine:[0,.66,.75],Neck:[0,.8,.6],RightUpLeg:[-.3,-.66,.7],RightLeg:[-.08,-.92,-.4],LeftUpLeg:[.3,-.9,-.3],LeftLeg:[.08,-.8,-.6],RightArm:[-.3,-.6,.75],RightForeArm:[-.05,-.75,.65],LeftArm:[.3,-.6,.75],LeftForeArm:[.05,-.75,.65],dy:-.2}),
- choke:mp(STANCE,{Spine:[0,1,-.05],Neck:[0,1,-.12],RightArm:[-.6,-.75,-.3],RightForeArm:[-.2,.1,1],LeftArm:[.25,.3,1],LeftForeArm:[.05,.3,1]}),
+ throat:mp(STANCE,{Spine:[0,1,-.05],Neck:[0,1,-.12],RightArm:[-.6,-.75,-.3],RightForeArm:[-.2,.1,1],LeftArm:[.25,.3,1],LeftForeArm:[.05,.3,1]}),
  cock:mp(STANCE,{Spine:[0,1,-.14],Neck:[0,1,-.05],RightArm:[-.65,.35,-.65],RightForeArm:[-.3,.95,.1],LeftArm:[.25,.3,1],LeftForeArm:[.05,.3,1]}),
  smite:mp(STANCE,{Spine:[0,.86,.5],LeftUpLeg:[.12,-.8,.6],LeftLeg:[.06,-1,-.1],RightUpLeg:[-.14,-.9,-.4],RightLeg:[-.06,-.88,-.45],RightArm:[-.1,-.1,1],RightForeArm:[.1,-.1,1],LeftArm:[.6,-.7,-.2],LeftForeArm:[.3,-.3,.8],dy:-.08}),
  // the one who is held
@@ -1536,7 +1536,7 @@ function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,st
 function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
 function poseFor(f){if(f.calm)return f.calm[1]||P3.none;switch(f.state){
   case'doom':return P3[f.fp]||P3.send;
-  case'throw':{const t=f.mt+(f.av.frac||0),st=grabOf(f),K=st==='slam'?[[0,'grab1'],[7,'clinch'],[15,'scoop'],[23,'hoist'],[32,'hoist'],[39,'hurl'],[47,'hurl'],[60,'clinch']]:st==='choke'?[[0,'grab1'],[8,'choke'],[22,'choke'],[31,'cock'],[34,'cock'],[39,'smite'],[46,'smite'],[60,'clinch']]:null;return K?poseAt(K,t):P3.none}
+  case'throw':{const t=f.mt+(f.av.frac||0),st=grabOf(f),K=st==='slam'?[[0,'grab1'],[7,'clinch'],[15,'scoop'],[23,'hoist'],[32,'hoist'],[39,'hurl'],[47,'hurl'],[60,'clinch']]:st==='choke'?[[0,'grab1'],[8,'throat'],[22,'throat'],[31,'cock'],[34,'cock'],[39,'smite'],[46,'smite'],[60,'clinch']]:null;return K?poseAt(K,t):P3.none}
   case'grabbed':{const a=game.F[f.thrA],t=a.mt+(a.av?.frac||0),st=grabOf(a);if(st==='slam')return poseAt([[0,'held0'],[10,'held0'],[14,'gut'],[21,'limp'],[33,'limp'],[39,'none']],t);if(st==='choke'){const p=poseAt([[0,'held0'],[9,'held0'],[15,'hung']],t);if(t>14){const w=Math.sin(t*.75)*.3;p.RightUpLeg=[-.12,-1,.12+w];p.LeftUpLeg=[.12,-1,-.08-w];p.RightLeg=[-.04,-.9,-.42+w*.6];p.LeftLeg=[.04,-.95,-.3-w*.6]}return p} // legs kicking in the air
     const h=KNEES.reduce((m,k)=>Math.max(m,t>=k?1-(t-k)/14:0),0);return poseMix(P3.held0,P3.gut,cl(h*1.6,.25,1))}
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
@@ -2323,11 +2323,12 @@ function hear(f,i,still){const x=(i.R?1:0)-(i.L?1:0),d=i.D?1:0,k=i.S?'S':i.G||(i
   if(x){f.hxL=x;f.hxT=0}else f.hxT++;if(d)f.hdT=0;else f.hdT++}
 function control(f,o,i){const b=f.buf,m=f.mv,go=k=>{startMv(f,k);f.pm=f.mvId};
   if(f.state==='grabbed'){const a=game.F[f.thrA];if(b?.k==='G'&&b.t>=BUF-4&&a.state==='throw'&&a.mt<=GRAB_HOLD)breakThrow(a,f);return} // grab back in time to break the throw
-  const quick=f.state==='attack'&&f.ground&&b&&b.k!=='S'&&(m.fdash&&f.mt>=7||(m.fdash||m.roll)&&f.mt<=LATE); // attack straight out of a dash; a dash or roll that has only just begun gives way to the attack
+  const quick=f.state==='attack'&&f.ground&&b&&b.k!=='S'&&(m.fdash&&f.mt>=7||(m.fdash||m.roll)&&f.mt<=LATE&&(b.d||b.x===-f.dir)); // attack straight out of a dash; a dash or roll that has only just begun gives way to the attack
+  if(quick&&f.mt<=LATE)f.vx=0; // the dash never happened: none of its speed goes into the attack
   if(f.state==='attack'&&!quick){
     if(f.hitDone&&!f.hitBlk&&b&&(b.k==='P'||b.k==='K')&&f.mt>=m.s+m.a-1&&f.ground){const k=moveFor(b.k,b.d,b.x*f.dir),n=b.k==='P'?m.chain:m.kchain; // cancel a landed hit into the next move of the combo
       if(n&&(!b.d&&!b.x||b.d&&m.low||n===k))return go(n);
-      if(!m.heavyish&&(k!=='special'||f.cd<=0))return go(k)}
+      if(!m.heavyish&&k!=='special')return go(k)} // a special waits for the hit to finish: as a free follow-up to every jab it was too strong
     return}
   if(!quick&&!FREE.includes(f.state))return;
   const x=(i.R?1:0)-(i.L?1:0),tw=Math.sign(o.x-f.x);if(tw&&tw!==f.dir&&(b?.x||x)===tw)f.dir=tw; // nobody turns by themselves: with the opponent behind you, press towards them to face them
