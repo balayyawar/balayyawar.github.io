@@ -1159,11 +1159,12 @@ const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{await loadFaces();const C
       const S=new Float32Array(v*3),c=new Uint16Array(v),dk=new Uint8Array(p.s);for(let t=0;t<p.i;t+=3)for(let k=0;k<3;k++){const a=p.vi[p.idx[t+k]],q=p.vi[p.idx[t+(k+1)%3]];c[a]++;for(let j=0;j<3;j++)S[a*3+j]+=P[q*3+j]-P[a*3+j]}
       for(let i=0;i<p.s;i++){const a=p.vi[i]*3;dk[i]=cl((S[a]*nor[i*3]+S[a+1]*nor[i*3+1]+S[a+2]*nor[i*3+2])/(c[p.vi[i]]||1)*900,0,1)*255}G.setAttribute('aDip',new THREE.BufferAttribute(dk,1,true))}
     G.setIndex(new THREE.BufferAttribute(p.idx,1));await mpFace(G,n,p,P);SHARED_GEO.add(G);out[n.split(':')[0]]=G}
+  const near=out.near=C.hair?b.subarray(at):null; // for each point of the skin, how far the nearest hair was: 255 is 3 cm
   const K=await fitOf(ch);{const G=out.body,p=await mpPart('body'),x=p.idx,keep=[],D=G.attributes.aDip.array;for(let q=0;q<K.F.q;q++)if(K.seen(q))for(let t=q*6;t<q*6+6;t++)keep.push(x[t]); // only the skin that shows, darker where it meets the clothes
     G.setIndex(new THREE.BufferAttribute(new Uint16Array(keep),1));for(let i=0;i<p.s;i++)D[i]=Math.min(255,D[i]+(255-K.soft[p.vi[i]])*1.4)}
   // on the head the crease channel carries two other things: skin darkening into the hairline (up to a half) and the inside of the mouth (full)
-  {const G=out.body,p=await mpPart('body'),V=G.attributes.position.array,D=G.attributes.aDip.array,H=out.hair?.attributes.position.array,nk=C.heads[BODIES.bones.indexOf('upperarm_r')][1]+.045,ey=C.heads[BODIES.bones.indexOf('Head')][1]+C.land.eye,mouth=new Set(window.FACES?.mouth||[]);
-    for(let i=0;i<p.s;i++){const x=V[i*3],y=V[i*3+1],z=V[i*3+2];if(y<nk||Math.abs(x)>.12)continue;D[i]=0;if(mouth.has(p.vi[i])){D[i]=255;continue}if(y>ey+.03)D[i]=(255-K.soft[p.vi[i]])*.35;if(!H||y<ey-.03||Math.abs(x)<.045&&y<ey+.035)continue;let d=1;for(let j=0;j<H.length;j+=9)d=Math.min(d,(H[j]-x)**2+(H[j+1]-y)**2+(H[j+2]-z)**2);D[i]=127*cl((.024-Math.sqrt(d))/.016,0,1)}}
+  {const G=out.body,p=await mpPart('body'),V=G.attributes.position.array,D=G.attributes.aDip.array,nk=C.heads[BODIES.bones.indexOf('upperarm_r')][1]+.045,ey=C.heads[BODIES.bones.indexOf('Head')][1]+C.land.eye,mouth=new Set(window.FACES?.mouth||[]);
+    for(let i=0;i<p.s;i++){const x=V[i*3],y=V[i*3+1];if(y<nk||Math.abs(x)>.12)continue;D[i]=0;if(mouth.has(p.vi[i])){D[i]=255;continue}if(y>ey+.03)D[i]=(255-K.soft[p.vi[i]])*.35;if(!near||y<ey-.03||Math.abs(x)<.045&&y<ey+.035)continue;D[i]=127*cl((.024-near[i]/8500)/.016,0,1)}}
   if(K.fine){const G=out.body,X=K.fine,n=G.attributes.position.count,add=(o,x)=>{const z=new o.constructor(o.length+x.length);z.set(o);z.set(x,o.length);return z};G.setIndex(new THREE.BufferAttribute(add(G.index.array,X.ix.map(i=>i+n)),1));
     for(const k in G.attributes){const a=G.attributes[k];G.setAttribute(k,new THREE.BufferAttribute(add(a.array,X[k]),a.itemSize,a.normalized))}for(const k in G.morphAttributes)G.morphAttributes[k]=G.morphAttributes[k].map(a=>new THREE.BufferAttribute(add(a.array,new Float32Array(K.F.x.v*3)),3))}
   return out})());
@@ -1179,12 +1180,11 @@ function mpBeard(B,len,scalp,face){const n=B.attributes.position.count,f=B.attri
   const G=new THREE.BufferGeometry(),A=(k,a,s,z)=>G.setAttribute(k,new THREE.BufferAttribute(a,s,z));A('position',pos,3);A('normal',nor,3);A('uv',uv,2);A('aL',aL,2);A('skinIndex',si,4);A('skinWeight',sw,4,true);G.setIndex(idx);
   if(face){G.morphAttributes.position=face.map(a=>{const d=new Float32Array(m*LN*3);for(let l=0;l<LN;l++)for(let i=0;i<m;i++)for(let k=0;k<3;k++)d[(l*m+i)*3+k]=a.array[src[i]*3+k];return new THREE.BufferAttribute(d,3)});G.morphTargetsRelative=true}
   return G}
-// a fade: two copies of the body, one masked for the scalp (0 at the skin line, full on top, plus sideburns) and one for a beard that thins out on the cheeks. The hair part only marks where hair grows. Heights are above the eyes, metres
-function mpFade(B,hair,eyeY,headZ,L,[lo,hi]){const P=B.attributes.position.array,H=hair.attributes.position.array,n=B.attributes.position.count,f=B.attributes.aFace.array,F=f.slice(),D=f.slice(),lipY=eyeY-L.eye+L.lip,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+// a fade: two copies of the body, one masked for the scalp (0 at the skin line, full on top, plus sideburns) and one for a beard that thins out on the cheeks. near marks where hair grows. Heights are above the eyes, metres
+function mpFade(B,near,eyeY,headZ,L,[lo,hi]){const P=B.attributes.position.array,n=B.attributes.position.count,f=B.attributes.aFace.array,F=f.slice(),D=f.slice(),lipY=eyeY-L.eye+L.lip,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
   for(let i=0;i<n;i++){const x=Math.abs(P[i*3]),y=P[i*3+1],z=P[i*3+2]-headZ,u=y-eyeY;D[i*4+2]=f[i*4+2]*(1-.62*ss(.026,.045,x)*ss(lipY-.035,lipY+.02,y));F[i*4+2]=0;if(u<-.07)continue;
-    let d=1;for(let j=0;j<H.length;j+=3)d=Math.min(d,(H[j]-P[i*3])**2+(H[j+1]-y)**2+(H[j+2]-P[i*3+2])**2);
     const temple=.032+Math.max(0,u)*.55+Math.max(0,u-.06)*4,ear=u<.03?cl((L.side+.004-x)/.004,0,1):1, // bare forehead and ears
-      scalp=(x>.05&&u>.015?1:cl((.022-Math.sqrt(d))/.008,0,1))*cl((u-lo)/(hi-lo),0,1)**1.7*cl((temple-z)/.012,0,1)*ear,burn=.34*ss(.012,.02,z)*(1-ss(.028,.042,z))*(1-ss(.0,.04,u))*(x>.045?1:0);
+      scalp=(x>.05&&u>.015?1:cl((.022-near[i]/8500)/.008,0,1))*cl((u-lo)/(hi-lo),0,1)**1.7*cl((temple-z)/.012,0,1)*ear,burn=.34*ss(.012,.02,z)*(1-ss(.028,.042,z))*(1-ss(.0,.04,u))*(x>.045?1:0);
     F[i*4+2]=255*Math.max(scalp,burn)}
   return[F,D].map(a=>{const G=B.clone();G.setAttribute('aFace',new THREE.BufferAttribute(a,4,true));return G})}
 // tight curls: little coils of hair standing on the scalp mask, tallest on the crown. Fixed random numbers, like the tufts
@@ -1237,7 +1237,7 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh
   if(!M.hood){await strand('eyebrows',M.brow||ch.hairColor,1,.7,.62);await strand('eyelashes','#0c0908',.3)}
   const K=await fitOf(ch);gl.kit={K,T:await kitTex(K,ch.view),mesh:put(K.geo[''],new THREE.MeshStandardMaterial(),'kit')};
   let jaw=geo.body;
-  if(M.curl){const y=heads.Head[1]+C.land.eye,[top,chin]=mpFade(geo.body,geo.hair,y,heads.Head[2],C.land,M.fade),F=chin.attributes.aFace.array.slice(),s=top.attributes.aFace.array;jaw=chin;
+  if(M.curl){const y=heads.Head[1]+C.land.eye,[top,chin]=mpFade(geo.body,geo.near,y,heads.Head[2],C.land,M.fade),F=chin.attributes.aFace.array.slice(),s=top.attributes.aFace.array;jaw=chin;
     put(mpBeard(top,.016,true),furMat(ch.hairColor),'fade');put(mpCurls(top,M.curl,y,ch.hairColor),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,envMapIntensity:.5}),'curls');
     for(let i=2;i<F.length;i+=4)F[i]=Math.max(F[i],s[i]);gl.body.geometry=geo.body.clone();gl.body.geometry.setAttribute('aFace',new THREE.BufferAttribute(F,4,true))} // the skin under it is tinted like stubble
   if(M.beard)put(mpBeard(jaw,M.beard/100,false,geo.body.morphAttributes.position),furMat(M.brow||ch.hairColor),'beard');
