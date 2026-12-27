@@ -300,7 +300,7 @@ const emis=(color,i=2)=>new THREE.MeshStandardMaterial({color:0x000000,emissive:
 const spriteM=(color,op=1)=>new THREE.SpriteMaterial({map:glowTex,color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false});
 
 // ================= hero models =================
-// CC0 superhero bodies (Quaternius) wearing a costume painted by a shader, plus hair, props and retargeted animations.
+// Skeletons and animations (Quaternius, CC0) and motion capture (Mixamo); the bodies come from lib/bodies.js, the modelled costumes from lib/f_<id>.js.
 const BN={Hips:'pelvis',Spine:'spine_01',Spine1:'spine_02',Spine2:'spine_03',Neck:'neck_01',Head:'Head',RightArm:'upperarm_r',RightForeArm:'lowerarm_r',RightHand:'hand_r',LeftArm:'upperarm_l',LeftForeArm:'lowerarm_l',LeftHand:'hand_l',
   RightUpLeg:'thigh_r',RightLeg:'calf_r',RightFoot:'foot_r',LeftUpLeg:'thigh_l',LeftLeg:'calf_l',LeftFoot:'foot_l'};
 const NEXT={Spine:'Spine1',Spine1:'Spine2',Spine2:'Neck',Neck:'Head',RightArm:'RightForeArm',RightForeArm:'RightHand',LeftArm:'LeftForeArm',LeftForeArm:'LeftHand',RightUpLeg:'RightLeg',RightLeg:'RightFoot',LeftUpLeg:'LeftLeg',LeftLeg:'LeftFoot'};
@@ -309,6 +309,12 @@ const BUFS={};
 const assetBuf=k=>BUFS[k]||(BUFS[k]=(()=>{const s=atob(window.ASSETS[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer})());
 const loader=new THREE.GLTFLoader();
 const loadModel=k=>new Promise((res,rej)=>loader.parse(assetBuf(k).slice(0),'',res,rej));
+// finds the skeleton's joints by name and moves the listed ones to a character's own places, parents first
+function placeBones(scn,names,head){const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o});scn.updateMatrixWorld(true);
+  for(const n of names){const b=bones[n];b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(new THREE.Vector3(...head(n))));b.updateMatrixWorld(true)}
+  scn.updateMatrixWorld(true);return bones}
+const paint=(w,h,draw,repeat,srgb)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
+const blinkEyes=(H,s,t)=>{const b=s-H.blink;H.u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10};
 // turn the compact retargeted animation data into clips for one body
 // adds the motion-capture clips, and for each strike finds its wind-up start, contact and settle times by tracking
 // which hand or foot travels furthest from where it started (contact = furthest point)
@@ -401,8 +407,6 @@ vec3 spectrum(float h){ // 0 red .. 1 violet
   c=mix(c,vec3(1.,.26,.02),smoothstep(0.,1.,h)); c=mix(c,vec3(1.,.70,.03),smoothstep(1.,2.,h)); c=mix(c,vec3(.07,.80,.20),smoothstep(2.,3.,h));
   c=mix(c,vec3(.02,.62,.92),smoothstep(3.,4.,h)); c=mix(c,vec3(.06,.17,1.),smoothstep(4.,5.,h)); return mix(c,vec3(.47,.08,1.),smoothstep(5.,6.,h)); }`;
 function lucyTex(){if(LUCY.tex)return LUCY.tex;
-  const paint=(w,h,draw,repeat,srgb)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);
-    if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
   let seed=9;const rnd=LUCY.rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const strandTex=paint(256,128,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);
     for(let i=0;i<620;i++){const x=rnd()*w,l=h*(.4+rnd()),y=rnd()*h,v=rnd()*255|0,q=rnd()*255|0;g.fillStyle=`rgba(${v},${q},${v},.3)`;const s=.7+rnd()*1.6;for(const dx of[0,-w])for(const dy of[0,-h])g.fillRect(x+dx,y+dy,s,l)}},true);
@@ -556,11 +560,8 @@ varying vec2 vAux; varying vec3 vTag,vRest,vRestN; vec3 hairT; float hairN;`+LSP
     coat:material('CLOTH',{color:'#153a80',roughness:.56}),coatin:material('CLOTH',{color:IVORY,roughness:.52})},{skin:'skin',cloth:'suit panels jacket flap collar cord lining handL handR coat coatin under',leather:'belt boots soles gauntlet cuff handplate',metal:'belttrim buckle pauldron rings1 rings2 rings3 boottrim'})}
 // her scene: the female skeleton with its main joints moved onto Lucy's, her parts skinned to it, and her eyes on the head bone
 async function lucyModel(){
-  const gl=await loadModel('female'),scn=gl.scene,M=window.LUCY.meta,geo=await lucyGeo();scn.updateMatrixWorld(true);
-  const drop=[];scn.traverse(o=>{if(o.isMesh)drop.push(o)});for(const o of drop)o.parent.remove(o);
-  const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o});
-  for(const n of M.bones){const b=bones[n];b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(new THREE.Vector3(...M.heads[n])));b.updateMatrixWorld(true)}
-  scn.updateMatrixWorld(true);
+  const gl=await loadModel('female'),scn=gl.scene,M=window.LUCY.meta,geo=await lucyGeo();
+  const bones=placeBones(scn,M.bones,n=>M.heads[n]);
   const v3=a=>new THREE.Vector3(...a),cm=a=>v3(a).multiplyScalar(100);
   const u={uTime:{value:0},uGlow:{value:0},uBlink:{value:0},uGlowK:{value:1},hO:{value:cm(M.head.o)},hX:{value:v3(M.head.x)},hY:{value:v3(M.head.y)},hZ:{value:v3(M.head.z)}},flash=new THREE.Color(0,0,0);
   const look=lucyLook(u,flash),skel=new THREE.Skeleton(M.bones.map(n=>bones[n]));
@@ -598,14 +599,14 @@ function lucyField(){
   m.frustumCulled=false;m.renderOrder=5;m.visible=false;m.userData.u=U;return m}
 const _fz=new THREE.Quaternion(),ZAX=new THREE.Vector3(0,0,1);
 // per frame: time, blink, glow with the meter, and the field forming at her palm, flying, then shattering
-function lucyTick(f,av,t){const L=av.lucy,e=av.extra,u=L.u,s=t/60,fp=game?.proj?.find(p=>p.o===f&&p.kind==='field');
-  u.uTime.value=s;const want=f.state==='ult'||fp?1:f.meter>=100?.55:0;u.uGlow.value+=(want-u.uGlow.value)*.08;L.look.palmlens.emissiveIntensity=u.uGlow.value*1.1;
-  const b=s-L.blink;u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)L.blink=s+2+((t*7919)%36)/10;
+function lucyTick(f,av,t,dt){const L=av.lucy,e=av.extra,u=L.u,s=t/60,fp=game?.proj?.find(p=>p.o===f&&p.kind==='field');
+  u.uTime.value=s;const want=f.state==='ult'||fp?1:f.meter>=100?.55:0;u.uGlow.value+=(want-u.uGlow.value)*dk(.08,dt);L.look.palmlens.emissiveIntensity=u.uGlow.value*1.1;
+  blinkEyes(L,s,t);
   const gs=.13*u.uGlow.value*(1+.07*Math.sin(s*5));L.glow.scale.setScalar(Math.max(.0001,gs));
   const F=e.field;if(!F)return;const U=F.userData.u,sc=av.ch.scale,Rd=.7*sc;U.uTime.value=s;if(!F.parent)scene.add(F);
   const form=f.state==='ult'&&f.ch.ult==='field'&&(!fp||fp.delay>0);
   if(form||fp){const d=fp?.dir||f.dir,cen=_hp;
-    if(fp&&fp.delay<=0){cen.set(wx(fp.x),wy(fp.y),0);F.userData.spin=(F.userData.spin||0)+.05*d;F.userData.k=0}
+    if(fp&&fp.delay<=0){cen.set(wx(fp.x),wy(fp.y),0);F.userData.spin=(F.userData.spin||0)+3*dt*d;F.userData.k=0}
     else{av.B.LeftHand.getWorldPosition(cen);cen.x+=d*.16*sc;cen.z*=.5;F.userData.spin=0}
     const open=fp&&fp.delay<=0?.30+.02*Math.sin(s*9):Math.min(.30,.30*(1-(fp?fp.delay:26)/26)+.02);
     U.uOpen.value=open;U.uFade.value=1;F.visible=true;F.scale.setScalar(Rd);
@@ -617,7 +618,6 @@ function lucyTick(f,av,t){const L=av.lucy,e=av.extra,u=L.u,s=t/60,fp=game?.proj?
 const CLAW={};
 function clawTex(){if(CLAW.tex)return CLAW.tex;
   const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp,smooth=THREE.MathUtils.smoothstep;
-  const paint=(w,h,draw,repeat,srgb)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
   let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const strandTex=paint(256,128,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<620;i++){const x=rnd()*w,l=h*(.4+rnd()),y=rnd()*h,v=rnd()*255|0,s=.7+rnd()*1.6;g.fillStyle=`rgba(${v},${v},${v},.3)`;for(const dx of[0,-w])for(const dy of[0,-h])g.fillRect(x+dx,y+dy,s,l)}},true);
   const knitTex=paint(128,128,(g,w,h)=>{const im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=Math.PI*2/128*12,a=Math.sin(x*k),b=Math.sin((x*.5+y*.866*1.1547)*k),c=Math.sin((-x*.5+y*.866*1.1547)*k),v=255*clamp(.5+.2*(a+b+c)+.06*(rnd()-.5),0,1),i=4*(y*w+x);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0)},true);
@@ -733,11 +733,8 @@ function setClaw(m,p,d,up,L,spin=0){_cy.copy(d).normalize();_cx.crossVectors(_cy
   if(spin){const c=Math.cos(spin),s=Math.sin(spin),x=_cx.clone();_cx.multiplyScalar(c).addScaledVector(_cz,s);_cz.multiplyScalar(c).addScaledVector(x,-s)}
   m.matrix.makeBasis(_cx.clone().multiplyScalar(L),_cy.clone().multiplyScalar(L),_cz.clone().multiplyScalar(L)).setPosition(p);m.matrixWorldNeedsUpdate=true}
 async function clawModel(){
-  const gl=await loadModel('male'),scn=gl.scene,M=window.CLAWMAN.meta,geo=await lucyGeo('CLAWMAN');scn.updateMatrixWorld(true);
-  const drop=[];scn.traverse(o=>{if(o.isMesh)drop.push(o)});for(const o of drop)o.parent.remove(o);
-  const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o});
-  for(const n of M.bones){const b=bones[n];b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(new THREE.Vector3(...M.heads[n])));b.updateMatrixWorld(true)}
-  scn.updateMatrixWorld(true);
+  const gl=await loadModel('male'),scn=gl.scene,M=window.CLAWMAN.meta,geo=await lucyGeo('CLAWMAN');
+  const bones=placeBones(scn,M.bones,n=>M.heads[n]);
   const v3=a=>new THREE.Vector3(...a),cm=a=>v3(a).multiplyScalar(100);
   const u={uTime:{value:0},uGlow:{value:0},uBlink:{value:0},uGlowK:{value:1},uSlit:{value:.2},hO:{value:cm(M.head.o)},hX:{value:v3(M.head.x)},hY:{value:v3(M.head.y)},hZ:{value:v3(M.head.z)}},flash=new THREE.Color(0,0,0);
   const look=clawLook(u,flash),skel=new THREE.Skeleton(M.bones.map(n=>bones[n]));
@@ -759,11 +756,11 @@ async function clawModel(){
   reshape('clawman',scn,bones,skel);gl.hero={u,flash,look,blades,fly,blink:2.2,kind:'claw'};return gl}
 // per frame: glow with the meter, blinking, slit pupils widen in the super, blades rise while he gathers them and regrow after a throw;
 // thrown claws are drawn where the game's claw projectiles fly
-function clawTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p=>p.o===f&&p.kind==='claw')||[];
-  u.uTime.value=s;const want=f.state==='ult'||mine.length?1:f.meter>=100?.55:0;u.uGlow.value+=(want-u.uGlow.value)*.08;u.uSlit.value+=((f.state==='ult'?.55:.2)-u.uSlit.value)*.1;
-  const b=s-H.blink;u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10;
+function clawTick(f,av,t,dt){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p=>p.o===f&&p.kind==='claw')||[];
+  u.uTime.value=s;const want=f.state==='ult'||mine.length?1:f.meter>=100?.55:0;u.uGlow.value+=(want-u.uGlow.value)*dk(.08,dt);u.uSlit.value+=((f.state==='ult'?.55:.2)-u.uSlit.value)*dk(.1,dt);
+  blinkEyes(H,s,t);
   const raise=f.state==='ult'?1:f.meter>=100?.35:0,launched=mine.filter(p=>p.delay<=0).length;
-  H.blades.forEach((B,i)=>{const gone=f.state==='ult'&&i<launched*1.0;B.grow+=((gone?0:raise)-B.grow)*(gone?.5:.12);const mm=B.mat.userData;mm.uGrow.value=B.grow;mm.uHeat.value=u.uGlow.value*1.2;B.m.visible=B.grow>.01});
+  H.blades.forEach((B,i)=>{const gone=f.state==='ult'&&i<launched*1.0;B.grow+=((gone?0:raise)-B.grow)*dk(gone?.5:.12,dt);const mm=B.mat.userData;mm.uGrow.value=B.grow;mm.uHeat.value=u.uGlow.value*1.2;B.m.visible=B.grow>.01});
   const F=H.fly;if(!F[0].parent)F.forEach(m=>scene.add(m));while(F.length<mine.length){const m=new THREE.Mesh(clawGeo(),clawMat(u.uTime));m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=true;m.material.userData.uGrow.value=1;m.material.userData.uHeat.value=1.5;scene.add(m);F.push(m)}
   F.forEach((m,i)=>{const p=mine[i];m.visible=!!p&&p.delay<=0;if(!m.visible)return;const L=(p.big?.72:.56)*av.ch.scale,d=Math.sign(p.vx)||p.dir||1;
     _hp.set(wx(p.x),wy(p.y),.05);_ep.set(p.vx||d,-(p.vy||0),0).normalize();setClaw(m,_hp.clone().addScaledVector(_ep,-L*.5),_ep,UP,L,t*.8*d)})}
@@ -771,7 +768,6 @@ function clawTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p
 const PANDA={},PANDA_CAST=new Set(['skin','arms','suit','boots','greaves','gauntlet','fistL','fistR','cape']);
 function pandaTex(){if(PANDA.tex)return PANDA.tex;
   const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp,smooth=THREE.MathUtils.smoothstep;
-  const paint=(w,h,draw,repeat,srgb)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
   let seed=23;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const strandTex=paint(256,128,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<620;i++){const x=rnd()*w,l=h*(.4+rnd()),y=rnd()*h,v=rnd()*255|0,s=.7+rnd()*1.6;g.fillStyle=`rgba(${v},${v},${v},.3)`;for(const dx of[0,-w])for(const dy of[0,-h])g.fillRect(x+dx,y+dy,s,l)}},true);
   const weaveTex=paint(256,256,(g,w,h)=>{const im=g.createImageData(w,h),n=32,k=w/n,jit=Array.from({length:n*n},()=>rnd());for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=x/k|0,j=y/k|0,u=(x/k)%1,v=(y/k)%1,over=(i+j)%2,a=Math.sin(u*Math.PI),b=Math.sin(v*Math.PI),q=over?a**.6*(.55+.45*b):b**.6*(.55+.45*a),c=255*clamp(.18+.66*q+.16*(jit[j*n+i]-.5)+.10*(rnd()-.5),0,1),o=4*(y*w+x);im.data[o]=im.data[o+1]=im.data[o+2]=c;im.data[o+3]=255}g.putImageData(im,0,0)},true);
@@ -910,11 +906,8 @@ function makePanda(){
   const legs=[[-.11,.1],[.11,.1],[-.11,-.12],[.11,-.12]].map(([x,z])=>{const L=new THREE.Group();L.position.set(x,.2,z);body.add(L);put(B,0,-.1,0,.07,.11,.08,L);return L});
   g.userData={legs,head,body};g.visible=false;return g}
 async function pandaModel(){
-  const gl=await loadModel('male'),scn=gl.scene,M=window.PANDAMAN.meta,geo=await lucyGeo('PANDAMAN');scn.updateMatrixWorld(true);
-  const drop=[];scn.traverse(o=>{if(o.isMesh)drop.push(o)});for(const o of drop)o.parent.remove(o);
-  const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o});
-  for(const n of M.bones){const b=bones[n];b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(new THREE.Vector3(...M.heads[n])));b.updateMatrixWorld(true)}
-  scn.updateMatrixWorld(true);
+  const gl=await loadModel('male'),scn=gl.scene,M=window.PANDAMAN.meta,geo=await lucyGeo('PANDAMAN');
+  const bones=placeBones(scn,M.bones,n=>M.heads[n]);
   const v3=a=>new THREE.Vector3(...a),cm=a=>v3(a).multiplyScalar(100);
   const u={uTime:{value:0},uGlow:{value:0},uBlink:{value:0},uGlowK:{value:1},uWrap:{value:0},hO:{value:cm(M.head.o)},hX:{value:v3(M.head.x)},hY:{value:v3(M.head.y)},hZ:{value:v3(M.head.z)}},flash=new THREE.Color(0,0,0);
   const look=pandaLook(u,flash),skel=new THREE.Skeleton(M.bones.map(n=>bones[n]));
@@ -931,9 +924,9 @@ async function pandaModel(){
   const fly=Array.from({length:6},makePanda);
   reshape('pandaman',scn,bones,skel);gl.hero={u,flash,look,fly,blink:2.2,kind:'panda'};return gl}
 // per frame: blinking; the cape sweeps to his front during the super; pandas run and pounce where the game's panda projectiles are
-function pandaTick(f,av,t){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p=>p.o===f&&p.kind==='panda')||[];
-  u.uTime.value=s;const b=s-H.blink;u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10;
-  const wrapOn=f.state==='ult'&&f.ch.ult==='pandas'||mine.some(p=>p.ult&&p.delay>0);u.uWrap.value+=((wrapOn?1:0)-u.uWrap.value)*(wrapOn?.14:.06);
+function pandaTick(f,av,t,dt){const H=av.hero,u=H.u,s=t/60,mine=game?.proj?.filter(p=>p.o===f&&p.kind==='panda')||[];
+  u.uTime.value=s;blinkEyes(H,s,t);
+  const wrapOn=f.state==='ult'&&f.ch.ult==='pandas'||mine.some(p=>p.ult&&p.delay>0);u.uWrap.value+=((wrapOn?1:0)-u.uWrap.value)*dk(wrapOn?.14:.06,dt);
   const F=H.fly;if(!F[0].parent)F.forEach(m=>scene.add(m));const foe=game?.F?.find(q=>q!==f);
   F.forEach((g,i)=>{const p=mine[i];g.visible=!!p&&p.delay<=0;if(!g.visible)return;const d=Math.sign(p.vx)||p.dir||1,sc=av.ch.scale*(p.big?1.35:1),ph=(t+i*7)*.55,U=g.userData;
     let x=wx(p.x),y=wy(G),k=0;if(foe){const dx=Math.abs(foe.x-p.x);k=THREE.MathUtils.clamp(1-(dx-30)/120,0,1)}  // close to the target: pounce
@@ -1064,8 +1057,7 @@ function makeWeb(){
   m.renderOrder=13;return m}
 const webKnot=()=>new THREE.MeshStandardMaterial({color:0xffa114,emissive:0xff8a08,emissiveIntensity:.9,roughness:.3});
 async function yellowModel(){
-  const gl=await loadModel('male'),scn=gl.scene,geo=await lucyGeo('YELLOWMAN');scn.updateMatrixWorld(true);
-  const drop=[],bones={};scn.traverse(o=>{if(o.isMesh)drop.push(o);if(o.isBone)bones[o.name]=o});for(const o of drop)o.parent.remove(o);
+  const gl=await loadModel('male'),scn=gl.scene,geo=await lucyGeo('YELLOWMAN'),bones=placeBones(scn,[]);
   const u={uTime:{value:0},uCharge:{value:.12},uPulse:{value:9},uSquint:{value:0},uBlink:{value:0},uLook:{value:new THREE.Vector2()},uGlowK:{value:1}},flash=new THREE.Color(0,0,0),look=yellowLook(u,flash),skel=yellowRig(bones,scn),I=new THREE.Matrix4();
   for(const p of window.YELLOWMAN.parts){shapeGeo(geo[p.name],yellowShape().maps);const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='yellow_'+p.name;m.receiveShadow=true;m.castShadow=YCAST.has(p.name);m.frustumCulled=false;scn.add(m);m.bind(skel,I)}
   // seven webs (six for the super, one for the special), each with its knot and the loop it leaves round the opponent
@@ -1075,7 +1067,7 @@ async function yellowModel(){
 const _wd=new THREE.Vector3(),_wp=new THREE.Vector3(),_ws=new THREE.Vector3(),_wn=new THREE.Vector3();
 // per frame: eyes and suit lights; every web runs from a wrist reel to its projectile, and one that hit stays stuck to the opponent until the super ends
 function yellowTick(f,av,t){const H=av.hero,u=H.u,s=t/60,dt=Math.min(.05,Math.max(0,s-(H.s??s)));H.s=s;
-  const b=s-H.blink;u.uTime.value=s;u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10;
+  u.uTime.value=s;blinkEyes(H,s,t);
   if(!H.fly[0].parent)H.fly.forEach(m=>scene.add(m));
   const mine=game?.proj?.filter(p=>p.o===f&&p.kind==='web'&&p.delay<=0)||[],foe=game?.F?.length?other(f):null,busy=f.state==='ult'&&f.ch.ult==='webs';u.uPulse.value+=dt;
   H.webs.forEach((w,i)=>{const p=mine.find(q=>q.wi===i),hand=i%2;w.t+=dt;
@@ -1225,11 +1217,8 @@ function mpFit(ch,pos,heads){const O=OLD[ch.body],L=mpCh(ch).land,arm=heads.uppe
   const nk=ring(arm+.1,.09),nz=((nk[1]-nk[2])/2)*100+1.5;
   return{Head:{o:heads.Head,s:1,f:p=>{const y=p[1],k=cl((y-O.lip)/(O.eye-O.lip),0,1);return[p[0]*L.side*100/O.side,pl(y,[O.lip,O.eye,O.top],[L.lip*100,L.eye*100,L.top*100]),p[2]>0?p[2]*lerp(L.lz*100/O.lz,L.brow*100/O.brow,k):p[2]*-L.back*100/O.back]}},
     Neck:{y:yy(O.nk)-.03,s:1,f:p=>[p[0],p[1],nz+p[2]]},Spine2:at(yy(O.s3),O.z.s3,0,.24),Spine:at(yy(O.s1),O.z.s1,1,.24),Hips:{...at(pel-.02,O.z.hip,2,.3),y:pel-.06}}}
-async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh(ch),geo=await mpGeo(ch),M=ch.mp,heads={};scn.updateMatrixWorld(true);
-  const drop=[];scn.traverse(o=>{if(o.isMesh)drop.push(o)});for(const o of drop)o.parent.remove(o);
-  const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o});BODIES.bones.forEach((n,i)=>heads[n]=C.heads[i]);
-  for(const n of BODIES.bones){const b=bones[n];b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(new THREE.Vector3(...heads[n])));b.updateMatrixWorld(true)}
-  scn.updateMatrixWorld(true);const skel=new THREE.Skeleton(BODIES.bones.map(n=>bones[n])),key=k=>C.parts.find(p=>p.startsWith(k));
+async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh(ch),geo=await mpGeo(ch),M=ch.mp,heads={};
+  BODIES.bones.forEach((n,i)=>heads[n]=C.heads[i]);const bones=placeBones(scn,BODIES.bones,n=>heads[n]),skel=new THREE.Skeleton(BODIES.bones.map(n=>bones[n])),key=k=>C.parts.find(p=>p.startsWith(k));
   const put=(g,mat,name)=>{const m=new THREE.SkinnedMesh(g,mat);m.name='mp_'+name;scn.add(m);m.bind(skel,m.matrixWorld);return m};
   gl.body=put(geo.body,new THREE.MeshStandardMaterial({map:await mpTex('skin:'+M.skin),roughness:.52,envMapIntensity:.7}),'body');
   if(!M.hood)put(geo.eyes,new THREE.MeshPhysicalMaterial({map:await mpTex('eye:'+(M.eye||'brown')),roughness:.15,clearcoat:1,clearcoatRoughness:.04}),'eyes');
@@ -1529,7 +1518,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   av.wph=(av.wph||0)+Math.min(dt,.05)*60*Math.abs(f.vx)/(52*f.ch.scale);av.bph=(av.bph||0)+Math.min(dt,.05)*.45;
   if(dt>0)av.frac=cl(acc*60,0,.999); // how far we are between two simulation frames, so frame-locked poses move smoothly on fast screens
   const [name,o]=animFor(f);playClip(av,name,o);
-  const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,.1));
+  const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,dk(.1,dt)));
   const va=f.state==='win'?actOf(f):null;if(va&&av.sm)for(const j of av.sm.J)if(j.clip)j.b.quaternion.copy(j.clip);
   av.mixer.update(dt);if(va&&av.sm)for(const j of av.sm.J)(j.clip||(j.clip=new THREE.Quaternion())).copy(j.b.quaternion); // an act bends joints the calm clips never move, and the mixer would leave those bent
   const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field')?.5:.25,dt));
@@ -1541,10 +1530,10 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   av.inner.position.z=lerp(av.inner.position.z,(strike&&!f.mv.roll?.13:f.state==='attack'&&f.mt<f.mv.s?-.04:0)*av.ch.scale,dk(.3,dt)); // weight shifts back on wind-up and drives forward into every strike
   av.bodyM.emissive.setScalar(f.flash>4?.1:0);if(f.flash>0)f.flash--;
   const gk=f.meter>=100||f.state==='ult'?1.7+Math.sin(t*.25)*.6:1;for(const [m,i] of av.glows)m.emissiveIntensity=i*gk;
-  if(av.lookU.uBlood){av.bl=Math.max(av.bl||0,cl((1-f.hp/f.ch.hp)*1.15-.12,0,1));av.lookU.uBlood.value=lerp(av.lookU.uBlood.value,av.bl,.12)} // wounds stay for the whole match
+  if(av.lookU.uBlood){av.bl=Math.max(av.bl||0,cl((1-f.hp/f.ch.hp)*1.15-.12,0,1));av.lookU.uBlood.value=lerp(av.lookU.uBlood.value,av.bl,dk(.12,dt))} // wounds stay for the whole match
   if(f.state==='ko'&&f.ground&&f.koT>18&&av.pool!==game?.round&&!(game?.fk>=0&&FIN_HIDE.has(finS(game)?.e))){av.pool=game.round;splat(wx(f.x)-f.dir*.55,.05,1.9,.35)}
   av.lookU.uGlowK.value=gk;
-  const e=av.extra;if(av.lucy)lucyTick(f,av,t);if(av.hero?.kind==='claw')clawTick(f,av,t);if(av.hero?.kind==='panda')pandaTick(f,av,t);if(av.hero?.kind==='yellow')yellowTick(f,av,t);if(e.eye)glintTick(f,av,t);if(e.tips)openHands(f,av);
+  const e=av.extra;if(av.lucy)lucyTick(f,av,t,dt);if(av.hero?.kind==='claw')clawTick(f,av,t,dt);if(av.hero?.kind==='panda')pandaTick(f,av,t,dt);if(av.hero?.kind==='yellow')yellowTick(f,av,t);if(e.eye)glintTick(f,av,t);if(e.tips)openHands(f,av);
   if(e.cape&&dt>0)capeTick(av,e.cape,dt,t);
   if(av.guard)tickGuard(f,av,dt,t);
   faceTick(av,f,dt);
@@ -2059,7 +2048,7 @@ function lookMat(m,k){if(Array.isArray(m))return m.map(x=>lookMat(x,k));if(!m.is
   n.onBeforeCompile=(s,q)=>{m.onBeforeCompile(s,q);s.uniforms.uTint={value:new THREE.Color(c)};s.uniforms.uLit={value:new THREE.Color(ec||c).multiplyScalar(glow)};s.uniforms.uRM={value:new THREE.Vector2(rough,metal)};s.fragmentShader='uniform vec3 uTint,uLit;uniform vec2 uRM;\n'+s.fragmentShader.replace('#include <lights_physical_fragment>','diffuseColor.rgb=uTint*(.12+1.25*sqrt(clamp(dot(diffuseColor.rgb,vec3(.3,.6,.1)),0.,1.)));totalEmissiveRadiance=uLit;roughnessFactor=uRM.x;metalnessFactor=uRM.y;\n#include <lights_physical_fragment>')};n.customProgramCacheKey=()=>m.customProgramCacheKey()+'look';return n}
 
 // ================= audio =================
-// Sampled CC0 hits, impacts and announcer lines; synthesized whooshes and elemental effects; original music generated live.
+// Sampled CC0 hits, impacts and announcer lines; synthesized whooshes and elemental effects.
 let AC=null,master,sfxBus,musBus,voxBus,noiseBuf,musicMuted=false;const SND={};
 try{musicMuted=localStorage.getItem('balayyawar.music')==='off'}catch(e){}
 function initAudio(){if(AC){AC.state==='suspended'&&AC.resume();return}
@@ -2071,7 +2060,7 @@ function initAudio(){if(AC){AC.state==='suspended'&&AC.resume();return}
   const n=AC.sampleRate,b=AC.createBuffer(1,n,n),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;noiseBuf=b;
   for(const [k,b64] of Object.entries(window.SOUNDS||{})){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
     AC.decodeAudioData(u.buffer,buf=>SND[k]=buf,()=>{})}
-  Music.init()}
+  Music.swap()}
 addEventListener('pointerdown',initAudio);addEventListener('pointerup',initAudio); // on a touch screen only lifting the finger counts as a press
 const pick=a=>a[Math.random()*a.length|0];
 function sample(k,{vol=1,rate=1,bus=sfxBus,pan=0,at=0}={}){const b=SND[k];if(!AC||!b)return;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate;
@@ -2105,14 +2094,12 @@ let hush=false;function sfx(k,o={}){if(!AC||quiet||hush)return;const pan=o.x!==u
   case'roar':for(const d of[1,1.013,.5])tone(96*d,40*d,1.1,'sawtooth',.13,{attack:.12});noise(1.1,520,.5,{type:'bandpass',q:2.5,f2:170});tone(48,26,1.2,'sine',.6,{attack:.1});break;
   case'ui':tone(660,880,.06,'triangle',.08);break}}
 // super lines are spoken by the browser's own voice, if it has one, and always shown as a subtitle
-try{indexedDB.deleteDatabase('balayyawar-sounds')}catch(e){} // custom super sounds were removed: clear any old saved files
 // a super's recorded voice line: shipped with the game, so both players hear the same one
 function superSound(f){return SND['super_'+f.ch.id]?'super_'+f.ch.id:null}
 let voicedKey='';
 function superAudio(){const c=game?.cine;if(!c||!AC)return;const key=c.f.pi+':'+(game.t-(80-c.t));if(key===voicedKey||c.t<40)return;voicedKey=key;
   const k=superSound(c.f);if(!k&&c.f.ch.id!=='thunraz')sfx('ult');/* Odinson's super starts silent: his thunder is the sound */if(master.gain.value===0)return;if(k)return sample(k,{bus:voxBus,vol:1.2});sayLine(c.f.ch)}
-function sayLine(ch){if(!AC||master.gain.value===0)return;
-  const line=SUPER_LINE[ch.id];if(!line||!window.speechSynthesis||!AC||master.gain.value===0)return;
+function sayLine(ch){const line=SUPER_LINE[ch.id];if(!line||!window.speechSynthesis)return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line),female=ch.body==='female',vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
     const pick=vs.find(v=>female?/female|samantha|zira|karen|victoria|google uk english female/i.test(v.name):/male|daniel|david|alex|fred|google uk english male/i.test(v.name)&&!/female/i.test(v.name))||vs[0];
     if(pick)u.voice=pick;u.pitch=female?1.1:.6;u.rate=.95;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
@@ -2121,54 +2108,13 @@ let lastVox=0;function voice(k,at=0){if(!AC||quiet||performance.now()-lastVox<25
 // ---- music: recorded loops in lib/music (see licenses/Sound_credits.txt), [file, length of the loop in seconds] for the menu and each arena.
 // Every file has PRE seconds of its own ending before the loop and its own beginning after it, so the join is smooth whatever delay a browser's decoder adds.
 const PRE=.3,TRACKS={menu:['menu',80.5714],0:['siege',42.4779],1:['charge',108],2:['war',48],3:['drums',72],4:['grind',33.3449],5:['war',48],6:['drums',72],7:['iron',130.9091],8:['storm',44.4],9:['siege',42.4779]};
-// ---- the stand-in when a file cannot be loaded, composed live: drums, bass, arpeggio and pads over a chord progression per arena
-const SONGS={
-  menu:{bpm:92,root:43,mode:[0,2,3,5,7,8,10],prog:[0,5,3,4],drums:'soft',arp:.5,pad:1},
-  0:{bpm:136,root:40,mode:[0,2,3,5,7,8,10],prog:[0,5,2,6],drums:'drive',arp:1,pad:1},    // Skyshard Citadel: E minor, heroic
-  1:{bpm:116,root:42,mode:[0,2,3,5,7,9,10],prog:[0,3,4,0],drums:'synth',arp:1,pad:1},    // Prism City: F# dorian, synthwave
-  2:{bpm:146,root:38,mode:[0,1,3,5,7,8,10],prog:[0,1,0,6],drums:'heavy',arp:.6,pad:.7},  // Emberfall Forge: D phrygian, driving
-  3:{bpm:100,root:45,mode:[0,2,3,5,7,8,11],prog:[0,5,3,4],drums:'half',arp:.7,pad:1.2},  // Umbral Grove: A harmonic minor, eerie
-  4:{bpm:128,root:37,mode:[0,2,3,5,7,8,10],prog:[0,5,6,4],drums:'synth',arp:1,pad:1.2},
-  5:{bpm:112,root:43,mode:[0,2,4,6,7,9,11],prog:[0,1,4,0],drums:'half',arp:.9,pad:1.3},
-  6:{bpm:122,root:40,mode:[0,1,4,5,7,8,10],prog:[0,1,0,6],drums:'heavy',arp:.7,pad:1},
-  7:{bpm:150,root:36,mode:[0,1,3,5,7,8,10],prog:[0,0,1,6],drums:'heavy',arp:.5,pad:.9},
-  8:{bpm:132,root:38,mode:[0,2,3,5,7,8,11],prog:[0,5,3,4],drums:'drive',arp:.8,pad:1.3},
-  9:{bpm:126,root:41,mode:[0,2,3,5,7,8,10],prog:[0,5,2,6],drums:'synth',arp:1,pad:1.1}}; // The Shatterpoint: C# minor, cosmic
-const DRUMS={drive:{k:[0,4,8,10,12],s:[4,12],h:2},synth:{k:[0,4,8,12],s:[4,12],h:2},heavy:{k:[0,3,6,8,10,12,14],s:[4,12],h:1},half:{k:[0,10],s:[8],h:4},soft:{k:[0,8],s:[],h:4}};
-const Music={song:null,want:'menu',step:0,next:0,started:false,live:false,on:null,src:null,intensity:0,
-  init(){this.delay=AC.createDelay(1);this.fb=AC.createGain();this.fb.gain.value=.32;this.wet=AC.createGain();this.wet.gain.value=.28;
-    this.delay.connect(this.fb).connect(this.delay);this.delay.connect(this.wet).connect(musBus);
-    this.started=true;setInterval(()=>this.tick(),25);this.swap()},
-  play(key){this.want=key;if(this.started)this.swap()},
-  async swap(){const[n,len]=TRACKS[this.want]||TRACKS.menu;if(n===this.on)return;this.on=n;this.live=false;
+const Music={want:'menu',on:null,src:null,
+  play(key){this.want=key;if(AC)this.swap()},
+  async swap(){const[n,len]=TRACKS[this.want]||TRACKS.menu;if(n===this.on)return;this.on=n;
     if(this.src){this.src.g.gain.setTargetAtTime(0,AC.currentTime,.3);this.src.s.stop(AC.currentTime+2);this.src=null}
     try{const r=await fetch(`lib/music/${n}.mp3?${VER}`);if(!r.ok)throw r.status;const b=await AC.decodeAudioData(await r.arrayBuffer());if(this.on!==n)return; // another track was asked for meanwhile
       const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+len;s.connect(g).connect(musBus);s.start(0,PRE);this.src={s,g}}
-    catch(e){if(this.on===n){this.on=null;this.next=AC.currentTime+.1;this.live=true}}},
-  hz:m=>440*2**((m-69)/12),
-  chord(s,deg){const m=s.mode,n=i=>{const o=Math.floor(i/7);return s.root+m[((i%7)+7)%7]+12*o};return[n(deg),n(deg+2),n(deg+4)]},
-  tick(){if(!this.live)return;
-    while(this.next<AC.currentTime+.15){
-      if(this.step%16===0&&this.want!==this.cur){this.cur=this.want;this.song=SONGS[this.want]||SONGS.menu}
-      if(!this.song)this.song=SONGS.menu;
-      this.playStep(this.step,this.next);this.next+=60/this.song.bpm/4;this.step++}},
-  playStep(i,t){const s=this.song,st=i%16,bar=Math.floor(i/16)%s.prog.length,ch=this.chord(s,s.prog[bar]),d=DRUMS[s.drums],beat=60/s.bpm,at=t-AC.currentTime,
-      inten=this.intensity;
-    this.delay.delayTime.value=beat*.75;
-    if(d.k.includes(st)){tone(150,42,.32,'sine',.85,{at,bus:musBus});noise(.02,3000,.15,{at,bus:musBus})}
-    if(d.s.includes(st)){noise(.18,1800,.45,{type:'bandpass',q:.8,at,bus:musBus});tone(190,140,.1,'triangle',.25,{at,bus:musBus})}
-    if(st%d.h===0)noise(.04,8000,st%4===2?.16:.09,{type:'highpass',at,bus:musBus});
-    if(s.drums!=='soft'&&st%2===0){const n=ch[0]-12+(st%8===6?12:0);this.bass(this.hz(n),beat*.45,at)}
-    if(s.drums==='soft'&&st%8===0)this.bass(this.hz(ch[0]-12),beat*1.8,at);
-    if(s.arp&&(st%2===1||inten>.5)&&Math.random()<s.arp){const n=ch[[0,1,2,1][(st>>1)%4]]+12+(st>=8?12:0);this.lead(this.hz(n),beat*.25,at,.07+inten*.03)}
-    if(st===0&&s.pad)for(const n of ch)this.pad(this.hz(n),beat*4,at,.045*s.pad)},
-  bass(f,d,at){const t=AC.currentTime+at,o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;fl.type='lowpass';fl.Q.value=6;
-    fl.frequency.setValueAtTime(900,t);fl.frequency.exponentialRampToValueAtTime(160,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    o.connect(fl).connect(g).connect(musBus);o.start(t);o.stop(t+d+.02)},
-  lead(f,d,at,v){const t=AC.currentTime+at,o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='square';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=2600;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl).connect(g);g.connect(musBus);g.connect(this.delay);o.start(t);o.stop(t+d+.02)},
-  pad(f,d,at,v){const t=AC.currentTime+at,fl=AC.createBiquadFilter(),g=AC.createGain();fl.type='lowpass';fl.frequency.value=1100;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.35);g.gain.linearRampToValueAtTime(.0001,t+d*1.05);
-    for(const det of[-9,9]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=det;o.connect(fl);o.start(t);o.stop(t+d*1.1)}fl.connect(g).connect(musBus)}};
+    catch(e){if(this.on===n)this.on=null}}}; // no music until the next menu or match asks again
 function setMusicMuted(m){musicMuted=m;try{localStorage.setItem('balayyawar.music',m?'off':'on')}catch(e){}if(musBus)musBus.gain.setTargetAtTime(m?0:.32,AC.currentTime,.1)}
 
 // ================= game simulation (2D logic, 3D look) =================
@@ -2213,7 +2159,6 @@ const keys=new Set,pressed=new Set;
 const SOLO={L:'KeyA',R:'KeyD',U:'KeyW',D:'KeyS',P:'ArrowLeft',K:'ArrowRight',G:'ShiftLeft',S:'Space',B:'ArrowUp'};
 const MAP=[SOLO,
            {L:'ArrowLeft',R:'ArrowRight',U:'ArrowUp',D:'ArrowDown',P:['Numpad1','Comma'],K:['Numpad2','Period'],G:['Numpad3','Slash'],S:['Numpad0','ShiftRight']}];
-addEventListener('pointerdown',()=>initAudio()); // a click also starts audio, so sounds are ready before the first fight
 addEventListener('keydown',e=>{initAudio();if(e.target instanceof HTMLInputElement)return; // typing a room code is not gameplay
   if(e.code==='KeyM'&&!e.repeat)setMusicMuted(!musicMuted);if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);
   if(game&&!game.over&&/Arrow|Space|Slash|Shift/.test(e.code))e.preventDefault();if(e.code==='KeyN'&&!e.repeat&&master)master.gain.value=master.gain.value>0?0:.9;if(e.code==='Escape'&&$('moves').classList.contains('on')){show(movesBack);return} // Escape closes the moves list back to where it was opened
@@ -2255,7 +2200,7 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
 // ----- fighter logic
 function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k!=='fdash'&&k!=='roll'){const fam=k.startsWith('light')?'light':k;if(fam===f.lastMv)f.spam=Math.min(8,(f.spam||0)+1);else{f.spam=0;f.lastMv=fam}} /* the same move again and again goes stale */if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.hitBlk=0;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=100;if(f.ground)f.vx*=.3}
 function startUlt(f){for(const e of foes(f))e.open=(f.x-e.x)*e.dir<0; // whether a guard held now faces this super
-  f.dir=Math.sign(other(f).x-f.x)||f.dir;f.meter=0;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80};Music.intensity=1} // a recorded line plays on its own
+  f.dir=Math.sign(other(f).x-f.x)||f.dir;f.meter=0;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80}}
 const FREE=['idle','walk','block','jump','crouch'],GRAB_HOLD=10,THROW_AT=26,THROW_END=42;
 function breakThrow(a,b){const d=Math.sign(b.x-a.x)||a.dir,x=(a.x+b.x)/2,y=G-130;a.dir=d;b.dir=-d;for(const f of[a,b]){f.state='idle';f.mv=null;f.lock=16;f.vx=-f.dir*11;f.vy=0;f.y=G}
   sfx('block',{x});burst(x,y,'#ffffff',16);game.shake=8;addPart({x,y:y-60,vx:0,vy:-.8,life:46,max:46,c:'#ffffff',txt:'THROW BREAK',type:'text'})}
@@ -2827,7 +2772,6 @@ function step(){const g=game;g.t++;updParts();
   for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state!=='ko'&&b.state!=='ko'&&!passing(a)&&!passing(b)&&a.state!=='grabbed'&&b.state!=='grabbed'&&Math.abs(a.y-b.y)<110){const dx=b.x-a.x,min=52*(a.ch.scale+b.ch.scale)/2;if(Math.abs(dx)<min){const push=(min-Math.abs(dx))/2*(Math.sign(dx)||1);a.x=cl(a.x-push,45,W-45);b.x=cl(b.x+push,45,W-45)}}}
   updProj();
   for(const f of g.F)if(f.chip>f.hp)f.chip=f.hp<=0?0:Math.max(f.hp,f.chip-(f.state==='hurt'?0:5));
-  Music.intensity*=.995;
   if(g.phase==='fight'&&++g.ft%60===0&&--g.timer<=0)timeUp()}
 function nextRound(){const g=game;g.meters=g.F.map(f=>f.meter);const w0=g.wins.findIndex(v=>v>=2);if(w0>=0){g.over=true;const w=w0;$('endT').textContent=g.picks[w].name+' wins';show('end');
     const wf=g.F[w];voice(wf.hp>=wf.ch.hp?'flawless_victory':g.mode==='ai'?(w===0?'you_win':'you_lose'):g.net?(w===NET.me?'you_win':'you_lose'):'winner');if(g.net)$('endT').textContent=w===NET.me?'You win':'You lose';Music.play('menu')}else{g.round++;startRound()}}
@@ -3330,7 +3274,7 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     if(cv.width!==Math.round(w*this.r.getPixelRatio())||cv.height!==Math.round(h*this.r.getPixelRatio())){this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix()}
     this.t+=dt;if(this.t>3.6){this.t=0;const h=ch.mv.heavy,seq=['MX_jabcross',h.clip||'MX_'+h.mx,'MX_kick_round',ch.mv.special.mx?'MX_cast':'MX_uppercut'],name=seq[this.cue++%4];playClip(av,name,{once:1,key:'pv'+this.cue,fade:.12});this.back=av.clips[name].duration*.95}
     if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,this.st[0],{...this.st[1],key:'st'+this.cue,fade:.25})}
-    if(!this.drag){this.idle+=dt;this.rot+=this.vel;this.vel*=.92;if(this.idle>1.5)this.rot+=dt*.35}
+    if(!this.drag){this.idle+=dt;this.rot+=this.vel*dt*60;this.vel*=1-dk(.08,dt);if(this.idle>1.5)this.rot+=dt*.35}
     av.wrap.rotation.y=this.rot;if(av.bare)CTRL.forEach((n,i)=>av.B[n].quaternion.copy(av.bare[i]));av.mixer.update(dt);av.bare=CTRL.map(n=>av.B[n].quaternion.clone()); // the mixer only rewrites joints that changed, so they are put back first
     applyPose(av,this.back===undefined&&HOLD[ch.id][1]||P3.none,dk(.14,dt));av.wrap.updateMatrixWorld(true);if(av.extra.cape)capeTick(av,av.extra.cape,dt,this.t*60);faceTick(av,null,dt);
     const e=av.extra;if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(ch.scale);if(e.weapon.parent!==this.scene)this.scene.add(e.weapon)}
