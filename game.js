@@ -2115,12 +2115,14 @@ let lastVox=0;function voice(k,at=0){if(!AC||quiet||performance.now()-lastVox<25
 const PRE=.3,TRACKS={menu:['menu',80.5714],0:['siege',42.4779],1:['charge',108],2:['war',48],3:['drums',72],4:['grind',33.3449],5:['war',48],6:['drums',72],7:['iron',130.9091],8:['storm',44.4],9:['siege',42.4779]};
 const Music={want:'menu',on:null,src:null,
   play(key){this.want=key;if(AC)this.swap()},
-  async swap(){const[n,len]=TRACKS[this.want]||TRACKS.menu;if(n===this.on)return;this.on=n;
+  async swap(){const[n,len]=TRACKS[this.want]||TRACKS.menu;if(n===this.on)return;this.on=n;const url=`lib/music/${n}.mp3?${VER}`;
+    if(location.protocol==='file:'){this.tag?.pause();const a=this.tag=new Audio(url);a.loop=true;this.level();a.play().catch(()=>{});return} // opened from disk: browsers refuse to fetch there, a plain player works
     if(this.src){this.src.g.gain.setTargetAtTime(0,AC.currentTime,.3);this.src.s.stop(AC.currentTime+2);this.src=null}
-    try{const r=await fetch(`lib/music/${n}.mp3?${VER}`);if(!r.ok)throw r.status;const b=await AC.decodeAudioData(await r.arrayBuffer());if(this.on!==n)return; // another track was asked for meanwhile
+    try{const r=await fetch(url);if(!r.ok)throw r.status;const b=await AC.decodeAudioData(await r.arrayBuffer());if(this.on!==n)return; // another track was asked for meanwhile
       const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+len;s.connect(g).connect(musBus);s.start(0,PRE);this.src={s,g}}
-    catch(e){if(this.on===n)this.on=null}}}; // no music until the next menu or match asks again
-function setMusicMuted(m){musicMuted=m;try{localStorage.setItem('balayyawar.music',m?'off':'on')}catch(e){}if(musBus)musBus.gain.setTargetAtTime(m?0:.32,AC.currentTime,.1)}
+    catch(e){if(this.on===n){this.on=null;setTimeout(()=>this.swap(),10000)}}}, // try again in a while
+  level(){if(this.tag)this.tag.volume=musicMuted||!master.gain.value?0:.29}};
+function setMusicMuted(m){musicMuted=m;try{localStorage.setItem('balayyawar.music',m?'off':'on')}catch(e){}if(musBus){musBus.gain.setTargetAtTime(m?0:.32,AC.currentTime,.1);Music.level()}}
 
 // ================= game simulation (2D logic, 3D look) =================
 let game=null;
@@ -2166,7 +2168,7 @@ const MAP=[SOLO,
            {L:'ArrowLeft',R:'ArrowRight',U:'ArrowUp',D:'ArrowDown',P:['Numpad1','Comma'],K:['Numpad2','Period'],G:['Numpad3','Slash'],S:['Numpad0','ShiftRight']}];
 addEventListener('keydown',e=>{initAudio();if(e.target instanceof HTMLInputElement)return; // typing a room code is not gameplay
   if(e.code==='KeyM'&&!e.repeat)setMusicMuted(!musicMuted);if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);
-  if(game&&!game.over&&/Arrow|Space|Slash|Shift/.test(e.code))e.preventDefault();if(e.code==='KeyN'&&!e.repeat&&master)master.gain.value=master.gain.value>0?0:.9;if(e.code==='Escape'&&$('moves').classList.contains('on')){show(movesBack);return} // Escape closes the moves list back to where it was opened
+  if(game&&!game.over&&/Arrow|Space|Slash|Shift/.test(e.code))e.preventDefault();if(e.code==='KeyN'&&!e.repeat&&master){master.gain.value=master.gain.value>0?0:.9;Music.level()}if(e.code==='Escape'&&$('moves').classList.contains('on')){show(movesBack);return} // Escape closes the moves list back to where it was opened
   if(e.code==='Escape'&&game&&!game.over&&game.F&&!game.net)setPause(!game.paused)});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 function readInput(maps){const h=v=>maps.some(m=>[].concat(m[v]).some(k=>keys.has(k))),p=v=>maps.some(m=>[].concat(m[v]).some(k=>pressed.has(k)));
@@ -2281,7 +2283,7 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(m.dive&&t>=m.s){f.vy=Math.max(f.vy,13);f.vx=f.dir*6}
   if(m.leap){if(t===m.s){f.vy=-15;f.vx=f.dir*10;f.ground=false;f.y-=1;f.leapHit=0}else if(t>m.s+3&&f.ground&&!f.leapHit){f.leapHit=1;proj(f,{kind:'slam',x:f.x+f.dir*30,y:G-45,w:170,h:110,life:8,dmg:74,kb:10,stun:28,kd:1});dust(f.x)}}
   if(m.dmg&&!f.hitDone&&t>=m.s&&t<m.s+m.a){const box={x:f.x+f.dir*(18+m.reach/2)*s,y:f.y-(HY[m.pose]??125)*s,w:m.reach*s,h:70*s};
-    for(const o of(game.F.length>2?foes(f):[other(f)])){if(m.throwIt&&(o.y<G-20||o.state==='down'))continue;if(ov(box,hurtBox(o))){f.hitDone=true;if(m.throwIt){grab(f,o);return}if(hit(f,o,m.dmg,m.kb,m.stun,o.x-f.dir*20,box.y,m)&&f.ch.echo)proj(f,{kind:'echohit',x:o.x,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9});break}}}
+    for(const o of(game.F.length>2?foes(f):[other(f)])){if(m.throwIt&&(o.y<G-20||o.state==='down'))continue;if(ov(box,hurtBox(o))){f.hitDone=true;if(m.throwIt){grab(f,o);return}if(hit(f,o,m.dmg,m.kb,m.stun,o.x-f.dir*20,box.y,m)&&f.ch.echo)proj(f,{kind:'echohit',x:o.x,follow:1,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9});break}}}
   if(t>=m.s+m.a+m.r){f.state=f.ground?'idle':'jump';f.mv=null;if(f.hitBlk&&f.ground)f.lock=Math.max(f.lock||0,4)}} // minus on block: a blocked attack leaves you open for a moment
 function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a);if(d.state==='ko'||d.inv>(sup?999:0))return false; // lying down or just getting up is no escape from a super
   const m0=[a.meter,d.meter]; // hits from a super never change either super meter
@@ -2322,7 +2324,7 @@ function upd(f,o){if(f.fz)return; // left as a finisher placed them
   if(f.state==='attack')updMove(f,o);
   else if(f.state==='throw')updThrow(f);
   else if(f.state==='hurt'){if(--f.stun<=0&&f.ground){f.state='idle';o.combo=0;f.juggle=0}}
-  else if(f.state==='down'){if(f.ground){f.inv=Math.max(f.inv,2);if(--f.downT<=0){f.state='idle';f.inv=18;o.combo=0;f.juggle=0}}}
+  else if(f.state==='down'){f.inv=Math.max(f.inv,2);if(f.ground&&--f.downT<=0){f.state='idle';f.inv=18;o.combo=0;f.juggle=0}} // safe from the moment they fall, or the next hit would stand them up again
   else if(f.state==='ult'&&f.ch.ult==='smash'&&!game.cine){++f.mt; // Ground Breaker: up, over, and down with both fists
     if(!f.smashT){if(f.vy>0)f.vy+=1.1;if(f.mt>3&&f.y>=G-2&&f.vy>=0){f.smashT=1;f.vx=0;const x=f.x+f.dir*40,g=game;
         proj(f,{kind:'slam',x,y:G-60,w:300,h:170,life:8,dmg:130,kb:15,stun:44,kd:1,ult:1});
