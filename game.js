@@ -1740,7 +1740,7 @@ function bodyLayer(f,av,dt){const S=av.sp||(av.sp={lean:{x:0,v:0},hit:{x:0,v:0},
   av.ms=av.ms===undefined?(f.dir<0&&av.clips.MX_fight_idle?-1:1):lerp(av.ms,f.dir<0&&av.clips.MX_fight_idle?-1:1,dk(.32,dt));
   av.inner.scale.set((av.ms<0?-1:1)/Math.sqrt(1+sq),1+sq,1/Math.sqrt(1+sq)) // volume-preserving squash and stretch; mirrored when facing left so both fighters' side-on stance opens toward the camera
   ;av.inner.position.x=game?.hitstop>0&&f.state==='hurt'&&hit>.15?((game.hitstop&1)?1:-1)*.028*c.scale:0} // the classic victim shake while the hit freezes
-function animFor(f){const c=f.ch,m=f.mv,mx=!!f.av.clips.MX_fight_idle,stance=mx?['MX_fight_idle',{fade:.2}]:[c.stance,{once:c.stanceOnce}];
+function animFor(f){if(f.calm)return['Idle_Loop',{fade:.2}];const c=f.ch,m=f.mv,mx=!!f.av.clips.MX_fight_idle,stance=mx?['MX_fight_idle',{fade:.2}]:[c.stance,{once:c.stanceOnce}];
   switch(f.state){
   case'walk':if(mx){const fwd=Math.sign(f.vx)===f.dir;return[fwd?'MX_step_fwd':'MX_step_back',{ts:c.spd/4.4,fade:.15}]}
     return[stanceWalk(f.av),{ts:(Math.sign(f.vx)===f.dir?1:-1)*c.spd/3.6,fade:.15}];
@@ -1778,7 +1778,7 @@ function idlePose(f){const q=(Math.sin((f.av.bph||0)*PI*2)+1)/2;
   return{RightUpLeg:nv(-.16,-1,.32),RightLeg:nv(-.08,-1,-.2),LeftUpLeg:nv(.16,-1,-.24),LeftLeg:nv(.08,-1,-.14),dy:-.045-.006*q}}
 // angle from Jamuni's shoulder down (or up) to the opponent's chest, in screen terms
 function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
-function poseFor(f){switch(f.state){
+function poseFor(f){if(f.calm)return P3.none;switch(f.state){
   case'doom':return P3[f.fp]||P3.send;
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
     if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='eyebeam')return game?.cine?.f===f?P3.eyeCharge:P3.eyeBlast;if(f.ch.ult==='fingers')return game?.cine?.f===f?P3.volt:P3.voltOut;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
@@ -3499,7 +3499,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     if(g.phase==='finish'&&!xr&&g.pt>20){const me=g.mode!=='cpu'&&!(g.mode==='ai'&&g.win)&&!(g.net&&g.win!==NET.me);bigText('END THEM',H*.235,88+Math.sin(t*.1)*2,'#d3121c');if(me&&g.pt>34)bigText('PUNCH  ·  KICK  ·  GRAB',H*.92,38,'#ffe2c8')}
     if(g.phase==='end'&&!g.over&&g.pt<160&&!xr&&(g.fk<0||g.pt>16)){bigText(g.endText,H*.28,g.endText==='K.O.'?140:Math.min(112,2100/g.endText.length),g.fk>=0?'#d3121c':'#ff3a2a');if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS THE ROUND`,H*.28+(g.endText==='K.O.'?112:92),42,'#ffd24a')}
     for(const[o,x,y]of held){o.x=x;o.y=y}}
-  else if(showcase&&shown){showcase.F.forEach(f=>{f.t++;updAvatar(f,dt,t)});const c={x:Math.sin(t*.004)*.8,y:1.3,z:7.2};placeCamera(c,[0,0]);aimLens(c.z);composer.render()}
+  else if(showcase&&shown){showcase.F.forEach(f=>{f.t++;updAvatar(f,dt,t)});const k=CALM?0:1,c={x:-.9+k*Math.sin(t*.0022)*.3,y:1.05+k*Math.sin(t*.0031)*.05,ly:2.1,z:8.2+k*Math.sin(t*.0017)*.35};placeCamera(c,[0,0]);aimLens(c.z);composer.render()}
   if($('pick').classList.contains('on'))Preview.tick(dt);
   }
 
@@ -3551,9 +3551,11 @@ addEventListener('keydown',e=>{if(!$('menu').classList.contains('on')||!/ArrowUp
   list[(i<0?0:i+(e.code==='ArrowDown'?1:-1)+list.length)%list.length].focus();e.preventDefault()});
 function setPause(v){game.paused=v;gfxLabel();show(v?'pause':null)}
 let showcase=null,loadNo=0; // each menu or match load gets a number; if a newer one starts while the models load, the older one throws its fighters away
-async function startShowcase(){clearCarnage();finG.visible=false;const no=++loadNo;clearShowcase();const picks=[ROSTER[0],ROSTER[3]];const[avs]=await Promise.all([Promise.all(picks.map(avatar)),arenaReady(0)]);if(no!==loadNo){avs.forEach(disposeAvatar);return}
-  avs.forEach(a=>scene.add(a.wrap));useStage(0);const linked=linkAhead([()=>{}]);avs.forEach(a=>scene.remove(a.wrap));await linked;if(no!==loadNo){avs.forEach(disposeAvatar);return}
-  showcase={F:picks.map((ch,i)=>({...mkF(ch,i?780:500,i?-1:1,i),av:avs[i]}))};showcase.F.forEach(f=>{scene.add(f.av.wrap);f.av.wrap.rotation.y=f.dir*PI/2});useStage(0)}
+// the menu's picture: one champion, seen from behind, in front of the titan's sword on the glacier
+const MENU_ST=8,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+async function startShowcase(){clearCarnage();finG.visible=false;const no=++loadNo;clearShowcase();const picks=[ROSTER[0]];const[avs]=await Promise.all([Promise.all(picks.map(avatar)),arenaReady(MENU_ST)]);if(no!==loadNo){avs.forEach(disposeAvatar);return}
+  avs.forEach(a=>scene.add(a.wrap));useStage(MENU_ST);const linked=linkAhead([()=>{}]);avs.forEach(a=>scene.remove(a.wrap));await linked;if(no!==loadNo){avs.forEach(disposeAvatar);return}
+  showcase={F:picks.map((ch,i)=>({...mkF(ch,752,1,i),av:avs[i],calm:1,turn:2.8}))};showcase.F.forEach(f=>{scene.add(f.av.wrap);f.av.wrap.rotation.y=f.dir*PI/2*(1-f.turn)});useStage(MENU_ST)}
 function clearShowcase(){if(!showcase)return;showcase.F.forEach(f=>disposeAvatar(f.av));showcase=null}
 // The champion and arena pictures are ready-made files in lib/pics; ~/hero-clash3d-tools/pics.md says how to remake them after changing a champion or arena.
 const pic=(n,o,k)=>{const im=new Image();im.onerror=()=>{o[k]=null};im.src=`lib/pics/${n}.webp?${VER}`;o[k]=im;return im.src};

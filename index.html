@@ -27,19 +27,20 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 .head{text-align:center;display:grid;gap:4px}.head h2{font-size:min(56px,7.5vh,5vw)}.head p{color:var(--muted)}
 .bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
 /* main menu */
+body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@media(max-aspect-ratio:1){body:has(#menu.on) #gl{left:calc(50% - 39vh)}} /* on the menu the picture fills the window; a tall window looks at the sword */
 .gfx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:1.6vh;max-width:460px;font-weight:600}.gfx small{flex-basis:100%;color:var(--muted);font-size:13px;font-weight:500}#pause .gfx{justify-content:center;text-align:center}
 .lowfx *{backdrop-filter:none!important}
-#menu{align-items:flex-start;justify-content:center;gap:0;padding:2vh 0 2vh 7vw;background:linear-gradient(90deg,rgba(3,4,14,.94) 0,rgba(3,4,14,.7) 34%,rgba(3,4,14,0) 62%)}
-.logo{font-size:min(11vw,19vh,156px);line-height:.84;background:linear-gradient(180deg,#fff 8%,var(--gold) 52%,var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 34px rgba(255,110,30,.45))}
-.tag{max-width:460px;color:#d3d8f3;font-size:min(17px,2.4vh);margin:min(6px,1vh) 0 min(18px,2.2vh)}
-.mlist{display:grid;gap:min(10px,1.3vh);width:min(420px,86vw)}
-.mbtn{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:14px;text-align:left;padding:min(12px,1.4vh) 18px;border-radius:14px;background:rgba(16,20,46,.62);backdrop-filter:var(--glass)}
-.mbtn svg{width:34px;height:34px}
-.mbtn b{display:block;font:400 min(30px,4.2vh)/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px}
-.mbtn small{display:block;color:var(--muted);font-weight:500;font-size:14px}
-.mbtn:hover,.mbtn:focus-visible{transform:translateX(6px);border-color:var(--gold);background:rgba(40,44,90,.8)}
-.mbtn.primary{background:linear-gradient(90deg,rgba(255,180,40,.95),rgba(255,90,31,.9));color:#1a0d02}.mbtn.primary small{color:#3b1d06}
-.foot{margin-top:min(16px,2vh);color:var(--muted);font-size:14px}
+#menu{align-items:flex-start;justify-content:center;gap:0;padding:0 0 4vh 8vw;overflow:hidden;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%);animation:fade 1.2s ease}
+.logo{font-size:min(9vw,15vh,112px);line-height:.9;letter-spacing:.06em;color:#f3f6fb;text-shadow:0 2px 40px rgba(160,200,255,.28)}
+.mlist{display:grid;justify-items:start;gap:min(6px,.8vh);margin:min(52px,6vh) 0 0}
+.mbtn{position:relative;padding:8px 24px 8px 0;border:0;border-radius:0;background:none;color:rgba(232,238,248,.76);font:400 min(30px,4.4vh)/1.1 'Bebas Neue',Impact,sans-serif;letter-spacing:.09em;transition:color .25s,transform .35s cubic-bezier(.2,.8,.3,1)}
+.mbtn::before{content:"";position:absolute;left:-34px;top:50%;width:22px;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.mbtn:hover,.mbtn:focus{background:none;color:#fff;transform:translateX(8px)}.mbtn:focus{color:var(--gold)}.mbtn:focus::before{transform:none}.mbtn:focus-visible{outline:0} /* the gold line and gold text mark the keyboard's place */
+.mbtn small{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);white-space:nowrap;font:500 15px/1.4 Barlow,sans-serif;letter-spacing:.02em;color:rgba(232,238,248,.72);opacity:0;transition:opacity .3s;pointer-events:none}.mlist:not(:hover) .mbtn:focus small,.mbtn:hover small{opacity:1}
+#menu .gfx{margin-top:min(44px,5vh);gap:4px 18px;max-width:none;font-size:14px;color:rgba(232,238,248,.66)}#menu .gfx small{display:none}
+#menu .seg{background:none;border:0;padding:0;gap:16px;backdrop-filter:none}#menu .seg button{background:none;border:0;padding:4px 0;min-height:32px;font-size:14px;font-weight:600;color:rgba(232,238,248,.66);box-shadow:none}#menu .seg button:hover{color:#fff}#menu .seg button.sel{color:var(--gold)}
+#menu>*{position:relative;z-index:1}#menu::after{content:"";position:absolute;left:-60%;bottom:-6%;width:220%;height:46%;pointer-events:none;background:radial-gradient(28% 60% at 22% 70%,rgba(170,200,235,.13),transparent),radial-gradient(34% 50% at 56% 80%,rgba(170,200,235,.1),transparent),radial-gradient(24% 60% at 84% 66%,rgba(170,200,235,.12),transparent);animation:mist 46s ease-in-out infinite alternate}@keyframes mist{from{transform:translateX(-9%)}to{transform:translateX(12%)}}
+#menu .logo,.mlist,#menu .gfx{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}.mlist{animation-delay:.25s!important}#menu .gfx{animation-delay:.5s!important}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
 /* champion select */
 #pick{justify-content:flex-start;padding-top:3vh;padding-bottom:12px;gap:min(18px,2.2vh)}
 .roomBadge{position:absolute;right:28px;top:22px;display:grid;justify-items:center;gap:0;padding:8px 18px;border-radius:14px;border:1px solid var(--line);background:var(--panel);backdrop-filter:var(--glass);color:#fff;cursor:pointer;font:inherit}
@@ -129,7 +130,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 #loadT{font:400 34px 'Bebas Neue',Impact,sans-serif;letter-spacing:2px;color:#e6e9ff}
 #end{align-items:flex-start;padding-left:max(28px,6vw);background:linear-gradient(90deg,rgba(3,4,12,.86),rgba(3,4,12,.45) 42%,rgba(3,4,12,0) 68%);backdrop-filter:none}#end h1{max-width:56vw;text-align:left}
 #endT{font-size:clamp(70px,10vw,130px);background:linear-gradient(180deg,#fff,var(--gold) 55%,var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,110,30,.5))}
-@media(max-width:900px){#menu{padding-left:5vw}}
+@media(max-width:900px){#menu{padding-left:calc(5vw + 24px)}}@media(max-width:700px){.mbtn small{display:none}}
 
 /* champion select: portrait tiles, 7 across */
 /* champion select: the display in the middle, half the champions on each side; cards shrink so four rows fit the window */
@@ -152,16 +153,14 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 <div class="ov on" id="loading"><div class="shard" aria-hidden="true"></div><p id="loadT">Loading champions…</p></div>
 
 <div class="ov" id="menu">
-  <h1 class="logo">Balayya<br>War</h1>
-  <p class="tag">A star shattered. Twenty-four fighters caught the shards. Now one punch sends you flying into next week, gravity has resigned, and physics has filed a complaint.</p>
+  <h1 class="logo">Balayya War</h1>
   <nav class="mlist" aria-label="Main menu">
-    <button class="mbtn primary" id="bAI"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 30 20 20 37 10 20Z" fill="currentColor"/></svg><span><b>Fight the AI</b><small>Pick a champion, choose how tough the computer is</small></span></button>
-    <button class="mbtn" id="bPVP" hidden style="display:none"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 6 19 20 12 34 5 20Z" fill="currentColor"/><path d="M28 6 35 20 28 34 21 20Z" fill="currentColor" opacity=".6"/></svg><span><b>2 Players</b><small>Two friends, one keyboard</small></span></button>
-    <button class="mbtn" id="bNet"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M6 20h28M20 6c5 4 5 24 0 28M20 6c-5 4-5 24 0 28" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span><b>Play Online</b><small>Host a room or join a friend with a code</small></span></button>
-    <button class="mbtn" id="bMoves"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 10h24M8 20h24M8 30h16" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><span><b>Moves List</b><small>Controls, specials, combos and every champion</small></span></button>
+    <button class="mbtn" id="bAI">Fight the AI<small>Pick a champion and choose how tough the computer is</small></button>
+    <button class="mbtn" id="bPVP" hidden style="display:none">2 Players<small>Two friends, one keyboard</small></button>
+    <button class="mbtn" id="bNet">Play Online<small>Host a room or join a friend with a code</small></button>
+    <button class="mbtn" id="bMoves">Moves List<small>Controls, specials, combos and every champion</small></button>
   </nav>
   <div class="gfx"><span>Graphics</span><div class="seg" role="group" aria-label="Graphics quality"><button data-g="auto">Auto</button><button data-g="low">Low</button><button data-g="medium">Medium</button><button data-g="high">High</button><button data-g="ultra">Ultra</button></div><small></small></div>
-  <p class="foot"><kbd>↑</kbd> <kbd>↓</kbd> to choose · <kbd>Enter</kbd> to select · <kbd>M</kbd> music</p>
 </div>
 
 <div class="ov" id="pick">
@@ -244,17 +243,17 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261225040027"></script>
-<script src="lib/three.min.js?v=20261225040027"></script>
-<script src="lib/GLTFLoader.js?v=20261225040027"></script>
-<script src="lib/CopyShader.js?v=20261225040027"></script>
-<script src="lib/EffectComposer.js?v=20261225040027"></script>
-<script src="lib/RenderPass.js?v=20261225040027"></script>
-<script src="lib/ShaderPass.js?v=20261225040027"></script>
-<script src="lib/Reflector.js?v=20261225040027"></script>
-<script src="lib/assets.js?v=20261225040027"></script>
-<script src="lib/audio.js?v=20261225040027"></script>
-<script src="lib/bodies.js?v=20261225040027"></script>
-<script src="lib/fightanims.js?v=20261225040027"></script>
-<script src="game.js?v=20261225040027"></script>
+<script src="lib/peerjs.min.js?v=20261227123442"></script>
+<script src="lib/three.min.js?v=20261227123442"></script>
+<script src="lib/GLTFLoader.js?v=20261227123442"></script>
+<script src="lib/CopyShader.js?v=20261227123442"></script>
+<script src="lib/EffectComposer.js?v=20261227123442"></script>
+<script src="lib/RenderPass.js?v=20261227123442"></script>
+<script src="lib/ShaderPass.js?v=20261227123442"></script>
+<script src="lib/Reflector.js?v=20261227123442"></script>
+<script src="lib/assets.js?v=20261227123442"></script>
+<script src="lib/audio.js?v=20261227123442"></script>
+<script src="lib/bodies.js?v=20261227123442"></script>
+<script src="lib/fightanims.js?v=20261227123442"></script>
+<script src="game.js?v=20261227123442"></script>
 </body></html>
