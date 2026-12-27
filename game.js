@@ -2640,10 +2640,10 @@ function hit(a,d,dmg,kb,stun,x,y,unb,m={}){const g=game,sup=a.state==='ult'||g.p
   if(guard&&behind)addPart({x,y:y-90,vx:0,vy:-.8,life:46,max:46,c:'#ffd24a',txt:'FROM BEHIND',type:'text'}); // standing block: everything but crouching attacks; crouch-block (down + block): crouching and ground attacks, but not jump-ins
   if(!sup&&a.spam>1)dmg=Math.max(1,Math.round(dmg*Math.max(.5,1-.1*(a.spam-1)))); // stale-move scaling: spamming one move weakens it (as in Smash)
   if(g.F.length>2&&!sup)dmg=Math.round(dmg*(FFA_TAKEN[d.ch.id]||1)); // free-for-all only: area supers shine with two targets, so damage taken is evened out per champion
-  if(blk){const spc=sup||m.sp||!m.key; // supers, specials and projectiles chip harder than normal attacks (as in MK and SF)
-    d.hp-=Math.max(1,Math.round(dmg*(sup?.2:spc?.12:.05)));d.lock=10;d.vx=-d.dir*kb*.6;if(a.state==='attack'){a.hitBlk=1;if(a.ground&&!sup)a.vx=(Math.sign(a.x-d.x)||1)*4}burst(x,y,'#8fc4ff',9);flashLight(x,y,'#8fc4ff',3.5);puff(wx(x),wy(y),.3,'#b8c4d0',.45,.3,.22);sfx('block',{x});g.hitstop=3;
+  if(blk){const spc=m.sp||!m.key; // specials and projectiles chip harder than normal attacks (as in MK and SF). A guard held as a super starts stops all of its hits: no damage and no wear, or a worn guard would break halfway and let the rest in
+    if(!sup)d.hp-=Math.max(1,Math.round(dmg*(spc?.12:.05)));d.lock=10;d.vx=-d.dir*kb*.6;if(a.state==='attack'){a.hitBlk=1;if(a.ground&&!sup)a.vx=(Math.sign(a.x-d.x)||1)*4}burst(x,y,'#8fc4ff',9);flashLight(x,y,'#8fc4ff',3.5);puff(wx(x),wy(y),.3,'#b8c4d0',.45,.3,.22);sfx('block',{x});g.hitstop=3;
     a.meter=Math.min(100,a.meter+dmg*.05); // pressure is rewarded a little; blocking itself builds no meter
-    d.guardT=90;d.guard=(d.guard??100)-(sup?dmg*.25:!m.key&&dmg<30?7:20+dmg*.07); // five blocked hits break a guard, four if they are heavy; the small parts of a split projectile count less, and a guard still lasts through a super
+    if(!sup){d.guardT=90;d.guard=(d.guard??100)-(!m.key&&dmg<30?7:20+dmg*.07)} // five blocked hits break a guard, four if they are heavy; the small parts of a split projectile count less
     if(d.guard<=0){d.guard=100;d.state='hurt';d.stun=48;d.mv=null;d.hurtId=(d.hurtId||0)+1;d.hurtClip='Hit_Head';d.vx=(Math.sign(d.x-a.x)||1)*3;d.flash=10;g.hitstop=8;g.shake=12; // guard break: open for a punish
       sfx('hhit',{x});burst(x,y,'#9fd8ff',24);addPart({x,y:y-60,vx:0,vy:-.8,life:50,max:50,c:'#9fd8ff',txt:'GUARD BREAK',type:'text'})}}
   else{const held=d.state==='hurt'||d.state==='down'||!d.ground;d.cHits=held?(d.cHits||0)+1:1; // hits landed while still reeling from the last one
@@ -3039,15 +3039,16 @@ function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;f.supLeft=SUPER
     for(let i=0;i<6;i++){const r=i%2;proj(f,{kind:'swing',x:r?W+150:-150,y:G-110,vx:r?-36:36,w:100,h:200,delay:26+i*9,life:70,dmg:34,kb:3,stun:30,unb:1,pierce:1})}break;
   case'meteor':for(let i=0;i<9;i++)proj(f,{kind:'meteor',x:o.x+SR(-110,110),y:-80-i*70,vy:14,w:80,h:80,dmg:i<8?21:40,life:200,kb:i<8?2:14,stun:i<8?26:44,kd:i<8?0:1,delay:i*7,unb:1});break}}
 // Mayavi's super: a portal swallows the opponent where they stand, a second one tears open in the sky and drops them;
-// only the landing hurts. Everything lives on the projectile (numbers only), so rollback and online play stay in sync.
+// only the landing hurts. A guard keeps them standing over it: the pull breaks on the shield and the portal closes. Everything lives on the projectile (numbers only), so rollback and online play stay in sync.
 function portalStep(g,p){const v=g.F[p.vi];p.age++;if(!v||v.state==='ko'){p.life=0;return}
-  if(p.age===1){p.grd=v.state==='block'?1:0;sfx('shadow',{x:p.x});sfx('whoosh',{heavy:1});g.shake=10;flashLight(p.x,G-20,p.col,24)}
+  if(p.age===1){p.grd=v.state==='block'&&!v.open?1:0;sfx('shadow',{x:p.x});sfx('whoosh',{heavy:1});g.shake=10;flashLight(p.x,G-20,p.col,24)}
+  if(p.grd){v.vx=0;if(p.age===16||p.age===30)superHit(p,v,0,0,v.x,G-60);if(p.age===30)p.age=50;if(p.age>60)p.life=0;return} // 50: where the closing starts
   if(p.age<=60){const k=Math.min(1,p.age/38);v.state='hurt';v.mv=null;v.stun=Math.max(v.stun,30);v.vx=0;v.vy=0;v.x+=(p.x-v.x)*.2;v.y=G+k*k*420;v.ground=true;
     if(p.age%3===0)addPart({x:p.x+R(-70,70),y:G-R(0,10),vx:R(-1,1),vy:R(-6,-1),life:22,max:22,c:p.col,sz:R(3,6),type:'spark',add:1});
     if(p.age===34){sfx('boom',{x:p.x});g.shake=14}return}
   if(p.age===61){v.x=p.x;v.y=70;v.vy=9;v.vx=0;v.ground=false;v.state='hurt';v.stun=60;sfx('whoosh',{heavy:1});sfx('shadow',{x:p.x});g.flashV=.2;burst(p.x,60,p.col,22);return}
   v.state='hurt';v.stun=Math.max(v.stun,20);v.vx=0;
-  if(v.ground||v.y>=G){p.life=0;v.inv=0;g.shake=34;g.flashV=.4;dust(v.x);breakGround(v.x,1.8,p.col);shockAt(v.x,G-20,1.2);burst(v.x,G,p.col,32);flashLight(v.x,G-30,p.col,44);sfx('boom',{x:v.x});sfx('hhit',{x:v.x});if(p.grd)v.state='block';superHit(p,v,6,50,v.x,G-60,{kd:1})}
+  if(v.ground||v.y>=G){p.life=0;v.inv=0;g.shake=34;g.flashV=.4;dust(v.x);breakGround(v.x,1.8,p.col);shockAt(v.x,G-20,1.2);burst(v.x,G,p.col,32);flashLight(v.x,G-30,p.col,44);sfx('boom',{x:v.x});sfx('hhit',{x:v.x});superHit(p,v,6,50,v.x,G-60,{kd:1})}
   if(p.age>220)p.life=0}
 function updProj(){const g=game;
   for(const p of g.proj){if(p.delay>0){p.delay--;if(p.follow)p.x=cl(other(p.o).x+(p.off||0),40,W-40);
@@ -3375,7 +3376,7 @@ function drawProj(p){const c=p.col,t=game.t;X.save();X.globalCompositeOperation=
       X.fillStyle=hg;X.beginPath();X.ellipse(x,y,r,r*sq,0,0,7);X.fill();X.restore();for(let i=0;i<5;i++){const s2=t*.09*(i%2?1:-1)+i;X.strokeStyle=i%2?'#ffd870':c;X.globalAlpha=.85-i*.13;X.lineWidth=5-i*.7;X.beginPath();X.ellipse(x,y,r*(1-i*.1),r*sq*(1-i*.1),0,s2,s2+PI*1.6);X.stroke()}
       X.globalAlpha=1;glow(x,y,r*1.25,c,.55)};
     const og=a<=60?Math.min(1,a/9)*(a>50?Math.max(0,(60-a)/10):1):0;if(og>0)ring(p.x,G,125*og,.24);
-    const os=a>=48&&a<=96?Math.min(1,(a-48)/9)*Math.min(1,(96-a)/12):0;if(os>0)ring(p.x,46,115*os,.3);break}
+    const os=!p.grd&&a>=48&&a<=96?Math.min(1,(a-48)/9)*Math.min(1,(96-a)/12):0;if(os>0)ring(p.x,46,115*os,.3);break}
   case'fire':for(let i=0;i<3;i++){const r=28-i*6+Math.sin(t*.5+i)*3,g=X.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,'#fff6c0');g.addColorStop(.4,c);g.addColorStop(1,'rgba(255,40,0,0)');X.fillStyle=g;X.beginPath();X.arc(p.x-p.vx*i*.8,p.y,r,0,7);X.fill()}break;
   case'shock':X.fillStyle=c;X.shadowColor=c;X.shadowBlur=20;for(let i=0;i<4;i++){const x=p.x-p.vx*i*1.8,h=(60-i*12)*(1+Math.sin(t*.6+i)*.15);X.globalAlpha=1-i*.22;X.beginPath();X.moveTo(x-16,G);X.lineTo(x-4,G-h);X.lineTo(x+4,G-h*.7);X.lineTo(x+16,G);X.fill()}break;
   case'column':if(p.delay>0){X.strokeStyle=c;X.globalAlpha=.4+.4*Math.sin(t*.5);X.lineWidth=3;X.beginPath();X.ellipse(p.x,G,40,10,0,0,7);X.stroke()}

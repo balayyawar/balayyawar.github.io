@@ -49,7 +49,7 @@ A 3D fighting game that runs in the browser. A star shattered, twenty-four fight
 
 Specials: forward + punch for your element's special, forward + kick for a heavy strike, down + kick to sweep, down + punch to launch. Combos: punch punch punch, punch punch kick, punch kick kick, kick kick. In the air, punch is a flying kick and kick a dive stomp.
 
-A block held when your opponent's super starts holds for the whole super; if they catch you mid-attack, the super lands. Esc pauses, M toggles music, N mutes everything.
+A block held when your opponent's super starts stops every hit of it, with no damage and no wear on the guard; if they catch you mid-attack, the super lands. Esc pauses, M toggles music, N mutes everything.
 
 ## Cinematic supers
 - Supers open with a low hero-shot camera that swings around the champion, with cinema letterbox bars and the super's title banner.
@@ -65,11 +65,11 @@ All of this is for display only, so it never changes the fight or online play.
 ## Fair play
 Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed or turtled to a win:
 - **Jump-ins:** one attack per jump, a slower start-up, and landing recovery, so a blocked or whiffed jump-in can be punished; the computer anti-airs (uppercut or block).
-- **Equal supers:** every super deals 200 damage in total, however many hits it has, wherever the opponent is standing, jumping or lying (40 if they are blocking). It turns you to face them, and a hit that misses is made up by the next.
-- **Chip damage:** blocked normals still deal 5% (specials 12%, supers 20%).
+- **Equal supers:** every super deals 200 damage in total, however many hits it has, wherever the opponent is standing, jumping or lying (none if they are blocking it from the front). It turns you to face them, and a hit that misses is made up by the next.
+- **Chip damage:** blocked normals still deal 5% (specials 12%, supers nothing).
 - **No meter for blocking:** only the attacker builds a little super meter on a blocked hit.
 - **Seeing a block:** a glowing shield and a BLOCK label show on anyone blocking (LOW BLOCK when crouch-blocking). It flares when it stops a hit and turns blue, orange, then red as the guard wears out.
-- **Guard meter and guard break:** every blocked hit drains the guard: five normal hits or four heavy ones empty it, and the guard breaks and the blocker is stunned and open. It refills only while you're not blocking, from 1.5 seconds after the last blocked hit.
+- **Guard meter and guard break:** every blocked hit except a super's drains the guard: five normal hits or four heavy ones empty it, and the guard breaks and the blocker is stunned and open. It refills only while you're not blocking, from 1.5 seconds after the last blocked hit.
 Simulated bots: jump-punch spam went from winning 72% against the hard computer to 0%; hit-once-then-block went from winning 29% to 0%.
 
 ## Bone breaks and finishers
