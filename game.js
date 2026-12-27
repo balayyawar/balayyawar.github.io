@@ -1570,9 +1570,9 @@ function capeTick(av,C,dt,t){const m=C.mesh,b=C.base,W=CAPE.X+1,n=b.length/3;m.u
   if(Math.abs(dy)>.002){const c=Math.cos(dy),z=Math.sin(dy),ox=av.wrap.matrixWorld.elements[12],oz=av.wrap.matrixWorld.elements[14];for(const a of[p,q])for(let i=0;i<n*3;i+=3){const x=a[i]-ox,y=a[i+2]-oz;a[i]=ox+x*c+y*z;a[i+2]=oz-x*z+y*c}}
   if(C.left>=1/75){const caps=CAPE_BODY.map(([a,c,r])=>[av.B[a].getWorldPosition(new THREE.Vector3()),av.B[c].getWorldPosition(new THREE.Vector3()),r*s*1.06]),fwd=_cA.setFromMatrixColumn(M,2).normalize().clone(),up=Math.abs(fwd.y)<.8;up?fwd.setY(0).normalize():fwd.set(0,0,1).transformDirection(av.wrap.matrixWorld); // where the chest points, twists of a move included
     const ox=M.elements[12],oz=M.elements[14];
-    while(C.left>=1/75){C.left-=1/60;const g=-9.8/3600,wd=.0009*(1+Math.sin(t*.031)+.6*Math.sin(t*.083));
+    while(C.left>=1/75){C.left-=1/60;const g=-9.8/3600,wd=.0009*(1+Math.sin(t*.031)+.6*Math.sin(t*.083)),gale=C.gale?.0016+.0005*Math.sin(t*.023):0; // the menu's steady mountain wind, blowing the way the snow does
       for(let i=0;i<W;i++){_cV.fromArray(b,i*3).applyMatrix4(M).toArray(p,i*3);_cV.toArray(q,i*3)}
-      for(let i=W;i<n;i++){const o=i*3,f=wd*(1+.7*Math.sin(i*.9+t*.11));for(let e=0;e<3;e++){const v=(p[o+e]-q[o+e])*.972;q[o+e]=p[o+e];p[o+e]+=cl(v,-.09,.09)+(e===1?g:-(e?fwd.z:fwd.x)*f)}}
+      for(let i=W;i<n;i++){const o=i*3,f=wd*(1+.7*Math.sin(i*.9+t*.11));for(let e=0;e<3;e++){const v=(p[o+e]-q[o+e])*.972;q[o+e]=p[o+e];p[o+e]+=cl(v,-.09,.09)+(e===1?g:-(e?fwd.z:fwd.x)*(f+gale*.6)+(e?0:gale*(1+.35*Math.sin(i*.35-t*.09))))}}
       for(let r=0;r<4;r++){for(const[a,c,l,w]of C.L){const A=a*3,B=c*3,x=p[B]-p[A],y=p[B+1]-p[A+1],z=p[B+2]-p[A+2],d=Math.sqrt(x*x+y*y+z*z)||1e-6,e=(d-l*k)/d*w,ka=a<W?0:.5,kb=a<W?1:.5;p[A]+=x*e*ka;p[A+1]+=y*e*ka;p[A+2]+=z*e*ka;p[B]-=x*e*kb;p[B+1]-=y*e*kb;p[B+2]-=z*e*kb}
         if(r&1)for(let i=W;i<n;i++){const o=i*3;_cV.fromArray(p,o);if(up){const x=_cV.x-ox,z=_cV.z-oz,over=x*fwd.x+z*fwd.z-(.03+Math.max(0,Math.abs(x*fwd.z-z*fwd.x)-.2*s));if(over>0){_cV.addScaledVector(fwd,-over);q[o]-=fwd.x*over;q[o+2]-=fwd.z*over}} // never in front of the chest
           for(const[a,c,rr]of caps){_cB.subVectors(c,a);const u=cl(_cA.subVectors(_cV,a).dot(_cB)/_cB.lengthSq(),0,1);_cA.copy(a).addScaledVector(_cB,u);const x=_cV.x-_cA.x,y=_cV.y-_cA.y,z=_cV.z-_cA.z,d=Math.sqrt(x*x+y*y+z*z);if(d<rr&&up){const k=x*fwd.x+z*fwd.z;_cV.addScaledVector(fwd,-k-Math.sqrt(Math.max(0,rr*rr-d*d+k*k)))}else if(d<rr){const back=Math.max(0,x*fwd.x+z*fwd.z)>rr*.3?-1:1,e=rr/(d||1);_cV.set(_cA.x+x*e*back,_cA.y+y*e,_cA.z+z*e)}}
@@ -3501,7 +3501,8 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     if(g.phase==='finish'&&!xr&&g.pt>20){const me=g.mode!=='cpu'&&!(g.mode==='ai'&&g.win)&&!(g.net&&g.win!==NET.me);bigText('END THEM',H*.235,88+Math.sin(t*.1)*2,'#d3121c');if(me&&g.pt>34)bigText('PUNCH  ·  KICK  ·  GRAB',H*.92,38,'#ffe2c8')}
     if(g.phase==='end'&&!g.over&&g.pt<160&&!xr&&(g.fk<0||g.pt>16)){bigText(g.endText,H*.28,g.endText==='K.O.'?140:Math.min(112,2100/g.endText.length),g.fk>=0?'#d3121c':'#ff3a2a');if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS THE ROUND`,H*.28+(g.endText==='K.O.'?112:92),42,'#ffd24a')}
     for(const[o,x,y]of held){o.x=x;o.y=y}}
-  else if(showcase&&shown){showcase.F.forEach(f=>{f.t++;updAvatar(f,dt,t)});const k=CALM?0:1,c={x:-.9+k*Math.sin(t*.0022)*.3,y:1.05+k*Math.sin(t*.0031)*.05,ly:2.1,z:8.2+k*Math.sin(t*.0017)*.35};placeCamera(c,[0,0]);aimLens(c.z);composer.render()}
+  else if(showcase&&shown){showcase.F.forEach(f=>{if(dt>0)capeTick(f.av,f.av.extra.cape,dt,t)}); // he stands as still as a statue, only the cape moves, and the camera holds still too
+    placeCamera({x:-.9,y:1.05,ly:2.1,z:8.2},[0,0]);aimLens(8.2);composer.render()}
   if($('pick').classList.contains('on'))Preview.tick(dt);
   }
 
@@ -3554,10 +3555,10 @@ addEventListener('keydown',e=>{if(!$('menu').classList.contains('on')||!/ArrowUp
 function setPause(v){game.paused=v;gfxLabel();show(v?'pause':null)}
 let showcase=null,loadNo=0; // each menu or match load gets a number; if a newer one starts while the models load, the older one throws its fighters away
 // the menu's picture: one champion, seen from behind, in front of the titan's sword on the glacier
-const MENU_ST=8,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const MENU_ST=8;
 async function startShowcase(){clearCarnage();finG.visible=false;const no=++loadNo;clearShowcase();const picks=[ROSTER[0]];const[avs]=await Promise.all([Promise.all(picks.map(avatar)),arenaReady(MENU_ST)]);if(no!==loadNo){avs.forEach(disposeAvatar);return}
   avs.forEach(a=>scene.add(a.wrap));useStage(MENU_ST);const linked=linkAhead([()=>{}]);avs.forEach(a=>scene.remove(a.wrap));await linked;if(no!==loadNo){avs.forEach(disposeAvatar);return}
-  showcase={F:picks.map((ch,i)=>({...mkF(ch,752,1,i),av:avs[i],calm:1,turn:2.8}))};showcase.F.forEach(f=>{scene.add(f.av.wrap);f.av.wrap.rotation.y=f.dir*PI/2*(1-f.turn)});useStage(MENU_ST)}
+  showcase={F:picks.map((ch,i)=>({...mkF(ch,752,1,i),av:avs[i],calm:1,turn:2.8}))};showcase.F.forEach(f=>{scene.add(f.av.wrap);f.av.wrap.rotation.y=f.dir*PI/2*(1-f.turn);f.av.extra.cape.gale=1;for(let k=0;k<90;k++)updAvatar(f,1/60,k)});useStage(MENU_ST)} // settles into his stance before he is seen
 function clearShowcase(){if(!showcase)return;showcase.F.forEach(f=>disposeAvatar(f.av));showcase=null}
 // The champion and arena pictures are ready-made files in lib/pics; ~/hero-clash3d-tools/pics.md says how to remake them after changing a champion or arena.
 const pic=(n,o,k)=>{const im=new Image();im.onerror=()=>{o[k]=null};im.src=`lib/pics/${n}.webp?${VER}`;o[k]=im;return im.src};
