@@ -3,7 +3,7 @@ CC0 1.0 sound effects from OpenGameArt.org:
 - "Punch" by qubodup (https://opengameart.org/content/punch)
 - "10 impact/shield blocks" by StarNinjas (https://opengameart.org/content/10-impactshield-blocks)
 - "Voiceover Pack: Fighter" by Kenney (https://opengameart.org/content/voiceover-pack-fighter-40-taunts)
-Music (lib/music, all CC0 via OpenGameArt; trimmed, levelled and turned into loops). If a file cannot be loaded, the game plays simple music generated in code.
+Music (lib/music, all CC0 via OpenGameArt; trimmed, levelled and turned into loops).
 - menu.mp3: "Dark Intro" by nikke (https://opengameart.org/content/dark-intro)
 - siege.mp3: "Boss Battle #9 [Metal]" by nene (https://opengameart.org/content/boss-battle-9-metal)
 - grind.mp3: "Boss Battle 10 [Metal]" by nene (https://opengameart.org/content/boss-battle-10-metal)
