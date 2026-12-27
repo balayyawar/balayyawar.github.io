@@ -3724,9 +3724,7 @@ if(!window.__NOBOOT)(async()=>{
   STAGES.forEach((s,i)=>{const b=document.createElement('button');b.className='stage';b.innerHTML=`<img alt=""><b></b><small></small>`;b.querySelector('img').src=`lib/pics/arena${i}.webp?${VER}`;b.querySelector('b').textContent=s.name;b.querySelector('small').textContent=ARENA_NOTE[i];b.onclick=()=>{if(sel.mode==='online')return onlineStage(i);sel.stage=i;go()};$('stages').append(b)});
   {const b=document.createElement('button');b.className='stage rand';b.innerHTML='<i aria-hidden="true">?</i><b>Random arena</b><small>Let the shards decide</small>';b.onclick=()=>{const r=Math.random()*STAGES.length|0;if(sel.mode==='online')return onlineStage(r);sel.stage=r;go()};$('stages').append(b)}
   applyGfx(true);await startShowcase();
-  // browsers keep a page silent until its first key or click, so that press happens here and the menu always has its music
-  initAudio();if(AC&&!musicMuted){await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,250))]);
-    if(AC.state!=='running'){$('loading').classList.add('ready');$('loadT').textContent=matchMedia('(pointer:coarse)').matches?'Tap to begin':'Press any key or click to begin';await new Promise(r=>{addEventListener('keydown',r,{once:true});addEventListener('pointerup',r,{once:true})});$('loading').classList.remove('ready')}}
+  initAudio(); // plays at once where the browser allows it, otherwise from the first key or click anywhere
   show('menu');requestAnimationFrame(frame);
 })().catch(e=>{$('loadT').textContent='Could not start: '+e.message;console.error(e)});
 }
