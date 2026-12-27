@@ -118,7 +118,7 @@ for(const c of ROSTER)c.mv={
   fheavy:{kchain:'heavy',lunge:3,s:13,a:5,r:22,dmg:Math.round(64+(c.heavy.dmg-80)*.3),reach:110,kb:15,stun:26,pose:'round',name:'Roundhouse',heavyish:1,mx:'kick_round',lean:1},
   bheavy:{low:1,chain:'light',kchain:'fheavy',s:10,a:5,r:24,dmg:50,reach:80,kb:2,stun:34,pose:'upper',launch:15,name:'Launcher',heavyish:1,mx:'uppercut',lean:1},
   sweep:{low:1,s:9,a:5,r:22,dmg:42,reach:115,kb:3,stun:20,pose:'sweep',kd:1,name:'Slide Sweep',heavyish:1,mx:'sweep'},
-  throw:{s:6,a:3,r:28,dmg:72,reach:120,kb:6,stun:20,pose:'grab',throwIt:1,kd:1,name:'Throw',heavyish:1,mx:'throw'},
+  throw:{s:6,a:3,r:28,dmg:72,reach:120,kb:6,stun:20,pose:'grab',throwIt:1,kd:1,name:'Throw',heavyish:1},
   roll:{s:2,a:0,r:24,roll:1,clip:'Roll',name:'Roll'},
   fdash:{s:1,a:0,r:14,fdash:1,clip:'Sprint_Loop',name:'Dash'},
   air:{s:7,a:6,r:8,dmg:42,reach:90,kb:6,stun:18,pose:'akick',air:1,name:'Flying Kick',mx:'kick_bicycle',lean:1},
@@ -207,6 +207,24 @@ Object.assign(P3,{dbl0:P3.fists,dbl1:P3.pound,dbl2:P3.pound,drop0:P3.raise,drop1
  butt1:mp(STANCE,{Spine:[0,.72,.7],Neck:[0,.5,.85],RightArm:[-.5,-.7,-.45],RightForeArm:[-.2,-.8,.4],LeftArm:[.5,-.7,-.45],LeftForeArm:[.2,-.8,.4]}),
  qs0:mp(STANCE,{Spine:[0,1,-.16],RightUpLeg:[-.14,.12,1],RightLeg:[-.08,-1,.12],RightArm:[-.8,.1,.3],RightForeArm:[-.4,.75,.4],LeftArm:[.8,.1,.3],LeftForeArm:[.4,.75,.4]}),
  qs1:mp(STANCE,{Spine:[0,.92,.34],RightUpLeg:[-.2,-.78,.62],RightLeg:[-.08,-1,-.18],LeftUpLeg:[.2,-.85,.3],LeftLeg:[.1,-.9,-.5],RightArm:[-.75,-.55,.2],RightForeArm:[-.4,-.7,.5],LeftArm:[.75,-.55,.2],LeftForeArm:[.4,-.7,.5],dy:-.13})});
+// the grab: who is held, and how. Hands are laid on the body by holdOn
+Object.assign(P3,{
+ grab0:mp(STANCE,{Spine:[0,1,.1],RightArm:[-.8,-.45,.25],RightForeArm:[-.35,.2,.9],LeftArm:[.8,-.45,.25],LeftForeArm:[.35,.2,.9]}),
+ grab1:mp(STANCE,{Spine:[0,.9,.42],LeftUpLeg:[.12,-.75,.66],LeftLeg:[.06,-1,-.16],RightUpLeg:[-.14,-.9,-.42],RightLeg:[-.06,-.85,-.5],RightArm:[-.3,-.05,1],RightForeArm:[.06,.1,1],LeftArm:[.3,-.05,1],LeftForeArm:[-.06,.1,1],dy:-.07}),
+ clinch:mp(STANCE,{Spine:[0,1,.06],RightArm:[-.55,-.6,.55],RightForeArm:[.15,.35,.9],LeftArm:[.55,-.6,.55],LeftForeArm:[-.15,.35,.9]}),
+ scoop:mp(STANCE,{Spine:[0,.72,.7],Neck:[0,.85,.5],RightUpLeg:[-.42,-.62,.66],RightLeg:[-.1,-.85,-.5],LeftUpLeg:[.42,-.62,.66],LeftLeg:[.1,-.85,-.5],RightArm:[-.5,-.6,.6],RightForeArm:[.1,-.2,1],LeftArm:[.5,-.6,.6],LeftForeArm:[-.1,-.2,1],dy:-.24}),
+ hoist:mp(STANCE,{Spine:[0,1,-.1],Neck:[0,1,-.2],RightUpLeg:[-.34,-1,.16],RightLeg:[-.1,-1,-.1],LeftUpLeg:[.34,-1,-.1],LeftLeg:[.1,-1,-.12],RightArm:[-.5,.85,.1],RightForeArm:[-.1,1,.06],LeftArm:[.5,.85,.1],LeftForeArm:[.1,1,.06]}),
+ hurl:mp(STANCE,{Spine:[0,.66,.75],Neck:[0,.8,.6],RightUpLeg:[-.3,-.66,.7],RightLeg:[-.08,-.92,-.4],LeftUpLeg:[.3,-.9,-.3],LeftLeg:[.08,-.8,-.6],RightArm:[-.3,-.6,.75],RightForeArm:[-.05,-.75,.65],LeftArm:[.3,-.6,.75],LeftForeArm:[.05,-.75,.65],dy:-.2}),
+ choke:mp(STANCE,{Spine:[0,1,-.05],Neck:[0,1,-.12],RightArm:[-.6,-.75,-.3],RightForeArm:[-.2,.1,1],LeftArm:[.25,.3,1],LeftForeArm:[.05,.3,1]}),
+ cock:mp(STANCE,{Spine:[0,1,-.14],Neck:[0,1,-.05],RightArm:[-.65,.35,-.65],RightForeArm:[-.3,.95,.1],LeftArm:[.25,.3,1],LeftForeArm:[.05,.3,1]}),
+ smite:mp(STANCE,{Spine:[0,.86,.5],LeftUpLeg:[.12,-.8,.6],LeftLeg:[.06,-1,-.1],RightUpLeg:[-.14,-.9,-.4],RightLeg:[-.06,-.88,-.45],RightArm:[-.1,-.1,1],RightForeArm:[.1,-.1,1],LeftArm:[.6,-.7,-.2],LeftForeArm:[.3,-.3,.8],dy:-.08}),
+ // the one who is held
+ held0:mp(STANCE,{Spine:[0,1,-.12],Neck:[0,1,-.3],RightArm:[-.6,-.3,.7],RightForeArm:[.3,.35,.85],LeftArm:[.6,-.3,.7],LeftForeArm:[-.3,.35,.85]}),
+ hung:{Spine:[0,1,-.14],Neck:[0,.9,-.45],RightArm:[-.45,.1,.85],RightForeArm:[.45,.6,.65],LeftArm:[.45,.1,.85],LeftForeArm:[-.45,.6,.65],RightUpLeg:[-.12,-1,.12],RightLeg:[-.04,-.9,-.42],LeftUpLeg:[.12,-1,-.08],LeftLeg:[.04,-.95,-.3]},
+ gut:mp(STANCE,{Spine:[0,.62,.78],Neck:[0,.35,.9],RightUpLeg:[-.16,-.85,.5],RightLeg:[-.06,-.92,-.38],LeftUpLeg:[.16,-.85,.5],LeftLeg:[.06,-.92,-.38],RightArm:[-.3,-.6,.7],RightForeArm:[.3,-.5,.8],LeftArm:[.3,-.6,.7],LeftForeArm:[-.3,-.5,.8],dy:-.1}),
+ limp:{RightArm:[-.6,.35,-.75],RightForeArm:[-.25,.3,-.95],LeftArm:[.6,.35,-.75],LeftForeArm:[.25,.3,-.95],RightUpLeg:[-.14,-.95,-.05],RightLeg:[-.05,-.55,-.85],LeftUpLeg:[.14,-.9,.3],LeftLeg:[.05,-.7,-.7],Neck:[0,.75,-.7]}});
+P3.grab2=P3.clinch;
+const poseMix=(a,b,k)=>{const o={};for(const n of new Set([...Object.keys(a),...Object.keys(b)])){const u=a[n],v=b[n];if(n==='dy')o.dy=lerp(u||0,v||0,k);else if(u&&v)o[n]=u.map((x,i)=>x+(v[i]-x)*k);else if(k<.5?u:v)o[n]=u||v}if(!('dy'in o))o.dy=0;return o};
 P3.butt2=P3.butt1;P3.qs2=P3.qs1;
 const CTRL=['Spine','Spine1','Spine2','Neck','RightArm','RightForeArm','LeftArm','LeftForeArm','RightUpLeg','RightLeg','LeftUpLeg','LeftLeg'];
 const _pq=new THREE.Quaternion(),_wq=new THREE.Quaternion(),_dq=new THREE.Quaternion(),_v1=new THREE.Vector3(),_v2=new THREE.Vector3();
@@ -1497,15 +1515,19 @@ function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,st
   case'jump':return f.vy<-5?['NinjaJump_Start',{once:1,ts:1.6,key:'j'+(f.djump||0)}]:['NinjaJump_Idle_Loop',{}];
   case'idle':if(f.landT>0)return['NinjaJump_Land',{once:1,ts:2.6,key:'l'+f.landId,fade:.05}];break;
   case'hurt':{const k=f.vy<-3&&!f.ground?'MX_launched':f.hurtClip==='Hit_Head'?(f.hurtId%2?'MX_hit_head_big':'MX_hit_head_med'):(f.hurtId%2?'MX_hit_body':'MX_hit_head_light');return[k,{once:1,ts:1.35,key:'h'+f.hurtId,fade:.04}]}
-  case'down':return f.downT>26||!f.ground?['MX_knockdown',{once:1,ts:1.5,key:'d'+f.downId,fade:.06}]:['LayToIdle',{once:1,ts:3.3}];
-  case'ko':{const S=f.pi===game?.fv&&finS(game);if(S&&S.e!=='flat'&&finKeep(S)&&finLie(S))return['MX_ko',{once:1,at:f.av.clips.MX_ko.duration-.02,key:'lie',fade:.4}]}return['MX_ko',{once:1,ts:1.1,fade:.08}];
+  case'down':return f.downT>26||!f.ground?['MX_knockdown',{once:1,ts:f.lay===f.downId?.8:1.5,at:f.lay===f.downId?LAY:0,key:'d'+f.downId,fade:f.lay===f.downId?.01:.06}]:['LayToIdle',{once:1,ts:3.3}];
+  case'ko':{const S=f.pi===game?.fv&&finS(game);if(S&&S.e!=='flat'&&finKeep(S)&&finLie(S))return['MX_ko',{once:1,at:f.av.clips.MX_ko.duration-.02,key:'lie',fade:.4}]}if(f.lay===-1)return['MX_knockdown',{once:1,ts:.8,at:LAY,key:'kl',fade:.01}];return['MX_ko',{once:1,ts:1.1,fade:.08}];
   case'ult':if(c.ult==='smash')return f.smashT?['Idle_Loop',{fade:.06}]:f.vy<0?['NinjaJump_Start',{once:1,ts:1.1}]:['NinjaJump_Idle_Loop',{}];
     if(c.ult==='prism'||c.ult==='field')return['MX_fight_idle',{fade:.15}];
     return f.mt<20?['Spell_Simple_Enter',{once:1}]:['Spell_Simple_Idle_Loop',{}];
   case'daze':return['MX_fight_idle',{ts:.55,fade:.25}];
   case'doom':return f.mt<30?['Spell_Simple_Enter',{once:1}]:['Spell_Simple_Idle_Loop',{}];
-  case'throw':{const t=f.mt+(f.av.frac||0),k=t<THROW_AT?.55+.45*cl((t-GRAB_HOLD)/(THROW_AT-GRAB_HOLD),0,1):1+(t-THROW_AT)/(THROW_END-THROW_AT),M=MX_META[c.body+'MX_throw'];return['MX_throw',{once:1,time:k<1?lerp(M.start,M.imp,k):lerp(M.imp,M.end,Math.min(1,k-1)),key:'t'+f.mvId,fade:.08}]}
-  case'grabbed':case'held':return['MX_launched',{once:1,time:f.state==='held'?.3:.15+.45*cl((game.F[f.thrA].mt-GRAB_HOLD)/(THROW_AT-GRAB_HOLD),0,1),key:'held',fade:.2}];
+  case'throw':if(grabOf(f)==='knee'){const t=f.mt+(f.av.frac||0),K=MX_META[c.body+'MX_knee'],E=MX_META[c.body+'MX_kick_front'],i=t<KNEES[0]?0:1,p=KNEES[i],q=p-(i?9:7);
+      if(t>=KNEES[1]+4){const k=(t-KNEES[1]-4)/(THROW_AT-KNEES[1]-4);return['MX_kick_front',{once:1,time:k<1?lerp(E.start,E.imp,k*k):lerp(E.imp,E.end,Math.min(1,(t-THROW_AT)/(THROW_END-THROW_AT))),key:'t3'+f.mvId,fade:.07}]}
+      return['MX_knee',{once:1,time:t<=q?K.start:t<=p?lerp(K.start,K.imp,(t-q)/(p-q)):lerp(K.imp,K.start,cl((t-p)/5,0,1)),key:'t1'+f.mvId,fade:.08}]}
+    return['MX_fight_idle',{fade:.08}];
+  case'grabbed':{const a=game.F[f.thrA],t=a.mt+(a.av?.frac||0);if(grabOf(a)==='slam')return['MX_knockdown',{once:1,time:LAY*easeInOut(cl((t-10)/13,0,1)),key:'held',fade:.08}];return['MX_fight_idle',{fade:.08}]}
+  case'held':return['MX_launched',{once:1,time:.3,key:'held',fade:.2}];
   case'win':{const w=actOf(f);if(w)return w.clip}return['MX_'+(MX_WIN[c.id]||(f.turn?'jabcross':'win_box')),{once:1}];
   case'attack':if(m.mx)return['MX_'+m.mx,{once:1,time:mxTime(f,f.av,MX_META[c.body+'MX_'+m.mx]),key:'a'+f.mvId,fade:.06}];
     if(m.clip)return[m.clip,{once:1,time:attackTime(f,f.av),key:'a'+f.mvId,fade:.05}];return[m.air?'NinjaJump_Idle_Loop':'MX_fight_idle',{fade:.08}]} // the dive stomp, and moves posed by hand
@@ -1514,11 +1536,27 @@ function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,st
 function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
 function poseFor(f){if(f.calm)return f.calm[1]||P3.none;switch(f.state){
   case'doom':return P3[f.fp]||P3.send;
+  case'throw':{const t=f.mt+(f.av.frac||0),st=grabOf(f),K=st==='slam'?[[0,'grab1'],[7,'clinch'],[15,'scoop'],[23,'hoist'],[32,'hoist'],[39,'hurl'],[47,'hurl'],[60,'clinch']]:st==='choke'?[[0,'grab1'],[8,'choke'],[22,'choke'],[31,'cock'],[34,'cock'],[39,'smite'],[46,'smite'],[60,'clinch']]:null;return K?poseAt(K,t):P3.none}
+  case'grabbed':{const a=game.F[f.thrA],t=a.mt+(a.av?.frac||0),st=grabOf(a);if(st==='slam')return poseAt([[0,'held0'],[10,'held0'],[14,'gut'],[21,'limp'],[33,'limp'],[39,'none']],t);if(st==='choke'){const p=poseAt([[0,'held0'],[9,'held0'],[15,'hung']],t);if(t>14){const w=Math.sin(t*.75)*.3;p.RightUpLeg=[-.12,-1,.12+w];p.LeftUpLeg=[.12,-1,-.08-w];p.RightLeg=[-.04,-.9,-.42+w*.6];p.LeftLeg=[.04,-.95,-.3-w*.6]}return p} // legs kicking in the air
+    const h=KNEES.reduce((m,k)=>Math.max(m,t>=k?1-(t-k)/14:0),0);return poseMix(P3.held0,P3.gut,cl(h*1.6,.25,1))}
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
     if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='eyebeam')return game?.cine?.f===f?P3.eyeCharge:P3.eyeBlast;if(f.ch.ult==='fingers')return game?.cine?.f===f?P3.volt:P3.voltOut;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'walk':return P3.none;case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;case'win':return actOf(f)?.pose||P3.none;
   case'attack':{const m=f.mv;return m.clip||m.mx?P3.none:P3[m.pose+(f.mt<m.s?0:f.mt<m.s+m.a+2?1:2)]}}return P3.none}
 
+const poseAt=(K,t)=>{let i=0;while(i<K.length-1&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1];return b?poseMix(P3[a[1]],P3[b[1]],easeInOut(cl((t-a[0])/(b[0]-a[0]),0,1))):P3[a[1]]};
+// Someone being thrown: the body goes where the hands are. x forward from the thrower and hip height, both in metres of the thrower's size
+function liftHeld(v,av){const f=game.F[v.thrA],t=f.mt+(f.av?.frac||0),st=grabOf(f),as=f.ch.scale*(f.ch.rscale||1),vs=v.ch.scale*(v.ch.rscale||1),up=.95*vs;if(!f.av||st==='knee')return;
+  const at=K=>{let i=0;while(i<K.length-1&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1]||a,k=b===a?0:cl((t-a[0])/(b[0]-a[0]),0,1),e=b[3]?k*k:easeInOut(k);return[lerp(a[1],b[1],b[3]?k:e),lerp(a[2],b[2],e)]},h=st==='slam'?at([[8,.5,up],[14,.42,up-.06],[23,.04,1.98*as],[32,0,2.02*as],[THROW_AT,.92,.17,1]]):at([[8,.64,up],[22,.56,up+Math.max(.16,Math.min(.42,1.72*as-1.5*vs))],[THROW_AT,.6,up+Math.max(.16,Math.min(.42,1.72*as-1.5*vs))]]);
+  av.wrap.updateMatrixWorld(true);av.B.Hips.getWorldPosition(_hp);const w=cl((t-3)/7,0,1),D=t<25?f.thrD:f.dir;av.wrap.position.x+=(wx(f.x)+D*h[0]*as-_hp.x)*w;av.wrap.position.y+=(h[1]-_hp.y)*w}
+// the thrower's hands: laid on the body they hold, arms bend to reach it
+const ARMS={Right:['RightArm','RightForeArm','RightHand'],Left:['LeftArm','LeftForeArm','LeftHand']},_hd={s:'',o:new THREE.Vector3()};
+function holdOn(f){const v=game.F[f.thrV];if(f.state!=='throw'||!f.av?.B||!v?.av?.B||v.state!=='grabbed')return;const t=f.mt+(f.av.frac||0),st=grabOf(f),B=v.av.B,D=t<25?f.thrD:f.dir,vs=v.ch.scale,low=st==='slam'?cl((t-10)/5,0,1):0,w=cl(t/5,0,1)*(st==='knee'?1-cl((t-32)/6,0,1):1);if(w<=0)return;
+  f.av.wrap.updateMatrixWorld(true);v.av.wrap.updateMatrixWorld(true);
+  for(const S of['Right','Left']){if(st==='choke'&&S==='Right'&&t>9)continue;const r=S==='Right',o=_hd.o;
+    B.Spine2.getWorldPosition(o);if(st==='choke')B.Neck.getWorldPosition(o),o.x-=D*.07*vs,o.y-=.02;else if(st==='knee')B.Neck.getWorldPosition(o),o.x-=D*.02,o.z+=(r?-1:1)*D*.13*vs;
+    else{B[r?'Spine2':'Hips'].getWorldPosition(_ep);o.x-=D*.12*vs;o.z+=(r?-1:1)*D*.14*vs;_ep.y-=lerp(0,.13,cl((t-14)/8,0,1))*vs;_ep.x-=D*.1*vs*(1-cl((t-14)/8,0,1));o.lerp(_ep,low)}
+    _hd.s=S;f.av.B[S+'Hand'].getWorldPosition(_f);o.sub(_f).multiplyScalar(w);bendLeg(f.av,_hd,ARMS[S])}}
 // per-frame look of one fighter
 const _hp=new THREE.Vector3(),_ep=new THREE.Vector3();
 // Pose changes glide: for a few frames after a fighter starts doing something else, every main joint catches up with the new pose instead of jumping to it. Strikes and hit reactions stay quick
@@ -1546,7 +1584,7 @@ function plantFeet(f,av,dt){if(!av.footH?.foot_l||!av.B.RightFoot)return;const F
       e.o.set(e.p.x-_f.x,lerp(e.o.y,up-(walk?sole:0),dk(.6,dt)),e.p.z-_f.z)}
     if(e.o.lengthSq()>1e-6)bendLeg(av,e)}}
 // two-bone reach in the model's own space (the model is mirrored when facing left, so world rotations would not do)
-function bendLeg(av,e){const A=av.B[e.s+'UpLeg'],K=av.B[e.s+'Leg'],B=av.B[e.s+'Foot'],m=av.model;
+function bendLeg(av,e,n=[e.s+'UpLeg',e.s+'Leg',e.s+'Foot']){const A=av.B[n[0]],K=av.B[n[1]],B=av.B[n[2]],m=av.model;
   m.worldToLocal(A.getWorldPosition(_h));m.worldToLocal(K.getWorldPosition(_k));_g.copy(_f).add(e.o);m.worldToLocal(_g);m.worldToLocal(_f);
   const a=_h.distanceTo(_k),b=_k.distanceTo(_f),d=cl(_h.distanceTo(_g),Math.abs(a-b)+1e-3,(a+b)*.998);_u.subVectors(_g,_h).normalize();
   const c=cl((a*a+d*d-b*b)/(2*a*d),-1,1),bend=_v1.subVectors(_k,_h);bend.addScaledVector(_u,-bend.dot(_u));if(bend.lengthSq()<1e-8)return;bend.normalize();
@@ -1565,13 +1603,14 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,dk(.1,dt)));
   const va=f.state==='win'?actOf(f):null;if(va&&av.sm)for(const j of av.sm.J)if(j.clip)j.b.quaternion.copy(j.clip);
   av.mixer.update(dt);if(va&&av.sm)for(const j of av.sm.J)(j.clip||(j.clip=new THREE.Quaternion())).copy(j.b.quaternion); // an act bends joints the calm clips never move, and the mixer would leave those bent
-  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field')?.5:.25,dt));
+  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='throw'||f.state==='grabbed'?.7:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field')?.5:.25,dt));
   bodyLayer(f,av,dt);smoothPose(f,av,dt);
   av.wrap.position.set(wx(f.x)+(va?.x||0)+(av.vsep||0),wy(f.y)+(va?.y||0),0);av.inner.visible=f.y<G+60||game?.fk>=0; /* only the body: hiding its light too would rebuild every material */ // hidden while swallowed by a portal
-  const ry=va?va.ry:f.dir*PI/2*(1-(f.turn||0));{const S=av.yaw||(av.yaw={x:0,v:0}),k=f.state==='throw'?240:620;S.x=av.wrap.rotation.y;if(dt>0)av.wrap.rotation.y=spring(S,ry,k,1.9*Math.sqrt(k),dt)} // a turn starts and stops with some weight
+  if(f.state==='grabbed')liftHeld(f,av);
+  const ry=va?va.ry:f.dir*PI/2*(1-(f.turn||0));{const S=av.yaw||(av.yaw={x:0,v:0}),k=f.state==='throw'||f.state==='grabbed'?420:620;S.x=av.wrap.rotation.y;if(dt>0)av.wrap.rotation.y=spring(S,ry,k,1.9*Math.sqrt(k),dt)} // a turn starts and stops with some weight
   av.wrap.updateMatrixWorld();av.rim.position.copy(av.wrap.worldToLocal(_hp.set(wx(f.x)-f.dir*.4,wy(f.y)+1.9*av.ch.scale,-1.3)));
   av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,dk(.25,dt));
-  av.inner.position.z=lerp(av.inner.position.z,(strike&&!f.mv.roll?.13:f.state==='attack'&&f.mt<f.mv.s?-.04:0)*av.ch.scale,dk(.3,dt)); // weight shifts back on wind-up and drives forward into every strike
+  av.inner.position.z=lerp(av.inner.position.z,(strike&&!f.mv.roll?.13:f.state==='attack'&&f.mt<f.mv.s?-.04:0)*av.ch.scale,dk(.3,dt)); if(f.state==='throw')holdOn(f); // weight shifts back on wind-up and drives forward into every strike
   av.bodyM.emissive.setScalar(f.flash>4?.1:0);if(f.flash>0)f.flash--;
   const gk=f.meter>=100||f.state==='ult'?1.7+Math.sin(t*.25)*.6:1;for(const [m,i] of av.glows)m.emissiveIntensity=i*gk;
   if(av.lookU.uBlood){av.bl=Math.max(av.bl||0,cl((1-f.hp/f.ch.hp)*1.15-.12,0,1));av.lookU.uBlood.value=lerp(av.lookU.uBlood.value,av.bl,dk(.12,dt))} // wounds stay for the whole match
@@ -2249,17 +2288,25 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
 function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k!=='fdash'&&k!=='roll'){const fam=k.startsWith('light')?'light':k;if(fam===f.lastMv)f.spam=Math.min(8,(f.spam||0)+1);else{f.spam=0;f.lastMv=fam}} /* the same move again and again goes stale */if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.hitBlk=0;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=SP_WAIT;if(f.mv.name&&!f.mv.chain&&k!=='fdash'&&k!=='roll'&&!quiet)Object.assign(hudFx[f.pi]||={},{mv:f.mv.name.toUpperCase(),mvT:54});if(f.ground)f.vx*=.3}
 function startUlt(f){for(const e of foes(f))e.open=(f.x-e.x)*e.dir<0; // whether a guard held now faces this super
   f.dir=Math.sign(other(f).x-f.x)||f.dir;f.meter=0;f.buf=null;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80}}
-const FREE=['idle','walk','block','jump','crouch'],GRAB_HOLD=10,THROW_AT=26,THROW_END=42;
+const FREE=['idle','walk','block','jump','crouch'],GRAB_HOLD=10,THROW_AT=40,THROW_END=60,
+ // big fighters lift them overhead and slam them; armed ones and casters hold them up by the throat and strike; the quick ones knee twice and kick them away. Backwards everybody lifts, turns and slams
+ GRAB={skein:'knee',clawman:'knee',yellowman:'knee',glint:'knee',bulwark:'slam',brakka:'slam',onyx:'slam',jamuni:'slam',pole:'slam',pandaman:'slam'},LAY=1.4, // LAY: the moment in the knock-down animation where the back meets the ground
+ grabOf=f=>f.thrBack?'slam':GRAB[f.ch.id]||'choke',KNEES=[16,27];
 function breakThrow(a,b){const d=Math.sign(b.x-a.x)||a.dir,x=(a.x+b.x)/2,y=G-130;a.dir=d;b.dir=-d;for(const f of[a,b]){f.state='idle';f.mv=null;f.lock=16;f.vx=-f.dir*11;f.vy=0;f.y=G}
   sfx('block',{x});burst(x,y,'#ffffff',16);game.shake=8;addPart({x,y:y-60,vx:0,vy:-.8,life:46,max:46,c:'#ffffff',txt:'THROW BREAK',type:'text'})}
 function grab(f,o){if(o.inv>0||o.state==='ko')return;if(o.state==='attack'&&o.mv.throwIt&&o.mt<=o.mv.s+o.mv.a)return breakThrow(f,o); // both grabbed at once
   f.state='throw';f.mv=null;f.mt=0;f.vx=0;f.thrV=o.pi;f.thrD=f.dir;f.thrX=Math.abs(o.x-f.x);o.state='grabbed';o.mv=null;o.buf=null;o.lock=0;o.vx=o.vy=0;o.thrA=f.pi;o.dir=-f.dir;game.hitstop=3;sfx('block',{x:o.x})}
-// hold, lift overhead, hurl: guarding does nothing against it
-function updThrow(f){const v=game.F[f.thrV],t=++f.mt,s=f.ch.scale;f.vx=0;if(t>THROW_AT){if(t>=THROW_END)f.state='idle';return}
+// hold, then slam, strike or knee: guarding does nothing against it
+function updThrow(f){const v=game.F[f.thrV],t=++f.mt,s=f.ch.scale,st=grabOf(f);f.vx=0;if(t>THROW_AT){if(t>=THROW_END)f.state='idle';return}
   if(v.state!=='grabbed'){f.state='idle';return}
-  const q=cl((t-GRAB_HOLD)/(THROW_AT-GRAB_HOLD),0,1),e=q*q*(3-2*q);f.inv=v.inv=2;if(f.thrBack&&q>=.5)f.dir=-f.thrD;
-  v.x=cl(f.x+f.thrD*s*lerp(lerp(f.thrX/s,56,Math.min(1,t/6)),f.thrBack?-20:20,e),45,W-45);v.y=G-100*s*e;v.vx=v.vy=0;v.dir=-f.dir;if(t===GRAB_HOLD+2)sfx('whoosh',{heavy:1});
-  if(t===THROW_AT){v.inv=0;v.ground=false;v.state='hurt';v.stun=20;const m=f.ch.mv.throw;if(game.phase==='fight')hit(f,v,m.dmg,m.kb,m.stun,v.x,v.y-60,m)}}
+  f.inv=v.inv=2;if(f.thrBack&&t===25)f.dir=-f.thrD;
+  const near=lerp(f.thrX/s,st==='slam'?52:st==='choke'?64:56,Math.min(1,t/8)),out=cl((t-32)/(THROW_AT-32),0,1);v.x=cl(f.x+(t<25?f.thrD:f.dir)*s*(st==='slam'?t<20?near:lerp(20,66,out):near),45,W-45);v.y=G;v.vx=v.vy=0;v.dir=-f.dir;
+  if(st==='slam'){if(t===17)sfx('whoosh',{heavy:1});if(t===34)sfx('whoosh',{heavy:1})}
+  else if(st==='choke'){if(t===10)sfx('block',{x:v.x});if(t===33)sfx('whoosh',{heavy:1})}
+  else if(KNEES.includes(t)){game.hitstop=4;game.shake=Math.max(game.shake,7);sfx('hit',{x:v.x});impact(v.x-f.dir*14,G-105*s,f.dir,.8,f.ch.accent)}
+  if(t===THROW_AT){v.inv=0;v.ground=false;v.state='hurt';v.stun=20;const m=f.ch.mv.throw;if(game.phase==='fight')hit(f,v,m.dmg,m.kb,m.stun,v.x,st==='slam'?G-30:G-125*s,m);
+    if(st==='slam'){v.lay=v.state==='ko'?-1:v.downId||0;v.vy=-3.5;v.vx=f.dir*3.5;breakGround(v.x+f.dir*26,1,f.ch.accent);dust(v.x);sfx('boom',{x:v.x})}
+    else if(st==='choke'&&!ARMED(f.ch)){const x=v.x-f.dir*20,y=G-130*s;burst(x,y,f.ch.accent,24);flashLight(x,y,f.ch.accent,18);nova(x,y,f.ch.accent,.4,.35);sfx(f.ch.weapon==='flame'?'fire':'zap',{x})}}}
 // ----- from keys to moves. A press is never dropped: it is remembered for a moment and comes out as soon as the fighter can move (after a recovery, a block, a landing, a hit).
 // The direction held with it decides the move, always by the same rule: down beats back or forward, then back, then forward. Fingers are never perfectly together, so a direction that comes a little late or was let go a little early still counts.
 const BUF=24,LATE=4,EARLY=2,SP_WAIT=54;
@@ -3267,7 +3314,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
   hitLights.forEach(l=>l.intensity*=fall(.85));if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*fall(.8)}else grade.uniforms.uFlash.value=0;
   X.setTransform(HR,0,0,HR,0,0);X.clearRect(0,0,W,H);
   if(game&&game.F){const g=game,held=g.paused||g.over?[]:between(cl(acc*60,0,1)),E=entrance(g),frozen=g.hitstop>0||g.paused||g.over,xr=g.xrT>0,fatal=g.phase==='fatal'||(g.phase==='end'&&g.fk>=0);warmTick(g);if(!g.paused)tickShock(dt);tickAct(g,dt,E);if(!g.paused&&(!frozen||g.over))updCarnage(dt*(xr?.3:g.slow>0?.35:1));
-    for(const f of g.F)f.vsep=0;for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state==='ko'||b.state==='ko'||Math.abs(a.y-b.y)>140)continue;
+    for(const f of g.F)f.vsep=0;for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state==='ko'||b.state==='ko'||a.state==='grabbed'||b.state==='grabbed'||Math.abs(a.y-b.y)>140)continue;
       const want=78*(a.ch.scale+b.ch.scale)/2,gap=Math.abs(b.x-a.x);if(gap<want){const sh=(want-gap)/200,sg=Math.sign(b.x-a.x)||1;a.vsep-=sg*sh;b.vsep+=sg*sh}} // visual push boxes: bodies never sink into each other
     for(const f of g.F){const live=!g.cine||g.cine.f===f;f.av&&(f.av.vsep=lerp(f.av.vsep||0,f.vsep,frozen?0:dk(.35,dt)));const d=g.over&&!g.paused&&g.wins[f.pi]>=2?dt:frozen||!live?0:dt*(xr?.12:g.slow>0?.35:1);g.vsT>0?updEntrance(f,E,d,t):updAvatar(f,d,t)}
     updXray(g);finDraw(g);updEnergy(g.paused?0:dt*(g.slow>0?.4:1),t);for(const f of g.F)if(f.av&&xr&&f.pi!==g.xrV&&f.pi!==g.xrA){f.av.inner.visible=false}
