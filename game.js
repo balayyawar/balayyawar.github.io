@@ -135,7 +135,7 @@ const BACK={
  dt:[{name:'Trident Toss',clip:'Sword_Regular_A',s:14,dmg:62,reach:130,kb:4,stun:34,launch:13,fx:'zap'},{name:'Thunder Knee',mx:'knee',s:12,dmg:60,reach:92,go:[7,15],fx:'zap'}],
  ember:[{name:'Flare Burst',pose:'push',s:14,dmg:72,reach:125,kb:23,fx:'fire'},{name:'Phoenix Wheel',mx:'kick_spin',s:12,dmg:56,kb:5,stun:32,launch:12,fx:'fire'}],
  viridia:[{name:'Hex Drop',pose:'drop',s:16,dmg:68,reach:160,kd:1,fx:'shadow gr'},{name:'Hex Heel',mx:'kick_high',s:12,kd:1,kb:14,fx:'shadow'}],
- thunraz:[{name:'Anvil Drop',clip:'Sword_Attack',s:18,dmg:62,reach:118,kb:8,shot:{kind:'shock',y:580,vx:12,w:56,h:60,dmg:34,kb:9,stun:26,life:34},fx:'gr zap'},{name:'Longship Boot',mx:'kick_front',s:13,dmg:62,go:[9,15],kd:1,kb:16}],
+ thunraz:[{name:'Anvil Drop',clip:'Sword_Attack',s:18,dmg:62,reach:118,kb:8,shot:{kind:'shock',y:580,vx:12,w:56,h:60,dmg:34,kb:9,stun:26,life:34,over:1},fx:'gr zap'},{name:'Longship Boot',mx:'kick_front',s:13,dmg:62,go:[9,15],kd:1,kb:16}],
  kestrel:[{name:'Rocket Hook',mx:'hook_rear',s:14,dmg:72,reach:100,go:[8,19],kb:17,fx:'fire'},{name:'Thruster Kick',mx:'kick_side',go:[18,-15],kb:22,fx:'fire'}],
  mohan:[{name:'Shield Bash',clip:'Shield_OneShot',s:13,dmg:66,reach:100,go:[9,15],kb:13,stun:36,fx:'steel'},{name:'Anchor Drag',mx:'kick_low',s:10,reach:125,low:1,kd:1,kb:-9}],
  brakka:[{name:'Wrecking Fists',pose:'dbl',s:19,dmg:88,reach:128,kd:1,fx:'gr'},{name:'Boulder Boot',mx:'kick_side',s:14,dmg:70,reach:130,kb:30}],
@@ -148,7 +148,7 @@ const BACK={
  lucy:[{name:'Prism Push',pose:'push',s:14,dmg:68,reach:135,kb:26,fx:'light'},{name:'Spectrum Spin',mx:'kick_spin',a:11,dmg:34,two:[7],go:[8,8],fx:'light'}],
  clawman:[{name:'Claw Rake',clip:'Sword_Regular_A',s:12,a:15,r:20,dmg:32,reach:112,two:[6,12],go:[9,9],fx:'steel'},{name:'Night Pounce',mx:'knee',s:13,dmg:62,reach:100,go:[4,11,-8],kd:1,kb:12}],
  pandaman:[{name:'Panda Paws',mx:'jabcross',s:11,a:13,r:20,dmg:42,reach:112,two:[9],go:[8,8]},{name:'Panda Tumble',clip:'Roll',s:10,a:8,dmg:54,reach:80,go:[3,17],low:1,kd:1,kb:12}],
- yellowman:[{name:'Golden Yank',pose:'yank',s:12,shot:{kind:'silk',vx:23,w:46,h:40,dmg:58,kb:0,stun:32,life:22,pull:1}},{name:'Swing Kick',mx:'kick_hurricane',s:12,dmg:60,go:[4,15,-6]}],
+ yellowman:[{name:'Golden Yank',pose:'yank',s:12,shot:{kind:'silk',vx:23,w:46,h:40,dmg:58,kb:0,stun:32,life:22,pull:1,over:1}},{name:'Swing Kick',mx:'kick_hurricane',s:12,dmg:60,go:[4,15,-6]}],
  glint:[{name:'Visor Crash',pose:'butt',s:13,dmg:68,reach:82,go:[9,13],kb:6,stun:42,fx:'light'},{name:'Dockside Dropkick',mx:'kick_front',s:12,dmg:64,go:[4,12,-7],kd:1,kb:18}],
  pole:[{name:'Short Circuit',pose:'clap',s:15,dmg:66,reach:118,kb:5,stun:42,fx:'zap'},{name:'Live Wire Kick',mx:'kick_round',s:12,dmg:60,stun:36,kb:14,fx:'zap'}]};
 for(const c of ROSTER){const[p,k]=BACK[c.id];c.mv.bpunch={s:15,a:5,r:24,dmg:p.shot&&!p.dmg?0:70,reach:110,kb:11,stun:28,pose:'hand',over:1,heavyish:1,...p};c.mv.bkick={s:11,a:5,r:22,dmg:58,reach:118,kb:20,stun:24,pose:'kick',heavyish:1,...k}}
@@ -2262,7 +2262,7 @@ function updThrow(f){const v=game.F[f.thrV],t=++f.mt,s=f.ch.scale;f.vx=0;if(t>TH
   if(t===THROW_AT){v.inv=0;v.ground=false;v.state='hurt';v.stun=20;const m=f.ch.mv.throw;if(game.phase==='fight')hit(f,v,m.dmg,m.kb,m.stun,v.x,v.y-60,m)}}
 // ----- from keys to moves. A press is never dropped: it is remembered for a moment and comes out as soon as the fighter can move (after a recovery, a block, a landing, a hit).
 // The direction held with it decides the move, always by the same rule: down beats back or forward, then back, then forward. Fingers are never perfectly together, so a direction that comes a little late or was let go a little early still counts.
-const BUF=24,LATE=4,EARLY=3,SP_WAIT=54;
+const BUF=24,LATE=4,EARLY=2,SP_WAIT=54;
 const moveFor=(k,d,x)=>k==='P'?d?'bheavy':x<0?'bpunch':x>0?'special':'light':d?'sweep':x<0?'bkick':x>0?'heavy':'fheavy'; // x: 1 the way the fighter faces, -1 away from it
 function hear(f,i,still){const x=(i.R?1:0)-(i.L?1:0),d=i.D?1:0,k=i.S?'S':i.G||(i.P&&i.K)?'G':i.P?'P':i.K?'K':''; // still: the picture is frozen by a hit; presses count, time does not
   if(!still){if(f.buf&&--f.buf.t<0)f.buf=null;if(f.dblT>0)f.dblT--;if(f.upT>0)f.upT--}
@@ -2793,7 +2793,7 @@ function updProj(){const g=game;
     if(p.kind==='quake'&&p.age%2)addPart({x:R(0,W),y:G,vx:R(-2,2),vy:R(-14,-6),g:.6,life:40,max:40,c:'#6a5a4a',sz:R(5,12),type:'rock'});
     if(p.kind==='fire'||p.kind==='meteor')addPart({x:p.x+R(-8,8),y:p.y+R(-8,8),vx:-p.vx*.2,vy:-p.vy*.2-1,life:18,max:18,c:p.col,sz:R(4,9),type:'dot',add:1});
     for(const t of(g.F.length>2?foes(p.o):[t0])){if(p.life<=0)break;
-    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0&&!(p.n>=p.max)){p.n=(p.n||0)+1;p.ult?superHit(p,t,p.kb,p.stun,t.x,p.y):hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y);if(p.kind==='smog')t.vx=0;if(p.kind==='swarm')t.vx=cl((p.x-t.x)*.15,-6,6)}}else if(!p.done){p.done=1;const m=p.kd||p.launch?{kd:p.kd,launch:p.launch}:undefined;if(p.ult)superHit(p,t,p.kb,p.stun,t.x,p.y,m);else hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,m);if(p.loop){p.n++;sfx('steel',{x:p.x});g.shake=p.half?24:12;if(p.half)g.flashV=.35;burst(p.x,p.y,p.col,p.half?26:14);flashLight(p.x,p.y,p.col,p.half?32:16)}
+    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0&&!(p.n>=p.max)){p.n=(p.n||0)+1;p.ult?superHit(p,t,p.kb,p.stun,t.x,p.y):hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y);if(p.kind==='smog')t.vx=0;if(p.kind==='swarm')t.vx=cl((p.x-t.x)*.15,-6,6)}}else if(!p.done){p.done=1;const m=p.kd||p.launch||p.over?{kd:p.kd,launch:p.launch,over:p.over}:undefined;if(p.ult)superHit(p,t,p.kb,p.stun,t.x,p.y,m);else hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,m);if(p.loop){p.n++;sfx('steel',{x:p.x});g.shake=p.half?24:12;if(p.half)g.flashV=.35;burst(p.x,p.y,p.col,p.half?26:14);flashLight(p.x,p.y,p.col,p.half?32:16)}
     if(p.pull&&t.state==='hurt')t.vx=(Math.sign(p.o.x-t.x)||1)*13;if(p.kind==='missile'){sfx('boom',{x:p.x});g.shake=6;flashLight(p.x,p.y,p.col,10)}if(!p.pierce&&p.kind!=='column'&&p.kind!=='thunder'){p.life=0;burst(p.x,p.y,p.col,16)}}}
     }
     if(p.kind==='meteor'&&p.y>G-30&&p.life>0){p.life=0;burst(p.x,G,p.col,20);breakGround(p.x,.8,p.col);flashLight(p.x,G-40,p.col,20);g.shake=8;sfx('boom')}}
@@ -2810,7 +2810,7 @@ function step(){const g=game;g.t++;updParts();
   if(g.vsT>0&&g.phase==='intro'){const n=g.F.length*ENT_T,skip=(g.net?g.netIn:g.mode==='pvp'?MAP.map(m=>readInput([m])):[readInput([SOLO])]).some(i=>i&&(i.P||i.K||i.S));if(!g.net)pressed.clear();
     if(skip)g.vsT=g.vsT>n?n:Math.floor((g.vsT-1)/ENT_T)*ENT_T;else g.vsT--; // punch, kick or super skips to the next part
     if(g.vsT===n+VS_T-6)sfx('whoosh',{heavy:1});if(g.vsT===n+VS_T-44){sfx('boom');sfx('steel')}return} // VS screen and entrances
-  if(g.xrT>0){if(--g.xrT===XR_K)xrSnap(g);return}
+  if(g.xrT>0){if(--g.xrT===XR_K)xrSnap(g);if(!g.net)pressed.clear();return}
   if(g.cine){const cf=g.cine.f;if(FLOAT[cf.ch.ult]){cf.y+=(G-FLOAT[cf.ch.ult]-cf.y)*.05;cf.vy=0;cf.ground=false;if(g.t%3===0)addPart({x:cf.x+R(-30,30),y:cf.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:cf.ch.accent,sz:R(3,6),type:'dot',add:1})}
     if(--g.cine.t<=0){const f=g.cine.f,n=g.proj.length;ultFx(f,other(f));for(let i=n;i<g.proj.length;i++)g.proj[i].ult=1;g.ultEnd=g.t+300;g.cine=null}if(!g.net)pressed.clear();return}
   const ins=[];if(g.phase==='fight'){const still=g.hitstop>0||(g.slow>0&&g.t%3); // every frame is listened to, also the ones a hit freezes
@@ -2829,7 +2829,7 @@ function step(){const g=game;g.t++;updParts();
       upd(f,o);if(f.pi===g.fv&&f.state==='idle'){f.state='daze';f.vx=0;f.mv=null}continue}
     const superOn=g.phase==='fight'&&g.t<(g.ultEnd||0)&&g.F.some(x=>x.state==='ult'||g.proj.some(p=>p.ult&&p.o===x));
     if(superOn){if(f.state==='walk'){f.state='idle';f.vx=0}if(f.lock>0)f.lock--}
-    else if(g.phase==='fight'){const cpu=cpuFighter(g,f),inp=cpu?ai(f,o):ins[f.pi]||{};if(cpu){if(f.state!=='attack')f.buf=null;if(!(f.lock>0)&&(f.state==='attack'||f.state==='grabbed'||FREE.includes(f.state)))hear(f,inp)} /* the computer gets no remembered presses: it decides afresh each time */if(f.lock>0)f.lock--;else control(f,o,inp)}
+    else if(g.phase==='fight'){const cpu=cpuFighter(g,f),inp=cpu?ai(f,o):ins[f.pi]||{};if(cpu){if(f.state!=='attack')f.buf=null;if(!(f.lock>0)&&(f.state==='attack'||f.state==='grabbed'||FREE.includes(f.state))){f.hxT=f.hdT=99;hear(f,inp)}} /* the computer gets no remembered presses: it decides afresh each time */if(f.lock>0)f.lock--;else control(f,o,inp)}
     else if(['walk','block','crouch'].includes(f.state))f.state='idle',f.vx=0;
     upd(f,o)}
   if(!g.net)pressed.clear();
@@ -3437,7 +3437,7 @@ if(!window.__NOBOOT)(async()=>{
   // champions tab of the moves list
   for(const ch of ROSTER){const d=document.createElement('div');d.className='champ';d.style.setProperty('--c',ch.accent);d.innerHTML='<img alt=""><div><b></b><p></p><p class="note"></p></div>';
     d.querySelector('img').src=ch.portrait;d.querySelector('b').textContent=`${ch.name} · ${ELEMENT[ch.id]}`;d.querySelector('p').textContent=ch.style;
-    d.querySelector('.note').textContent=`Special (forward + ←): ${ch.sname} · Finisher (← ← ←): ${ch.finName} · Super (Space): ${ch.uname} · Endings: ← ${cap(FIN[ch.id][0].t)}, → ${cap(FIN[ch.id][1].t)}, Shift ${cap(FIN[ch.id][2].t)}`;$('mvChamps').append(d)}
+    d.querySelector('.note').textContent=`Special (forward + ←): ${ch.sname} · Back + ←: ${ch.mv.bpunch.name} · Back + →: ${ch.mv.bkick.name}${ch.mv.bkick.low?' (low: block it crouching)':''} · Finisher (← ← ←): ${ch.finName} · Super (Space): ${ch.uname} · Endings: ← ${cap(FIN[ch.id][0].t)}, → ${cap(FIN[ch.id][1].t)}, Shift ${cap(FIN[ch.id][2].t)}`;$('mvChamps').append(d)}
   // arena screen: pointing at an arena (mouse or keyboard) fills the window with it and names it above the row; one click starts there. The last tile picks one at random
   [...STAGES,null].forEach((st,i)=>{const b=document.createElement('button');b.className='stage';b.innerHTML=(st?`<img alt="" src="lib/pics/arena${i}.webp?${VER}">`:'<i aria-hidden="true">?</i>')+'<b></b>';b.querySelector('b').textContent=st?st.name:'Random';
     b.onmouseenter=()=>b.focus({preventScroll:true});b.onfocus=()=>lookArena(i);b.onclick=()=>{const r=st?i:Math.random()*STAGES.length|0;if(sel.mode==='online')return onlineStage(r);sel.stage=r;go()};$('stages').append(b)});

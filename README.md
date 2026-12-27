@@ -47,7 +47,7 @@ A 3D fighting game that runs in the browser. A star shattered, twenty-four fight
 | Turn round | Fighters do not turn by themselves: press towards the opponent when they are behind you |
 | Graphics | Main menu or pause: Auto, Low, Medium, High, Ultra. Auto lowers the detail when the frame rate drops, down to Low; Ultra is only ever chosen by hand and wants a strong graphics card |
 
-Specials: forward + punch for your element's special, forward + kick for a heavy strike, down + kick to sweep, down + punch to launch. Combos: punch punch punch, punch punch kick, punch kick kick, kick kick. In the air, punch is a flying kick and kick a dive stomp.
+Specials: forward + punch for your element's special, forward + kick for a heavy strike, back + punch for a slow power hit that goes through a crouching block, back + kick for a kick of the champion's own, down + kick to sweep, down + punch to launch. Down wins over back and forward. A press made a little early is remembered and comes out as soon as the fighter can act. Combos: punch punch punch, punch punch kick, punch kick kick, kick kick. In the air, punch is a flying kick and kick a dive stomp.
 
 A block held when your opponent's super starts stops every hit of it, with no damage and no wear on the guard; if they catch you mid-attack, the super lands. Esc pauses, M toggles music, N mutes everything.
 
