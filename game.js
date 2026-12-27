@@ -341,8 +341,10 @@ const gfxMove=n=>{gfx.step=n;try{localStorage.setItem('balayyawar.gfxStep',n)}ca
 // behind the loading screen: time a few real frames and pick the level to start on
 function gfxCalibrate(){if(gfx.mode!=='auto')return;const gl=renderer.getContext(),px=new Uint8Array(4),fin=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
   const cost=()=>{composer.render();composer.render();fin();const s=performance.now();for(let i=0;i<3;i++)composer.render();fin();return(performance.now()-s)/3};
-  let c=cost();if(c<4&&gfx.step>Math.max(gfx.floor,(devicePixelRatio||1)>1?0:1)){gfxMove(gfx.step-1);applyGfx(true);cost()}
-  else while(c>12&&gfx.step<AUTO_LAST){gfxMove(gfx.step+1);applyGfx(true);c=cost()}}
+  // how long a frame may take: Medium looks much better than Low, so it is kept as long as it runs near 60 FPS; should a fight turn out slower than ~49, perfWatch still steps down
+  const most=()=>gfxStep()[0]==='medium'?18:12,go=n=>{gfxMove(n);applyGfx(true);return cost()};
+  let c=cost();if(c>most()){while(c>most()&&gfx.step<AUTO_LAST)c=go(gfx.step+1);return}
+  while(c<10&&gfx.step>Math.max(gfx.floor,(devicePixelRatio||1)>1?0:1)){const n=gfx.step;c=go(n-1);if(c>most()){go(n);break}}} // room to spare: try one level up, and go back if that is too much
 function gfxLabel(){document.querySelectorAll('.gfx').forEach(b=>{b.querySelectorAll('button').forEach(x=>{const on=x.dataset.g===gfx.mode;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
   const chip=(GPU.match(/ANGLE \([^,]*, (?:ANGLE \w+ Renderer: )?([^,(]+(?:\([^)]*\)[^,(]*)*)/)||[,GPU])[1].replace(/ (Direct3D|OpenGL|Vulkan).*/,'').trim();
   b.querySelector('small').textContent=SOFT_GPU?'Your browser is not using your graphics chip, so the game will be slow. Turn on "graphics acceleration" (or "hardware acceleration") in the browser settings, then restart it.'
@@ -1360,6 +1362,7 @@ const _cM=new THREE.Matrix4(),_cV=new THREE.Vector3(),_cA=new THREE.Vector3(),_c
 function capeTick(av,C,dt,t){const m=C.mesh,b=C.base,W=CAPE.X+1,n=b.length/3;m.updateWorldMatrix(true,false);const M=m.matrixWorld,s=av.ch.scale;
   _cV.set(b[0],b[1],b[2]).applyMatrix4(M);const far=C.p&&Math.hypot(_cV.x-C.p[0],_cV.y-C.p[1],_cV.z-C.p[2])>1.1;
   if(!C.p||far){C.p=new Float32Array(n*3);_cA.set(0,0,1).transformDirection(av.wrap.matrixWorld);for(let i=0;i<n;i++)_cV.fromArray(b,i*3).applyMatrix4(M).addScaledVector(_cA,-.7*s*Math.floor(i/W)/(n/W-1)).toArray(C.p,i*3); /* starts blown back, so it falls behind the body and never in front */C.q=C.p.slice();if(!C.unit){C.unit=_cV.setFromMatrixColumn(M,1).length()}}
+  if(!C.reach){C.reach=new Float32Array(n);for(let i=W;i<n;i++){const o=i*3,a=(i%W)*3;C.reach[i]=1.3*Math.hypot(b[o]-b[a],b[o+1]-b[a+1],b[o+2]-b[a+2])+.05/C.unit}}
   const p=C.p,q=C.q,k=C.unit;C.left=Math.min(C.left+dt,.05);
   // the cloth turns with the body: left behind, it would end up hanging in front of the chest
   _cA.set(0,0,1).transformDirection(av.wrap.matrixWorld);const yaw=Math.atan2(_cA.x,_cA.z),dy=Math.atan2(Math.sin(yaw-C.yaw),Math.cos(yaw-C.yaw));C.yaw=yaw;
@@ -1372,7 +1375,9 @@ function capeTick(av,C,dt,t){const m=C.mesh,b=C.base,W=CAPE.X+1,n=b.length/3;m.u
       for(let r=0;r<4;r++){for(const[a,c,l,w]of C.L){const A=a*3,B=c*3,x=p[B]-p[A],y=p[B+1]-p[A+1],z=p[B+2]-p[A+2],d=Math.sqrt(x*x+y*y+z*z)||1e-6,e=(d-l*k)/d*w,ka=a<W?0:.5,kb=a<W?1:.5;p[A]+=x*e*ka;p[A+1]+=y*e*ka;p[A+2]+=z*e*ka;p[B]-=x*e*kb;p[B+1]-=y*e*kb;p[B+2]-=z*e*kb}
         if(r&1)for(let i=W;i<n;i++){const o=i*3;_cV.fromArray(p,o);if(up){const x=_cV.x-ox,z=_cV.z-oz,over=x*fwd.x+z*fwd.z-(.03+Math.max(0,Math.abs(x*fwd.z-z*fwd.x)-.2*s));if(over>0){_cV.addScaledVector(fwd,-over);q[o]-=fwd.x*over;q[o+2]-=fwd.z*over}} // never in front of the chest
           for(const[a,c,rr]of caps){_cB.subVectors(c,a);const u=cl(_cA.subVectors(_cV,a).dot(_cB)/_cB.lengthSq(),0,1);_cA.copy(a).addScaledVector(_cB,u);const x=_cV.x-_cA.x,y=_cV.y-_cA.y,z=_cV.z-_cA.z,d=Math.sqrt(x*x+y*y+z*z);if(d<rr&&up){const k=x*fwd.x+z*fwd.z;_cV.addScaledVector(fwd,-k-Math.sqrt(Math.max(0,rr*rr-d*d+k*k)))}else if(d<rr){const back=Math.max(0,x*fwd.x+z*fwd.z)>rr*.3?-1:1,e=rr/(d||1);_cV.set(_cA.x+x*e*back,_cA.y+y*e,_cA.z+z*e)}}
-          if(_cV.y<.03){_cV.y=.03;q[o]=lerp(q[o],_cV.x,.5);q[o+2]=lerp(q[o+2],_cV.z,.5)}_cV.toArray(p,o)}}}}
+          if(_cV.y<.03){_cV.y=.03;q[o]=lerp(q[o],_cV.x,.5);q[o+2]=lerp(q[o+2],_cV.z,.5)}_cV.toArray(p,o)}}
+      for(let i=W;i<n;i++){const o=i*3,a=(i%W)*3,x=p[o]-p[a],y=p[o+1]-p[a+1],z=p[o+2]-p[a+2],d=Math.sqrt(x*x+y*y+z*z),mx=C.reach[i]*k;if(d>mx){const e=mx/d;p[o]=p[a]+x*e;p[o+1]=p[a+1]+y*e;p[o+2]=p[a+2]+z*e}} // cloth gives a little, but never trails behind a fast body as a long spike
+    }}
   _cM.copy(M).invert();const a=m.geometry.attributes.position;for(let i=0;i<n;i++)_cV.fromArray(p,i*3).applyMatrix4(_cM).toArray(a.array,i*3);a.needsUpdate=true;m.geometry.computeVertexNormals()}
 // ----- props and armour pieces: plain boxes get bevelled edges, and every metal, leather, wood and stone surface its own grain
 const slabs=new Map(),bevelBox=(x,y,z)=>{const k=[x,y,z].map(v=>v.toPrecision(3)).join();if(slabs.has(k))return slabs.get(k);const b=Math.min(x,y,z)*.16,w=x/2-b,h=y/2-b,sh=new THREE.Shape();sh.moveTo(-w,-h);sh.lineTo(w,-h);sh.lineTo(w,h);sh.lineTo(-w,h);sh.closePath();
