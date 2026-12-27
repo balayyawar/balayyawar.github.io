@@ -2,7 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Balayya War</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M32 2 48 32 32 62 16 32Z%27 fill=%27%23ffd24a%27/%3E%3Cpath d=%27M32 2 40 32 32 62 24 32Z%27 fill=%27%23ff5a1f%27/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="lib/pics/menu.webp?v=20261227124204">
 <style>
 :root{--gold:#ffd24a;--ember:#ff5a1f;--ink:#f4f6ff;--muted:#aeb6da;--panel:rgba(12,15,36,.72);--line:rgba(140,155,230,.22);--glass:blur(14px)}
 *{box-sizing:border-box;min-width:0}
@@ -27,20 +28,20 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 .head{text-align:center;display:grid;gap:4px}.head h2{font-size:min(56px,7.5vh,5vw)}.head p{color:var(--muted)}
 .bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
 /* main menu */
-body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@media(max-aspect-ratio:1){body:has(#menu.on) #gl{left:calc(50% - 39vh)}} /* on the menu the picture fills the window; a tall window looks at the sword */
+body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@media(max-aspect-ratio:1){body:has(#menu.on) #gl{left:calc(50% - 39vh)}#loading:not(.match)::before{background-position:0 0,0 0,calc(50% + 0px) 50%;background-position:0 0,0 0,calc(50vw - 127.89vh) 50%}} /* on the menu the picture fills the window; a tall window looks at the sword */
 .gfx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:1.6vh;max-width:460px;font-weight:600}.gfx small{flex-basis:100%;color:var(--muted);font-size:13px;font-weight:500}#pause .gfx{justify-content:center;text-align:center}
 .lowfx *{backdrop-filter:none!important}
-#menu{align-items:flex-start;justify-content:center;gap:0;padding:0 0 4vh 8vw;overflow:hidden;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%);animation:fade 1.2s ease}
-.logo{font-size:min(9vw,15vh,112px);line-height:.9;letter-spacing:.06em;color:#f3f6fb;text-shadow:0 2px 40px rgba(160,200,255,.28)}
+#menu{align-items:flex-start;justify-content:center;gap:0;padding:0 0 4vh 8vw;overflow:hidden;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%);animation:none}
+.logo{font:700 min(7.4vw,12.5vh,92px)/1.05 Cinzel,Georgia,serif;letter-spacing:.05em;color:transparent;background:linear-gradient(180deg,#fff 12%,#cfdcec 42%,#7f93ad 58%,#dfe9f5 72%,#93a6be 92%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 rgba(4,8,16,.9)) drop-shadow(0 6px 26px rgba(4,8,16,.6))} /* carved letters in cold steel, like the sword */
 .mlist{display:grid;justify-items:start;gap:min(6px,.8vh);margin:min(52px,6vh) 0 0}
 .mbtn{position:relative;padding:8px 24px 8px 0;border:0;border-radius:0;background:none;color:rgba(232,238,248,.76);font:400 min(30px,4.4vh)/1.1 'Bebas Neue',Impact,sans-serif;letter-spacing:.09em;transition:color .25s,transform .35s cubic-bezier(.2,.8,.3,1)}
 .mbtn::before{content:"";position:absolute;left:-34px;top:50%;width:22px;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
-.mbtn:hover,.mbtn:focus{background:none;color:#fff;transform:translateX(8px)}.mbtn:focus{color:var(--gold)}.mbtn:focus::before{transform:none}.mbtn:focus-visible{outline:0} /* the gold line and gold text mark the keyboard's place */
-.mbtn small{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);white-space:nowrap;font:500 15px/1.4 Barlow,sans-serif;letter-spacing:.02em;color:rgba(232,238,248,.72);opacity:0;transition:opacity .3s;pointer-events:none}.mlist:not(:hover) .mbtn:focus small,.mbtn:hover small{opacity:1}
-#menu .gfx{margin-top:min(44px,5vh);gap:4px 18px;max-width:none;font-size:14px;color:rgba(232,238,248,.66)}#menu .gfx small{display:none}
+.mbtn:hover{background:none}.mbtn:focus{background:none;color:var(--gold);transform:translateX(8px)}.mbtn:focus::before{transform:none}.mbtn:focus-visible{outline:0} /* the gold line and gold text mark the keyboard's place */
+.mbtn small{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);white-space:nowrap;font:500 15px/1.4 Barlow,sans-serif;letter-spacing:.02em;color:rgba(232,238,248,.72);opacity:0;transition:opacity .3s;pointer-events:none}.mbtn:focus small{opacity:1}
+#menu .gfx{position:absolute;left:8vw;bottom:min(34px,4vh);margin:0;gap:4px 18px;max-width:none;font-size:14px;color:rgba(232,238,248,.66)}#menu .gfx small{display:none}
 #menu .seg{background:none;border:0;padding:0;gap:16px;backdrop-filter:none}#menu .seg button{background:none;border:0;padding:4px 0;min-height:32px;font-size:14px;font-weight:600;color:rgba(232,238,248,.66);box-shadow:none}#menu .seg button:hover{color:#fff}#menu .seg button.sel{color:var(--gold)}
 #menu>*{position:relative;z-index:1}#menu::after{content:"";position:absolute;left:-60%;bottom:-6%;width:220%;height:46%;pointer-events:none;background:radial-gradient(28% 60% at 22% 70%,rgba(170,200,235,.13),transparent),radial-gradient(34% 50% at 56% 80%,rgba(170,200,235,.1),transparent),radial-gradient(24% 60% at 84% 66%,rgba(170,200,235,.12),transparent);animation:mist 46s ease-in-out infinite alternate}@keyframes mist{from{transform:translateX(-9%)}to{transform:translateX(12%)}}
-#menu .logo,.mlist,#menu .gfx{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}.mlist{animation-delay:.25s!important}#menu .gfx{animation-delay:.5s!important}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+#menu .mlist,#menu .gfx{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}.mlist{animation-delay:.25s!important}#menu .gfx{animation-delay:.5s!important}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
 /* champion select */
 #pick{justify-content:flex-start;padding-top:3vh;padding-bottom:12px;gap:min(18px,2.2vh)}
 .roomBadge{position:absolute;right:28px;top:22px;display:grid;justify-items:center;gap:0;padding:8px 18px;border-radius:14px;border:1px solid var(--line);background:var(--panel);backdrop-filter:var(--glass);color:#fff;cursor:pointer;font:inherit}
@@ -125,12 +126,16 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 #netMode[hidden]{display:none}
 #netMode b{font:400 46px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:2px;color:#ffcf47}
 #netMode span{font-weight:600;color:#fff}
-#loading{gap:20px}.shard{width:46px;height:74px;background:linear-gradient(180deg,#fff,var(--gold),var(--ember));clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:spin 1.6s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,140,40,.8))}
-@keyframes spin{50%{transform:rotateY(180deg) scale(.85)}}
-#loadT{font:400 34px 'Bebas Neue',Impact,sans-serif;letter-spacing:2px;color:#e6e9ff}
+#loading{align-items:flex-start;justify-content:center;gap:0;padding:0 0 4vh 8vw;overflow:hidden;animation:none;background:#0a1322}
+#loading::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%),var(--pic,url("lib/pics/menu.webp?v=20261227124204")) 50% 50%/max(100vw,177.78vh) max(56.25vw,100vh) no-repeat;background-size:auto,auto,max(100vw,177.78vh) max(56.25vw,100vh)}
+#loading.match::before{inset:-40px;background-size:auto,auto,cover;filter:blur(14px)}
+.loadbox{height:calc(min(52px,6vh) + 3*max(44px,min(30px,4.4vh)*1.1 + 16px) + 2*min(6px,.8vh) );padding-top:min(64px,7.4vh);width:min(420px,76vw)} /* as tall as the menu's list, so the title does not move when the menu arrives */
+#loadBar{height:2px;background:rgba(232,238,248,.18);overflow:hidden}#loadBar i{display:block;height:100%;background:var(--gold);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .5s ease-out}
+.match #loadBar i{width:35%;transform:none;animation:sweep 1.5s ease-in-out infinite alternate}@keyframes sweep{from{transform:translateX(-60%)}to{transform:translateX(250%)}}
+#loadT{margin-top:16px;font:500 15px/1.45 Barlow,sans-serif;color:rgba(232,238,248,.76)}
 #end{align-items:flex-start;padding-left:max(28px,6vw);background:linear-gradient(90deg,rgba(3,4,12,.86),rgba(3,4,12,.45) 42%,rgba(3,4,12,0) 68%);backdrop-filter:none}#end h1{max-width:56vw;text-align:left}
 #endT{font-size:clamp(70px,10vw,130px);background:linear-gradient(180deg,#fff,var(--gold) 55%,var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,110,30,.5))}
-@media(max-width:900px){#menu{padding-left:calc(5vw + 24px)}}@media(max-width:700px){.mbtn small{display:none}}
+@media(max-width:900px){#menu,#loading{padding-left:calc(5vw + 24px)}#menu .gfx{left:calc(5vw + 24px)}}@media(max-width:700px){.mbtn small{display:none}}
 
 /* champion select: portrait tiles, 7 across */
 /* champion select: the display in the middle, half the champions on each side; cards shrink so four rows fit the window */
@@ -150,7 +155,12 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="hud" width="1280" height="720"></canvas>
 
-<div class="ov on" id="loading"><div class="shard" aria-hidden="true"></div><p id="loadT">Loading champions…</p></div>
+<div class="ov on" id="loading"><h1 class="logo" id="loadH">Balayya War</h1><div class="loadbox"><div id="loadBar" aria-hidden="true"><i></i></div><p id="loadT" role="status">Loading…</p></div></div>
+<script>
+// the gold line follows the files as they arrive; the numbers are megabytes, for the big ones. A new big file at start-up belongs in this list.
+{const MB={assets:2.3,audio:4.1,fightanims:2.9,bodies:6.3,surf:1.7,fx:4.6,arena8:2,f_volkar:1.8,three:.6,game:.5},all=Object.values(MB).reduce((a,b)=>a+b);let got=0;
+document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.target.src.match(/([^/]+?)(\.min)?\.js/);if(!m||!MB[m[1]])return;got+=MB[m[1]];MB[m[1]]=0;document.getElementById('loadBar').style.setProperty('--p',Math.min(1,got/all))},true)}
+</script>
 
 <div class="ov" id="menu">
   <h1 class="logo">Balayya War</h1>
@@ -243,17 +253,17 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261227123442"></script>
-<script src="lib/three.min.js?v=20261227123442"></script>
-<script src="lib/GLTFLoader.js?v=20261227123442"></script>
-<script src="lib/CopyShader.js?v=20261227123442"></script>
-<script src="lib/EffectComposer.js?v=20261227123442"></script>
-<script src="lib/RenderPass.js?v=20261227123442"></script>
-<script src="lib/ShaderPass.js?v=20261227123442"></script>
-<script src="lib/Reflector.js?v=20261227123442"></script>
-<script src="lib/assets.js?v=20261227123442"></script>
-<script src="lib/audio.js?v=20261227123442"></script>
-<script src="lib/bodies.js?v=20261227123442"></script>
-<script src="lib/fightanims.js?v=20261227123442"></script>
-<script src="game.js?v=20261227123442"></script>
+<script src="lib/peerjs.min.js?v=20261227124204"></script>
+<script src="lib/three.min.js?v=20261227124204"></script>
+<script src="lib/GLTFLoader.js?v=20261227124204"></script>
+<script src="lib/CopyShader.js?v=20261227124204"></script>
+<script src="lib/EffectComposer.js?v=20261227124204"></script>
+<script src="lib/RenderPass.js?v=20261227124204"></script>
+<script src="lib/ShaderPass.js?v=20261227124204"></script>
+<script src="lib/Reflector.js?v=20261227124204"></script>
+<script src="lib/assets.js?v=20261227124204"></script>
+<script src="lib/audio.js?v=20261227124204"></script>
+<script src="lib/bodies.js?v=20261227124204"></script>
+<script src="lib/fightanims.js?v=20261227124204"></script>
+<script src="game.js?v=20261227124204"></script>
 </body></html>
