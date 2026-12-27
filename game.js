@@ -294,6 +294,14 @@ function gfxLabel(){document.querySelectorAll('.gfx').forEach(b=>{b.querySelecto
 document.querySelectorAll('.gfx button').forEach(b=>b.onclick=()=>setGfx(b.dataset.g));
 const UP=new THREE.Vector3(0,1,0),BOX=new THREE.BoxGeometry(1,1,1),SPH=new THREE.SphereGeometry(1,24,16),DOD=new THREE.DodecahedronGeometry(1,0),CYL=new THREE.CylinderGeometry(1,1,1,16);
 const ctex=(w,h,fn,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}return t};
+const unb64=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+// Big pictures (webp): unpacked in the background and handed to the graphics chip ready to use. An <img> is unpacked a second time on its way there, with the
+// game standing still. The unpacked copy is let go once the chip has it, so a texture made here is finished for good when it is disposed.
+const flips=(async()=>{try{const c=document.createElement('canvas');c.width=1;c.height=2;const x=c.getContext('2d');x.fillRect(0,0,1,1);const b=await createImageBitmap(c,{imageOrientation:'flipY'});x.clearRect(0,0,1,2);x.drawImage(b,0,0);return x.getImageData(0,1,1,1).data[3]>0}catch(e){return false}})(); // older browsers ignore the option
+async function picture(b64){const file=new Blob([unb64(b64)],{type:'image/webp'}),t=new THREE.Texture();t.needsUpdate=true;
+  if(await flips){const im=t.image=await createImageBitmap(file,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});t.flipY=false;t.onUpdate=()=>im.close()}
+  else{const im=t.image=new Image();im.src=URL.createObjectURL(file);await im.decode();URL.revokeObjectURL(im.src)}
+  return t}
 const glowTex=ctex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
 const std=(color,o={})=>new THREE.MeshStandardMaterial({color,...o});
 const emis=(color,i=2)=>new THREE.MeshStandardMaterial({color:0x000000,emissive:new THREE.Color(color),emissiveIntensity:i});
@@ -306,7 +314,7 @@ const BN={Hips:'pelvis',Spine:'spine_01',Spine1:'spine_02',Spine2:'spine_03',Nec
 const NEXT={Spine:'Spine1',Spine1:'Spine2',Spine2:'Neck',Neck:'Head',RightArm:'RightForeArm',RightForeArm:'RightHand',LeftArm:'LeftForeArm',LeftForeArm:'LeftHand',RightUpLeg:'RightLeg',RightLeg:'RightFoot',LeftUpLeg:'LeftLeg',LeftLeg:'LeftFoot'};
 const BODYH={male:1.81,female:1.767};
 const BUFS={};
-const assetBuf=k=>BUFS[k]||(BUFS[k]=(()=>{const s=atob(window.ASSETS[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer})());
+const assetBuf=k=>BUFS[k]||(BUFS[k]=unb64(window.ASSETS[k]).buffer);
 const loader=new THREE.GLTFLoader();
 const loadModel=k=>new Promise((res,rej)=>loader.parse(assetBuf(k).slice(0),'',res,rej));
 // finds the skeleton's joints by name and moves the listed ones to a character's own places, parents first
@@ -334,8 +342,8 @@ function buildClips(data,root){
   const pinv=new THREE.Matrix4().copy(pel.parent.matrixWorld).invert(),restW=pel.getWorldPosition(new THREE.Vector3()),clips={};
   for(const [name,c] of Object.entries(data.clips)){
     const times=Float32Array.from({length:c.n},(_,i)=>i/data.fps),tracks=[];
-    c.bones.forEach((b,i)=>{if(!by[b])return;const s=atob(c.q[i]),u=new Uint8Array(s.length);for(let j=0;j<s.length;j++)u[j]=s.charCodeAt(j);
-      tracks.push(new THREE.QuaternionKeyframeTrack(b+'.quaternion',times,Float32Array.from(new Int16Array(u.buffer),v=>v/32767)))});
+    c.bones.forEach((b,i)=>{if(!by[b])return;const q=new Int16Array(unb64(c.q[i]).buffer),v=new Float32Array(q.length);for(let j=0;j<q.length;j++)v[j]=q[j]/32767;
+      tracks.push(new THREE.QuaternionKeyframeTrack(b+'.quaternion',times,v))});
     const pv=new Float32Array(c.n*3),v=new THREE.Vector3();
     for(let f=0;f<c.n;f++){v.set(c.pel[f*3],c.pel[f*3+1],c.pel[f*3+2]).add(restW).applyMatrix4(pinv);pv.set([v.x,v.y,v.z],f*3)}
     tracks.push(new THREE.VectorKeyframeTrack('pelvis.position',times,pv));
@@ -1087,7 +1095,7 @@ function yellowTick(f,av,t){const H=av.hero,u=H.u,s=t/60,dt=Math.min(.05,Math.ma
   const e=k=>1-Math.exp(-dt*k);u.uCharge.value+=((H.webs.some(w=>w.on)?.75:f.meter>=100?.45:.12)-u.uCharge.value)*e(4);u.uSquint.value+=((busy||f.state==='attack'?.8:f.state==='block'?.5:0)-u.uSquint.value)*e(14)}
 // ----- everyone else: bodies, faces and hair made with MPFB2 / MakeHuman (lib/bodies.js, CC0), posed onto the game's skeleton.
 // One shared mesh; each champion stores only how far its points move.
-const MP={part:{},ch:{},tex:{}},inflate=async s=>new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+const MP={part:{},ch:{},tex:{}},inflate=async s=>new Uint8Array(await new Response(new Blob([unb64(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 const mpTex=k=>MP.tex[k]||(MP.tex[k]=(async()=>{const im=new Image();im.src='data:image/webp;base64,'+BODIES.tex[k];await im.decode();const t=new THREE.Texture(im);t.encoding=THREE.sRGBEncoding;t.flipY=true;t.anisotropy=8;t.needsUpdate=true;return t})());
 const mpPart=n=>MP.part[n]||(MP.part[n]=(async()=>{const p=BODIES.parts[n],b=(await inflate(p.d)).buffer;let at=0;const take=(T,k)=>{const a=new T(b.slice(at,at+k*T.BYTES_PER_ELEMENT));at+=k*T.BYTES_PER_ELEMENT;return a};
   const vi=take(Uint16Array,p.s),u=take(Uint16Array,p.s),w=take(Uint16Array,p.s),idx=take(Uint16Array,p.i),si=take(Uint8Array,p.v*4),sw=take(Uint8Array,p.v*4),face=n==='body'?take(Uint8Array,p.v*4):null,ref={};for(const g of p.g)ref[g]=take(Int16Array,p.v*3);
@@ -1121,7 +1129,7 @@ const kitQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMateri
   void main(){gl_FragColor=uM>.5?vec4(g(vec2(0.,1.),vec2(2.)),g(vec2(2.,1.),vec2(2.)),g(vec2(0.),vec2(1.)),g(vec2(1.,0.),vec2(1.))):vec4(texture2D(a,u).rgb,g(vec2(2.,0.),vec2(1.)));}`})),kitScene=new THREE.Scene(),kitCam=new THREE.Camera();kitQuad.frustumCulled=false;kitScene.add(kitQuad);
 // R: the renderer that will show it. A painted sheet exists only in the renderer that painted it, so the select screen's viewer needs its own (smaller, and freed with its fighter)
 async function kitTex(K,R=renderer){const own=R===renderer,had=own&&fitTex.get(K.id),n=own&&gfxQ().msaa>2?K.F.n:K.F.n/2;if(had&&had.n===n){fitTex.delete(K.id);fitTex.set(K.id,had);return had}
-  const im=await Promise.all(['col','sh'].map(async k=>{const i=new Image();i.src='data:image/webp;base64,'+K.F[k];await i.decode();const t=new THREE.Texture(i);if(k==='sh')t.format=THREE.RedFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t}));
+  const im=await Promise.all(['col','sh'].map(k=>picture(K.F[k])));im[1].format=THREE.RedFormat;for(const t of im){t.minFilter=THREE.LinearFilter;t.generateMipmaps=false}
   const U=kitQuad.material.uniforms,old=R.getRenderTarget(),au=R.autoClear;U.a.value=im[0];U.b.value=im[1];U.uP.value=1/K.F.n;const out={n,t:[0,1].map(m=>{const r=new THREE.WebGLRenderTarget(n,n,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,depthBuffer:false});r.texture.anisotropy=8;U.uM.value=m;R.setRenderTarget(r);R.render(kitScene,kitCam);return r})};
   R.setRenderTarget(old);R.autoClear=au;im.forEach(t=>t.dispose());if(!own){out.old=1;return out}if(had){had.old=1;kitFree(had)}fitTex.delete(K.id);fitTex.set(K.id,out);return out}
 const kitFree=T=>{if(!T.use)T.t.forEach(r=>r.dispose())};
@@ -1603,13 +1611,13 @@ function particles(o){const n=o.n,seed=new Float32Array(n*4*(o.streak?2:1)),end=
 // Files: lib/arenaN.js, made by ~/hero-clash3d-tools/arenas (free CC0 scans, assembled and rendered in Blender).
 const arenaIm=[];
 // loads an arena's file and unpacks its pictures; the arena can be built once this is done
-function arenaReady(i){return arenaIm[i]||(arenaIm[i]=(async()=>{await Promise.all([libFile('arena'+i),fxReady()]);const A=window.ARENA[i],un=async(o,k)=>{const im=new Image();im.src='data:image/webp;base64,'+o[k];await im.decode();o[k]=im};
-  await Promise.all([[A.far,'img'],A.near&&[A.near,'img'],[A,'env'],[A,'lm'],[A.floor,'c'],[A.floor,'n'],[A.floor,'wear'],A.floor.mark&&[A.floor,'mark']].filter(Boolean).map(a=>un(...a)))})().catch(e=>{arenaIm[i]=null;throw e}))}
+function arenaReady(i){return arenaIm[i]||(arenaIm[i]=(async()=>{await Promise.all([libFile('arena'+i),fxReady()]);const A=window.ARENA[i],F=A.floor,P={far:A.far.img,near:A.near?.img,env:A.env,lm:A.lm,c:F.c,n:F.n,wear:F.wear,mark:F.mark};
+  A.tex=Object.fromEntries(await Promise.all(Object.keys(P).filter(k=>P[k]).map(async k=>[k,await picture(P[k])])))})().catch(e=>{arenaIm[i]=null;throw e}))}
 // pictures hold light of any brightness as c/(1+c)
-const HDR_GL='vec3 hdr(vec3 s){return s/max(1.-s,vec3(.006));}',bytes=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+const HDR_GL='vec3 hdr(vec3 s){return s/max(1.-s,vec3(.006));}',bytes=(s,T)=>new T(unb64(s).buffer);
 // real flames and smoke: a fluid simulation played back from a sheet of 50 pictures (lib/fx.js), always turned towards the camera
 const fxTex={};
-async function fxReady(){if(fxTex.fire)return;await libFile('fx');await Promise.all(Object.keys(window.FXS).map(async k=>{const im=new Image();im.src=window.FXS[k];await im.decode();const t=new THREE.Texture(im);t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;fxTex[k]=t}));delete window.FXS}
+let fxP=null;const fxReady=()=>fxP||(fxP=(async()=>{await libFile('fx');for(const k in window.FXS){fxTex[k]=await picture(window.FXS[k].split(',')[1]);fxTex[k].encoding=THREE.sRGBEncoding}delete window.FXS})().catch(e=>{fxP=null;throw e})); // both sheets stay on the chip: nearly every arena burns
 // list: [x, y of the base, z, height, strength, seed]; one draw call for all of them. Smoke is depth-tested as if somewhat nearer, so the
 // scenery's coarse outlines never cut into it
 function plumes(kind,list,o={}){ // the smoke pictures are nearly black soot: a col around 12 makes steam or dust of them
@@ -1628,11 +1636,11 @@ function fallingWater(list){const V=[],U=[],I=[];list.forEach(([x,y0,y1,z,w],i)=
     fragmentShader:`uniform float uTime;varying vec3 v;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
      void main(){float d=1.-v.y,s=sqrt(d+.02)*9.-uTime*2.6;float a=n(vec2(v.x*5.,s*1.4))*.6+n(vec2(v.x*13.,s*3.+7.))*.4;a=smoothstep(.5,.78,a)*smoothstep(0.,.5,v.x)*smoothstep(0.,.5,v.z-v.x)*smoothstep(0.,.05,d);gl_FragColor=vec4(vec3(.52,.62,.64),a*.55);\n#include <tonemapping_fragment>\n}`}));
   m.frustumCulled=false;m.renderOrder=-2;m.userData.u=m.material.uniforms;return m}
-function photoArena(i,o={}){const A=window.ARENA[i],g=new THREE.Group(),F=A.floor,[H,z0,z1]=A.lmBox,tick=[],glow={value:1};
-  const tex=(im,srgb,rep)=>{const t=new THREE.Texture(im);t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;t.anisotropy=rep?8:4;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t};
+function photoArena(i,o={}){const A=window.ARENA[i],T=A.tex,g=new THREE.Group(),F=A.floor,[H,z0,z1]=A.lmBox,tick=[],glow={value:1};
+  const tex=(t,srgb,rep)=>{if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=rep?8:4;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
   // Where the camera sees past an outline, the picture has nothing to show and would be stretched into streaks. Those triangles carry how far
   // away the background is, and their pixels continue it at that distance, mirrored across the outline.
-  const slope=(T,x)=>{const k=Math.min(T.length-2,Math.floor(x*(T.length-1)));return 1/((T[k+1]-T[k])*(T.length-1))};
+  const slope=(w,x)=>{const k=Math.min(w.length-2,Math.floor(x*(w.length-1)));return 1/((w[k+1]-w[k])*(w.length-1))};
   const layer=(L,cut)=>{const b=new THREE.BufferGeometry(),uv=bytes(L.uv,Uint16Array),I=bytes(L.i,L.w?Uint32Array:Uint16Array),P=bytes(L.p,Float32Array),[v0,v1]=L.v||[0,1],n=uv.length/2,D=new Float32Array(n*4),ex=[];
     for(let k=0;k<n;k++){const x=P[k*3],y=P[k*3+1]-1.6,z=P[k*3+2]-8.8,r=Math.hypot(x,y,z);D.set([x/r,y/r,z/r,1/r],k*4)}
     const jump=(a,c)=>Math.abs(D[a*4+3]-D[c*4+3])>2*Math.hypot(D[a*4]-D[c*4],D[a*4+1]-D[c*4+1],D[a*4+2]-D[c*4+2]);
@@ -1644,7 +1652,7 @@ function photoArena(i,o={}){const A=window.ARENA[i],g=new THREE.Group(),F=A.floo
     for(let k=0;k<n;k++){v[k*2]=uv[k*2]/512;v[k*2+1]=(uv[k*2+1]/512-v0)/(v1-v0)}
     ex.forEach((k,j)=>{const R=1/Math.min(...[0,1,2].map(q=>D[I[k+q]*4+3]));for(let q=0;q<3;q++){const f=I[k+q],t=n+j*3+q;ix[k+q]=t;for(let w=0;w<3;w++)p[t*3+w]=P[f*3+w];v[t*2]=v[f*2];v[t*2+1]=v[f*2+1];far.set([R,slope(A.warp[0],uv[f*2]/512),slope(A.warp[1],uv[f*2+1]/512)/(v1-v0)],t*3);face[t*2]=nv[f*2];face[t*2+1]=nv[f*2+1]}});
     b.setAttribute('position',new THREE.BufferAttribute(p,3));b.setAttribute('uv',new THREE.BufferAttribute(v,2));b.setAttribute('far',new THREE.BufferAttribute(far,3));b.setAttribute('face',new THREE.BufferAttribute(face,2));b.setIndex(new THREE.BufferAttribute(ix,1));
-    const m=new THREE.Mesh(b,new THREE.ShaderMaterial({uniforms:{map:{value:tex(L.img,1)},uK:glow},transparent:cut,side:THREE.DoubleSide,fog:false,vertexShader:`attribute vec3 far;attribute vec2 face;varying vec2 vUv,vN;varying vec3 vP,vF;void main(){vUv=uv;vP=position;vF=far;vN=face;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z+=${(2*camera.near*camera.far/(camera.far-camera.near)*(cut?-.03:.02)).toFixed(6)};}`, // near things count as 3% closer and the far picture as 2% further, so neither fights with the live ground
+    const m=new THREE.Mesh(b,new THREE.ShaderMaterial({uniforms:{map:{value:tex(cut?T.near:T.far,1)},uK:glow},transparent:cut,side:THREE.DoubleSide,fog:false,vertexShader:`attribute vec3 far;attribute vec2 face;varying vec2 vUv,vN;varying vec3 vP,vF;void main(){vUv=uv;vP=position;vF=far;vN=face;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z+=${(2*camera.near*camera.far/(camera.far-camera.near)*(cut?-.03:.02)).toFixed(6)};}`, // near things count as 3% closer and the far picture as 2% further, so neither fights with the live ground
       fragmentShader:`uniform sampler2D map;uniform float uK;varying vec2 vUv,vN;varying vec3 vP,vF;${HDR_GL}void main(){if(cameraPosition.y<0.&&vP.y<.04)discard;vec2 u=vUv; // the mirror looks up from below: the ground must not cover its view
        if(vF.x>0.){vec3 o=vec3(0.,1.6,8.8),c=cameraPosition-o,d=normalize(vP-cameraPosition),e=normalize(vP-o);float b=dot(c,d);vec3 q=normalize(c+d*(sqrt(max(b*b-dot(c,c)+vF.x*vF.x,0.))-b));
         vec2 a=vec2(atan(q.x,-q.z)-atan(e.x,-e.z),asin(clamp(q.y,-1.,1.))-asin(clamp(e.y,-1.,1.))),f=normalize(vN+1e-5);u+=(a-2.*dot(a,f)*f)*vF.yz;}
@@ -1652,14 +1660,14 @@ function photoArena(i,o={}){const A=window.ARENA[i],g=new THREE.Group(),F=A.floo
     m.frustumCulled=false;m.renderOrder=cut?-3:0;g.add(m);return m};
   layer(A.far,false);if(A.near)layer(A.near,true);
   // light on the fighters: everything around the fight, plus one lamp where the scene's sun stands
-  const es=new THREE.Scene(),et=tex(A.env,1),em=new THREE.Mesh(new THREE.SphereGeometry(10,64,32),new THREE.ShaderMaterial({uniforms:{map:{value:et}},side:THREE.BackSide,toneMapped:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  const es=new THREE.Scene(),et=tex(T.env,1),em=new THREE.Mesh(new THREE.SphereGeometry(10,64,32),new THREE.ShaderMaterial({uniforms:{map:{value:et}},side:THREE.BackSide,toneMapped:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`uniform sampler2D map;varying vec3 d;${HDR_GL}void main(){vec3 n=normalize(d);gl_FragColor=vec4(hdr(texture2DLodEXT(map,vec2(.5+atan(n.x,-n.z)*.1591549,.5+asin(clamp(n.y,-1.,1.))*.3183099),0.).rgb)*float(${o.env??1}),1.);}`,extensions:{shaderTextureLOD:true}}));
   es.add(em);const env=pmrem.fromScene(es,0,.1,50).texture;em.geometry.dispose();em.material.dispose();et.dispose();
   const s=A.sun,d=new THREE.DirectionalLight(new THREE.Color(...(o.sunCol||s.col)),(o.sun??1)*s.k*A.gain/PI);d.position.set(...(o.sunDir||s.d)).normalize().multiplyScalar(18);d.castShadow=true;d.shadow.mapSize.set(2048,2048);
   Object.assign(d.shadow.camera,{left:-9,right:9,top:7,bottom:-3,near:1,far:40});d.shadow.bias=-.0004;d.shadow.normalBias=.02;d.userData.x=d.position.x;g.add(d,d.target);
   if(o.fill){const f=new THREE.DirectionalLight(o.fill[0],o.fill[1]);f.position.set(...(o.fill[2]||[-4,5,9]));g.add(f)}
   // the live ground; on High its wet or polished parts mirror the fighters
-  const lm=tex(A.lm,1),fn=tex(F.n,0,1),wear=tex(F.wear,0,1),fm=new THREE.MeshStandardMaterial({map:tex(F.c,1,1),normalMap:fn,transparent:true,metalness:(F.metal||0)*.4,roughness:1}),fu={tNR:{value:fn},tWear:{value:wear},tLm:{value:lm},tMir:{value:null},uTM:{value:new THREE.Matrix4()},uMir:{value:0},tMark:{value:F.mark?tex(F.mark,1):null}};
+  const lm=tex(T.lm,1),fn=tex(T.n,0,1),wear=tex(T.wear,0,1),fm=new THREE.MeshStandardMaterial({map:tex(T.c,1,1),normalMap:fn,transparent:true,metalness:(F.metal||0)*.4,roughness:1}),fu={tNR:{value:fn},tWear:{value:wear},tLm:{value:lm},tMir:{value:null},uTM:{value:new THREE.Matrix4()},uMir:{value:0},tMark:{value:T.mark?tex(T.mark,1):null}};
   let mir=null;if(F.wet||o.mirror){mir=new THREE.Reflector(new THREE.PlaneGeometry(2*H,z1-z0),{textureWidth:W*.6,textureHeight:H*.6,clipBias:.003});mir.rotation.x=-PI/2;mir.position.set(0,0,(z0+z1)/2);fu.tMir.value=mir.getRenderTarget().texture;
     const draw=mir.onBeforeRender;mir.onBeforeRender=function(r,...a){const v=r.toneMapping;Object.defineProperty(r,'toneMapping',{get:()=>v,set(){},configurable:true});draw.call(this,r,...a);Object.defineProperty(r,'toneMapping',{value:v,writable:true,configurable:true,enumerable:true})}; // Reflector switches tone mapping off, which would build every shader twice
     fu.uTM.value=mir.material.uniforms.textureMatrix.value;
@@ -1685,7 +1693,7 @@ function photoArena(i,o={}){const A=window.ARENA[i],g=new THREE.Group(),F=A.floo
   if(o.falls){const m=fallingWater(o.falls);g.add(m);tick.push(m)}
   const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*15))*(1-c/.9)*(c<.12||c>.25?1:0):0;glow.value=1+f*1.1;d.intensity=dk*(1+f*1.6)}; // lightning lights the whole valley: two strikes, never a fast flicker (light-sensitive players)
   g.userData={bg:new THREE.Color(0x000000),fog:null,env,sun:d,look:{bg:1,dof:.25,ao:.3,...o.look},update:t=>{const s=t/60;for(const m of tick)m.userData.u.uTime.value=s;fu.uMir.value=mir&&mir.visible?1:0;if(o.storm)storm(s)},
-    free(){env.dispose();mir?.getRenderTarget().dispose();g.traverse(m=>{m.geometry?.dispose();const M=m.material;if(M){for(const k of['map','normalMap'])M[k]?.dispose();M.uniforms?.map?.value?.dispose();M.dispose()}});lm.dispose();wear.dispose();fu.tMark.value?.dispose()}};
+    free(){env.dispose();mir?.getRenderTarget().dispose();g.traverse(m=>{m.geometry?.dispose();const M=m.material;if(M){for(const k of['map','normalMap'])M[k]?.dispose();const t=M.uniforms?.map?.value;if(t&&!Object.values(fxTex).includes(t))t.dispose();M.dispose()}});lm.dispose();wear.dispose();fu.tMark.value?.dispose()}};
   return g}
 const STAGES=[
 {name:'City Siege',build(){return photoArena(0,{edge:.6,env:1.6,fill:['#ffe2c8',1.25,[-4,5,10]], // a wrecked avenue at dusk: burning wrecks, smoke, ash on the wind
@@ -1716,7 +1724,7 @@ const STAGES=[
 {name:'Skyline Rooftop',build(){return photoArena(9,{env:2,fill:['#ffdcc2',1.7,[-4,5,10]], // a helipad over a burning city at the end of the day
   parts:[{n:380,box:[-26,26,0,16,-26,8],vel:[1.8,.5,0],size:2.4,color:'#ffa060',opacity:.8,sway:1.2,flicker:1}],
   fx:[['smoke',[[-96,-20,-300,130,.8],[60,-10,-380,170,.8],[190,-30,-420,150,.7]],{col:[.22,.15,.13],fps:9}],['fire',[[-92,-22,-298,26],[-104,-24,-300,18],[64,-12,-378,34]]]]})}}];
-for(const s of STAGES){let g;Object.defineProperty(s,'g',{get:()=>g||(g=s.build())});s.drop=()=>{g?.userData.free?.();g=null}} // built the first time it is needed
+STAGES.forEach((s,i)=>{let g;Object.defineProperty(s,'g',{get:()=>g||(g=s.build())});s.drop=()=>{if(!g)return;g.userData.free();g=arenaIm[i]=null}}); // built when it is needed, after arenaReady; its pictures are unpacked afresh the next time
 let curStage=-1;
 function useStage(i){if(curStage===i)return;if(curStage>=0)scene.remove(STAGES[curStage].g);STAGES.forEach((s,k)=>{if(k!==i&&k!==curStage)s.drop()});curStage=i; // pictures are big: only this arena and the last one stay in memory
   const g=STAGES[i].g;scene.add(g);scene.background=g.userData.bg;scene.fog=g.userData.fog;scene.environment=g.userData.env;const L=g.userData.look||{};grade.uniforms.uLook.value.set(L.exp??1,L.con??1.08,L.sat??1.05,L.warm??0);uFocus.value.w=bgLight=L.bg??.85;uFocus.value.z=L.dof??1;grade.uniforms.uAoFar.value=L.ao??1;stageGfx(g)}
@@ -2055,8 +2063,7 @@ function initAudio(){if(AC){AC.state==='suspended'&&AC.resume();return}
   sfxBus=AC.createGain();sfxBus.connect(master);voxBus=AC.createGain();voxBus.gain.value=1.15;voxBus.connect(master);
   musBus=AC.createGain();musBus.gain.value=musicMuted?0:.32;musBus.connect(master);
   const n=AC.sampleRate,b=AC.createBuffer(1,n,n),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;noiseBuf=b;
-  for(const [k,b64] of Object.entries(window.SOUNDS||{})){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
-    AC.decodeAudioData(u.buffer,buf=>SND[k]=buf,()=>{})}
+  for(const [k,b64] of Object.entries(window.SOUNDS||{}))AC.decodeAudioData(unb64(b64).buffer,buf=>SND[k]=buf,()=>{});
   Music.swap()}
 addEventListener('pointerdown',initAudio);addEventListener('pointerup',initAudio); // on a touch screen only lifting the finger counts as a press
 const pick=a=>a[Math.random()*a.length|0];
@@ -2938,7 +2945,7 @@ function jag(x1,y1,x2,y2,n,j,col,w){
   X.save();X.globalCompositeOperation='lighter';X.lineJoin='round';
   const pts=[[x1,y1]];for(let i=1;i<n;i++){const t=i/n;pts.push([lerp(x1,x2,t)+R(-j,j),lerp(y1,y2,t)+R(-j,j)])}pts.push([x2,y2]);
   const L=new Path2D(),a=X.globalAlpha;pts.forEach((p,i)=>i?L.lineTo(p[0],p[1]):L.moveTo(p[0],p[1])); // the halo is wider, fainter strokes: a canvas shadow would blur the whole box around every bolt
-  for(const[lw,c,k]of[[w*2.4+30,col,.05],[w*2.4+18,col,.08],[w*2.4+8,col,.16],[w*2.4,col,1],[w,'#fff',1]]){X.strokeStyle=c;X.lineWidth=lw;X.globalAlpha=a*k;X.stroke(L)}
+  for(const[lw,c,k]of[...gfxStep()[0]==='low'?[]:[[w*2.4+30,col,.05],[w*2.4+18,col,.08],[w*2.4+8,col,.16]],[w*2.4,col,1],[w,'#fff',1]]){X.strokeStyle=c;X.lineWidth=lw;X.globalAlpha=a*k;X.stroke(L)}
   X.restore()}
 // storm clouds that gather across the top of the screen while Odinson's super is running (screen space)
 let stormA=0;
