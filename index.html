@@ -10,7 +10,7 @@
 html,body{margin:0;height:100%;background:#05060c;color:var(--ink);font:500 16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
 #gl,#hud{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(56.25vw,100vh);display:block}
 #hud{pointer-events:none}
-h1,h2,h3,.display{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:1px;margin:0;line-height:.95}
+h1,h2,h3{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:1px;margin:0;line-height:.95}
 p{margin:0}
 button{font:700 17px Barlow,system-ui,sans-serif;color:var(--ink);background:rgba(30,36,72,.7);border:1px solid var(--line);border-radius:12px;padding:12px 22px;cursor:pointer;min-height:44px;transition:background .15s,border-color .15s,transform .15s}
 button:hover{background:rgba(52,62,120,.85);border-color:rgba(255,210,74,.6)}
@@ -28,7 +28,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;bor
 .head{text-align:center;display:grid;gap:4px}.head h2{font-size:min(56px,7.5vh,5vw)}.head p{color:var(--muted)}
 .bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
 /* main menu */
-body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@media(max-aspect-ratio:1){body:has(#menu.on) #gl{left:calc(50% - 39vh)}#loading:not(.match)::before{background-position:0 0,0 0,calc(50% + 0px) 50%;background-position:0 0,0 0,calc(50vw - 127.89vh) 50%}} /* on the menu the picture fills the window; a tall window looks at the sword */
+body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@media(max-aspect-ratio:1){body:has(#menu.on) #gl{left:calc(50% - 39vh)}#loading:not(.match)::before{background-position:0 0,0 0,calc(50vw - 127.89vh) 50%}} /* on the menu the picture fills the window; a tall window looks at the sword */
 .gfx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:1.6vh;max-width:460px;font-weight:600}.gfx small{flex-basis:100%;color:var(--muted);font-size:13px;font-weight:500}#pause .gfx{justify-content:center;text-align:center}
 .lowfx *{backdrop-filter:none!important}
 #menu{align-items:flex-start;justify-content:center;gap:0;padding:0 0 4vh 8vw;overflow:hidden;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%);animation:none}
@@ -52,11 +52,9 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 .lockBtn{background:var(--gold);color:#1a0d02;border-color:transparent;padding:9px 14px}.lockBtn.change{background:rgba(30,36,72,.7);color:var(--ink);border-color:var(--line)}
 #cards .card{touch-action:manipulation;user-select:none}#cards .card.cur{outline:3px dashed #ffd24a;outline-offset:-3px}
 #pickText.swap>*{animation:infoIn .35s cubic-bezier(.2,.9,.3,1.2) both}
-#pickText h3{font-size:min(38px,5vh)}#pickText .t{color:var(--muted);margin-top:-6px}#pickText>p{font-size:13.5px;line-height:1.35}
+#pickText>p{font-size:13.5px;line-height:1.35}
 #pickText .stat{font-size:12.5px}
-#cards .card{padding:6px 6px 9px;gap:4px}#cards .card b{font-size:min(17px,1.12vw)!important;line-height:1.02;overflow-wrap:normal;word-break:keep-all}#cards .card small{font-size:11px}
-.card b{font-size:min(28px,2vw)!important}
-.card{position:relative;overflow:hidden;display:grid;padding:8px 8px 12px;gap:6px;text-align:left;background:linear-gradient(160deg,rgba(24,30,66,.85),rgba(10,12,30,.9));border-radius:16px;border:1px solid var(--line);--c:#8fdcff;
+.card{position:relative;overflow:hidden;text-align:left;--c:#8fdcff;
   transition:transform .18s cubic-bezier(.2,.9,.3,1.4),box-shadow .18s,border-color .18s;animation:cardIn .5s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0)*35ms)}
 .card::after{content:'';position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-70%);pointer-events:none;opacity:0}
 .card:hover::after,.card:focus-visible::after{opacity:1;animation:shine .7s ease}
@@ -65,17 +63,14 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 @keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes shine{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
 @keyframes selGlow{from{box-shadow:0 0 0 2px var(--c),0 0 18px -2px var(--c)}to{box-shadow:0 0 0 2px var(--c),0 0 40px 4px var(--c)}}
-#pickInfo.swap>*{animation:infoIn .35s cubic-bezier(.2,.9,.3,1.2) both}#pickInfo.swap>*:nth-child(2){animation-delay:.04s}#pickInfo.swap>*:nth-child(3){animation-delay:.08s}
 @keyframes infoIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-#pickInfo{border-top:3px solid var(--c,#ffd24a);box-shadow:0 -12px 40px -24px var(--c,#ffd24a) inset}
-.card img{width:100%;max-height:17vh;aspect-ratio:3/4;object-fit:cover;object-position:50% 8%;border-radius:10px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 35%,#10142e),#0a0c1c)}
+#pickInfo{box-shadow:0 -12px 40px -24px var(--c,#ffd24a) inset}
 .card b{font:400 28px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px}
-.card small{color:var(--muted);font-size:13px}
-.card .el{justify-self:start;font-size:12px;font-weight:700;color:#0c0c14;background:var(--c);border-radius:99px;padding:1px 9px}
+.card .el{font-weight:700;color:#0c0c14;background:var(--c);border-radius:99px}
 .card:hover,.card:focus-visible,.card.prev{border-color:color-mix(in srgb,var(--c) 60%,transparent);transform:translateY(-3px);z-index:2} /* hover/preview: a light touch only */
-.card.sel{border:2px solid var(--c);box-shadow:0 0 0 2px var(--c),0 16px 38px -8px var(--c);transform:translateY(-6px) scale(1.04);z-index:3}
+.card.sel{box-shadow:0 0 0 2px var(--c),0 16px 38px -8px var(--c);z-index:3}
 .card.sel::before{content:attr(data-tag);position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:4;padding:2px 10px;border-radius:999px;background:var(--c);color:#0a0a12;font:400 15px/1.2 "Bebas Neue",Impact,sans-serif;letter-spacing:1px;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.5)}
-.card:not(.sel){filter:none}#cards:has(.card.sel) .card:not(.sel):not(:hover):not(.prev){filter:saturate(.75) brightness(.85)}
+#cards:has(.card.sel) .card:not(.sel):not(:hover):not(.prev){filter:saturate(.75) brightness(.85)}
 .matchBar{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px;min-height:34px}.matchBar em{font:400 22px "Bebas Neue",Impact,sans-serif;color:#ffd24a;font-style:normal}
 .matchBar .slot{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);color:var(--muted);font-weight:700;font-size:14px}
 .matchBar .slot i{font-style:normal;font:400 14px "Bebas Neue",Impact,sans-serif;letter-spacing:1px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff}
@@ -85,7 +80,6 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 .stat{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
 .stat i{display:block;height:9px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.stat u{display:block;height:100%;width:var(--v);border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--c,#ffd24a) 60%,#fff),var(--c,#ffd24a));box-shadow:0 0 12px var(--c,#ffd24a);animation:grow .6s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--d,0s)}
 @keyframes grow{from{width:0}}
-.mv{display:grid;gap:0;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.05)}.mv span{color:var(--muted);font-size:14px}
 #diffRow{display:none}#diffRow.show{display:flex}
 .seg{display:inline-flex;background:rgba(14,18,42,.8);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
 .seg button{border:0;background:transparent;padding:8px 16px;min-height:40px;border-radius:9px}
@@ -137,7 +131,6 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 #endT{font-size:clamp(70px,10vw,130px);background:linear-gradient(180deg,#fff,var(--gold) 55%,var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,110,30,.5))}
 @media(max-width:900px){#menu,#loading{padding-left:calc(5vw + 24px)}#menu .gfx,#loadT{left:calc(5vw + 24px)}}@media(max-width:700px){.mbtn small{display:none}}
 
-/* champion select: portrait tiles, 7 across */
 /* champion select: the display in the middle, half the champions on each side; cards shrink so four rows fit the window */
 #cards{--cw:min(128px,calc((100vw - 460px)/6),calc((100vh - 296px)*.1875));--nm:min(17px,calc(var(--cw)*.155));display:grid;grid-template-columns:auto min(420px,calc(100vw - 148px - 6*var(--cw))) auto;gap:26px;justify-content:center;align-items:start;width:100%}
 .side{display:grid;grid-template-columns:repeat(3,var(--cw));gap:10px}
@@ -158,7 +151,7 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 <div class="ov on" id="loading"><h1 class="logo" id="loadH">Balayya War</h1><div class="loadbox"><div id="loadBar" aria-hidden="true"><i></i></div><p id="loadT" role="status">Loading…</p></div></div>
 <script>
 // the gold line follows the files as they arrive; the numbers are megabytes, for the big ones. A new big file at start-up belongs in this list.
-{const MB={assets:2.3,audio:4.1,fightanims:2.9,bodies:6.3,surf:1.7,fx:4.6,arena8:2,f_volkar:1.8,three:.6,game:.5},all=Object.values(MB).reduce((a,b)=>a+b);let got=0;
+{const MB={assets:1.2,audio:4,fightanims:2.2,bodies:2.4,surf:1.7,fx:4.7,arena8:2.1,f_volkar:1.8,three:.6,game:.5},all=Object.values(MB).reduce((a,b)=>a+b);let got=0;
 document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.target.src.match(/([^/]+?)(\.min)?\.js/);if(!m||!MB[m[1]])return;got+=MB[m[1]];MB[m[1]]=0;document.getElementById('loadBar').style.setProperty('--p',Math.min(1,got/all))},true)}
 </script>
 

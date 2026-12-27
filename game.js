@@ -9,7 +9,7 @@ const wx=x=>(x-640)/100,wy=y=>(G-y)/100;          // sim pixels -> world metres
 const sx=v=>v*100+640,sy=v=>G-v*100;               // world -> sim pixels
 
 // ================= Balayya War champions (original characters) =================
-// A falling star shattered over the world. Five people caught its shards and became living elements.
+// How a champion looks (body, tint, costume trim), the numbers of their fight, and the names of their moves.
 const ROSTER=[
 {id:'volkar',name:'Volkar',title:'Stormshard Warden',style:'Glaive warrior of the thunder shard. Slow, longest reach, hits like a storm.',
  body:'male',scale:1.08,mp:{skin:'m1',tone:'#fff4ec',stub:.25,brow:'#8a8f98',eye:'blue'},hairColor:'#dfe3ea',
@@ -315,10 +315,9 @@ function placeBones(scn,names,head){const bones={};scn.traverse(o=>{if(o.isBone)
   scn.updateMatrixWorld(true);return bones}
 const paint=(w,h,draw,repeat,srgb)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
 const blinkEyes=(H,s,t)=>{const b=s-H.blink;H.u.uBlink.value=b>0?Math.max(0,1-Math.abs(b-.085)/.085)**.7:0;if(b>.2)H.blink=s+2+((t*7919)%36)/10};
-// turn the compact retargeted animation data into clips for one body
 // adds the motion-capture clips, and for each strike finds its wind-up start, contact and settle times by tracking
 // which hand or foot travels furthest from where it started (contact = furthest point)
-const MX_FALL=new Set(['MX_knockdown','MX_ko','MX_getup','MX_launched']);const MX_AIR=new Set(['MX_kick_bicycle','MX_kick_hurricane','MX_launched']),MX_META={};
+const MX_FALL=new Set(['MX_knockdown','MX_ko','MX_launched']),MX_AIR=new Set(['MX_kick_bicycle','MX_launched']),MX_META={};
 function withFight(clips,body,root){const F=window.FIGHT_ANIMS?.[body];if(!F)return clips;
   const data={fps:F.fps,clips:{}};for(const [k,c] of Object.entries(F.clips))data.clips[k]={...c,pel:c.pel.map((v,i)=>i%3===0?0:i%3===1?(MX_AIR.has(k)?0:v):(k==='MX_throw'?0:MX_FALL.has(k)?v:cl(v,-.1,.1)))}; // no sideways drift toward the camera; air clips take their arc from the game; the throw stays planted
   const mc=buildClips(data,root);Object.assign(clips,mc);
@@ -329,6 +328,7 @@ function withFight(clips,body,root){const F=window.FIGHT_ANIMS?.[body];if(!F)ret
     const T=tr[bi],q=best*.18;let s0=bf;while(s0>0&&T[s0].distanceTo(T[0])>q)s0--;let e=bf;while(e<n-1&&T[e].distanceTo(T[0])>q)e++;
     MX_META[body+k]={start:s0/30,imp:bf/30,end:Math.max(bf+3,e)/30};a.stop();mixer.uncacheAction(clip)}
   mixer.stopAllAction();mixer.uncacheRoot(root);return clips}
+// turn the compact retargeted animation data into clips for one body
 function buildClips(data,root){
   const by={};root.traverse(o=>{if(o.isBone)by[o.name]=o});const pel=by.pelvis;root.updateMatrixWorld(true);
   const pinv=new THREE.Matrix4().copy(pel.parent.matrixWorld).invert(),restW=pel.getWorldPosition(new THREE.Vector3()),clips={};
@@ -1242,19 +1242,16 @@ function faceTick(av,f,dt){const I=av.faceI;if(!I)return;let blink=0,pain=0,shou
   const open=I[1]*.42+I[2]*.85;av.teeth.forEach((t,i)=>{t.visible=open>.12;t.position.copy(t.userData.y);if(i)t.position.y-=open*.021})}
 const clipCache={};
 // the four biggest models are separate files, fetched the first time someone looks at or picks that champion
-const HERO_FILE={lucy:'LUCY',clawman:'CLAWMAN',pandaman:'PANDAMAN',yellowman:'YELLOWMAN'},heroLoad={},VER=(document.querySelector('script[src*="game.js"]')?.src||'').split('?')[1]||'';
+const OWN_MODEL={lucy:lucyModel,clawman:clawModel,pandaman:pandaModel,yellowman:yellowModel},heroLoad={},VER=(document.querySelector('script[src*="game.js"]')?.src||'').split('?')[1]||'';
 function libFile(m){return heroLoad[m]||(heroLoad[m]=new Promise((ok,no)=>{const go=left=>{const e=document.createElement('script');e.src=`lib/${m}.js?${VER}`;e.onload=ok;
   e.onerror=()=>{e.remove();if(left)return setTimeout(go,1200,left-1);delete heroLoad[m];$('loadT').textContent='Part of the game could not be loaded. Check your connection, then reload the page.';no(new Error('could not load '+m))};document.head.append(e)};go(2)}))}
-function heroFile(m){if(window[HERO_FILE[m]])return;return libFile(m)}
 // the surface pack is optional: if it cannot be loaded, everything keeps its smooth look
 let surfP=null;const loadSurf=()=>surfP||(surfP=(async()=>{try{if(!renderer.capabilities.isWebGL2)return;await libFile('surf');const im=new Image();im.src='data:image/jpeg;base64,'+window.SURF;window.SURF=null;await im.decode();
   const n=im.width,L=im.height/n,c=document.createElement('canvas');c.width=n;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
   const t=new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0,0,n,im.height).data.buffer),n,n,L);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;
   SURF.uSurf.value=t;SURF.uDet.value=gfxQ().det}catch(e){console.warn('surface detail off',e)}})());
-async function avatar(ch){
-  await loadSurf();
-  if(HERO_FILE[ch.model])await heroFile(ch.model);
-  const gl=ch.model==='lucy'?await lucyModel():ch.model==='clawman'?await clawModel():ch.model==='pandaman'?await pandaModel():ch.model==='yellowman'?await yellowModel():await mpModel(ch),scn=gl.scene,wrap=new THREE.Group(),tip=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
+async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)await libFile(ch.model);
+  const gl=await(own?own():mpModel(ch)),scn=gl.scene,wrap=new THREE.Group(),tip=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
   wrap.add(tip);tip.add(inner);inner.add(model);model.add(scn);scn.updateMatrixWorld(true); // model space: +Z forward, +Y up, feet at 0
   const bones={};scn.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
   const B={},axis={};for(const k in BN)B[k]=bones[BN[k]];for(const n of CTRL)axis[n]=B[NEXT[n]].position.clone().normalize();
@@ -2181,7 +2178,7 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
   const near=game.proj.find(p=>p.o===o&&p.delay<=0&&Math.abs(p.x-f.x)<300);
   const threat=(o.state==='attack'&&d<220)||near;
   const opening=o.state==='attack'&&!o.mv?.fdash&&(o.hitBlk||!o.hitDone)&&o.ground&&o.mt>=o.mv.s+(o.mv.a||0)&&d<f.ch.mv.light.reach*f.ch.scale*1.15; // the attacker is recovering from a blocked or missed attack: punish it
-  const jumpIn=!o.ground&&(o.state==='jump'||(o.state==='attack'&&o.mv?.air))&&d<190&&Math.sign(o.vx||0)!==(tw?-1:1)*-1;
+  const jumpIn=!o.ground&&(o.state==='jump'||(o.state==='attack'&&o.mv?.air))&&d<190&&Math.sign(o.vx||0)!==(tw?1:-1);
   if(f.ground&&game.proj.some(p=>p.o===o&&p.kind==='quake'&&p.delay<12)&&Math.random()<D.block)i.U=1;
   else if(f.ground&&opening&&Math.random()<D.block){i.P=1;if(Math.random()<.35)i.D=1}
   else if(f.ground&&o.ground&&(o.spam||0)>=2&&d<160&&Math.random()<D.block){i.B=1;if(o.mv?.low)i.D=1} // a spammer gets blocked and punished, not walked into
@@ -2911,7 +2908,7 @@ function onNet(m,from){if(!ON.full&&/^(pick|start|ready|rematch|repick)$/.test(m
   case'start':netStart(m.picks,m.stage,m.seed);break;
   case'ready':ON.ready[m.p]=true;relay(m,from);readyCheck();break;
   case'rematch':ON.want[m.p]=true;relay(m,from);rematchCheck();break;
-  case'repick':relay(m,from);if(game)game.F?.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();break}}
+  case'repick':relay(m,from);dropFight();onlinePick();break}}
 function onlinePick(){sel.cur=null;ON.picks=Array(ON.n).fill(null);ON.want=Array(ON.n).fill(false);$('again').hidden=false;$('rechar').hidden=false;
   sel.mode='online';sel.picks=[];$('diffRow').classList.remove('show');roomBadge();show('pick');champInfo(ROSTER[0]);pickedCheck()}
 // the room code stays on screen while picking, so it can still be shared or read out
@@ -2940,7 +2937,8 @@ window.__netSim={start(picks,stage,seed,me,transport,delay=2){game={mode:'net',p
 function jag(x1,y1,x2,y2,n,j,col,w){
   X.save();X.globalCompositeOperation='lighter';X.lineJoin='round';
   const pts=[[x1,y1]];for(let i=1;i<n;i++){const t=i/n;pts.push([lerp(x1,x2,t)+R(-j,j),lerp(y1,y2,t)+R(-j,j)])}pts.push([x2,y2]);
-  for(const [lw,c,bl] of [[w*2.4,col,24],[w,'#fff',8]]){X.strokeStyle=c;X.lineWidth=lw;X.shadowColor=col;X.shadowBlur=bl;X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.stroke()}
+  const L=new Path2D(),a=X.globalAlpha;pts.forEach((p,i)=>i?L.lineTo(p[0],p[1]):L.moveTo(p[0],p[1])); // the halo is wider, fainter strokes: a canvas shadow would blur the whole box around every bolt
+  for(const[lw,c,k]of[[w*2.4+30,col,.05],[w*2.4+18,col,.08],[w*2.4+8,col,.16],[w*2.4,col,1],[w,'#fff',1]]){X.strokeStyle=c;X.lineWidth=lw;X.globalAlpha=a*k;X.stroke(L)}
   X.restore()}
 // storm clouds that gather across the top of the screen while Odinson's super is running (screen space)
 let stormA=0;
@@ -3218,7 +3216,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     else if(g.vsT>g.F.length*ENT_T){const k=vsK(g);cut=[0,1.4];tx=0;ty=1.45;tz=3.95-k*.35;if(k<.02||!g.vsCam){g.vsCam=1;c.x=0;c.y=ty;c.z=tz;c.yaw=0;c.ly=1.4}} // versus screen: both from the waist up
     else if(E){const f=E.f,s=f.ch.scale*(f.ch.rscale||1);tx=wx(f.x);ty=(.8+E.k*.35)*s;tz=(4.6-E.k*.5)*s;E.ly=1.12*s;if(g.entF!==f){g.entF=f;c.x=tx;c.y=ty;c.z=tz;c.yaw=f.dir*.7;c.ly=E.ly}} // cut to each champion as they walk in
     else if(g.phase==='end'&&g.endText==='K.O.'&&g.pt<110){const l=g.F.find(f=>f.state==='ko')||a;tx=wx(l.x);ty=.9;tz=5.2}
-    else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.08+4.9,7.1,17)+air*.6;ty=1.34+air*.62+(tz-7.1)*.03;tx+=Math.sin(t*.013)*.05;ty+=Math.sin(t*.017)*.02;if(g.proj.some(p=>p.eye||p.volt)){g.punch=0;tz+=.7;if(c.z<tz-1)c.z=lerp(c.z,tz,.2)}} // the laser needs both ends in view
+    else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.08+4.9,7.1,17)+air*.6;ty=1.34+air*.62+(tz-7.1)*.03;tx+=Math.sin(t*.013)*.05;ty+=Math.sin(t*.017)*.02;if(g.proj.some(p=>p.eye||p.volt)){g.punch=0;tz+=.7;if(c.z<tz-1)c.z=lerp(c.z,tz,dk(.2,dt))}} // the laser needs both ends in view
     {const f=g.cine?.f,k=g.cine?1-g.cine.t/80:0;if(cut){c.yaw=lerp(c.yaw||0,cut[0],dk(.09,dt));c.ly=lerp(c.ly??c.y,cut[1],dk(.14,dt))}else if(E){c.yaw=lerp(c.yaw,E.f.dir*(.7-E.k*.45),dk(.07,dt));c.ly=lerp(c.ly,E.ly,dk(.08,dt))}else{c.yaw=lerp(c.yaw||0,f?f.dir*(-.75+k*1.05):0,dk(f?.07:.35,dt));c.ly=lerp(c.ly??c.y,f?1.55*f.ch.scale:c.y,dk(f?.08:.35,dt))}} // snap back fast so the super's effects are visible as it fires
     c.x=lerp(c.x,tx,dk(.08,dt));{const y0=c.y;c.y=lerp(c.y,ty,dk(.08,dt));if(!cut&&!E&&!g.cine)c.ly+=c.y-y0} /* look height rises with the camera, or every 2D effect would drop out during jumps */ c.z=lerp(c.z,tz-(g.punch||0),dk(.06+(g.punch||0)*.5,dt));g.punch=(g.punch||0)*fall(.9);
     const sh=g.shake>0?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=fall(.88);if(g.shake<.5)g.shake=0}
@@ -3227,7 +3225,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     aimLens(c.z,cut||E||g.cine);uFocus.value.w=bgLight*(g.vsT>g.F.length*ENT_T?.34:1);composer.render();
     const flat=!E&&Math.abs(c.yaw||0)<.03&&Math.abs((c.ly??c.y)-c.y)<.03; // 2D effects line up only with the normal side-on camera
     fxTransform(c,sh);if(flat){for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts()}if(!g.cine&&flat&&!(g.fk>=0))g.F.forEach(f=>{drawGuard(f);if(f.state!=='block')drawTag(f)});X.setTransform(HR,0,0,HR,0,0);
-    {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,sp?.07:.05);if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}
+    {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,dk(sp?.07:.05,dt));if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}
     if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
       {const bar=Math.min(1,k*6)*H*.11;X.fillStyle='#000';X.fillRect(0,0,W,bar);X.fillRect(0,H-bar,W,bar)} // cinema letterbox
       const q=1-Math.pow(1-cl(k*5,0,1),3);bigText(cc.uname,H-170,92,cc.accent,q);X.save();X.globalAlpha=q;X.textAlign='center';X.letterSpacing='4px';label(cc.name.toUpperCase()+' · ULTIMATE',W/2,H-92,24,'#fff');X.restore();
@@ -3338,14 +3336,15 @@ function pickScreen(){sel.cur=null;sel.picks=[];clearTags();$('pickT').textConte
 function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online'){champInfo(ROSTER[i]);return onlineChose(i)}
   sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is locked in.`}else show('stg')}
 function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
-function leaveFight(){setXray(null);Music.play('menu');$('again').hidden=false;$('rechar').hidden=false;if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase()}
+const dropFight=()=>{game?.F?.forEach(f=>disposeAvatar(f.av));game=null};
+function leaveFight(){setXray(null);Music.play('menu');$('again').hidden=false;$('rechar').hidden=false;dropFight();startShowcase()}
 function backToMenu(){if(ON.peer)onlineReset();leaveFight();show('menu')}
 $('bAI').onclick=()=>{sel.mode='ai';roomBadge();pickScreen()};$('roomBadge').onclick=()=>{navigator.clipboard?.writeText(ON.code||'').catch(()=>{});const b=$('roomBadge').querySelector('small');b.textContent='Copied!';setTimeout(()=>b.textContent='Click to copy',1200)};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
 $('hostBtn').onclick=()=>onlineHost(2);$('host3Btn').onclick=()=>onlineHost(3);$('joinBtn').onclick=onlineJoin;$('joinCode').onkeydown=e=>{if(e.key==='Enter')onlineJoin()};$('back3').onclick=()=>{onlineReset();show('menu')};$('bPVP').onclick=()=>{sel.mode='pvp';pickScreen()};
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sel.diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('sel',x===b))});
 $('back1').onclick=()=>{if(ON.peer)onlineReset();show('menu')};$('back2').onclick=()=>sel.mode==='online'?unlock():pickScreen();
 $('again').onclick=()=>{if(game?.net){ON.want[ON.me]=true;netSend({t:'rematch',p:ON.me});$('endT').textContent='Waiting for the other players…';rematchCheck();return}go()};
-$('rechar').onclick=()=>{if(game?.net){netSend({t:'repick'});if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;onlinePick();return}if(game?.F)game.F.forEach(f=>disposeAvatar(f.av));game=null;startShowcase();pickScreen()};$('home').onclick=backToMenu;
+$('rechar').onclick=()=>{if(game?.net){netSend({t:'repick'});dropFight();onlinePick();return}dropFight();startShowcase();pickScreen()};$('home').onclick=backToMenu;
 $('resume').onclick=()=>setPause(false);$('quit').onclick=backToMenu;
 document.querySelectorAll('#menu .mbtn').forEach(b=>b.onmouseenter=()=>b.focus({preventScroll:true})); // the mouse moves the one gold highlight, like the arrow keys
 $('bMoves').onclick=()=>openMoves('menu');$('pMoves').onclick=()=>openMoves('pause');$('back4').onclick=()=>show(movesBack);
