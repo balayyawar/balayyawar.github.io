@@ -1740,7 +1740,7 @@ function bodyLayer(f,av,dt){const S=av.sp||(av.sp={lean:{x:0,v:0},hit:{x:0,v:0},
   av.ms=av.ms===undefined?(f.dir<0&&av.clips.MX_fight_idle?-1:1):lerp(av.ms,f.dir<0&&av.clips.MX_fight_idle?-1:1,dk(.32,dt));
   av.inner.scale.set((av.ms<0?-1:1)/Math.sqrt(1+sq),1+sq,1/Math.sqrt(1+sq)) // volume-preserving squash and stretch; mirrored when facing left so both fighters' side-on stance opens toward the camera
   ;av.inner.position.x=game?.hitstop>0&&f.state==='hurt'&&hit>.15?((game.hitstop&1)?1:-1)*.028*c.scale:0} // the classic victim shake while the hit freezes
-function animFor(f){if(f.calm)return['Idle_Loop',{fade:.2}];const c=f.ch,m=f.mv,mx=!!f.av.clips.MX_fight_idle,stance=mx?['MX_fight_idle',{fade:.2}]:[c.stance,{once:c.stanceOnce}];
+function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,mx=!!f.av.clips.MX_fight_idle,stance=mx?['MX_fight_idle',{fade:.2}]:[c.stance,{once:c.stanceOnce}];
   switch(f.state){
   case'walk':if(mx){const fwd=Math.sign(f.vx)===f.dir;return[fwd?'MX_step_fwd':'MX_step_back',{ts:c.spd/4.4,fade:.15}]}
     return[stanceWalk(f.av),{ts:(Math.sign(f.vx)===f.dir?1:-1)*c.spd/3.6,fade:.15}];
@@ -1778,7 +1778,7 @@ function idlePose(f){const q=(Math.sin((f.av.bph||0)*PI*2)+1)/2;
   return{RightUpLeg:nv(-.16,-1,.32),RightLeg:nv(-.08,-1,-.2),LeftUpLeg:nv(.16,-1,-.24),LeftLeg:nv(.08,-1,-.14),dy:-.045-.006*q}}
 // angle from Jamuni's shoulder down (or up) to the opponent's chest, in screen terms
 function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
-function poseFor(f){if(f.calm)return P3.none;switch(f.state){
+function poseFor(f){if(f.calm)return f.calm[1]||P3.none;switch(f.state){
   case'doom':return P3[f.fp]||P3.send;
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
     if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='eyebeam')return game?.cine?.f===f?P3.eyeCharge:P3.eyeBlast;if(f.ch.ult==='fingers')return game?.cine?.f===f?P3.volt:P3.voltOut;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
@@ -2845,6 +2845,32 @@ glint:{n:430,b:[[0,'Idle_Loop',{...R2([-.55,-.8,.2],[.25,-.85,.45]),...L2([.55,-
  p:[{k:'beam',t:[128,236],f:'e',o:[-420,520,120],o1:[340,560,120],d:104,L:1,s:.09},{k:'spark',t:[252,275],at:'h',f:[0,4,12],d:20,s:.1,s1:.02}],fx:[[128,'zap',0,170,2],[180,'crackle',0,170],[252,'zap',0,140,.8]]},
 pole:{n:480,b:[...[0,30,60,90,120,150].map((t,i)=>[t,i?undefined:'Idle_Loop',i%2?{...R2([-1,.02,.05],[-.05,1,.05]),...L2([1,.02,.05],[.05,-1,.05]),Spine:[.12,1,0]}:{...R2([-1,.02,.05],[-.05,-1,.05]),...L2([1,.02,.05],[.05,1,.05]),Spine:[-.12,1,0]},{q:6}]),[185,,{...B2([-.8,-.45,.4],[-.15,.7,.7])},{q:14}],[330,,{...HORSE,...B2([-.75,.75,.1],[-.4,1,.1])},{q:9}],[420,,HIPS]],
  p:[{k:'bolt',t:[195,330],n:3,f:'h',o:'l',L:1,s:.3},{k:'bolt',t:[336,415],n:2,st:3,f:'h',o:[-260,420,-60],L:1,s:.4},{k:'bolt',t:[336,415],n:2,st:3,f:'l',o:[260,420,-60],L:1,s:.4},{k:'ring',t:[336,380],n:2,st:12,f:[0,4],hz:1,d:26,e:'out',s:.3,s1:2.2}],fx:[[195,'zap',0,130,1.2],[260,'crackle',0,130],[336,'zap',0,220,2],[340,'gr',0,0,1]]}};
+// how each champion holds themselves on the select screen, on the cards and in the middle: [clip, pose]; no two alike
+const FOLD='Idle_FoldArms_Loop',IDLE='Idle_Loop',HOLD={
+volkar:[IDLE,{...R2([-.62,-.55,.5],[-.08,1,.1]),...HIPL}],
+kade:[IDLE,B2([-.62,-.8,.15],[-.5,-.7,.5])],
+ravenna:[IDLE,{Neck:[0,1,.12],...B2([-.85,-.35,.35],[-.5,.65,.6])}],
+bulwark:[IDLE,{Neck:[0,.95,.3],...B2([-.8,-.42,.4],[.8,.05,.55])}],
+chris:[IDLE,{...R2([-.45,-.75,.45],[-.2,.95,-.35]),...L2([.5,-.55,.55],[-.95,.62,.12])}],
+dt:[IDLE,{...R2([-.95,-.15,.3],[-.25,1,.12]),...L2([.6,-.75,.25],[.35,-.75,.55])}],
+ember:[IDLE,{Neck:[0,1,.05],...B2([-.55,-.7,.4],[-.5,.3,.85])}],
+viridia:[IDLE,{...L2([.85,.05,.5],[.75,.4,.45]),...R2([-.55,-.7,.4],[.55,-.05,.8])}],
+thunraz:[IDLE,{...R2([-.6,-.35,.6],[-.3,1,.1]),...L2([.55,-.65,.5],[-.35,.45,.8])}],
+kestrel:[IDLE,{...R2([-.45,-.1,.9],[-.35,.15,1]),...L2([.55,-.8,-.1],[.35,-.9,.2])}],
+mohan:[IDLE,{...R2([-.88,.08,.42],[.72,.66,.16]),...L2([.4,-.88,.15],[.1,-.9,.4])}],
+brakka:[IDLE,FLEX],
+skein:[IDLE,{Spine:[-.08,1,0],...R2([-.6,.75,.25],[-.1,1,.1]),...L2([.6,-.7,.35],[-.75,.3,.55])}],
+abra:[IDLE,{...R2([-.5,-.35,.8],[-.1,.95,.35]),...L2([.45,-.75,.5],[-.7,.05,.7])}],
+dhamaka:[IDLE,{Spine:[.06,1,-.08],...B2([-.9,.15,.4],[-.55,.8,.3])}],
+onyx:[IDLE,P3.coreBrace],
+mayavi:[IDLE,{Neck:[.08,.97,.25],...B2([-.5,-.68,.5],[.6,.6,.5])}],
+jamuni:[FOLD],
+lucy:[IDLE,{...L2([.9,.1,.5],[.5,.85,.3]),...HIPR}],
+clawman:[IDLE,{Spine:[.08,.97,.2],...R2([-.8,.35,.3],[-.1,.95,.3]),...L2([.6,-.6,.5],[-.35,-.05,.95])}],
+pandaman:[IDLE,HIPS],
+yellowman:['Crouch_Idle_Loop',{Neck:[0,1,-.25],...R2([-.75,-.2,.6],[-.55,.3,.8]),...L2([.55,-.75,.35],[.2,-.6,.75])}],
+glint:[IDLE,{Neck:[.06,1,.02],...R2([-.35,-.82,.45],[.3,.85,.42]),...L2([.42,-.85,.3],[-.92,.08,.42])}],
+pole:[IDLE,{...R2([-1,.02,.05],[-.05,1,.05]),...L2([1,.02,.05],[.05,-1,.05]),Spine:[-.1,1,0]}]};
 const actOf=f=>{const A=game?.act;return A&&A.f===f?A:null};
 function tickAct(g,dt){if(!g.over){g.act=null;return}const f=g.F[Math.max(0,g.wins.findIndex(v=>v>=2))],S=WINS[f.ch.id];if(!S||f.state!=='win'){g.act=null;return}
   const A=g.act||(g.act={f,S,t:0,fired:0}),B=S.b;A.S=S;A.t+=Math.min(dt,.1)*60;const c=Math.floor(A.t/S.n),m=A.m=A.t-c*S.n;let i=B.length-1;while(i&&B[i][0]>m)i--;let j=i;while(j&&!B[j][1])j--;
@@ -3532,14 +3558,15 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     if(this.av){this.scene.remove(this.av.wrap);if(this.av.extra.weapon)this.scene.remove(this.av.extra.weapon)}
     this.av=av;for(const[k,o]of this.cache)if(this.cache.size>4&&o!==av){disposeAvatar(o);this.cache.delete(k)}
     this.scene.add(av.wrap);av.wrap.position.set(0,0,0);av.wrap.rotation.y=0;this.rot=-.5;this.vel=0;this.t=0;this.cue=0;
-    this.rim.color.set(ch.accent);this.disc.material.color.set(ch.accent);this.st=av.clips.MX_fight_idle?['MX_fight_idle',{}]:[ch.stance,{once:ch.stanceOnce}];playClip(av,this.st[0],{...this.st[1],fade:.01});av.breath?.setEffectiveWeight(.3)},
-  // the champion holds their stance and every few seconds shows off a strike, their finisher, then their special
+    this.rim.color.set(ch.accent);this.disc.material.color.set(ch.accent);this.st=[HOLD[ch.id][0],{}];playClip(av,this.st[0],{...this.st[1],fade:.01});av.breath?.setEffectiveWeight(.3)},
+  // the champion holds their own pose and every few seconds shows off a strike, their finisher, then their special
   tick(dt){if(!this.r||!this.av)return;const av=this.av,ch=av.ch,cv=this.r.domElement,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
     if(cv.width!==Math.round(w*this.r.getPixelRatio())||cv.height!==Math.round(h*this.r.getPixelRatio())){this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix()}
     this.t+=dt;if(this.t>3.6){this.t=0;const seq=av.clips.MX_jabcross?['MX_jabcross',ch.mv.heavy.mx?'MX_'+ch.mv.heavy.mx:ch.heavy.clip||'MX_kick_high','MX_kick_round',ch.mv.special.mx?'MX_cast':'MX_uppercut']:[ch.heavy.clip||'Punch_Cross',ch.finClip||'Melee_Hook','Spell_Simple_Shoot'],name=seq[this.cue++%seq.length];if(av.clips[name]){playClip(av,name,{once:1,key:'pv'+this.cue,fade:.12});this.back=av.clips[name].duration*.95}}
     if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,this.st[0],{...this.st[1],key:'st'+this.cue,fade:.25})}
     if(!this.drag){this.idle+=dt;this.rot+=this.vel;this.vel*=.92;if(this.idle>1.5)this.rot+=dt*.35}
-    av.wrap.rotation.y=this.rot;av.mixer.update(dt);av.wrap.updateMatrixWorld(true);if(av.extra.cape)capeTick(av,av.extra.cape,dt,this.t*60);faceTick(av,null,dt);
+    av.wrap.rotation.y=this.rot;if(av.bare)CTRL.forEach((n,i)=>av.B[n].quaternion.copy(av.bare[i]));av.mixer.update(dt);av.bare=CTRL.map(n=>av.B[n].quaternion.clone()); // the mixer only rewrites joints that changed, so they are put back first
+    applyPose(av,this.back===undefined&&HOLD[ch.id][1]||P3.none,dk(.14,dt));av.wrap.updateMatrixWorld(true);if(av.extra.cape)capeTick(av,av.extra.cape,dt,this.t*60);faceTick(av,null,dt);
     const e=av.extra;if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(ch.scale);if(e.weapon.parent!==this.scene)this.scene.add(e.weapon)}
     const s=ch.scale*(ch.rscale||1),z=4.7*Math.max(1,s*.95);this.cam.position.set(0,.9*s+Math.sin(this.tilt)*z,Math.cos(this.tilt)*z);this.cam.lookAt(0,.9*s,0);this.r.render(this.scene,this.cam)}};
 function champInfo(ch){const panel=$('pickInfo'),box=$('pickText');if(panel.dataset.id===ch.id)return;panel.dataset.id=ch.id;panel.style.setProperty('--c',ch.accent);Preview.show(ch);box.textContent='';box.classList.remove('swap');void box.offsetWidth;box.classList.add('swap');
@@ -3558,7 +3585,7 @@ let showcase=null,loadNo=0; // each menu or match load gets a number; if a newer
 const MENU_ST=8;
 async function startShowcase(){clearCarnage();finG.visible=false;const no=++loadNo;clearShowcase();const picks=[ROSTER[0]];const[avs]=await Promise.all([Promise.all(picks.map(avatar)),arenaReady(MENU_ST)]);if(no!==loadNo){avs.forEach(disposeAvatar);return}
   avs.forEach(a=>scene.add(a.wrap));useStage(MENU_ST);const linked=linkAhead([()=>{}]);avs.forEach(a=>scene.remove(a.wrap));await linked;if(no!==loadNo){avs.forEach(disposeAvatar);return}
-  showcase={F:picks.map((ch,i)=>({...mkF(ch,752,1,i),av:avs[i],calm:1,turn:2.8}))};showcase.F.forEach(f=>{scene.add(f.av.wrap);f.av.wrap.rotation.y=f.dir*PI/2*(1-f.turn);f.av.extra.cape.gale=1;for(let k=0;k<90;k++)updAvatar(f,1/60,k)});useStage(MENU_ST)} // settles into his stance before he is seen
+  showcase={F:picks.map((ch,i)=>({...mkF(ch,752,1,i),av:avs[i],calm:['Idle_Loop'],turn:2.8}))};showcase.F.forEach(f=>{scene.add(f.av.wrap);f.av.wrap.rotation.y=f.dir*PI/2*(1-f.turn);f.av.extra.cape.gale=1;for(let k=0;k<90;k++)updAvatar(f,1/60,k)});useStage(MENU_ST)} // settles into his stance before he is seen
 function clearShowcase(){if(!showcase)return;showcase.F.forEach(f=>disposeAvatar(f.av));showcase=null}
 // The champion and arena pictures are ready-made files in lib/pics; ~/hero-clash3d-tools/pics.md says how to remake them after changing a champion or arena.
 const pic=(n,o,k)=>{const im=new Image();im.onerror=()=>{o[k]=null};im.src=`lib/pics/${n}.webp?${VER}`;o[k]=im;return im.src};
@@ -3567,7 +3594,7 @@ async function portraits(){ // draws those pictures; used only by the tool that 
   const pl=new THREE.Group();pl.add(new THREE.HemisphereLight(0xd8e0ff,0x303040,1.8));const d=new THREE.DirectionalLight(0xffffff,3.6);d.position.set(2,3,4);pl.add(d);const r=new THREE.DirectionalLight(0x88aaff,2);r.position.set(-3,2,-3);pl.add(r);scene.add(pl);
   scene.background=new THREE.Color(0x10142e);scene.fog=null;
   for(const ch of ROSTER){const av=await avatar(ch);scene.add(av.wrap);
-    const f={av,ch,state:'idle',x:640,y:G,dir:1,vx:0,vy:0,meter:0,flash:0,t:0,ground:true};
+    const f={av,ch,state:'idle',calm:HOLD[ch.id],x:640,y:G,dir:1,vx:0,vy:0,meter:0,flash:0,t:0,ground:true};
     for(let k=0;k<30;k++)updAvatar(f,1/30,k);av.wrap.rotation.y=.5;av.wrap.position.set(0,0,0);av.wrap.updateMatrixWorld(true);
     if(av.extra.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);av.extra.weapon.position.copy(_hp);av.extra.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize())}
     const h=1.8*ch.scale*(ch.rscale||1),hy=av.B.Head.getWorldPosition(_hp).y-h*.18;camera.position.set(.15,hy+h*.1,h*1.35);camera.lookAt(0,hy,0); // framed from the real head height, so tall champions keep their heads
@@ -3619,7 +3646,7 @@ window.__simMatch=(a,b,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b
 window.__simMatch3=(a,b,c,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b],ROSTER[c]],stage:0,diff,wins:[0,0,0],round:1,t:0,proj:[],parts:[],meters:[0,0,0],avs:[null,null,null],rng:Math.random()*2**31|0};startRound();
   for(let i=0;i<60*60*9&&!game.over;i++)step();const w=game.wins.findIndex(v=>v>=2),r=game.round;game=null;return[w,r]};
 window.__ROSTER=ROSTER;
-window.__dbg={FIN,WINS,P3,gfx,setGfx,gfxStep,GPU,portraits,stageThumb,avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},step,ko,hit,xray,blood,breakGround,STAGES,useStage,menu:()=>backToMenu(),watch:(a,b,st=0,c)=>newMatch('cpu',[a,b,c].filter(i=>i!==undefined).map(i=>ROSTER[i]),st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),ult:i=>startUlt(game.F[i]),lens:aimLens,get audio(){return{state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
+window.__dbg={FIN,WINS,HOLD,Preview,P3,gfx,setGfx,gfxStep,GPU,portraits,stageThumb,avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},step,ko,hit,xray,blood,breakGround,STAGES,useStage,menu:()=>backToMenu(),watch:(a,b,st=0,c)=>newMatch('cpu',[a,b,c].filter(i=>i!==undefined).map(i=>ROSTER[i]),st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),ult:i=>startUlt(game.F[i]),lens:aimLens,get audio(){return{state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
 if(!window.__NOBOOT)(async()=>{
   ROSTER.forEach(ch=>{ch.portrait=pic(ch.id,ch,'img');pic(ch.id+'_face',ch,'face')});
   ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',ch.accent);b.style.setProperty('--i',i);b.innerHTML='<img alt=""><span class="el"></span><b></b><small></small>';
