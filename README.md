@@ -106,7 +106,7 @@ One player chooses **Play online → Host a game** and shares the 2-digit code; 
 - Costumes, armour and weapons: made for this game in Blender; metal, leather and cloth surfaces from *ambientCG* scans (CC0). Full list in `licenses/Costume_scans.txt`
 - Sounds: *Voiceover Pack: Fighter* by Kenney, *37 hits/punches* by independent.nu, *Punch* by qubodup, *10 impact/shield blocks* by StarNinjas, all CC0 via OpenGameArt
 - Arenas: 3D scans, textures and skies by *Poly Haven* and *ambientCG* (CC0); Earth and stars by NASA (public domain); mountain shapes from *Terrain Tiles* (SRTM, GMTED2010, ETOPO1). Full list in `licenses/Arena_scans.txt`
-- Music: generated live by the game
+- Music: CC0 tracks by nene, mintodog, emmama, Dizzy Crow and nikke via OpenGameArt (listed in `licenses/Sound_credits.txt`)
 - Libraries: three.js r147 (MIT), PeerJS 1.5.4 (MIT)
 
 License texts are in `licenses/`.

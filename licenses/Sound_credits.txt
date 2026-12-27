@@ -3,7 +3,15 @@ CC0 1.0 sound effects from OpenGameArt.org:
 - "Punch" by qubodup (https://opengameart.org/content/punch)
 - "10 impact/shield blocks" by StarNinjas (https://opengameart.org/content/10-impactshield-blocks)
 - "Voiceover Pack: Fighter" by Kenney (https://opengameart.org/content/voiceover-pack-fighter-40-taunts)
-Music is generated in code by the game itself.
+Music (lib/music, all CC0 via OpenGameArt; trimmed, levelled and turned into loops). If a file cannot be loaded, the game plays simple music generated in code.
+- menu.mp3: "Dark Intro" by nikke (https://opengameart.org/content/dark-intro)
+- siege.mp3: "Boss Battle #9 [Metal]" by nene (https://opengameart.org/content/boss-battle-9-metal)
+- grind.mp3: "Boss Battle 10 [Metal]" by nene (https://opengameart.org/content/boss-battle-10-metal)
+- storm.mp3: "Boss Battle #8 Metal" by nene (https://opengameart.org/content/boss-battle-8-metal)
+- charge.mp3: "Heavy Boss Battle 1" by mintodog (https://opengameart.org/content/heavy-boss-battle-1)
+- iron.mp3: "Heavy Boss Battle 2" by mintodog (https://opengameart.org/content/heavy-boss-battle-2)
+- war.mp3: "Determined Pursuit (epic orchestra loop)" by emmama (https://opengameart.org/content/determined-pursuit-epic-orchestra-loop)
+- drums.mp3: "Frozen Desert" by dizzy-crow (https://opengameart.org/content/frozen-desert-112)
 - Double Trouble super voice (lib/audio.js "super_dt"): recorded by the game creator, used with permission.
 - Viridia super voice (lib/audio.js "super_viridia"): the game creator's own AI-generated voice, used with permission.
 - Brakka super voice (lib/audio.js "super_brakka"): the game creator's own voice, used with permission.

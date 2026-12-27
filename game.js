@@ -2406,7 +2406,10 @@ function sayLine(ch){if(!AC||master.gain.value===0)return;
     if(pick)u.voice=pick;u.pitch=female?1.1:.6;u.rate=.95;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
 let lastVox=0;function voice(k,at=0){if(!AC||quiet||performance.now()-lastVox<250&&!at)return;lastVox=performance.now();sample('v_'+k,{bus:voxBus,at})}
 
-// ---- original music, composed live: drums, bass, arpeggio and pads over a chord progression per arena
+// ---- music: recorded loops in lib/music (see licenses/Sound_credits.txt), [file, length of the loop in seconds] for the menu and each arena.
+// Every file has PRE seconds of its own ending before the loop and its own beginning after it, so the join is smooth whatever delay a browser's decoder adds.
+const PRE=.3,TRACKS={menu:['menu',80.5714],0:['siege',42.4779],1:['charge',108],2:['war',48],3:['drums',72],4:['grind',33.3449],5:['war',48],6:['drums',72],7:['iron',130.9091],8:['storm',44.4],9:['siege',42.4779]};
+// ---- the stand-in when a file cannot be loaded, composed live: drums, bass, arpeggio and pads over a chord progression per arena
 const SONGS={
   menu:{bpm:92,root:43,mode:[0,2,3,5,7,8,10],prog:[0,5,3,4],drums:'soft',arp:.5,pad:1},
   0:{bpm:136,root:40,mode:[0,2,3,5,7,8,10],prog:[0,5,2,6],drums:'drive',arp:1,pad:1},    // Skyshard Citadel: E minor, heroic
@@ -2420,14 +2423,19 @@ const SONGS={
   8:{bpm:132,root:38,mode:[0,2,3,5,7,8,11],prog:[0,5,3,4],drums:'drive',arp:.8,pad:1.3},
   9:{bpm:126,root:41,mode:[0,2,3,5,7,8,10],prog:[0,5,2,6],drums:'synth',arp:1,pad:1.1}}; // The Shatterpoint: C# minor, cosmic
 const DRUMS={drive:{k:[0,4,8,10,12],s:[4,12],h:2},synth:{k:[0,4,8,12],s:[4,12],h:2},heavy:{k:[0,3,6,8,10,12,14],s:[4,12],h:1},half:{k:[0,10],s:[8],h:4},soft:{k:[0,8],s:[],h:4}};
-const Music={song:null,want:'menu',step:0,next:0,started:false,intensity:0,
+const Music={song:null,want:'menu',step:0,next:0,started:false,live:false,on:null,src:null,intensity:0,
   init(){this.delay=AC.createDelay(1);this.fb=AC.createGain();this.fb.gain.value=.32;this.wet=AC.createGain();this.wet.gain.value=.28;
     this.delay.connect(this.fb).connect(this.delay);this.delay.connect(this.wet).connect(musBus);
-    this.started=true;this.next=AC.currentTime+.1;setInterval(()=>this.tick(),25)},
-  play(key){this.want=key},
+    this.started=true;setInterval(()=>this.tick(),25);this.swap()},
+  play(key){this.want=key;if(this.started)this.swap()},
+  async swap(){const[n,len]=TRACKS[this.want]||TRACKS.menu;if(n===this.on)return;this.on=n;this.live=false;
+    if(this.src){this.src.g.gain.setTargetAtTime(0,AC.currentTime,.3);this.src.s.stop(AC.currentTime+2);this.src=null}
+    try{const r=await fetch(`lib/music/${n}.mp3?${VER}`);if(!r.ok)throw r.status;const b=await AC.decodeAudioData(await r.arrayBuffer());if(this.on!==n)return; // another track was asked for meanwhile
+      const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+len;s.connect(g).connect(musBus);s.start(0,PRE);this.src={s,g}}
+    catch(e){if(this.on===n){this.on=null;this.next=AC.currentTime+.1;this.live=true}}},
   hz:m=>440*2**((m-69)/12),
   chord(s,deg){const m=s.mode,n=i=>{const o=Math.floor(i/7);return s.root+m[((i%7)+7)%7]+12*o};return[n(deg),n(deg+2),n(deg+4)]},
-  tick(){if(!this.started||!AC)return;
+  tick(){if(!this.live)return;
     while(this.next<AC.currentTime+.15){
       if(this.step%16===0&&this.want!==this.cur){this.cur=this.want;this.song=SONGS[this.want]||SONGS.menu}
       if(!this.song)this.song=SONGS.menu;
@@ -3646,7 +3654,7 @@ window.__simMatch=(a,b,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b
 window.__simMatch3=(a,b,c,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b],ROSTER[c]],stage:0,diff,wins:[0,0,0],round:1,t:0,proj:[],parts:[],meters:[0,0,0],avs:[null,null,null],rng:Math.random()*2**31|0};startRound();
   for(let i=0;i<60*60*9&&!game.over;i++)step();const w=game.wins.findIndex(v=>v>=2),r=game.round;game=null;return[w,r]};
 window.__ROSTER=ROSTER;
-window.__dbg={FIN,WINS,HOLD,Preview,P3,gfx,setGfx,gfxStep,GPU,portraits,stageThumb,avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},step,ko,hit,xray,blood,breakGround,STAGES,useStage,menu:()=>backToMenu(),watch:(a,b,st=0,c)=>newMatch('cpu',[a,b,c].filter(i=>i!==undefined).map(i=>ROSTER[i]),st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),ult:i=>startUlt(game.F[i]),lens:aimLens,get audio(){return{state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
+window.__dbg={FIN,WINS,HOLD,Preview,P3,gfx,setGfx,gfxStep,GPU,portraits,stageThumb,avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},step,ko,hit,xray,blood,breakGround,STAGES,useStage,menu:()=>backToMenu(),watch:(a,b,st=0,c)=>newMatch('cpu',[a,b,c].filter(i=>i!==undefined).map(i=>ROSTER[i]),st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),ult:i=>startUlt(game.F[i]),lens:aimLens,get audio(){return{Music,musBus,AC,state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
 if(!window.__NOBOOT)(async()=>{
   ROSTER.forEach(ch=>{ch.portrait=pic(ch.id,ch,'img');pic(ch.id+'_face',ch,'face')});
   ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',ch.accent);b.style.setProperty('--i',i);b.innerHTML='<img alt=""><span class="el"></span><b></b><small></small>';
