@@ -1601,6 +1601,14 @@ function bendLeg(av,e,n=[e.s+'UpLeg',e.s+'Leg',e.s+'Foot']){const A=av.B[n[0]],K
   _q2.setFromUnitVectors(_f,_g.copy(_h).addScaledVector(_u,d).sub(nk).normalize());
   const hip=_dq.copy(_qh).invert().multiply(_q1).multiply(_qh);A.quaternion.premultiply(hip);
   _qh.multiply(A.quaternion);K.quaternion.premultiply(hip.copy(_qh).invert().multiply(_q2).multiply(_qh));_qh.multiply(K.quaternion);B.quaternion.copy(_qh.invert().multiply(_qf))}
+function weaponToHand(av){const w=av.extra.weapon;av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);
+  w.position.copy(_hp);w.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());w.scale.setScalar(av.ch.scale);if(!w.parent)scene.add(w);w.updateMatrixWorld()}
+// The champion on the main menu: breathes, lets the free arm hang loose and now and then looks around. Hips and legs never move, so he stays exactly where he stands
+const LOOKS=[[0,0],[.34,-.12],[.34,-.2],[0,0],[-.26,.03],[0,.05]],IDLERS=['Spine','Spine1','Spine2','Neck','Head','LeftArm','LeftForeArm']; // where the head turns to, one after the other: sideways, up or down
+function menuIdle(f,dt){const av=f.av,B=av.B;if(!av.idle0)av.idle0=IDLERS.map(n=>B[n].quaternion.clone());IDLERS.forEach((n,i)=>B[n].quaternion.copy(av.idle0[i]));
+  const t=av.idleT=(av.idleT||0)+dt,b=Math.sin(t*1.5),i=Math.floor(t/5),k=easeInOut(cl(t%5/1.7,0,1)),p=LOOKS[(i+LOOKS.length-1)%LOOKS.length],q=LOOKS[i%LOOKS.length],yaw=lerp(p[0],q[0],k)+Math.sin(t*.37)*.02,pitch=lerp(p[1],q[1],k);
+  B.Spine.rotateX(-.006*b);B.Spine1.rotateX(-.016*b);B.Spine2.rotateX(-.02*b);B.Spine2.rotateY(yaw*.14);B.Neck.rotateX(.016*b+pitch*.4);B.Neck.rotateY(yaw*.4);B.Head.rotateX(.016*b+pitch*.6);B.Head.rotateY(yaw*.6);
+  B.LeftArm.rotateX(.022*Math.sin(t*1.5-.7)+.02*Math.sin(t*.61));B.LeftForeArm.rotateX(-.03+.03*Math.sin(t*.61-.5));av.wrap.updateMatrixWorld(true);if(av.extra.weapon)weaponToHand(av)}
 function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   av.wph=(av.wph||0)+Math.min(dt,.05)*60*Math.abs(f.vx)/(52*f.ch.scale);av.bph=(av.bph||0)+Math.min(dt,.05)*.45;
   if(dt>0)av.frac=cl(acc*60,0,.999); // how far we are between two simulation frames, so frame-locked poses move smoothly on fast screens
@@ -1631,9 +1639,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
     av.hist.push(av.echoBones.map(n=>av.bones[n].quaternion.clone()).concat([av.bones.pelvis.position.clone()]));if(av.hist.length>8)av.hist.shift();
     const h=av.hist[0];av.echoBones.forEach((n,i)=>E.bones[n].quaternion.copy(h[i]));E.bones.pelvis.position.copy(h[h.length-1]);
     E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.inner.scale.copy(av.inner.scale);E.model.scale.copy(av.model.scale)}
-  if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);
-    e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(av.ch.scale);
-    if(!e.weapon.parent)scene.add(e.weapon);e.weapon.updateMatrixWorld()}
+  if(e.weapon)weaponToHand(av);
   if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);
   groundFeet(f,av,dt);plantFeet(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av)}
 // Feet stay planted: when a fighter is on the ground, measure the lowest foot after every layer has posed the body and
@@ -3355,7 +3361,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     if(g.phase==='finish'&&!xr&&g.pt>20){const me=g.mode!=='cpu'&&!(g.mode==='ai'&&g.win)&&!(g.net&&g.win!==NET.me);bigText('END THEM',H*.235,88+Math.sin(t*.1)*2,'#d3121c');if(me&&g.pt>34)bigText('PUNCH  ·  KICK  ·  GRAB',H*.92,38,'#ffe2c8')}
     if(g.phase==='end'&&!g.over&&g.pt<160&&!xr&&(g.fk<0||g.pt>16)){bigText(g.endText,H*.28,g.endText==='K.O.'?140:Math.min(112,2100/g.endText.length),g.fk>=0?'#d3121c':'#ff3a2a');if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS THE ROUND`,H*.28+(g.endText==='K.O.'?112:92),42,'#ffd24a')}
     for(const[o,x,y]of held){o.x=x;o.y=y}}
-  else if(showcase&&shown){showcase.F.forEach(f=>{if(dt>0)capeTick(f.av,f.av.extra.cape,dt,t)}); // he stands as still as a statue, only the cape moves, and the camera holds still too
+  else if(showcase&&shown){showcase.F.forEach(f=>{if(dt>0){menuIdle(f,dt);capeTick(f.av,f.av.extra.cape,dt,t)}}); // the camera holds still
     placeCamera({x:-.9,y:1.05,ly:2.1,z:8.2},[0,0]);aimLens(8.2);composer.render()}
   if($('pick').classList.contains('on'))Preview.tick(dt);
   }
