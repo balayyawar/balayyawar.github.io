@@ -1245,7 +1245,7 @@ const fitOf=ch=>fitP[ch.id]||(fitP[ch.id]=(async()=>{await libFile('f_'+ch.id);c
   // hair guides: six points each, outward directions, bones, width; one mesh per hair material
   const hair=[];if(F.h){const x=F.h,b=(await inflate(x.d)).buffer,N=x.n*6;let at=0;const take=(T,k)=>{const a=new T(b.slice(at,at+k*T.BYTES_PER_ELEMENT));at+=k*T.BYTES_PER_ELEMENT;return a},by=(a,q)=>{const o=new Float32Array(N*3);for(let i=0;i<N;i++)for(let k=0;k<3;k++)o[i*3+k]=a[k*N+i]/q;return o};
     const C=by(take(Int16Array,N*3),16000),U=by(take(Int8Array,N*3),127),si=take(Uint8Array,N*4),sw=take(Uint8Array,N*4),w=take(Uint8Array,x.n);let g=0;x.d=null;
-    for(const m of x.m){const r=(a,k)=>a.subarray(g*k,(g+m.k)*k);hair.push({m,roots:Array.from({length:m.k},(_,i)=>C.subarray((g+i)*18,(g+i)*18+3)),geo:hairGeo({n:m.k,s:6,C:r(C,18),U:r(U,18),si:r(si,24),sw:r(sw,24),w:Float32Array.from(r(w,1),v=>v/4000)})});g+=m.k}}
+    for(const m of x.m){const r=(a,k)=>a.subarray(g*k,(g+m.k)*k);const H={n:m.k,s:6,C:r(C,18),U:r(U,18),si:r(si,24),sw:r(sw,24),w:Float32Array.from(r(w,1),v=>v/4000)};hair.push({m,H,roots:Array.from({length:m.k},(_,i)=>C.subarray((g+i)*18,(g+i)*18+3)),geo:m.f?hairGeo(H):null}); /* hair on a head is draped over the body first: see mpModel */g+=m.k}}
   // a costume file may bring its own finer skin for the bare torso and arms (made by bodies/sculpt.py)
   let fine=null;if(F.x){const x=F.x,b=(await inflate(x.d)).buffer,n=x.v;let at=0;const take=(T,k)=>{const a=new T(b.slice(at,at+k*T.BYTES_PER_ELEMENT));at+=k*T.BYTES_PER_ELEMENT;return a},by=(a,w,f,T)=>{const o=new T(n*w);for(let i=0;i<n;i++)for(let k=0;k<w;k++)o[i*w+k]=a[k*n+i]*f;return o};
     fine={position:by(take(Int16Array,n*3),3,1/16000,Float32Array),normal:by(take(Int16Array,n*3),3,1/32767,Float32Array),uv:by(take(Uint16Array,n*2),2,1,Uint16Array),ix:take(Uint16Array,x.i),skinIndex:take(Uint8Array,n*4),skinWeight:take(Uint8Array,n*4),aDip:take(Uint8Array,n),aFace:new Uint8Array(n*4)};x.d=null}
@@ -1303,26 +1303,31 @@ const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{await loadFaces();const C
   return out})());
 // ----- hair, beards and pelts. The files hold guide strands only (or a beard is sampled from the jaw's skin); every guide grows a few narrow cards, and the shader draws single hairs on them.
 // The cards lie in rounds, one per guide, so a weaker PC draws fewer rounds with wider cards.
-const HAIR_N=6,HAIR_ON={low:[2,1.75],medium:[4,1.2],high:[6,1],ultra:[6,1]},hairGeos=new Set(),hairWide={value:1};
+const HAIR=makeHair(THREE),HAIR_N=6,HAIR_ON={low:[2,1.75],medium:[4,1.2],high:[6,1],ultra:[6,1]},hairGeos=new Set(),hairWide={value:1};
 function hairRounds(l){const[n,w]=HAIR_ON[l];hairWide.value=w;for(const g of hairGeos)g.setDrawRange(0,g.index.count/HAIR_N*n)}
-function hairGeo(H){const{n,s}=H,V=n*HAIR_N*s*2,pos=new Float32Array(V*3),nor=new Float32Array(V*3),tan=new Float32Array(V*3),wid=new Float32Array(V*3),uv=new Float32Array(V*2),aH=new Float32Array(V*2),si=new Uint8Array(V*4),sw=new Uint8Array(V*4),src=H.src&&new Uint32Array(V),idx=[];
+function hairGeo(H){const{n,s}=H,V=n*HAIR_N*s*2,pos=new Float32Array(V*3),nor=new Float32Array(V*3),tan=new Float32Array(V*3),wid=new Float32Array(V*3),uv=new Float32Array(V*2),aH=new Float32Array(V*2),aG=new Float32Array(V*2),si=new Uint8Array(V*4),sw=new Uint8Array(V*4),src=H.src&&new Uint32Array(V),idx=[];
   let sd=n*7+3,v=0;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,p=new THREE.Vector3(),q=new THREE.Vector3(),T=new THREE.Vector3(),U=new THREE.Vector3(),S=new THREE.Vector3(),B=new THREE.Vector3(),at=(o,a,g,t)=>{const f=Math.min(t*(s-1),s-1.001),i=f|0,k=f-i,j=(g*s+i)*3;return o.set(lerp(a[j],a[j+3],k),lerp(a[j+1],a[j+4],k),lerp(a[j+2],a[j+5],k))};
   for(let r=0;r<HAIR_N;r++)for(let g=0;g<n;g++){const w=H.w[g]*.5,ph=R()*6.283,ra=r?Math.sqrt(R())*1.5:0,ox=Math.cos(ph)*ra*w,oy=(r?Math.sin(ph)*ra*.55:.3)*w,len=r?.72+.36*R():1,turn=(R()-.5)*1.3,hw=w*(r?.42+.3*R():.8),wave=R()*6.28,wa=w*(.12+.18*R()),seed=R(),deep=cl(.62+oy/w*.45,.3,1),o=v;
     for(let i=0;i<s;i++){const t=i/(s-1),e=Math.min(1.08,t*len);at(p,H.C,g,Math.min(1,e));if(e>1){at(q,H.C,g,.9);p.addScaledVector(p.clone().sub(q),(e-1)*10)}
       at(q,H.C,g,Math.max(0,e-.06));at(T,H.C,g,Math.min(1,e+.06)).sub(q).normalize();at(U,H.U,g,Math.min(1,e)).normalize();S.crossVectors(T,U).normalize();B.crossVectors(S,T);const k=1-.5*t;p.addScaledVector(S,ox*k+Math.sin(t*7+wave)*wa*t).addScaledVector(B,oy*k);
       const c=Math.cos(turn),z=Math.sin(turn),half=hw*[.75,1,1,.92,.75,.45][Math.round(t*5)];
       for(const y of[-1,1]){q.set(0,0,0).addScaledVector(S,c*y*half).addScaledVector(B,z*y*half);const j=v*3;pos[j]=p.x+q.x;pos[j+1]=p.y+q.y;pos[j+2]=p.z+q.z;wid[j]=q.x;wid[j+1]=q.y;wid[j+2]=q.z;
-        q.copy(U).addScaledVector(S,y*.45+ox/w*.35).normalize();nor[j]=q.x;nor[j+1]=q.y;nor[j+2]=q.z;tan[j]=T.x;tan[j+1]=T.y;tan[j+2]=T.z;uv[v*2]=(y+1)/2;uv[v*2+1]=t;aH[v*2]=seed;aH[v*2+1]=deep;
+        q.copy(U).addScaledVector(S,y*.45+ox/w*.35).normalize();nor[j]=q.x;nor[j+1]=q.y;nor[j+2]=q.z;tan[j]=T.x;tan[j+1]=T.y;tan[j+2]=T.z;uv[v*2]=(y+1)/2;uv[v*2+1]=t;aH[v*2]=seed;aH[v*2+1]=deep;aG[v*2]=g;aG[v*2+1]=e*(s-1);
         const b=(g*s+Math.min(s-1,Math.round(e*(s-1))))*4;for(let m=0;m<4;m++){si[v*4+m]=H.si[b+m];sw[v*4+m]=H.sw[b+m]}if(src)src[v]=H.src[g];v++}}
     for(let i=0;i<s-1;i++){const a=o+i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
-  const G=new THREE.BufferGeometry(),A=(k,a,m,z)=>G.setAttribute(k,new THREE.BufferAttribute(a,m,z));A('position',pos,3);A('normal',nor,3);A('aTan',tan,3);A('aWid',wid,3);A('uv',uv,2);A('aH',aH,2);A('skinIndex',si,4);A('skinWeight',sw,4,true);G.setIndex(idx);
+  const G=new THREE.BufferGeometry(),A=(k,a,m,z)=>G.setAttribute(k,new THREE.BufferAttribute(a,m,z));A('position',pos,3);A('normal',nor,3);A('aTan',tan,3);A('aWid',wid,3);A('uv',uv,2);A('aH',aH,2);A('aG',aG,2);A('skinIndex',si,4);A('skinWeight',sw,4,true);G.setIndex(idx);
   if(H.face){G.morphAttributes.position=H.face.map(a=>{const d=new Float32Array(V*3);for(let i=0;i<V;i++)for(let k=0;k<3;k++)d[i*3+k]=a.array[src[i]*3+k];return new THREE.BufferAttribute(d,3)});G.morphTargetsRelative=true}
   SHARED_GEO.add(G);hairGeos.add(G);G.setDrawRange(0,idx.length/HAIR_N*HAIR_ON[gfxStep()[0]][0]);return G}
-// two highlights that run along the hair (Kajiya-Kay), light wrapping round the head, single hairs that end at their own length. sway: how far the tips lag behind the head
-function hairMat({c,t,r=.45,f=0,b=0},sway={value:new THREE.Vector3()}){const m=new THREE.MeshStandardMaterial({roughness:.8,envMapIntensity:.3,side:2,alphaToCoverage:true});m.name='hair';
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{hC:{value:new THREE.Vector3(...c)},hT:{value:new THREE.Vector3(...t)},hSway:sway,hWide:hairWide});
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aTan,aWid;attribute vec2 aH;uniform vec3 hSway;uniform float hWide;varying vec3 vTan;varying vec2 vS,vH;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvS=uv;vH=aH;transformed+=aWid*(hWide-1.)+hSway*uv.y*uv.y*(.7+.6*aH.x);').replace('#include <skinnormal_vertex>','#include <skinnormal_vertex>\nvTan=aTan;\n#ifdef USE_SKINNING\nvTan=(skinMatrix*vec4(aTan,0.)).xyz;\n#endif\nvTan=(modelViewMatrix*vec4(vTan,0.)).xyz;');
+// two highlights that run along the hair (Kajiya-Kay), light wrapping round the head, single hairs that end at their own length. bend: where the hair physics (hair.js) has moved each guide strand
+function hairMat({c,t,r=.45,f=0,b=0},bend=null){const m=new THREE.MeshStandardMaterial({roughness:.8,envMapIntensity:.3,side:2,alphaToCoverage:true});m.name='hair';
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{hC:{value:new THREE.Vector3(...c)},hT:{value:new THREE.Vector3(...t)},hWide:hairWide});if(bend){s.uniforms.hBend={value:bend};s.vertexShader='#define HAIR_BEND\n'+s.vertexShader}
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aTan,aWid;attribute vec2 aH;uniform float hWide;varying vec3 vTan;varying vec2 vS,vH;\n#ifdef HAIR_BEND\nattribute vec2 aG;uniform highp sampler2D hBend;\n#endif\nvec3 hMove=vec3(0.),hTan;')
+      .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+hTan=aTan;
+#ifdef HAIR_BEND
+{int i=int(min(floor(aG.y),4.)),g=int(aG.x+.5);vec4 a=texelFetch(hBend,ivec2(g,i),0),b=texelFetch(hBend,ivec2(g,i+1),0);hMove=mix(a.xyz,b.xyz,aG.y-float(i));hTan=normalize(aTan*max(a.w,.002)+b.xyz-a.xyz);vec3 n=objectNormal-hTan*dot(objectNormal,hTan);if(dot(n,n)>.01)objectNormal=normalize(n);}
+#endif`)
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvS=uv;vH=aH;transformed+=aWid*(hWide-1.)+hMove;').replace('#include <skinnormal_vertex>','#include <skinnormal_vertex>\nvTan=hTan;\n#ifdef USE_SKINNING\nvTan=(skinMatrix*vec4(hTan,0.)).xyz;\n#endif\nvTan=(modelViewMatrix*vec4(vTan,0.)).xyz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 hC,hT;varying vec3 vTan;varying vec2 vS,vH;float hAO=1.,hJ=0.,hA=1.;float hh(float x){return fract(sin(x*127.1)*43758.5453);}')
       .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
 void RE_Direct_Hair(const in IncidentLight L,const in GeometricContext g,const in PhysicalMaterial m,inout ReflectedLight o){float nl=dot(g.normal,L.direction);vec3 h=normalize(L.direction+g.viewDir),T=normalize(vTan);
@@ -1340,7 +1345,7 @@ void RE_Direct_Hair(const in IncidentLight L,const in GeometricContext g,const i
  hJ=(h2-.5)*.16;hAO=vH.y*mix(${b?'.8':'.35'},1.,smoothstep(0.,.35,vS.y));diffuseColor.rgb=mix(hC*(.55+.45*smoothstep(0.,.4,vS.y)),hT,smoothstep(.35,1.1,vS.y+h1*.35)*.6)*(.46+.62*h1);}`)
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);geometryNormal=normal;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=hAO;reflectedLight.indirectSpecular*=hAO*hAO*.5;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=hA;');
     if(gfxQ().msaa)s.fragmentShader='#define HAIR_SOFT\n'+s.fragmentShader};
-  m.customProgramCacheKey=()=>'hair'+f+r+b+(gfxQ().msaa?1:0);return m}
+  m.customProgramCacheKey=()=>'hair'+f+r+b+(gfxQ().msaa?1:0)+!!bend;return m}
 // guides for a beard: roots spread over the jaw where the skin says hair grows, combed down along the face, longest on the chin
 function beardHair(B,len,lipY,face){const P=B.attributes.position.array,N=B.attributes.normal.array,f=B.attributes.aFace.array,ix=B.index.array,S0=B.attributes.skinIndex.array,W0=B.attributes.skinWeight.array;let sd=17;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,V=(a,k)=>new THREE.Vector3(a[k*3],a[k*3+1],a[k*3+2]);
   const T=[];let A=0,yl=1e9,cx=0;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],m=Math.min(f[a*4+2],f[b*4+2],f[c*4+2]);if(m<12)continue;const p=V(P,a);A+=V(P,b).sub(p).cross(V(P,c).sub(p)).length()*(.25+m/255);yl=Math.min(yl,p.y);T.push([A,a,b,c])}
@@ -1418,7 +1423,9 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh
   if(M.curl){const y=heads.Head[1]+C.land.eye,[top,chin]=mpFade(geo.body,geo.near,y,heads.Head[2],C.land,M.fade),F=chin.attributes.aFace.array.slice(),s=top.attributes.aFace.array;jaw=chin;
     put(mpBeard(top,.016,true),furMat(ch.hairColor),'fade');put(mpCurls(top,M.curl,y,ch.hairColor),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,envMapIntensity:.5}),'curls');
     for(let i=2;i<F.length;i+=4)F[i]=Math.max(F[i],s[i]);gl.body.geometry=geo.body.clone();gl.body.geometry.setAttribute('aFace',new THREE.BufferAttribute(F,4,true))} // the skin under it is tinted like stubble
-  gl.sway={value:new THREE.Vector3()};for(const h of K.hair)put(h.geo,hairMat(h.m,h.m.f?undefined:gl.sway),'hair');
+  gl.hair=[];for(const h of K.hair){if(h.m.f){put(h.geo,hairMat(h.m),'hair');continue}
+    const hd=BODIES.bones.indexOf('Head'),cb=BODIES.bones.indexOf('spine_03');if(!h.geo){const H=h.H;K.shells||(K.shells=HAIR.shells(BODIES.bones,heads,geo.body,K.geo['']));H.C=HAIR.drape(ch.id,H.C,H.U=new Float32Array(H.U),H.n,K.shells);H.si=new Uint8Array(H.n*24).fill(hd);H.sw=new Uint8Array(H.n*24);for(let i=0;i<H.sw.length;i+=4)H.sw[i]=255;h.geo=hairGeo(H)}
+    const S=HAIR.strands(ch.id,h.H.C,h.H.n,K.shells,{head:bones.Head,chest:bones.spine_03}),m=put(h.geo,hairMat(h.m,S.tex),'hair');for(const[k,i]of[['headInv',hd],['chestInv',cb]])S.bones[k]=skel.boneInverses[i].clone().multiply(m.bindMatrix);m.userData.own=S.tex;gl.hair.push(S)}
   if(M.beard){const c=new THREE.Color(M.brow||ch.hairColor).convertSRGBToLinear().toArray(),H=K.hair.find(h=>!h.m.f)?.m||{c,t:c.map(v=>v*1.8+.01)};put(geo.beard||(geo.beard=beardHair(jaw,M.beard/100,heads.Head[1]+C.land.lip,geo.body.morphAttributes.position)),hairMat({c:H.c,t:H.t,r:.6,b:1}),'beard')}
   const fm=[];scn.traverse(o=>{if(o.isSkinnedMesh&&o.morphTargetInfluences)fm.push(o)});
   if(fm.length&&!M.hood){const I=gl.face=fm[0].morphTargetInfluences;for(const o of fm)o.morphTargetInfluences=I;const tm=new THREE.MeshStandardMaterial({map:teethTex,roughness:.3,envMapIntensity:.5}),h=heads.Head,L=C.land;
@@ -1461,7 +1468,7 @@ async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)
   const both=fn=>{fn('Right',-1);fn('Left',1)};
   if(ch.ghost){const gm=new THREE.MeshBasicMaterial({color:new THREE.Color(ch.accent),transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});
     scn.traverse(o=>{if(o.isMesh){o.material=gm;o.castShadow=false}});av.bodyM={emissive:new THREE.Color()};av.lookU={uGlowK:{}};av.mixer=new THREE.AnimationMixer(scn);av.clips={};av.rim={dispose(){}};return av}
-  av.sway=gl.sway;av.faceI=gl.face;av.teeth=gl.teeth;BUILD[ch.id]?.(av,{add,seg,both,glow});if(!av.lucy&&!av.hero)dress(av);
+  av.hair=gl.hair;av.faceI=gl.face;av.teeth=gl.teeth;BUILD[ch.id]?.(av,{add,seg,both,glow});if(!av.lucy&&!av.hero)dress(av);
   av.clips=clipCache[ch.model||ch.id]||(clipCache[ch.model||ch.id]=withFight(buildClips(window.ANIMS[ch.body],scn),ch.body,scn));
   av.mixer=new THREE.AnimationMixer(scn);
   // breathing: the idle loop layered additively on whatever stance is playing
@@ -1793,7 +1800,6 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   if(e.cape&&dt>0)capeTick(av,e.cape,dt,t);
   if(av.guard)tickGuard(f,av,dt,t);
   faceTick(av,f,dt);
-  if(av.sway&&dt>0){const S=av.hs||(av.hs={p:null,v:new THREE.Vector3(),x:new THREE.Vector3()});av.B.Head.getWorldPosition(_hp);if(S.p){_ep.copy(_hp).sub(S.p).divideScalar(Math.max(dt,.004)).clampLength(0,9);av.B.Head.getWorldQuaternion(_fq).invert();_ep.x*=f.dir;_ep.applyQuaternion(_fq).multiplyScalar(-.011);_ep.y+=Math.sin(t*.03)*.002;S.v.addScaledVector(_toe.copy(_ep).sub(S.x),150*Math.min(dt,.033)).multiplyScalar(Math.exp(-9*dt));S.x.addScaledVector(S.v,Math.min(dt,.033)).clampLength(0,.07);av.sway.value.copy(S.x)}S.p=(S.p||new THREE.Vector3()).copy(_hp)}
   if(e.shield){const fp=game?.proj?.find(p=>p.o===f&&p.kind==='disc'&&p.delay<=0);e.shield.visible=!fp&&!(game?.fk===1&&f.pi===game.win&&game.phase==='fatal'&&game.pt>24&&game.pt<108);
     if(e.fly){const T=e.fly.tilt;if(!T.parent)scene.add(T);T.visible=!!fp;if(fp){e.shield.getWorldScale(_ep);T.scale.copy(_ep);T.position.set(wx(fp.x),wy(fp.y),.15);T.rotation.set(.55,0,Math.sin(t*.12)*.18);e.fly.spin.rotation.y-=fp.dir*.55}}}
   if(av.echo){const E=av.echo;if(!E.wrap.parent)scene.add(E.wrap);
@@ -1802,7 +1808,8 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
     E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.inner.scale.copy(av.inner.scale);E.model.scale.copy(av.model.scale)}
   if(e.weapon)weaponToHand(av);
   if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);
-  flatFeet(f,av,dt);groundFeet(f,av,dt);plantFeet(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av)}
+  flatFeet(f,av,dt);groundFeet(f,av,dt);plantFeet(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av);combs(av,dt,t/60)}
+const combs=(av,dt,t)=>{if(av.hair)for(const h of av.hair)HAIR.tick(h,dt,t)};
 // Feet stay planted: when a fighter is on the ground, measure the lowest foot after every layer has posed the body and
 // spring the whole model up or down so that foot meets the floor (no hovering or sinking from different body proportions).
 // the ready stances bend the legs, so the soles are laid flat again: each foot keeps where it points and takes its rest angle to the floor
@@ -1839,7 +1846,7 @@ const SHARED_GEO=new Set([SPH,DOD,CYL,BOX]);
 // free a fighter's GPU memory when a match ends; shared primitive shapes stay
 function disposeAvatar(av){if(!av)return;if(XR&&(XR.v.av===av||XR.a?.av===av))setXray(null);for(const m of lookM.values())m.dispose();lookM.clear();av.dead=true; // a late frame must not put its weapon back into the scene
   POWERS.drop(av);if(av.echo){disposeAvatar(av.echo);av.echo=null}av.wrap.parent?.remove(av.wrap);av.extra.weapon?.parent?.remove(av.extra.weapon);av.extra.fly?.tilt.parent?.remove(av.extra.fly.tilt);for(const o of[av.extra.field,...(av.hero?.fly||[])])o?.parent?.remove(o);if(av.trail){av.trail.mesh.parent?.remove(av.trail.mesh);av.trail.g.dispose();av.trail.mesh.material.dispose()}av.mixer.stopAllAction();
-  try{const seen=new Set();const free=o=>{if(o.isSkinnedMesh)o.skeleton?.dispose();if(o.geometry&&!SHARED_GEO.has(o.geometry))o.geometry.dispose();for(const m of[].concat(o.material||[])){if(seen.has(m))continue;seen.add(m);
+  try{const seen=new Set();const free=o=>{if(o.isSkinnedMesh)o.skeleton?.dispose();o.userData.own?.dispose();if(o.geometry&&!SHARED_GEO.has(o.geometry))o.geometry.dispose();for(const m of[].concat(o.material||[])){if(seen.has(m))continue;seen.add(m);
     for(const k in m)if(m[k]?.isTexture)m[k].dispose();m.dispose()}};
   av.wrap.traverse(free);av.hero?.fly?.forEach(o=>o.traverse(free));av.extra.weapon?.traverse(free);av.rim?.dispose?.();if(av.kit){kitLeave(av.kit.T);av.kit=null}}catch(e){console.warn('cleanup',e)}} // a failed cleanup must never stop the next match
 
@@ -3483,7 +3490,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     if(g.phase==='finish'&&!xr&&g.pt>20){const me=g.mode!=='cpu'&&!(g.mode==='ai'&&g.win)&&!(g.net&&g.win!==NET.me);bigText('END THEM',H*.235,88+Math.sin(t*.1)*2,'#d3121c');if(me&&g.pt>34)bigText('PUNCH  ·  KICK  ·  GRAB',H*.92,38,'#ffe2c8')}
     if(g.phase==='end'&&!g.over&&g.pt<160&&!xr&&(g.fk<0||g.pt>16)){bigText(g.endText,H*.28,g.endText==='K.O.'?140:Math.min(112,2100/g.endText.length),g.fk>=0?'#d3121c':'#ff3a2a');if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS THE ROUND`,H*.28+(g.endText==='K.O.'?112:92),42,'#ffd24a')}
     for(const[o,x,y]of held){o.x=x;o.y=y}}
-  else if(showcase&&shown){showcase.F.forEach(f=>{if(dt>0){menuIdle(f,dt);capeTick(f.av,f.av.extra.cape,dt,t)}}); // the camera holds still
+  else if(showcase&&shown){showcase.F.forEach(f=>{if(dt>0){menuIdle(f,dt);capeTick(f.av,f.av.extra.cape,dt,t);combs(f.av,dt,t/60)}}); // the camera holds still
     placeCamera({x:-.9,y:1.05,ly:2.1,z:8.2},[0,0]);aimLens(8.2);composer.render()}
   if($('pick').classList.contains('on'))Preview.tick(dt);
   }
@@ -3522,7 +3529,7 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,this.st[0],{...this.st[1],key:'st'+this.cue,fade:.25})}
     if(!this.drag){this.idle+=dt;this.rot+=this.vel*dt*60;this.vel*=1-dk(.08,dt);if(this.idle>1.5)this.rot+=dt*.35}
     av.wrap.rotation.y=this.rot;if(av.bare)CTRL.forEach((n,i)=>av.B[n].quaternion.copy(av.bare[i]));av.mixer.update(dt);av.bare=CTRL.map(n=>av.B[n].quaternion.clone()); // the mixer only rewrites joints that changed, so they are put back first
-    applyPose(av,this.back===undefined&&HOLD[ch.id][1]||P3.none,dk(.14,dt));av.wrap.updateMatrixWorld(true);if(av.extra.cape)capeTick(av,av.extra.cape,dt,this.t*60);faceTick(av,null,dt);
+    applyPose(av,this.back===undefined&&HOLD[ch.id][1]||P3.none,dk(.14,dt));av.wrap.updateMatrixWorld(true);if(av.extra.cape)capeTick(av,av.extra.cape,dt,this.t*60);combs(av,dt,this.t0=(this.t0||0)+dt);faceTick(av,null,dt);
     const e=av.extra;if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(ch.scale);if(e.weapon.parent!==this.scene)this.scene.add(e.weapon)}
     const s=ch.scale*(ch.rscale||1),z=4.7*Math.max(1,s*.95);this.cam.position.set(0,.9*s+Math.sin(this.tilt)*z,Math.cos(this.tilt)*z);this.cam.lookAt(0,.9*s,0);this.r.render(this.scene,this.cam)}};
 function champInfo(ch){const panel=$('pickInfo'),box=$('pickText');if(panel.dataset.id===ch.id)return;panel.dataset.id=ch.id;panel.style.setProperty('--c',ch.accent);Preview.show(ch);box.textContent='';box.classList.remove('swap');void box.offsetWidth;box.classList.add('swap');
