@@ -63,8 +63,8 @@ const ROSTER=[
  body:'female',scale:.97,mp:{skin:'f2',hood:1},hairColor:'#222',
  hp:1400,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
  fin:'round',finName:'Silk Spin Kick',special:'silk',sname:'Silk Yank',ult:'cocoon',uname:'CAUGHT IN SILK'},
-{id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Moustached field magician. Throws spinning seconds; his super buries you in butterflies.',
- body:'male',scale:1.08,mp:{skin:'m2',tone:'#c4b29e',stub:.35},hairColor:'#2a2624',
+{id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Field magician with a moustache and goatee. Throws spinning seconds; his super buries you in butterflies.',
+ body:'male',scale:1.08,mp:{skin:'m1',tone:'#f4e0d2',beard:1.1,goat:1,stub:.12,eye:'brownlight'},hairColor:'#2e211a',
  hp:990,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Pendulum Swing',finClip:'Sword_Regular_A',special:'seconds',sname:'Three Seconds',ult:'swarm',uname:'A THOUSAND WINGS'},
 {id:'dhamaka',name:'Dr Dhamaka',title:'Maestro of Mayhem',style:'Mad fireworks inventor. Sends chakris down the floor; his super buries you in green smoke.',
@@ -1365,8 +1365,9 @@ void RE_Direct_Hair(const in IncidentLight L,const in GeometricContext g,const i
     if(gfxQ().msaa)s.fragmentShader='#define HAIR_SOFT\n'+s.fragmentShader};
   m.customProgramCacheKey=()=>'hair'+f+r+b+(gfxQ().msaa?1:0)+!!bend;return m}
 // guides for a beard: roots spread over the jaw where the skin says hair grows, combed down along the face, longest on the chin
-function beardHair(B,len,lipY,face){const P=B.attributes.position.array,N=B.attributes.normal.array,f=B.attributes.aFace.array,ix=B.index.array,S0=B.attributes.skinIndex.array,W0=B.attributes.skinWeight.array;let sd=17;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,V=(a,k)=>new THREE.Vector3(a[k*3],a[k*3+1],a[k*3+2]);
-  const T=[];let A=0,yl=1e9,cx=0;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],m=Math.min(f[a*4+2],f[b*4+2],f[c*4+2]);if(m<12)continue;const p=V(P,a);A+=V(P,b).sub(p).cross(V(P,c).sub(p)).length()*(.25+m/255);yl=Math.min(yl,p.y);T.push([A,a,b,c])}
+function beardHair(B,len,lipY,face,goat){const P=B.attributes.position.array,N=B.attributes.normal.array,f=B.attributes.aFace.array,ix=B.index.array,S0=B.attributes.skinIndex.array,W0=B.attributes.skinWeight.array;let sd=17;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,V=(a,k)=>new THREE.Vector3(a[k*3],a[k*3+1],a[k*3+2]);
+  const T=[];let A=0,yl=1e9,cx=0;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],m=Math.min(f[a*4+2],f[b*4+2],f[c*4+2]);if(m<12)continue;const p=V(P,a);if(goat&&(Math.abs(p.x)>.021||p.y>lipY-.012))continue; // a goatee: the chin only
+    A+=V(P,b).sub(p).cross(V(P,c).sub(p)).length()*(.25+m/255);yl=Math.min(yl,p.y);T.push([A,a,b,c])}
   const n=3*Math.round(Math.min(330,A/6*88000)),s=4,C=new Float32Array(n*s*3),U=new Float32Array(n*s*3),si=new Uint8Array(n*s*4),sw=new Uint8Array(n*s*4),w=new Float32Array(n),src=new Uint32Array(n);
   for(let g=0;g<n;g++){const x=R()*A;let l=0,h=T.length-1;while(l<h){const m=(l+h)>>1;T[m][0]<x?l=m+1:h=m}const[,a,b,c]=T[l];let u=R(),v=R();if(u+v>1){u=1-u;v=1-v}const mix=X=>V(X,a).multiplyScalar(1-u-v).addScaledVector(V(X,b),u).addScaledVector(V(X,c),v),p=mix(P),q=mix(N).normalize(),k=f[a*4+2]/255,lip=p.y>lipY&&Math.abs(p.x)<.036&&q.z>.3;
     const chin=Math.exp(-((p.x/.036)**2))*cl(1-(p.y-yl)/.085,0,1),L=lip?.010+.006*R():(.011+len*(.25+.75*chin))*(.55+.45*k)*(.8+.4*R()),d=lip?new THREE.Vector3(Math.sign(p.x||1)*(.5+Math.abs(p.x)*14),-.75,.1):new THREE.Vector3(-p.x*3*chin,-1,.12+.3*chin);d.addScaledVector(q,-d.dot(q)*.85).add(new THREE.Vector3(R()-.5,R()-.5,R()-.5).multiplyScalar(.45)).normalize();
@@ -1444,7 +1445,7 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh
   gl.hair=[];for(const h of K.hair){if(h.m.f){put(h.geo,hairMat(h.m),'hair');continue}
     const hd=BODIES.bones.indexOf('Head'),cb=BODIES.bones.indexOf('spine_03');if(!h.geo){const H=h.H;K.shells||(K.shells=HAIR.shells(BODIES.bones,heads,geo.body,K.geo['']));H.C=HAIR.drape(ch.id,H.C,H.U=new Float32Array(H.U),H.n,K.shells);H.si=new Uint8Array(H.n*24).fill(hd);H.sw=new Uint8Array(H.n*24);for(let i=0;i<H.sw.length;i+=4)H.sw[i]=255;h.geo=hairGeo(H)}
     const S=HAIR.strands(ch.id,h.H.C,h.H.n,K.shells,{head:bones.Head,chest:bones.spine_03}),m=put(h.geo,hairMat(h.m,S.tex),'hair');for(const[k,i]of[['headInv',hd],['chestInv',cb]])S.bones[k]=skel.boneInverses[i].clone().multiply(m.bindMatrix);m.userData.own=S.tex;gl.hair.push(S)}
-  if(M.beard){const c=new THREE.Color(M.brow||ch.hairColor).convertSRGBToLinear().toArray(),H=K.hair.find(h=>!h.m.f)?.m||{c,t:c.map(v=>v*1.8+.01)};put(geo.beard||(geo.beard=beardHair(jaw,M.beard/100,heads.Head[1]+C.land.lip,geo.body.morphAttributes.position)),hairMat({c:H.c,t:H.t,r:.6,b:1}),'beard')}
+  if(M.beard){const c=new THREE.Color(M.brow||ch.hairColor).convertSRGBToLinear().toArray(),H=K.hair.find(h=>!h.m.f)?.m||{c,t:c.map(v=>v*1.8+.01)};put(geo.beard||(geo.beard=beardHair(jaw,M.beard/100,heads.Head[1]+C.land.lip,geo.body.morphAttributes.position,M.goat)),hairMat({c:H.c,t:H.t,r:.6,b:1}),'beard')}
   const fm=[];scn.traverse(o=>{if(o.isSkinnedMesh&&o.morphTargetInfluences)fm.push(o)});
   if(fm.length&&!M.hood){const I=gl.face=fm[0].morphTargetInfluences;for(const o of fm)o.morphTargetInfluences=I;const tm=new THREE.MeshStandardMaterial({map:teethTex,roughness:.3,envMapIntensity:.5}),h=heads.Head,L=C.land;
     gl.teeth=[1,-1].map(k=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.021,.0205,.009,16,1,true,-1.05,2.1),tm);t.position.set(h[0],h[1]+L.lip+k*.0062,h[2]+L.lz-.0335);scn.add(t);t.updateMatrixWorld(true);bones.Head.attach(t);t.visible=false;t.userData.y=t.position.clone();return t})}
@@ -3288,17 +3289,18 @@ function voltFx(f,t){const e=f.av.extra,s=f.ch.scale,c=f.ch.accent,p=game?.proj?
   if(f.state==='ult')return;
   if(f.state==='attack'&&f.mv.heavyish||t%70<5)for(const i of[1,6]){const[x,y]=tip(e.tips[i]);jag(x,y,x+R(-32,32),y+R(-32,32),4,7,c,1.4)}
   if(t%90<4){const y=f.y-135*s;jag(f.x+R(-18,18),y-R(0,25),f.x+R(-22,22),y+R(0,30),4,7,c,1.3)}}
-function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOperation='lighter';
+function drawFighterFx(f,t){const c=f.ch,s=c.scale,act=f.state==='attack'||f.state==='ult'; // hands and cores light up only while they strike
+  X.save();X.globalCompositeOperation='lighter';
   if(c.id==='kestrel'&&!f.ground)for(let i=0;i<2;i++)glow(f.x+(i?8:-8),f.y+6,16+Math.sin(t*.9+i)*4,'rgba(255,170,60,.85)',.9);
   if(f.meter>=100||f.state==='ult')glow(f.x,f.y-95*s,120*s+Math.sin(t*.2)*8,c.accent+'55',.6);
-  if(c.weapon==='flame')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side);for(let i=0;i<3;i++)glow(hx,hy-i*8-4,(side==='Right'?16:12)+Math.sin(t*.4+i*2)*4,'rgba(255,120,30,.8)',.9)}
+  if(act&&c.weapon==='flame')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side);for(let i=0;i<3;i++)glow(hx,hy-i*8-4,(side==='Right'?16:12)+Math.sin(t*.4+i*2)*4,'rgba(255,120,30,.8)',.9)}
   if(f.av.extra.eye){const E=f.av.extra,on=E.beam.visible,k=on?1:f.state==='attack'&&f.mv.sp?.4:0;
     if(k>.02){E.eye.getWorldPosition(_hp);const x=sx(_hp.x),y=sy(_hp.y),r=(18+46*k)*(.9+Math.sin(t*.9)*.12);glow(x,y,r,'rgba(255,70,205,.85)',.95);
       X.fillStyle='#ffc4f0';for(const[a,l,w]of[[0,2.6,.05],[PI/2,1.3,.06],[PI/4,.7,.05],[-PI/4,.7,.05]]){X.globalAlpha=.8*k;X.beginPath();X.ellipse(x,y,r*l,r*w,a,0,7);X.fill()}X.globalAlpha=1;}
     if(on&&E.beamHit){const[x,y]=E.beamHit;glow(x,y,62+Math.sin(t*1.3)*14,'rgba(255,70,205,.8)',.9);for(let i=0;i<5;i++)jag(x,y,x-f.dir*R(10,90),y+R(-80,80),4,9,c.accent,1.6)}}
   if(f.av.extra.tips)voltFx(f,t);
-  if(c.id==='onyx'){const ch=f.state==='ult',k=ch&&game.cine?.f===f?1-game.cine.t/80:ch?1:0,cx=f.x+f.dir*16*s,cy=f.y-132*s;glow(cx,cy,(12+40*k)+Math.sin(t*.4)*2,'rgba(255,60,90,.9)',.9);if(k>.3)for(let i=0;i<3;i++)jag(cx,cy,cx+R(-60,60)*k,cy+R(-60,60)*k,4,8,c.accent,1.5)}
-  if(c.weapon==='palms')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side),hot=f.state==='attack'||f.state==='ult';glow(hx,hy,(hot?20:9)+Math.sin(t*.5)*2,'rgba(255,190,80,.85)',.9)}
+  if(c.id==='onyx'&&f.state==='ult'){const ch=f.state==='ult',k=ch&&game.cine?.f===f?1-game.cine.t/80:ch?1:0,cx=f.x+f.dir*16*s,cy=f.y-132*s;glow(cx,cy,(12+40*k)+Math.sin(t*.4)*2,'rgba(255,60,90,.9)',.9);if(k>.3)for(let i=0;i<3;i++)jag(cx,cy,cx+R(-60,60)*k,cy+R(-60,60)*k,4,8,c.accent,1.5)}
+  if(act&&c.weapon==='palms')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side);glow(hx,hy,20+Math.sin(t*.5)*2,'rgba(255,190,80,.85)',.9)}
   if(c.ult==='thunder'&&f.state==='ult'&&f.mt<9){const [hx,hy]=handSim(f),k=game.cine?1-game.cine.t/80:1,ty=hy-46*s; // the storm pours into the raised hammer
     glow(hx,ty,(30+70*k)*(.85+Math.sin(t*.9)*.15),c.accent,.9);if(Math.random()<.25+.5*k){jag(hx+R(-160,160),ty-760,hx+R(-6,6),ty,13,26,c.accent,2+3*k);flashLight(hx,ty,c.accent,6+10*k)}
     for(let i=0;i<3;i++)jag(hx,ty,hx+R(-70,70)*(.4+k),ty+R(-70,50)*(.4+k),4,9,c.accent,1.4)}
@@ -3309,8 +3311,8 @@ function drawFighterFx(f,t){const c=f.ch,s=c.scale;X.save();X.globalCompositeOpe
     for(let i=0;i<4;i++){const q=(t*.05+i*.25)%1;X.globalAlpha=1-q;X.fillStyle=FW[i%5];X.fillRect(wx2+Math.sin(i*2.1+t*.03)*12-f.dir*q*14,wy2+q*40,2.5,2.5)}X.globalAlpha=1;
     if(f.state==='ult'&&game.cine?.f===f){const [ax,ay]=handSim(f,'Right'),[bx,by]=handSim(f,'Left'),mx=(ax+bx)/2+f.dir*18,my=(ay+by)/2,k=1-game.cine.t/80;X.save();X.globalCompositeOperation='source-over'; // green smoke gathering between his hands
       for(let i=0;i<14;i++){const a=i*2.399+t*.05,rr=(10+i*7%36)*k;X.globalAlpha=.3;X.fillStyle=SMOG[i%4];X.beginPath();X.arc(mx+Math.cos(a)*rr,my+Math.sin(a*1.3)*rr,(12+i*5%20)*(.3+k),0,7);X.fill()}X.restore();glow(mx,my,50*k,'rgba(120,255,120,.6)',.5)}}
-  if(c.weapon==='shell'){const [hx,hy]=handSim(f,'Left'),hot=f.state==='attack'||f.state==='ult';glow(hx,hy-8,(hot?30:14)+Math.sin(t*.3)*3,'rgba(255,150,50,.85)',.9);if(hot)glow(hx,hy-8,52,c.accent,.4)}
-  if(c.weapon==='hex')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side),hot=f.state==='attack'||f.state==='ult';for(let i=0;i<3;i++)glow(hx+Math.sin(t*.2+i*2.1)*5,hy+Math.cos(t*.23+i*2.1)*5,(hot?18:11)+Math.sin(t*.4+i*2)*3,'rgba(60,255,140,.75)',.9)}
+  if(act&&c.weapon==='shell'){const [hx,hy]=handSim(f,'Left');glow(hx,hy-8,30+Math.sin(t*.3)*3,'rgba(255,150,50,.85)',.9);glow(hx,hy-8,52,c.accent,.4)}
+  if(act&&c.weapon==='hex')for(const side of['Right','Left']){const [hx,hy]=handSim(f,side);for(let i=0;i<3;i++)glow(hx+Math.sin(t*.2+i*2.1)*5,hy+Math.cos(t*.23+i*2.1)*5,18+Math.sin(t*.4+i*2)*3,'rgba(60,255,140,.75)',.9)}
   if(c.weapon==='glaive'&&(f.state==='attack'||f.state==='ult'||t%50<5)){const w=f.av.extra.weapon;_hp.set(0,1.3,0).applyMatrix4(w.matrixWorld);_ep.set(0,.85,0).applyMatrix4(w.matrixWorld);jag(sx(_ep.x),sy(_ep.y),sx(_hp.x)+R(-12,12),sy(_hp.y)+R(-12,12),5,7,c.accent,1.6)}
   X.restore();}
 // marker over each fighter's head: YOU / CPU against the AI and online, P1 / P2 on one keyboard
