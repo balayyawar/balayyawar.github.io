@@ -518,15 +518,16 @@ function skinMaterial(m,ch,av,bones){
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,SURF);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aFace;attribute float aDip;varying float vDip;varying vec4 vFace;varying vec3 vBind,vBn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=position;vBn=normal;vFace=aFace;vDip=aDip;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SURF_GL+N3_GL+SKIN_GL)
-      .replace('#include <map_fragment>',`${cut}\n#include <map_fragment>\ndiffuseColor.rgb=skinTone(diffuseColor.rgb);if(uDet>0.){float ax=abs(vBind.x),v=n3(vBind*vec3(17.,13.,17.))*.6+n3(vBind*41.)*.4-.5,j=exp(-pow((ax-(uShoulder+uWrist)*.5)/.035,2.))*step(uShoulder+.05,ax)*smoothstep(.2,-.6,vBn.z)+smoothstep(uWrist+.02,uWrist+.10,ax)*.8;diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.05,.93,.90),vec3(.96,1.01,1.03),smoothstep(-.28,.28,v)),.8-.5*uRecol)*mix(vec3(1.),vec3(1.02,.84,.80),j*.55*(1.-uRecol));}if(vBind.y<uNeck)diffuseColor.rgb*=1.-vDip*.5;else diffuseColor.rgb=vDip>.55?diffuseColor.rgb*vec3(.1,.05,.05):mix(diffuseColor.rgb,uHairC*.5+diffuseColor.rgb*.18,vDip*1.5);${BLOOD_GL}`)
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.2,bloodM);')
+      .replace('#include <map_fragment>',`${cut}\n#include <map_fragment>\ndiffuseColor.rgb=skinTone(diffuseColor.rgb);if(uDet>0.){float ax=abs(vBind.x),v=n3(vBind*vec3(17.,13.,17.))*.6+n3(vBind*41.)*.4-.5,j=exp(-pow((ax-(uShoulder+uWrist)*.5)/.035,2.))*step(uShoulder+.05,ax)*smoothstep(.2,-.6,vBn.z)+smoothstep(uWrist+.02,uWrist+.10,ax)*.8;diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.05,.93,.90),vec3(.96,1.01,1.03),smoothstep(-.28,.28,v)),.8-.5*uRecol)*mix(vec3(1.),vec3(1.02,.84,.80),j*.55*(1.-uRecol));}if(vBind.y<uNeck)diffuseColor.rgb*=1.-vDip*.5;else diffuseColor.rgb=vDip>.55?diffuseColor.rgb*vec3(.1,.05,.05):mix(diffuseColor.rgb,(uHairC*.34+diffuseColor.rgb*.05)*(.35+1.3*n3(vBind*vec3(1500.,90.,90.))),min(1.,vDip*1.9));${BLOOD_GL}`)
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.2,bloodM);float scalp=step(uNeck,vBind.y)*step(vDip,.55)*min(1.,vDip*1.9);roughnessFactor=mix(roughnessFactor,1.,scalp);')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 if(uDet>0.){dX=dFdx(vBind);dY=dFdy(vBind);vec4 g=detail(vBind,normalize(vBn),0.,9.);float low=1.-smoothstep(uNeck+.02,uNeck+.05,vBind.y);
  roughnessFactor=clamp(roughnessFactor+(.5-g.w)*.3,.2,1.);diffuseColor.rgb*=.9+.2*g.w;normal=bump(normal,g.xyz*(.17+.1*low)*(1.-bloodM*.6),vec2(0.));}
 else{vec3 q=vBind*720.;float fw=clamp(1.-length(fwidth(q))*.35,0.,1.);
  normal=normalize(normal+vec3(sin(q.x*1.7+sin(q.y*2.3)),sin(q.y*1.9+sin(q.z*1.3)),sin(q.z*2.1+sin(q.x*1.1)))*.018*fw*fw);}`)
+      .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.directSpecular*=1.-.92*scalp;reflectedLight.indirectSpecular*=1.-.92*scalp;') // hair roots do not shine like skin
       // light scatters under the skin: warm where it grazes, and a little warmth left in the shadows
-      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n${runes}{float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=diffuseColor.rgb*uSss*(fres*.15+vec3(.9,1.2,1.35)*.03);}`)};
+      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n${runes}{float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=diffuseColor.rgb*(1.-scalp)*uSss*(fres*.15+vec3(.9,1.2,1.35)*.03);}`)};
   m.customProgramCacheKey=()=>'skin'+cut.length+runes.length;return m}
 // ----- Lucy: the creator's own sculpted model and materials (lib/lucy.js), fitted onto the female skeleton.
 // Her parts were posed into the skeleton's rest pose offline; geometry, shading and textures follow her viewer page.
@@ -1265,14 +1266,15 @@ function kitLeave(T){T.use--;if(T.old)kitFree(T);for(const[k,o]of fitTex)if(fitT
 function kitProp(av){const{K,T}=av.kit,m=new THREE.Mesh(K.geo.weapon,kitMaterial(T,av.lookU,av.bodyM.emissive));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;return m}
 function kitMaterial(T,U,flash){const m=new THREE.MeshStandardMaterial({envMapIntensity:1,side:2});m.name='kit';m.emissive=flash;m.onBeforeCompile=s=>{Object.assign(s.uniforms,SURF,{uGlow:U.uGlow,uGlowK:U.uGlowK,uBlood:U.uBlood,uWaist:U.uWaist,uNeck:U.uNeck,kA:{value:T.t[0].texture},kB:{value:T.t[1].texture}});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aLay;varying vec3 vBind,vBn;varying vec2 vLay,kUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=position;vBn=normal;vLay=aLay;kUv=uv;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D kA,kB;uniform vec3 uGlow;uniform float uGlowK,uBlood,uWaist,uNeck;varying vec3 vBind,vBn;varying vec2 vLay,kUv;float bloodM=0.;vec4 kP,kQ,kD;float kM,kG;'+SURF_GL+N3_GL)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D kA,kB;uniform vec3 uGlow;uniform float uGlowK,uBlood,uWaist,uNeck;varying vec3 vBind,vBn;varying vec2 vLay,kUv;float bloodM=0.;vec4 kP,kQ,kD;float kM,kG,kH;'+SURF_GL+N3_GL)
     .replace('#include <map_fragment>',`kP=texture2D(kA,kUv);kQ=texture2D(kB,kUv);kM=kP.a<.5?kP.a/.47:0.;kG=max(0.,kP.a-.5)*2.;kD=vec4(0.);
 if(uDet>0.){dX=dFdx(vBind);dY=dFdy(vBind);kD=detail(vBind,normalize(vBn),floor(vLay.x+.5),vLay.x>2.5&&vLay.x<3.5?4.:7.)*vLay.y*.01;}
 diffuseColor.rgb=pow(kP.rgb,vec3(2.2))*(1.+(kD.w-.5*step(.001,abs(kD.w)))*.35)*(1.-kG);
+kH=step(3.5,vLay.x)*step(vLay.x,4.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*diffuseColor.rgb*1.6+diffuseColor.rgb*.22,kH);
 ${BLOOD_GL}`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(clamp(kQ.z+(.5*step(.001,abs(kD.w))-kD.w)*.25,.06,1.),.2,bloodM);').replace('#include <metalnessmap_fragment>','float metalnessFactor=clamp(kM,0.,1.)*(1.-bloodM);')
     .replace('#include <normal_fragment_maps>',`{vec2 q=(kQ.xy*2.-1.)*(1.-bloodM*.5);q-=.004;vec3 e0=dFdx(-vViewPosition),e1=dFdy(-vViewPosition),p0=cross(e1,normal),p1=cross(normal,e0);vec2 s0=dFdx(kUv),s1=dFdy(kUv);vec3 T=p0*s0.x+p1*s1.x,B=p0*s0.y+p1*s1.y;float d=max(dot(T,T),dot(B,B)),k=d==0.?0.:faceDirection*inversesqrt(d);normal=normalize(T*q.x*k+B*q.y*k+normal*sqrt(max(.05,1.-dot(q,q))));if(uDet>0.)normal=bump(normal,kD.xyz*.45*faceDirection,vec2(0.));}`)
-    .replace('#include <aomap_fragment>','{float a=mix(1.,kQ.w,.95);reflectedLight.indirectDiffuse*=a;reflectedLight.indirectSpecular*=clamp(pow(clamp(dot(geometry.normal,geometry.viewDir),0.,1.)+a,exp2(-16.*material.roughness-1.))-1.+a,0.,1.);reflectedLight.directDiffuse*=mix(1.,a,.45);reflectedLight.directSpecular*=mix(1.,a,.6);}')
+    .replace('#include <aomap_fragment>','{float a=mix(1.,kQ.w,.95);reflectedLight.indirectDiffuse*=a;reflectedLight.indirectSpecular*=clamp(pow(clamp(dot(geometry.normal,geometry.viewDir),0.,1.)+a,exp2(-16.*material.roughness-1.))-1.+a,0.,1.);reflectedLight.directDiffuse*=mix(1.,a,.45);reflectedLight.directSpecular*=mix(1.,a,.6)*(1.-.9*kH);reflectedLight.indirectSpecular*=1.-.9*kH;}')
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uGlow*kG*1.5*uGlowK;')};
   m.customProgramCacheKey=()=>'kit';return m}
 // Bulwark and Baingan Baba have bare heads: the skull is rounded, instead of rising to a point at the back. Moves the body and everything worn on it alike
@@ -1294,7 +1296,7 @@ const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{await loadFaces();const C
     G.setIndex(new THREE.BufferAttribute(new Uint16Array(keep),1));for(let i=0;i<p.s;i++)D[i]=Math.min(255,D[i]+(255-K.soft[p.vi[i]])*1.4)}
   // on the head the crease channel carries two other things: skin darkening into the hairline (up to a half) and the inside of the mouth (full)
   {const G=out.body,p=await mpPart('body'),V=G.attributes.position.array,D=G.attributes.aDip.array,nk=C.heads[BODIES.bones.indexOf('upperarm_r')][1]+.045,ey=C.heads[BODIES.bones.indexOf('Head')][1]+C.land.eye,mouth=new Set(window.FACES?.mouth||[]),roots=K.hair.filter(h=>!h.m.f).flatMap(h=>h.roots);
-    for(let i=0;i<p.s;i++){const x=V[i*3],y=V[i*3+1];if(y<nk||Math.abs(x)>.12)continue;D[i]=0;if(mouth.has(p.vi[i])){D[i]=255;continue}if(y<ey-.03||!roots.length)continue;let d=1;for(const r of roots){const X=x-r[0],Y=y-r[1],Z=V[i*3+2]-r[2],q=X*X+Y*Y+Z*Z;if(q<d)d=q}D[i]=127*cl((.017-Math.sqrt(d))/.014,0,1)}}
+    for(let i=0;i<p.s;i++){const x=V[i*3],y=V[i*3+1];if(y<nk||Math.abs(x)>.12)continue;D[i]=0;if(mouth.has(p.vi[i])){D[i]=255;continue}if(y<ey-.03||!roots.length)continue;let d=1;for(const r of roots){const X=x-r[0],Y=y-r[1],Z=V[i*3+2]-r[2],q=X*X+Y*Y+Z*Z;if(q<d)d=q}const far=y>ey+.085?.032:.017;D[i]=127*cl((far-Math.sqrt(d))/.014,0,1)}}
   if(K.fine){const G=out.body,X=K.fine,n=G.attributes.position.count,add=(o,x)=>{const z=new o.constructor(o.length+x.length);z.set(o);z.set(x,o.length);return z};G.setIndex(new THREE.BufferAttribute(add(G.index.array,X.ix.map(i=>i+n)),1));
     for(const k in G.attributes){const a=G.attributes[k];G.setAttribute(k,new THREE.BufferAttribute(add(a.array,X[k]),a.itemSize,a.normalized))}for(const k in G.morphAttributes)G.morphAttributes[k]=G.morphAttributes[k].map(a=>new THREE.BufferAttribute(add(a.array,new Float32Array(K.F.x.v*3)),3))}
   if(ROUND.has(ch.id)){let top=0;const p=out.body.attributes.position.array;for(let i=1;i<p.length;i+=3)top=Math.max(top,p[i]);const kit=Object.values(K.geo)[0];for(const g of[out.body,kit])if(g)roundSkull(g.attributes,top)}
@@ -1325,10 +1327,10 @@ function hairMat({c,t,r=.45,f=0,b=0},sway={value:new THREE.Vector3()}){const m=n
       .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
 void RE_Direct_Hair(const in IncidentLight L,const in GeometricContext g,const in PhysicalMaterial m,inout ReflectedLight o){float nl=dot(g.normal,L.direction);vec3 h=normalize(L.direction+g.viewDir),T=normalize(vTan);
  float a=dot(normalize(T+g.normal*(hJ-.10)),h),b=dot(normalize(T+g.normal*(hJ+.14)),h),s1=pow(max(0.,1.-a*a),${(60/r).toFixed(1)}),s2=pow(max(0.,1.-b*b),${(9/r).toFixed(1)}),lit=smoothstep(-.25,.45,nl);
- o.directDiffuse+=L.color*clamp((nl+.4)/1.4,0.,1.)*BRDF_Lambert(m.diffuseColor)*(.45+.55*hAO);o.directSpecular+=L.color*lit*hAO*RECIPROCAL_PI*(vec3(s1*${(f?.02:.05).toFixed(2)})+(m.diffuseColor*1.5+.004)*s2*${(f?.3:.7).toFixed(2)});}
+ o.directDiffuse+=L.color*clamp((nl+.4)/1.4,0.,1.)*BRDF_Lambert(m.diffuseColor)*(.45+.55*hAO);o.directSpecular+=L.color*lit*hAO*RECIPROCAL_PI*(s1*${(f?.02:.034).toFixed(3)}*mix(vec3(1.),m.diffuseColor/(max(m.diffuseColor.r,max(m.diffuseColor.g,m.diffuseColor.b))+.001),.7)+(m.diffuseColor*1.5+.004)*s2*${(f?.3:.7).toFixed(2)});}
 #undef RE_Direct
 #define RE_Direct RE_Direct_Hair`)
-      .replace('#include <map_fragment>',`{float u=vS.x*${f?'5.':'8.'},i=floor(u)+floor(vH.x*997.)*8.,f=abs(fract(u)-.5)*2.,h1=hh(i),h2=hh(i+.37),end=${f?'.45+.55*h1':'.76+.28*h1'},fw=fwidth(u),th=mix(.95,.3,smoothstep(.3,1.05,vS.y));
+      .replace('#include <map_fragment>',`{float u=vS.x*${f?'5.':b?'6.':'8.'},i=floor(u)+floor(vH.x*997.)*8.,f=abs(fract(u)-.5)*2.,h1=hh(i),h2=hh(i+.37),end=${f?'.45+.55*h1':'.76+.28*h1'},fw=fwidth(u),th=mix(.95,.3,smoothstep(.3,1.05,vS.y))${b?'*smoothstep(-.05,.34,vS.y)':''};
  hA=mix(1.-smoothstep(th-.2,th+.1,f+(h2-.5)*.25),mix(1.,th,smoothstep(.55,1.,vS.y)*.6),clamp(fw*1.3-.35,0.,1.))*(1.-smoothstep(end-.12,end+.02,vS.y))*smoothstep(h2*.14-.02,h2*.14+.05,vS.y);
 #ifdef HAIR_SOFT
  hA=mix(clamp((hA-.5)/max(fwidth(hA),.001)+.5,0.,1.),hA,clamp(fw*1.3-.35,0.,1.));if(hA<.05)discard;
@@ -1342,10 +1344,10 @@ void RE_Direct_Hair(const in IncidentLight L,const in GeometricContext g,const i
 // guides for a beard: roots spread over the jaw where the skin says hair grows, combed down along the face, longest on the chin
 function beardHair(B,len,lipY,face){const P=B.attributes.position.array,N=B.attributes.normal.array,f=B.attributes.aFace.array,ix=B.index.array,S0=B.attributes.skinIndex.array,W0=B.attributes.skinWeight.array;let sd=17;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,V=(a,k)=>new THREE.Vector3(a[k*3],a[k*3+1],a[k*3+2]);
   const T=[];let A=0,yl=1e9,cx=0;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],m=Math.min(f[a*4+2],f[b*4+2],f[c*4+2]);if(m<12)continue;const p=V(P,a);A+=V(P,b).sub(p).cross(V(P,c).sub(p)).length()*(.25+m/255);yl=Math.min(yl,p.y);T.push([A,a,b,c])}
-  const n=Math.round(Math.min(1000,A/2*85000)),s=4,C=new Float32Array(n*s*3),U=new Float32Array(n*s*3),si=new Uint8Array(n*s*4),sw=new Uint8Array(n*s*4),w=new Float32Array(n),src=new Uint32Array(n);
+  const n=Math.round(Math.min(1500,A/2*130000)),s=4,C=new Float32Array(n*s*3),U=new Float32Array(n*s*3),si=new Uint8Array(n*s*4),sw=new Uint8Array(n*s*4),w=new Float32Array(n),src=new Uint32Array(n);
   for(let g=0;g<n;g++){const x=R()*A;let l=0,h=T.length-1;while(l<h){const m=(l+h)>>1;T[m][0]<x?l=m+1:h=m}const[,a,b,c]=T[l];let u=R(),v=R();if(u+v>1){u=1-u;v=1-v}const mix=X=>V(X,a).multiplyScalar(1-u-v).addScaledVector(V(X,b),u).addScaledVector(V(X,c),v),p=mix(P),q=mix(N).normalize(),k=f[a*4+2]/255,lip=p.y>lipY&&Math.abs(p.x)<.036&&q.z>.3;
     const chin=Math.exp(-((p.x/.036)**2))*cl(1-(p.y-yl)/.085,0,1),L=lip?.010+.006*R():(.011+len*(.25+.75*chin))*(.55+.45*k)*(.8+.4*R()),d=lip?new THREE.Vector3(Math.sign(p.x||1)*(.5+Math.abs(p.x)*14),-.75,.1):new THREE.Vector3(-p.x*3*chin,-1,.12+.3*chin);d.addScaledVector(q,-d.dot(q)*.85).add(new THREE.Vector3(R()-.5,R()-.5,R()-.5).multiplyScalar(.45)).normalize();
-    for(let i=0;i<s;i++){const t=i/(s-1),o=p.clone().addScaledVector(q,-.0015+L*(lip?.32:.42)*t*(1-.35*t)).addScaledVector(d,L*t),j=(g*s+i)*3;o.y-=L*.22*t*t;o.toArray(C,j);q.toArray(U,j);for(let m=0;m<4;m++){si[(g*s+i)*4+m]=S0[a*4+m];sw[(g*s+i)*4+m]=W0[a*4+m]}}w[g]=.0044;src[g]=a}
+    for(let i=0;i<s;i++){const t=i/(s-1),o=p.clone().addScaledVector(q,-.0015+L*(lip?.32:.42)*t*(1-.35*t)).addScaledVector(d,L*t),j=(g*s+i)*3;o.y-=L*.22*t*t;o.toArray(C,j);q.toArray(U,j);for(let m=0;m<4;m++){si[(g*s+i)*4+m]=S0[a*4+m];sw[(g*s+i)*4+m]=W0[a*4+m]}}w[g]=.0038;src[g]=a}
   return hairGeo({n,s,C,U,si,sw,w,src,face})}
 // a beard as short fur: the jaw's own skin repeated in thin layers that shrink to strands, combed down and forward
 function mpBeard(B,len,scalp,face){const n=B.attributes.position.count,f=B.attributes.aFace.array,P=B.attributes.position.array,N=B.attributes.normal.array,ix=B.index.array,map=new Int32Array(n).fill(-1),src=[];
@@ -3302,11 +3304,7 @@ function drawProj(p){if(p.delay<=0&&POWERS.has(p.kind)&&!p.eye&&!p.volt)return;c
   case'column':if(p.delay>0){X.strokeStyle=c;X.globalAlpha=.4+.4*Math.sin(t*.5);X.lineWidth=3;X.beginPath();X.ellipse(p.x,G,40,10,0,0,7);X.stroke()}break;
   case'thunder':{const B=p.big;
     if(p.delay>0){if(p.delay<14){X.strokeStyle=c;X.globalAlpha=.5+.4*Math.sin(t*.7);X.lineWidth=3;X.beginPath();X.ellipse(p.x,G,B?70:44,B?14:10,0,0,7);X.stroke();X.globalAlpha=1;if(B&&Math.random()<.5)jag(p.x+R(-50,50),-320,p.x+R(-20,20),G-R(260,460),8,18,c,1)}}break}
-  case'prism':{const RB=['#ff3b3b','#ff9a2e','#ffe23b','#3bff6a','#3bc8ff','#5a6bff','#c43bff'],[fx,fy]=p.o.av?handSim(p.o,'Left'):[p.x0,p.y];
-    const k=(20-p.delay)/20;for(let i=0;i<RB.length;i++)glow(fx+Math.cos(t*.3+i*.9)*14*(1-k),fy+Math.sin(t*.3+i*.9)*14*(1-k),8+k*30,RB[i],.6);glow(fx,fy,12+k*30,'#ffffff',.9);break} // colours gather in the fist
   case'ray':{const L=p.w*1.5,g2=X.createLinearGradient(p.x-p.dir*L,0,p.x+p.dir*20,0);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(.7,c);g2.addColorStop(1,'#fff');X.fillStyle=g2;for(const[h,a]of[[15,.4],[8,.9],[3,1]]){X.globalAlpha=a;X.beginPath();X.ellipse(p.x-p.dir*L*.4,p.y,L*.62,h,0,0,7);X.fill()}X.globalAlpha=1;glow(p.x+p.dir*12,p.y,30,c);break}
-  case'beam':if(p.eye||p.volt)break; // Glint's is a real 3D beam (glintTick); Electric Pole's comes out of his fingers (voltFx)
-    if(p.delay>0){glow(p.x0,p.y,10+(18-p.delay)*2.5,c)}break;
   case'quake':if(p.delay>0){X.globalAlpha=.5;X.fillStyle=c;X.fillRect(-400,G-3,W+800,6)}break;
   case'echohit':if(p.delay<=0){X.strokeStyle=c;X.lineWidth=5;X.shadowColor=c;X.shadowBlur=20;X.beginPath();X.arc(p.x,p.y,34,0,7);X.stroke();X.globalAlpha=.5;X.beginPath();X.arc(p.x,p.y,52,0,7);X.stroke()}break;
   case'slam':if(p.delay>0){X.globalAlpha=.5+.3*Math.sin(t*.6);X.strokeStyle=c;X.lineWidth=3;X.beginPath();X.ellipse(p.x,G,50,10,0,0,7);X.stroke()}break;
@@ -3468,7 +3466,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     const sh=g.shake>0&&has('shake')?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=fall(.88);if(g.shake<.5)g.shake=0}
     placeCamera(c,sh);
     {const u=grade.uniforms,p=_hp.set(SHK.x,SHK.y,0).project(camera);u.uShock.value.set(p.x*.5+.5,p.y*.5+.5,SHK.t*.9,SHK.t<1.1?SHK.str*(1-SHK.t/1.1):0);g.finK=lerp(g.finK||0,g.phase==='finish'?.55:fatal&&g.pt<150?.85:0,dk(.08,dt));u.uFx.value.set(SHK.chroma+(xr?.35:0),SHK.rad,g.finK,xr?1:0);u.uTime.value=t%100}
-    aimLens(c.z,cut||E||g.cine);uFocus.value.w=bgLight*(g.vsT>g.F.length*ENT_T?.34:1);POWERS.tick(g,g.paused||frozen&&!g.over?0:dt*(g.slow>0?.35:1),t);composer.render();
+    aimLens(c.z,cut||E||g.cine);g.dim=lerp(g.dim||0,!xr&&!fatal&&g.proj.some(p=>p.ult)?1:0,dk(.09,dt));uFocus.value.w=bgLight*(g.vsT>g.F.length*ENT_T?.34:1-.5*g.dim);POWERS.tick(g,g.paused||frozen&&!g.over?0:dt*(g.slow>0?.35:1),t);composer.render();
     const flat=!E&&Math.abs(c.yaw||0)<.03&&Math.abs((c.ly??c.y)-c.y)<.03; // 2D effects line up only with the normal side-on camera
     fxTransform(c,sh);if(flat){for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts()}if(!g.cine&&flat&&!(g.fk>=0))g.F.forEach(f=>{drawGuard(f);if(f.state!=='block')drawTag(f)});X.setTransform(HR,0,0,HR,0,0);
     {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,dk(sp?.07:.05,dt));if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}

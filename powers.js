@@ -134,6 +134,7 @@ const SOLO_KINDS=new Set(['slash','swing']);
 function tick(g,dt,t){DT=dt;T+=dt;Q=gfxQ().parts;bi=0;rib.n=0;for(const k in KIT){KIT[k].count=0;KIT[k].visible=false}for(const b of beams)b.visible=false;let k=0;
   for(const f of g.F){trails(f)}
   if(!xray()&&!(g.fk>=0))for(const p of g.proj){if(!p.o?.av)continue;const early=p.kind==='slam'&&p.o.ch.id==='dt'&&p.delay<=9;if(early){const s=p.off<0||p.off===0&&p.life%2?-1:1;ghostAt(p.o,k%4,wx(p.x+s*95),0,.1*(k%3),-s,p.delay>0?1-p.delay/10:1.5);if(p.delay<=0)hold(3,wx(p.x+s*30),1.1,.35,.95,p.col,p.life/8,T%1,s>0?PI:0);k++}
+    if(p.delay>0&&(p.kind==='beam'||p.kind==='prism')&&!p.eye&&!p.volt){const k=1-p.delay/20,pr=p.kind==='prism';if(pr)hand(p.o,'Left');const x=pr?A.x:wx(p.x0),y=pr?A.y:wy(p.y);hold(2,x,y,.3,.15+k*.6,pr?'#a070ff':p.col,1);if(pr)for(let i=0;i<7;i++){const a=T*7+i*.9,r=.85*(1-k);hold(2,x+Math.cos(a)*r,y+Math.sin(a)*r,.3,.13,['#ff3b3b','#ff9a2e','#ffe23b','#3bff6a','#3bc8ff','#5a6bff','#c43bff'][i],1)}} // the light gathers first
     if(p.delay>0||!LOOK[p.kind])continue;if(SOLO_KINDS.has(p.kind)&&(p.x<-60||p.x>W+60||k>=(Q<.5?2:4)))continue;LOOK[p.kind](p,wx(p.x),wy(p.y),p.col,k);if(SOLO_KINDS.has(p.kind))k++}
   finish()}
 function finish(){drawSpikes();drawClouds();for(const k in KIT){const m=KIT[k];m.visible=m.count>0;if(m.visible){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
