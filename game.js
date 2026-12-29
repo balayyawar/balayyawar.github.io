@@ -1705,13 +1705,14 @@ function bodyLayer(f,av,dt){const S=av.sp||(av.sp={lean:{x:0,v:0},hit:{x:0,v:0},
   av.ms=av.ms===undefined?(f.dir<0?-1:1):lerp(av.ms,f.dir<0?-1:1,dk(.32,dt));
   av.inner.scale.set((av.ms<0?-1:1)/Math.sqrt(1+sq),1+sq,1/Math.sqrt(1+sq)) // volume-preserving squash and stretch; mirrored when facing left so both fighters' side-on stance opens toward the camera
   ;av.inner.position.x=game?.hitstop>0&&f.state==='hurt'&&hit>.15?((game.hitstop&1)?1:-1)*.028*c.scale:0} // the classic victim shake while the hit freezes
+const broke=f=>f.brk<=f.t&&f.t-f.brk<24; // just tore out of a grab
 function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,stance=['MX_fight_idle',{fade:.2}];
   switch(f.state){
   case'walk':return[Math.sign(f.vx)===f.dir?'MX_step_fwd':'MX_step_back',{ts:c.spd/4.4,fade:.15}];
   case'crouch':return f.lowGuard?['MX_block_low',{once:1,ts:1.6,fade:.08}]:['MX_crouch_idle',{fade:.1}];
   case'block':{const p=parry(f);if(p)return p}if(Math.abs(f.vx)>.5)return['MX_step_back',{ts:c.spd/6,fade:.15}];break;
   case'jump':return f.vy<-5?['NinjaJump_Start',{once:1,ts:1.6,key:'j'+(f.djump||0)}]:['NinjaJump_Idle_Loop',{}];
-  case'idle':if(f.landT>0)return['NinjaJump_Land',{once:1,ts:2.6,key:'l'+f.landId,fade:.05}];break;
+  case'idle':if(broke(f))return['RE_break',{once:1,time:Math.max(0,f.t-f.brk+(f.av.frac||0))/60,key:'b'+f.brk,fade:.03}];if(f.landT>0)return['NinjaJump_Land',{once:1,ts:2.6,key:'l'+f.landId,fade:.05}];break;
   case'hurt':{const v=f.av,K=f.hurtK||'head',key='h'+f.hurtId,fr=v.frac||0;if(v.hId!==f.hurtId||f.stun>v.hS){v.hId=f.hurtId;v.hS=f.stun}
     if(K==='air'&&!f.ground)return['RE_air',{once:1,time:f.vy<0?cl(.5+f.vy/32,0,.5):cl(Math.max(.5+f.vy/32,1-(G-f.y)/100),.5,1),key:'air',fade:.05}]; // turns over with its own flight, feet back under it before it lands
     const e=v.hS-f.stun+(f.stun<v.hS?fr:0),n=cl(v.hS,14,70);return['RE_'+(K==='air'?'up':K==='head'||K==='big'?K+(f.hurtId%2+1):K),{once:1,time:e<5?.09*e/5:lerp(.09,.6,cl((e-5)/(n-5),0,1)),key,fade:.03}]}
@@ -1772,7 +1773,7 @@ function poseFor(f){if(f.calm)return f.calm[1]||P3.none;switch(f.state){
     const h=KNEES.reduce((m,k)=>Math.max(m,t>=k?1-(t-k)/14:0),0);return poseMix(P3.held0,P3.gut,cl(h*1.6,.25,1))}
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
     if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash'){const fr=f.av.frac||0;return f.smashT?poseAt([[0,'gbHit'],[25,'gbHit'],[35,'gbGather']],f.smashT+fr):game?.cine?.f===f?poseAt([[0,'gbGather'],[14,'gbGather'],[24,'gbRoar'],[60,'gbRoar'],[76,'gbLoad'],[80,'gbLoad']],80-game.cine.t+fr):poseAt([[0,'gbLoad'],[6,'gbLeap'],[13,'gbLeap'],[23,'gbCock'],[28,'gbCock'],[35,'gbDrop'],[40,'gbHit']],f.mt+fr)}if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='eyebeam')return game?.cine?.f===f?P3.eyeCharge:P3.eyeBlast;if(f.ch.ult==='fingers')return game?.cine?.f===f?P3.volt:P3.voltOut;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
-  case'idle':return f.landT>0?P3.none:readyPose(f);case'walk':return readyPose(f,1);case'block':return parry(f)?P3.none:P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;case'win':return actOf(f)?.pose||P3.none;
+  case'idle':return f.landT>0||broke(f)?P3.none:readyPose(f);case'walk':return readyPose(f,1);case'block':return parry(f)?P3.none:P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;case'win':return actOf(f)?.pose||P3.none;
   case'attack':{const m=f.mv;return m.clip||m.mx?P3.none:P3[m.pose+(f.mt<m.s?0:f.mt<m.s+m.a+2?1:2)]}}return P3.none}
 
 const poseAt=(K,t)=>{let i=0;while(i<K.length-1&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1];return b?poseMix(P3[a[1]],P3[b[1]],easeInOut(cl((t-a[0])/(b[0]-a[0]),0,1))):P3[a[1]]};
@@ -2551,7 +2552,7 @@ const FREE=['idle','walk','block','jump','crouch'],GRAB_HOLD=10,THROW_AT=40,THRO
  // big fighters lift them overhead and slam them; armed ones and casters hold them up by the throat and strike; the quick ones knee twice and kick them away. Backwards everybody lifts, turns and slams
  GRAB={skein:'knee',clawman:'knee',yellowman:'knee',glint:'knee',bulwark:'slam',brakka:'slam',onyx:'slam',jamuni:'slam',pole:'slam',pandaman:'slam'},LAY=1.4, // LAY: the moment in the knock-down animation where the back meets the ground
  grabOf=f=>f.thrBack?'slam':GRAB[f.ch.id]||'choke',KNEES=[16,27];
-function breakThrow(a,b){const d=Math.sign(b.x-a.x)||a.dir,x=(a.x+b.x)/2,y=G-130;a.dir=d;b.dir=-d;for(const f of[a,b]){f.state='idle';f.mv=null;f.lock=16;f.vx=-f.dir*11;f.vy=0;f.y=G}
+function breakThrow(a,b){const d=Math.sign(b.x-a.x)||a.dir,x=(a.x+b.x)/2,y=G-130;a.dir=d;b.dir=-d;for(const f of[a,b]){f.state='idle';f.mv=null;f.lock=16;f.brk=f.t;f.buf=null;f.vx=-f.dir*11;f.vy=0;f.y=G}
   sfx('block',{x});burst(x,y,'#ffffff',16);game.shake=8;addPart({x,y:y-60,vx:0,vy:-.8,life:46,max:46,c:'#ffffff',txt:'THROW BREAK',type:'text'})}
 function grab(f,o){if(o.inv>0||o.state==='ko')return;if(o.state==='attack'&&o.mv.throwIt&&o.mt<=o.mv.s+o.mv.a)return breakThrow(f,o); // both grabbed at once
   f.state='throw';f.mv=null;f.mt=0;f.vx=0;f.thrV=o.pi;f.thrD=f.dir;f.thrX=Math.abs(o.x-f.x);o.state='grabbed';o.mv=null;o.buf=null;o.lock=0;o.vx=o.vy=0;o.thrA=f.pi;o.dir=-f.dir;game.hitstop=3;sfx('block',{x:o.x})}
