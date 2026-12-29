@@ -1463,17 +1463,24 @@ async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)
   av.rim=new THREE.PointLight(new THREE.Color(ch.accent),Math.min(ch.rimI||1.5,1.5),2.6);wrap.add(av.rim); // coloured back light in the hero's shard colour
   return av}
 // ----- capes: a sheet of cloth hung from the shoulders. Points fall, trail behind movement and rest against the back, legs and floor. Display only
-const CAPE={X:13,Y:15};
-function cape(av,add,color,w,h,pos){const{X:NX,Y:NY}=CAPE,p=[],uv=[],ix=[];
-  for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX,v=j/NY,a=(u-.5)*PI*.92,r=w*(.36+.2*v)+Math.sin(u*PI*7)*w*.055*(.35+v);p.push(Math.sin(a)*r,-v*h,-Math.cos(a)*r);uv.push(u,v)} // hung in folds, so there is spare cloth to swing
-  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+NX+1;ix.push(a,b,a+1,b,b+1,a+1)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+const CAPE={X:20,Y:14,S:2}; // S: the cloth is drawn this many times finer than it is simulated
+// hangs from shoulder to shoulder, lies flat over the shoulder blades and falls in folds that deepen towards a wider hem. sk: how far a full skirt underneath reaches (metres)
+function cape(av,add,color,w,h,pos,sk=0){const{X:NX,Y:NY,S}=CAPE,p=[],uv=[],ix=[],RX=NX*S,RY=NY*S;
+  for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX*2-1,v=j/NY,W=w*(.43+.26*v),fold=Math.cos(u*PI*4.5+.6*Math.sin(v*2+u*3))*w*(.018+.085*Math.pow(v,.8));
+    p.push(u*W,-v*h-(1-v)*w*.10*u*u,-w*(.30-.17*u*u*(1-.5*v)+.05*v)-fold)}
+  for(let j=0;j<=RY;j++)for(let i=0;i<=RX;i++)uv.push(i/RX,j/RY);
+  for(let j=0;j<RY;j++)for(let i=0;i<RX;i++){const a=j*(RX+1)+i,b=a+RX+1;ix.push(a,b,a+1,b,b+1,a+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(uv.length/2*3),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);capeSmooth(p,g.attributes.position.array);g.computeVertexNormals();
   const m=add('Spine2',new THREE.Mesh(g,grain(std(color,{roughness:.82,side:THREE.DoubleSide,envMapIntensity:.6}),1,5,.5,{uv:[w*.022,h*.011],hem:av.ch.trim})),pos);m.frustumCulled=false;
   const L=[],id=(i,j)=>j*(NX+1)+i,len=(a,b)=>Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2]),tie=(a,b,k)=>L.push([a,b,len(a,b),k]);
-  for(let j=1;j<=NY;j++)for(let i=0;i<=NX;i++){tie(id(i,j-1),id(i,j),1);if(i<NX){tie(id(i,j),id(i+1,j),.8);tie(id(i,j-1),id(i+1,j),.25);tie(id(i+1,j-1),id(i,j),.25)}if(j>1)tie(id(i,j-2),id(i,j),.35)} // the last one keeps the cloth from folding sharply
-  av.extra.cape={mesh:m,base:g.attributes.position.array.slice(),L,h,left:0}}
+  for(let j=1;j<=NY;j++)for(let i=0;i<=NX;i++){tie(id(i,j-1),id(i,j),1);if(i<NX){tie(id(i,j),id(i+1,j),.8);tie(id(i,j-1),id(i+1,j),.25);tie(id(i+1,j-1),id(i,j),.25)}if(i>1)tie(id(i-2,j),id(i,j),.3);if(j>1)tie(id(i,j-2),id(i,j),.35)} // the last two keep the folds and stop sharp creases
+  av.extra.cape={mesh:m,base:new Float32Array(p),L,h,left:0,sk}}
+// the drawn cloth: a smooth surface through the simulated points
+function capeSmooth(p,out){const{X:NX,Y:NY,S}=CAPE,W=NX+1,RW=NX*S+1,cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+  for(let j=0;j<=NY;j++)for(let i=0;i<NX*S+1;i++){const k=Math.min(NX-1,i/S|0),t=i/S-k,o=(j*S*RW+i)*3,r=j*W;for(let e=0;e<3;e++)out[o+e]=t?cr(p[(r+Math.max(0,k-1))*3+e],p[(r+k)*3+e],p[(r+k+1)*3+e],p[(r+Math.min(NX,k+2))*3+e],t):p[(r+k)*3+e]}
+  for(let j=0;j<NY*S;j++){if(j%S===0)continue;const k=j/S|0,t=j/S-k,a=Math.max(0,k-1)*S*RW*3,b=k*S*RW*3,c=(k+1)*S*RW*3,d=Math.min(NY,k+2)*S*RW*3,o=j*RW*3;for(let i=0;i<RW*3;i++)out[o+i]=cr(out[a+i],out[b+i],out[c+i],out[d+i],t)}}
 const _cM=new THREE.Matrix4(),_cV=new THREE.Vector3(),_cA=new THREE.Vector3(),_cB=new THREE.Vector3(),CAPE_BODY=[['Hips','Spine2',.165],['Spine2','Neck',.15],['RightUpLeg','RightLeg',.115],['LeftUpLeg','LeftLeg',.115],['RightLeg','RightFoot',.085],['LeftLeg','LeftFoot',.085],['RightArm','RightForeArm',.07],['LeftArm','LeftForeArm',.07]];
-function capeTick(av,C,dt,t){const m=C.mesh,b=C.base,W=CAPE.X+1,n=b.length/3;m.updateWorldMatrix(true,false);const M=m.matrixWorld,s=av.ch.scale;
+function capeTick(av,C,dt,t){const m=C.mesh,b=C.base,W=CAPE.X+1,n=b.length/3,P=C.out||(C.out=new Float32Array(n*3));m.updateWorldMatrix(true,false);const M=m.matrixWorld,s=av.ch.scale;
   _cV.set(b[0],b[1],b[2]).applyMatrix4(M);const far=C.p&&Math.hypot(_cV.x-C.p[0],_cV.y-C.p[1],_cV.z-C.p[2])>1.1;
   if(!C.p||far){C.p=new Float32Array(n*3);_cA.set(0,0,1).transformDirection(av.wrap.matrixWorld);for(let i=0;i<n;i++)_cV.fromArray(b,i*3).applyMatrix4(M).addScaledVector(_cA,-.7*s*Math.floor(i/W)/(n/W-1)).toArray(C.p,i*3); /* starts blown back, so it falls behind the body and never in front */C.q=C.p.slice();if(!C.unit){C.unit=_cV.setFromMatrixColumn(M,1).length()}}
   if(!C.reach){C.reach=new Float32Array(n);for(let i=W;i<n;i++){const o=i*3,a=(i%W)*3;C.reach[i]=1.3*Math.hypot(b[o]-b[a],b[o+1]-b[a+1],b[o+2]-b[a+2])+.05/C.unit}}
@@ -1481,18 +1488,18 @@ function capeTick(av,C,dt,t){const m=C.mesh,b=C.base,W=CAPE.X+1,n=b.length/3;m.u
   // the cloth turns with the body: left behind, it would end up hanging in front of the chest
   _cA.set(0,0,1).transformDirection(av.wrap.matrixWorld);const yaw=Math.atan2(_cA.x,_cA.z),dy=Math.atan2(Math.sin(yaw-C.yaw),Math.cos(yaw-C.yaw));C.yaw=yaw;
   if(Math.abs(dy)>.002){const c=Math.cos(dy),z=Math.sin(dy),ox=av.wrap.matrixWorld.elements[12],oz=av.wrap.matrixWorld.elements[14];for(const a of[p,q])for(let i=0;i<n*3;i+=3){const x=a[i]-ox,y=a[i+2]-oz;a[i]=ox+x*c+y*z;a[i+2]=oz-x*z+y*c}}
-  if(C.left>=1/75){const caps=CAPE_BODY.map(([a,c,r])=>[av.B[a].getWorldPosition(new THREE.Vector3()),av.B[c].getWorldPosition(new THREE.Vector3()),r*s*1.06]),fwd=_cA.setFromMatrixColumn(M,2).normalize().clone(),up=Math.abs(fwd.y)<.8;up?fwd.setY(0).normalize():fwd.set(0,0,1).transformDirection(av.wrap.matrixWorld); // where the chest points, twists of a move included
+  if(C.left>=1/75){const caps=CAPE_BODY.map(([a,c,r])=>[av.B[a].getWorldPosition(new THREE.Vector3()),av.B[c].getWorldPosition(new THREE.Vector3()),r*s*1.06]);if(C.sk){const h=av.B.Hips.getWorldPosition(new THREE.Vector3()),k=av.B.LeftLeg.getWorldPosition(new THREE.Vector3()).add(av.B.RightLeg.getWorldPosition(_cA)).multiplyScalar(.5);caps.push([h,k,.17*s,C.sk*s])}const fwd=_cA.setFromMatrixColumn(M,2).normalize().clone(),up=Math.abs(fwd.y)<.8;up?fwd.setY(0).normalize():fwd.set(0,0,1).transformDirection(av.wrap.matrixWorld); // where the chest points, twists of a move included
     const ox=M.elements[12],oz=M.elements[14];
     while(C.left>=1/75){C.left-=1/60;const g=-9.8/3600,wd=.0009*(1+Math.sin(t*.031)+.6*Math.sin(t*.083)),gale=C.gale?.0016+.0005*Math.sin(t*.023):0; // the menu's steady mountain wind, blowing the way the snow does
       for(let i=0;i<W;i++){_cV.fromArray(b,i*3).applyMatrix4(M).toArray(p,i*3);_cV.toArray(q,i*3)}
       for(let i=W;i<n;i++){const o=i*3,f=wd*(1+.7*Math.sin(i*.9+t*.11));for(let e=0;e<3;e++){const v=(p[o+e]-q[o+e])*.972;q[o+e]=p[o+e];p[o+e]+=cl(v,-.09,.09)+(e===1?g:-(e?fwd.z:fwd.x)*(f+gale*.6)+(e?0:gale*(1+.35*Math.sin(i*.35-t*.09))))}}
       for(let r=0;r<4;r++){for(const[a,c,l,w]of C.L){const A=a*3,B=c*3,x=p[B]-p[A],y=p[B+1]-p[A+1],z=p[B+2]-p[A+2],d=Math.sqrt(x*x+y*y+z*z)||1e-6,e=(d-l*k)/d*w,ka=a<W?0:.5,kb=a<W?1:.5;p[A]+=x*e*ka;p[A+1]+=y*e*ka;p[A+2]+=z*e*ka;p[B]-=x*e*kb;p[B+1]-=y*e*kb;p[B+2]-=z*e*kb}
         if(r&1)for(let i=W;i<n;i++){const o=i*3;_cV.fromArray(p,o);if(up){const x=_cV.x-ox,z=_cV.z-oz,over=x*fwd.x+z*fwd.z-(.03+Math.max(0,Math.abs(x*fwd.z-z*fwd.x)-.2*s));if(over>0){_cV.addScaledVector(fwd,-over);q[o]-=fwd.x*over;q[o+2]-=fwd.z*over}} // never in front of the chest
-          for(const[a,c,rr]of caps){_cB.subVectors(c,a);const u=cl(_cA.subVectors(_cV,a).dot(_cB)/_cB.lengthSq(),0,1);_cA.copy(a).addScaledVector(_cB,u);const x=_cV.x-_cA.x,y=_cV.y-_cA.y,z=_cV.z-_cA.z,d=Math.sqrt(x*x+y*y+z*z);if(d<rr&&up){const k=x*fwd.x+z*fwd.z;_cV.addScaledVector(fwd,-k-Math.sqrt(Math.max(0,rr*rr-d*d+k*k)))}else if(d<rr){const back=Math.max(0,x*fwd.x+z*fwd.z)>rr*.3?-1:1,e=rr/(d||1);_cV.set(_cA.x+x*e*back,_cA.y+y*e,_cA.z+z*e)}}
+          for(const[a,c,r0,r1]of caps){_cB.subVectors(c,a);const u=cl(_cA.subVectors(_cV,a).dot(_cB)/_cB.lengthSq(),0,1);_cA.copy(a).addScaledVector(_cB,u);const rr=r1?r0+(r1-r0)*u:r0,x=_cV.x-_cA.x,y=_cV.y-_cA.y,z=_cV.z-_cA.z,d=Math.sqrt(x*x+y*y+z*z);if(d<rr&&up){const k=x*fwd.x+z*fwd.z;_cV.addScaledVector(fwd,-k-Math.sqrt(Math.max(0,rr*rr-d*d+k*k)))}else if(d<rr){const back=Math.max(0,x*fwd.x+z*fwd.z)>rr*.3?-1:1,e=rr/(d||1);_cV.set(_cA.x+x*e*back,_cA.y+y*e,_cA.z+z*e)}}
           if(_cV.y<.03){_cV.y=.03;q[o]=lerp(q[o],_cV.x,.5);q[o+2]=lerp(q[o+2],_cV.z,.5)}_cV.toArray(p,o)}}
       for(let i=W;i<n;i++){const o=i*3,a=(i%W)*3,x=p[o]-p[a],y=p[o+1]-p[a+1],z=p[o+2]-p[a+2],d=Math.sqrt(x*x+y*y+z*z),mx=C.reach[i]*k;if(d>mx){const e=mx/d;p[o]=p[a]+x*e;p[o+1]=p[a+1]+y*e;p[o+2]=p[a+2]+z*e}} // cloth gives a little, but never trails behind a fast body as a long spike
     }}
-  _cM.copy(M).invert();const a=m.geometry.attributes.position;for(let i=0;i<n;i++)_cV.fromArray(p,i*3).applyMatrix4(_cM).toArray(a.array,i*3);a.needsUpdate=true;m.geometry.computeVertexNormals()}
+  _cM.copy(M).invert();const a=m.geometry.attributes.position;for(let i=0;i<n;i++)_cV.fromArray(p,i*3).applyMatrix4(_cM).toArray(P,i*3);capeSmooth(P,a.array);a.needsUpdate=true;m.geometry.computeVertexNormals()}
 // ----- props and armour pieces: plain boxes get bevelled edges, and every metal, leather, wood and stone surface its own grain
 const slabs=new Map(),bevelBox=(x,y,z)=>{const k=[x,y,z].map(v=>v.toPrecision(3)).join();if(slabs.has(k))return slabs.get(k);const b=Math.min(x,y,z)*.16,w=x/2-b,h=y/2-b,sh=new THREE.Shape();sh.moveTo(-w,-h);sh.lineTo(w,-h);sh.lineTo(w,h);sh.lineTo(-w,h);sh.closePath();
   const g=new THREE.ExtrudeGeometry(sh,{depth:z-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,steps:1});g.translate(0,0,b-z/2);slabs.set(k,g);SHARED_GEO.add(g);return g};
@@ -1531,12 +1538,12 @@ const BUILD={
  lucy(av){av.extra.field=lucyField()},
  dt(av){av.extra.weapon=kitProp(av)},
  chris(av){av.extra.weapon=kitProp(av);av.extra.tipY=1.25},
- volkar(av,{add}){cape(av,add,'#152f6b',54,120,[0,12,-4]);av.extra.weapon=kitProp(av)},
+ volkar(av,{add}){cape(av,add,'#152f6b',54,120,[0,12,-4],.2);av.extra.weapon=kitProp(av)},
  kade(av,{seg,both,glow}){const pl=glow(av.ch.accent,3),g=new THREE.CylinderGeometry(.12,1,1,6);both(s=>seg(s+'ForeArm',1.1,pl,{geo:g,from:1.05,to:2.6,k:1,d:4.4}))},
- ravenna(av,{add}){cape(av,add,'#1c1026',44,95,[0,14,-4])},
- viridia(av,{add,both,glow}){both((s,x)=>add(s+'Hand',new THREE.Mesh(SPH,glow(av.ch.accent,2.4)),[x*-3,0,0],[2.2,2.2,2.2]));cape(av,add,'#0b1a12',40,82,[0,14,-4])},
- mayavi(av,{add}){cape(av,add,'#0d3a22',46,100,[0,14,-4])},
- dhamaka(av,{add}){cape(av,add,'#7d8088',58,134,[0,14,-4]);av.extra.weapon=kitProp(av)},
+ ravenna(av,{add}){cape(av,add,'#1c1026',44,95,[0,14,-4],.29)},
+ viridia(av,{add,both,glow}){both((s,x)=>add(s+'Hand',new THREE.Mesh(SPH,glow(av.ch.accent,2.4)),[x*-3,0,0],[2.2,2.2,2.2]));cape(av,add,'#0b1a12',40,82,[0,14,-4],.27)},
+ mayavi(av,{add}){cape(av,add,'#0d3a22',46,100,[0,14,-4],.27)},
+ dhamaka(av,{add}){cape(av,add,'#7d8088',58,134,[0,14,-4],.3);av.extra.weapon=kitProp(av)},
  pole(av){const e=av.extra,scn=av.rest.scn,dark=std('#2a292c',{metalness:.7,roughness:.42});
   // fingers: a block on every finger bone, so they curl and open with the hand
   const at=b=>scn.worldToLocal(b.getWorldPosition(new THREE.Vector3()));e.tips=[];e.fingers=[];
@@ -1548,7 +1555,7 @@ const BUILD={
  thunraz(av,{add}){cape(av,add,'#26344c',54,104,[0,14,-4]);av.extra.weapon=kitProp(av)}, // storm-blue cloak under a fur mantle
  mohan(av,{add}){const sh=kitProp(av),g=new THREE.Group();sh.scale.setScalar(100);g.add(sh);av.extra.shield=add('LeftForeArm',g,[12,4.5,0]);
   const tilt=new THREE.Group(),spin=new THREE.Group(),fly=g.clone();fly.position.set(0,0,0);fly.rotation.set(0,0,0);fly.scale.set(1,1,1);spin.add(fly);tilt.add(spin);tilt.visible=false;av.extra.fly={tilt,spin}},
- ember(av,{add}){cape(av,add,'#8a1a14',40,78,[0,14,-4])}};
+ ember(av,{add}){cape(av,add,'#8a1a14',40,78,[0,14,-4],.29)}};
 
 // ----- animation: pick a clip for the fighter's state and crossfade to it
 function act(av,name,twin){const k=twin?name+'#2':name;return av.acts[k]||(av.acts[k]=av.mixer.clipAction(twin?av.clips[name].clone():av.clips[name]))}
