@@ -5,9 +5,9 @@ const N=15,PER=3,STAGE=['Easy','Normal','Challenging','Hard','Very hard'];
 // How well the computer plays at the start of each stage. Only its decisions change, never its health or damage. Between stages it is a mix of two rows.
 // react: frames between decisions (never under 8, so 0.13 to 0.27 seconds, and it decides on what it sees now) · turn: frames to notice someone behind · block, punish, aa: how often it answers an attack, a miss, a jump
 // agg: how readily it attacks · combo: how often it follows up · ult: how soon it uses a full bar · bait: how often it steps back to make you miss
-const ROWS=[{turn:30,react:27,block:.12,punish:.08,aa:.06,agg:.24,combo:.03,ult:.2,bait:0},{turn:20,react:16,block:.36,punish:.32,aa:.25,agg:.46,combo:.11,ult:.45,bait:.03},{turn:14,react:12,block:.52,punish:.52,aa:.44,agg:.57,combo:.17,ult:.65,bait:.07},{turn:11,react:9,block:.64,punish:.68,aa:.6,agg:.66,combo:.22,ult:.8,bait:.11},{turn:9,react:8,block:.72,punish:.78,aa:.7,agg:.73,combo:.26,ult:.9,bait:.15}];
+const ROWS=[{turn:30,react:27,block:.12,punish:.08,aa:.06,agg:.24,combo:.03,ult:.2,bait:0},{turn:20,react:17,block:.34,punish:.3,aa:.23,agg:.43,combo:.09,ult:.45,bait:.03},{turn:14,react:13,block:.49,punish:.48,aa:.41,agg:.54,combo:.15,ult:.65,bait:.07},{turn:11,react:10,block:.61,punish:.64,aa:.57,agg:.63,combo:.2,ult:.8,bait:.11},{turn:9,react:8,block:.72,punish:.78,aa:.7,agg:.73,combo:.26,ult:.9,bait:.15}];
 // What makes each fighting style feel different, from its weakest to its strongest form
-const LEAN={Rushdown:{rush:.3,agg:.1,block:-.08},Grappler:{grab:.4,agg:.04},Zoner:{zone:.45},Balanced:{punish:.05,block:.03},Technical:{punish:.1,bait:.1,agg:-.05},'Mix-up':{mix:.3},'Weapon specialist':{poke:.35}};
+const LEAN={Rushdown:{rush:.42,agg:.08,block:-.08},Grappler:{grab:.55,agg:.04},Zoner:{zone:.95},Balanced:{punish:.05,block:.03},Technical:{punish:.1,bait:.18,agg:-.05},'Mix-up':{mix:.45},'Weapon specialist':{poke:.55}};
 const boss=i=>i%PER===PER-1,stage=i=>Math.floor(i/PER);
 function brain(i,ch){const t=cl(i/(N-1)*4+(boss(i)?.2:0),0,4),k=Math.min(3,Math.floor(t)),q=t-k,D={};for(const n in ROWS[0])D[n]=ROWS[k][n]+(ROWS[k+1][n]-ROWS[k][n])*q;
   const s=LEAN[ch.play[0]]||{};for(const n in s)D[n]=cl((D[n]||0)+s[n]*(.4+.15*t),0,.95);return D}
