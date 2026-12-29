@@ -249,6 +249,7 @@ const P3={
  voltOut:mp(STANCE,{Spine:[0,.97,.2],RightArm:[-.25,.38,1],RightForeArm:[-.05,.12,1],LeftArm:[.3,-.42,1],LeftForeArm:[.05,.02,1]}),
  eyeBlast:mp(STANCE,{Spine:[0,1,.13],Neck:[0,1,.16],RightArm:[-.42,-.9,-.22],RightForeArm:[-.22,-.95,.2],LeftArm:[.42,-.9,-.22],LeftForeArm:[.22,-.95,.2]}),
  coreBrace:mp(STANCE,{Spine:[0,1,-.28],Neck:[0,1,.1],RightArm:[-.85,-.35,-.25],RightForeArm:[-.8,-.25,-.2],LeftArm:[.85,-.35,-.25],LeftForeArm:[.8,-.25,-.2],dy:-.05}),
+ overhead:mp(STANCE,{Spine:[0,1,-.16],Neck:[0,1,.1],RightArm:[-.92,.42,-.05],RightForeArm:[.3,1,-.12],LeftArm:[.92,.42,-.05],LeftForeArm:[-.3,1,-.12]}), // like fists, with the elbows out so that the face shows
  fists:mp(STANCE,{Spine:[0,1,-.18],Neck:[0,1,-.2],RightArm:[-.18,1,.1],RightForeArm:[-.03,1,.12],LeftArm:[.18,1,.1],LeftForeArm:[.03,1,.12]}),
  pound:mp(STANCE,{Spine:[0,.9,.4],Neck:[0,.85,.5],RightArm:[-.25,-.75,.6],RightForeArm:[-.05,-1,.2],LeftArm:[.25,-.75,.6],LeftForeArm:[.05,-1,.2],dy:-.1}),
  slam:mp(STANCE,{Spine:[0,.82,.55],RightArm:[-.15,-.3,1],RightForeArm:[-.05,-.6,.85],LeftArm:[.4,-.7,.3],LeftForeArm:[.2,-.6,.7],dy:-.08}),
@@ -1701,7 +1702,7 @@ function poseFor(f){if(f.calm)return f.calm[1]||P3.none;switch(f.state){
   case'grabbed':{const a=game.F[f.thrA],t=a.mt+(a.av?.frac||0),st=grabOf(a);if(st==='slam')return poseAt([[0,'held0'],[10,'held0'],[14,'gut'],[21,'limp'],[33,'limp'],[39,'none']],t);if(st==='choke'){const p=poseAt([[0,'held0'],[9,'held0'],[15,'hung']],t);if(t>14){const w=Math.sin(t*.75)*.3;p.RightUpLeg=[-.12,-1,.12+w];p.LeftUpLeg=[.12,-1,-.08-w];p.RightLeg=[-.04,-.9,-.42+w*.6];p.LeftLeg=[.04,-.95,-.3-w*.6]}return p} // legs kicking in the air
     const h=KNEES.reduce((m,k)=>Math.max(m,t>=k?1-(t-k)/14:0),0);return poseMix(P3.held0,P3.gut,cl(h*1.6,.25,1))}
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
-    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='eyebeam')return game?.cine?.f===f?P3.eyeCharge:P3.eyeBlast;if(f.ch.ult==='fingers')return game?.cine?.f===f?P3.volt:P3.voltOut;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
+    if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.overhead;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='eyebeam')return game?.cine?.f===f?P3.eyeCharge:P3.eyeBlast;if(f.ch.ult==='fingers')return game?.cine?.f===f?P3.volt:P3.voltOut;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'idle':return f.landT>0?P3.none:readyPose(f);case'walk':return readyPose(f,1);case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;case'win':return actOf(f)?.pose||P3.none;
   case'attack':{const m=f.mv;return m.clip||m.mx?P3.none:P3[m.pose+(f.mt<m.s?0:f.mt<m.s+m.a+2?1:2)]}}return P3.none}
 
@@ -1772,7 +1773,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,dk(.1,dt)));
   const va=f.state==='win'?actOf(f):null;if(va&&av.sm)for(const j of av.sm.J)if(j.clip)j.b.quaternion.copy(j.clip);
   av.mixer.update(dt);if(va&&av.sm)for(const j of av.sm.J)(j.clip||(j.clip=new THREE.Quaternion())).copy(j.b.quaternion); // an act bends joints the calm clips never move, and the mixer would leave those bent
-  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='throw'||f.state==='grabbed'?.7:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field')?.5:.25,dt));
+  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='throw'||f.state==='grabbed'?.7:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists||pz===P3.overhead?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field')?.5:.25,dt));
   bodyLayer(f,av,dt);smoothPose(f,av,dt);
   av.wrap.position.set(wx(f.x)+(va?.x||0)+(av.vsep||0),wy(f.y)+(va?.y||0),0);av.inner.visible=f.y<G+60||game?.fk>=0; /* only the body: hiding its light too would rebuild every material */ // hidden while swallowed by a portal
   if(f.state==='grabbed')liftHeld(f,av);
@@ -2206,7 +2207,7 @@ function warmTick(g){if(!warmQ.length||g.paused)return;const left=g.vsT-g.F.leng
 const POWERS=makePowers({R,cl,lerp,PI,W,wx,wy,scene,ghostMat,IMPACT,prismAim,other:f=>other(f),gfxQ,xray:()=>XR}); // the look of specials and supers, powers.js
 function warmCarnage(avs){clearCarnage();const show=[...novas,...crackGlow,...puffs,...avs.flatMap(a=>a.extra.beam?[a.extra.beam,a.extra.star]:[]),...avs.map(a=>a.guard)];
   try{avs.forEach((a,i)=>{a.wrap.position.set(i-.5,0,0);a.inner.visible=true});placeCamera({x:0,y:1.3,z:7},[0,0]);show.forEach(m=>m.visible=true);for(let k=0;k<5;k++)launch(k,0,1,0,0,.1,0,.05,9,'#fff');updFly(.001);POWERS.warm(game.F); // drawn for real, behind the loading screen: compiling alone still left a hitch
-    composer.render();warmQ=fightLooks(avs).map(go=>[avs,go]);warmN=0;if(avs.length>2)while(warmQ.length)warmStep()}catch(e){console.warn('effects warm-up',e)}setXray(null);clearCarnage();POWERS.warmed(game.F);for(const a of avs){a.guard.visible=false;if(a.extra.beam)a.extra.beam.visible=a.extra.star.visible=false}}
+    composer.render();warmQ=fightLooks(avs).map(go=>[avs,go]);warmN=0;if(avs.length>2)while(warmQ.length)warmStep()}catch(e){console.warn('effects warm-up',e)}setXray(null);clearCarnage();for(const a of avs){a.guard.visible=false;if(a.extra.beam)a.extra.beam.visible=a.extra.star.visible=false}}
 
 // ----- finisher stage: props, body looks and the loser's tumbling. Drawn from the clock alone, so rewinding online play needs nothing here
 const finG=new THREE.Group();finG.visible=false;scene.add(finG);
@@ -2614,7 +2615,7 @@ function upd(f,o){if(f.fz)return; // left as a finisher placed them
     if(!f.smashT){if(f.vy>0)f.vy+=1.1;if(f.mt>3&&f.y>=G-2&&f.vy>=0){f.smashT=1;f.vx=0;const x=f.x+f.dir*40,g=game;
         proj(f,{kind:'slam',x,y:G-60,w:300,h:170,life:8,dmg:130,kb:15,stun:44,kd:1,ult:1});
         for(const sd of[-1,1])proj(f,{kind:'shock',x:x+sd*90,y:G-30,vx:sd*13,w:70,h:70,dmg:0,kb:8,stun:30,life:55,ult:1});
-        g.shake=34;g.flashV=.4;g.punch=.5;burst(x,G,f.ch.accent,34);breakGround(x,2,f.ch.accent);shockAt(x,G-20,1.3);sfx('sub');for(let i=0;i<26;i++)addPart({x:x+R(-120,120),y:G,vx:R(-7,7),vy:R(-16,-6),g:.7,life:44,max:44,c:'#5a4a3a',sz:R(6,14),type:'rock'});
+        g.shake=34;g.flashV=.4;g.punch=.5;burst(x,G,f.ch.accent,34);breakGround(x,2,f.ch.accent);shockAt(x,G-20,1.3);sfx('sub');if(!quiet)for(let i=0;i<22;i++)chunk(wx(x)+R(-1.2,1.2),.1,R(-.4,.5),R(-4,4),R(3.5,9),R(-1.5,2),R(.06,.16),'#655c53');
         flashLight(x,G-80,f.ch.accent,40);sfx('boom',{x});sfx('hhit',{x});sfx('boom',{x})}}
     else if(++f.smashT>34){f.state='idle';f.smashT=0}}
   else if(f.state==='ult'){++f.mt;if(FLOAT[f.ch.ult]){const ty=G-FLOAT[f.ch.ult]+Math.sin(f.mt*.12)*8;f.vy=(ty-f.y)*.12-.9;if(f.mt%4===0)addPart({x:f.x+R(-30,30),y:f.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:f.ch.accent,sz:R(3,6),type:'dot',add:1});if(f.mt>100){f.state='jump';f.vy=1}}else if(f.mt>(f.ch.ult==='claws'?72:f.ch.ult==='pandas'?66:f.ch.ult==='webs'?78:f.ch.ult==='eyebeam'||f.ch.ult==='fingers'?80:45)&&!(f.ch.ult==='discshot'&&(game.proj.some(p=>p.o===f&&p.kind==='disc')||f.catchT>0)))f.state='idle'}
@@ -3018,7 +3019,6 @@ function updProj(){const g=game;
     if(p.age===1&&(p.kind==='column'||p.kind==='beam'||p.kind==='prism'||p.kind==='quake')){sfx(p.kind==='quake'?'boom':'zap');g.shake=p.kind==='quake'?24:12;if(p.kind==='column'){burst(p.x,G,p.col,16);flashLight(p.x,G-120,p.col,30)}}
     if(p.kind==='beam'&&p.age%4===0)flashLight(t0.x,p.y,p.col,14);
     if(p.kind==='prism'&&p.age%4===0)flashLight(t0.x,p.y,['#ff4a4a','#ffd04a','#4aff7a','#4ab0ff','#c04aff'][(p.age/4|0)%5],18);
-    if(p.kind==='quake'&&p.age%2)addPart({x:R(0,W),y:G,vx:R(-2,2),vy:R(-14,-6),g:.6,life:40,max:40,c:'#6a5a4a',sz:R(5,12),type:'rock'});
     for(const t of(g.F.length>2?foes(p.o):[t0])){if(p.life<=0)break;
     if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0&&!(p.n>=p.max)){p.n=(p.n||0)+1;p.ult?superHit(p,t,p.kb,p.stun,t.x,p.y):hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y);if(p.kind==='smog')t.vx=0;if(p.kind==='swarm')t.vx=cl((p.x-t.x)*.15,-6,6)}}else if(!p.done){p.done=1;const m=p.kd||p.launch||p.over?{kd:p.kd,launch:p.launch,over:p.over}:undefined;if(p.ult)superHit(p,t,p.kb,p.stun,t.x,p.y,m);else hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,m);if(p.loop){p.n++;sfx('steel',{x:p.x});g.shake=p.half?24:12;if(p.half)g.flashV=.35;burst(p.x,p.y,p.col,p.half?26:14);flashLight(p.x,p.y,p.col,p.half?32:16)}
     if(p.pull&&t.state==='hurt')t.vx=(Math.sign(p.o.x-t.x)||1)*13;if(p.kind==='missile'){sfx('boom',{x:p.x});g.shake=6;flashLight(p.x,p.y,p.col,10)}if(!p.pierce&&p.kind!=='column'&&p.kind!=='thunder'){p.life=0;burst(p.x,p.y,p.col,16)}}}
@@ -3290,7 +3290,7 @@ function drawTag0(f){const tg=tagFor(f);if(!tg||f.state==='ko')return;const [txt
 function drawParts(){for(const p of game.parts){const a=p.life/p.max;X.globalAlpha=cl(a,0,1);X.globalCompositeOperation=p.add?'lighter':'source-over';
   if(p.type==='spark'){X.strokeStyle=p.c;X.lineWidth=p.sz;X.beginPath();X.moveTo(p.x,p.y);X.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);X.stroke()}
   else if(p.type==='text')upright(p.x,()=>{X.save();X.globalCompositeOperation='source-over';X.globalAlpha=cl(a*2.5,0,1);X.translate(p.x,p.y);X.scale(1/fxZoom(),1/fxZoom());X.letterSpacing='2px';X.textAlign='center';label(p.txt,0,0,28,p.c);X.restore()})
-  else{X.fillStyle=p.c;X.beginPath();X.arc(p.x,p.y,p.sz*(p.type==='rock'?1:a),0,7);X.fill()}}
+  else{X.fillStyle=p.c;X.beginPath();X.arc(p.x,p.y,p.sz*a,0,7);X.fill()}}
   X.globalAlpha=1;X.globalCompositeOperation='source-over'}
 function drawProj(p){if(p.delay<=0&&POWERS.has(p.kind)&&!p.eye&&!p.volt)return;const c=p.col,t=game.t;X.save();X.globalCompositeOperation='lighter';
   switch(p.kind){
@@ -3458,7 +3458,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
       tx=(wx(vx)+wx(w.x))/2+d*.1;ty=lerp(1.05*z,ly,.65);tz=Math.max(4.9*z,(3.7+sep*1.05)*z*(C[0]||1),(top-bot)*2.02);cut=[d*lerp(C[2]??-.42,C[3]??.3,k),ly]}
     else if(g.over){const f=g.F[Math.max(0,g.wins.findIndex(v=>v>=2))],s=f.ch.scale*(f.ch.rscale||1);if(!g.wonAt)g.wonAt=t;const k=cl((t-g.wonAt)/360,0,1);cut=[(mirrored()?-1:1)*(.45-.3*k),1.12*s];tx=wx(f.x)-(mirrored()?-1:1)*.95*s;ty=.95*s;tz=(WINS[f.ch.id]?.z||5)*s-.35*k}
     else if(g.phase==='finish'){const v=g.F[g.fv],w=g.F[g.win];tx=(wx(v.x)+wx(w.x))/2;ty=1.42;tz=cl(Math.abs(v.x-w.x)/100*1.15+4.7,5.9,14)}
-    else if(g.cine){const f=g.cine.f,k=1-g.cine.t/80;z=Math.max(1,f.ch.scale),up=Math.max(0,G-f.y)/100;tx=wx(f.x)+f.dir*.3;ty=.75+k*.25+up*.8;tz=(4.2-k*.9)*z+up*.25} // movie hero shot: low, looking up, swinging around the champion
+    else if(g.cine){const f=g.cine.f,k=1-g.cine.t/80;const z=Math.max(1,f.ch.scale),up=Math.max(0,G-f.y)/100;tx=wx(f.x)+f.dir*.3;ty=.75+k*.25+up*.8;tz=(4.2-k*.9)*z+up*.25} // movie hero shot: low, looking up, swinging around the champion
     else if(g.vsT>g.F.length*ENT_T){const k=vsK(g);cut=[0,1.4];tx=0;ty=1.45;tz=3.95-k*.35;if(k<.02||!g.vsCam){g.vsCam=1;c.x=0;c.y=ty;c.z=tz;c.yaw=0;c.ly=1.4}} // versus screen: both from the waist up
     else if(E){const f=E.f,s=f.ch.scale*(f.ch.rscale||1);tx=wx(f.x);ty=(.8+E.k*.35)*s;tz=(4.6-E.k*.5)*s;E.ly=1.12*s;if(g.entF!==f){g.entF=f;c.x=tx;c.y=ty;c.z=tz;c.yaw=f.dir*.7;c.ly=E.ly}} // cut to each champion as they walk in
     else if(g.phase==='end'&&g.endText==='K.O.'&&g.pt<110){const l=g.F.find(f=>f.state==='ko')||a;tx=wx(l.x);ty=.9;tz=5.2}
@@ -3607,7 +3607,7 @@ window.__simMatch=(a,b,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b
 window.__simMatch3=(a,b,c,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b],ROSTER[c]],stage:0,diff,wins:[0,0,0],round:1,t:0,proj:[],parts:[],meters:[0,0,0],avs:[null,null,null],rng:Math.random()*2**31|0};startRound();
   for(let i=0;i<60*60*9&&!game.over;i++)step();const w=game.wins.findIndex(v=>v>=2),r=game.round;game=null;return[w,r]};
 window.__ROSTER=ROSTER;
-window.__dbg={FIN,WINS,ENTERS,VS_T,ENT_T,HOLD,startFatal,Preview,P3,gfx,setGfx,gfxStep,GPU,portraits,stageThumb,avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},step,ko,hit,xray,blood,breakGround,STAGES,useStage,menu:()=>backToMenu(),watch:(a,b,st=0,c)=>newMatch('cpu',[a,b,c].filter(i=>i!==undefined).map(i=>ROSTER[i]),st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),ult:i=>startUlt(game.F[i]),lens:aimLens,get audio(){return{Music,musBus,AC,state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
+window.__dbg={POWERS,FIN,WINS,ENTERS,VS_T,ENT_T,HOLD,startFatal,Preview,P3,gfx,setGfx,gfxStep,GPU,portraits,stageThumb,avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},step,ko,hit,xray,blood,breakGround,STAGES,useStage,menu:()=>backToMenu(),watch:(a,b,st=0,c)=>newMatch('cpu',[a,b,c].filter(i=>i!==undefined).map(i=>ROSTER[i]),st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),ult:i=>startUlt(game.F[i]),lens:aimLens,get audio(){return{Music,musBus,AC,state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
 if(!window.__NOBOOT)(async()=>{
   ROSTER.forEach(ch=>{ch.portrait=pic(ch.id,ch,'img');pic(ch.id+'_face',ch,'face')});
   ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',ch.accent);b.style.setProperty('--i',i);b.innerHTML='<img alt=""><span class="el"></span><b></b><small></small>';

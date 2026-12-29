@@ -79,10 +79,11 @@ let seed=1;const rs=(a,b)=>{seed=(seed*16807)%2147483647;return a+(b-a)*(seed/21
 const shadeM=(c,dark)=>new THREE.ShaderMaterial({...GLOW,uniforms:{c:{value:new THREE.Color(c)},dark:{value:dark},a:{value:1}},vertexShader:ghostMat(c,1).vertexShader,
   fragmentShader:'uniform vec3 c;uniform float dark,a;varying vec3 n,v;void main(){float f=1.-abs(dot(normalize(n+vec3(1e-5)),normalize(v)));gl_FragColor=vec4(c*(.05+pow(max(f,.0001),1.8)*1.5)*a,dark*a);}'});
 const GHOSTS={clones:{dark:.86,clips:['Sword_Attack','MX_kick_side','MX_hook_rear'],n:4},cocoon:{dark:.7,clips:['MX_kick_side','MX_kick_hurricane'],n:4},quartet:{dark:.42,clips:['Sword_Attack','Sword_Regular_A'],n:4}},BLINK={ravenna:1,dt:1};
+const bodies=new Set(); // every ghost there is
 class Frozen extends THREE.Skeleton{update(){}} // keeps the bones it was given instead of following the fighter
 function shades(f){const av=f.av;if(av.shades)return av.shades;const cfg=GHOSTS[f.ch.ult],src=[];av.wrap.traverse(o=>{if(o.isSkinnedMesh&&/^mp_(body|kit)/.test(o.name)||o.isSkinnedMesh&&o.name==='mp_beard'&&0)src.push(o)});
   const sks=[...new Set(src.map(o=>o.skeleton))],snap=()=>new Map(sks.map(s=>{const z=new Frozen(s.bones,s.boneInverses);z.boneMatrices=s.boneMatrices.slice();z.computeBoneTexture();return[s,z]})),
-   body=(mat,pose)=>{const g=new THREE.Group();g.matrixAutoUpdate=false;g.visible=false;for(const o of src){const m=new THREE.SkinnedMesh(o.geometry,mat);m.bind(pose.get(o.skeleton),o.bindMatrix);m.bindMode='detached';m.bindMatrixInverse.identity();m.matrixAutoUpdate=false;m.frustumCulled=false;m.renderOrder=4;g.add(m)}scene.add(g);return g};
+   body=(mat,pose)=>{const g=new THREE.Group();g.matrixAutoUpdate=false;g.visible=false;for(const o of src){const m=new THREE.SkinnedMesh(o.geometry,mat);m.bind(pose.get(o.skeleton),o.bindMatrix);m.bindMode='detached';m.bindMatrixInverse.identity();m.matrixAutoUpdate=false;m.frustumCulled=false;m.renderOrder=4;g.add(m)}scene.add(g);bodies.add(g);return g};
   const out=av.shades={sks,ghosts:[],trail:[],ti:0,last:0};
   if(cfg){av.wrap.updateMatrixWorld(true);out.home=new THREE.Matrix4().copy(av.wrap.matrixWorld).invert();const poses=cfg.clips.filter(n=>av.clips[n]).map(n=>{const mx=new THREE.AnimationMixer(av.mixer.getRoot());mx.clipAction(av.clips[n]).play();mx.setTime(Math.min(IMPACT[n]??av.clips[n].duration*.42,av.clips[n].duration*.9));av.wrap.updateMatrixWorld(true);sks.forEach(s=>s.update());const p=snap();mx.stopAllAction();return p});
     av.wrap.updateMatrixWorld(true);sks.forEach(s=>s.update());if(poses.length)for(let i=0;i<cfg.n;i++)out.ghosts.push(body(shadeM(f.ch.accent,cfg.dark),poses[i%poses.length]))}
@@ -101,7 +102,7 @@ const once=(p,k,wait=.4)=>{k+=p.o.pi;if(T-(seen[k]?.t??-9)<wait)return 0;seen[k]
 const LOOK={
  fire(p,x,y,c){hold(2,x,y,.15,.42,'#ff7a1a',.9);emit(95,()=>cloud(1,x+R(-.08,.08),y+R(-.08,.08),R(0,.25),R(.26,.42),R(.22,.42),c,.95,p.vx*.12,R(.2,1.1),1.15));
   const w=Math.sin(T*15)*.5,d=Math.sign(p.vx);for(const s of[-1,1]){const pts=[];for(let i=0;i<=7;i++){const u=i/7;pts.push(x-d*u*.95,y+s*Math.sin(u*2.4)*(.42+w*.22)*(.55+.45*u),.1)}strip(pts,[.2,.02],c,.75)}}, // two beating wings: it is a phoenix
- meteor(p,x,y,c){piece('meteor',x,y,.05,.3,.3,.3,T*5,T*3,0);hold(1,x,y-.05,.32,.5,'#ff5a14',.75,(T*2)%.45);hold(2,x,y,.3,.6,'#ff5a14',.35);emit(120,()=>cloud(1,x+R(-.18,.18),y+R(0,.35),R(-.1,.35),R(.32,.6),R(.3,.55),c,1,R(-.5,.5),R(1.5,4),1.2));emit(16,()=>cloud(0,x+R(-.2,.2),y+.6,R(-.4,0),R(.4,.7),R(.6,1),'#2c211d',.5,R(-.4,.4),R(.6,1.6),1.9))},
+ meteor(p,x,y,c){piece('meteor',x,y,.05,.3,.3,.3,T*5,T*3,0);hold(1,x,y-.05,.32,.5,'#ff5a14',.75,(T*2)%.45);hold(2,x,y,.3,.6,'#ff5a14',.35);emit(84,()=>cloud(1,x+R(-.18,.18),y+R(0,.35),R(-.1,.35),R(.32,.6),R(.3,.55),c,1,R(-.5,.5),R(1.5,4),1.2));emit(16,()=>cloud(0,x+R(-.2,.2),y+.6,R(-.4,0),R(.4,.7),R(.6,1),'#2c211d',.5,R(-.4,.4),R(.6,1.6),1.9))},
  shock(p,x,y,c){if(!RISE(p,'s'))return;const cr=p.o.ch.id==='jamuni'||p.o.ch.id==='viridia';for(let i=0;i<3;i++)spike(cr?'crystal':'rock',x+R(-.16,.16),(cr?.75:.6)*R(.6,1.15)*(i?.65:1));if(!cr)hold(1,x,.12,.2,.5,c,.8)},
  quake(p,x,y,c){if(!once(p,'q',1))return;const cx=wx(p.o.x);for(let i=0;i<46*(.5+.5*Q);i++){const u=(i%2?1:-1)*(1.1+i*.13);spike('rock',cx+u,R(.45,1.05)*(1+(i%5===0)*.5),Math.abs(u)*.035,.55)}},
  bolt(p,x,y,c){flick(1);const d=Math.sign(p.vx);piece('blade',x,y,.15,1.5,2.4,1.5,0,0,-d*PI/2,'#dff6ff',1.6);hold(2,x+d*.5,y,.2,.34,c,.9);for(let i=0;i<3;i++)bolt(x-d*1.9,y+rs(-.18,.18),x+d*.8,y+rs(-.1,.1),.07,c,.9,{bend:.09,branch:1})},
@@ -137,8 +138,8 @@ function tick(g,dt,t){DT=dt;T+=dt;Q=gfxQ().parts;bi=0;rib.n=0;for(const k in KIT
   finish()}
 function finish(){drawSpikes();drawClouds();for(const k in KIT){const m=KIT[k];m.visible=m.count>0;if(m.visible){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
   const g=ribbons.geometry;ribbons.visible=rib.n>0;g.setDrawRange(0,rib.n*6);if(rib.n)for(const[a,z]of[['position',12],['aC',16]]){const q=g.attributes[a];q.updateRange.count=rib.n*z;q.needsUpdate=true}}
-function clear(){for(const c of cl3)c.on=0;spikes.length=0;held.length=0;rib.n=0;for(const m of[clouds,ribbons,...beams,...Object.values(KIT)])m.visible=false;for(const k in seen)delete seen[k]}
+function clear(){for(const c of cl3)c.on=0;spikes.length=0;held.length=0;rib.n=0;for(const m of[clouds,ribbons,...beams,...Object.values(KIT),...bodies])m.visible=false;for(const k in seen)delete seen[k]}
 // shown once behind the loading screen, so that the first special does not wait for its shaders
-function warm(fs){T+=.1;DT=.016;Q=1;bi=0;for(const k in KIT){KIT[k].count=0;piece(k,0,1,0,.1,.1,.1,0,0,0,'#ffffff')}for(let k=0;k<4;k++)hold(k,0,1,0,.1,'#ffffff',1);beam(0,0,0,1,.1,'#ffffff',1);strip([0,0,0,0,1,0],.05,'#ffffff',1);for(const f of fs)if(f.av){const h=shades(f);for(const q of[...h.ghosts,...h.trail.map(s=>s.g)])q.visible=true}finish()}
-function drop(av){const h=av.shades;if(!h)return;av.shades=null;for(const g of[...h.ghosts,...h.trail.map(s=>s.g)]){g.parent?.remove(g);g.children[0]?.material.dispose();for(const m of g.children)m.skeleton.dispose()}}
-return{tick,clear,warm,drop,has:k=>k in LOOK,shades,warmed:fs=>{clear();for(const f of fs){const h=f.av?.shades;if(h)for(const q of[...h.ghosts,...h.trail.map(s=>s.g)])q.visible=false}}}};
+function warm(fs){T+=.1;DT=.016;Q=1;bi=0;for(const k in KIT){KIT[k].count=0;piece(k,0,1,0,.1,.1,.1,0,0,0,'#ffffff')}for(let k=0;k<4;k++)hold(k,0,1,0,.1,'#ffffff',1);beam(0,0,0,1,.1,'#ffffff',1);strip([0,0,0,0,1,0],.05,'#ffffff',1);for(const f of fs)if(f.av)shades(f);for(const q of bodies)q.visible=true;finish()}
+function drop(av){const h=av.shades;if(!h)return;av.shades=null;for(const g of[...h.ghosts,...h.trail.map(s=>s.g)]){bodies.delete(g);g.parent?.remove(g);g.children[0]?.material.dispose();for(const m of g.children)m.skeleton.dispose()}}
+return{tick,clear,warm,drop,has:k=>k in LOOK}};
