@@ -7,15 +7,18 @@ Mixamo (Adobe)                     https://www.mixamo.com
   Terms page: https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html
   Changed: fitted to this game's skeleton, shortened, stored in a compact form
 
+ACCAD Motion Capture Data, by the Advanced Computing Center for the Arts and Design, The Ohio State University
+                                   https://accad.osu.edu/research/motion-lab/mocap-system-and-data
+  Clips: lib/osanims.js, every name that starts with MX_os_ (side, back, axe, crescent, push and double kicks, a body roundhouse, dodge, back-step, two high blocks)
+  Licence: Creative Commons Attribution 3.0, https://creativecommons.org/licenses/by/3.0/
+  Changed: shortened and fitted to this game's skeleton
+
 Universal Animation Library 1 and 2, by Quaternius      https://quaternius.com
   Clips: the other clip names in lib/assets.js (walk, idle, jump, roll, slide, shield, spell, getting up, and the older sword clips)
   Licence: CC0 1.0 (public domain), no credit required
   Changed: fitted to this game's skeleton, unused clips removed
 
 Made for this game (no outside source)
-  swings.js    weapon swings of Prajwalas Chris, Volkar, Odinson, Double Trouble and Dr Dhamaka
+  swings.js    weapon swings, palm strikes, claws, whip, throws, sweeps and slides (every clip name starting with CUT_, HIT_, LOW_, CLAW_, TWIN_, WHIP_, CAST_)
   hair.js      hair movement, worked out while playing
   game.js      stances, grabs and throws, Bulky's super, all 72 finishers, entrances and win acts, capes and foot planting
-
-Looked at, NOT in the game
-  Ohio State University Motion Capture Lab (ACCAD), Open Motion Project, CC BY 3.0: needs a credit line here if any clip is ever used

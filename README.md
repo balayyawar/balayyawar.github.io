@@ -107,7 +107,7 @@ One player chooses **Play online → Host a game** and shares the 2-digit code; 
 ## Credits
 - Characters: bodies, faces, hair and boots made with *MPFB2 / MakeHuman* (generated output and system assets are CC0), on the skeletons of *Universal Base Characters* by Quaternius (CC0)
 - Animations: *Universal Animation Library* 1 and 2 by Quaternius (CC0), retargeted
-- Fighting motion capture (stance, steps, punches, kicks, hit reactions, knockdowns, wins): Mixamo by Adobe, retargeted to the game skeleton; used under Mixamo's terms for use in games. Every clip and its source: `licenses/Animation_credits.txt`
+- Fighting motion capture (stance, steps, punches, kicks, hit reactions, knockdowns, wins): Mixamo by Adobe, retargeted to the game skeleton; used under Mixamo's terms for use in games. More kicks, a dodge, a back-step and two blocks: ACCAD Motion Capture Data, The Ohio State University, CC BY 3.0. Every clip and its source: `licenses/Animation_credits.txt`
 - Weapon swings, palm strikes, claws, whip, throws, sweeps and slides of all champions: made for this game (`swings.js`); who uses what is the `OWN` table in `game.js`
 - Facial expressions: mixed from *MakeHuman* expression units (CC0)
 - Surface detail: leather, rock and cloth from *Poly Haven* scans (CC0), the rest generated
