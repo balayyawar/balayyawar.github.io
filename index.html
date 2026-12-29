@@ -2,160 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Balayya War</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M32 2 48 32 32 62 16 32Z%27 fill=%27%23ffd24a%27/%3E%3Cpath d=%27M32 2 40 32 32 62 24 32Z%27 fill=%27%23ff5a1f%27/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="lib/pics/menu.webp?v=20261229190119">
-<style>
-:root{--gold:#ffd24a;--ember:#ff5a1f;--ink:#f4f6ff;--muted:#aeb6da;--panel:rgba(12,15,36,.72);--line:rgba(140,155,230,.22);--glass:blur(14px)}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#05060c;color:var(--ink);font:500 16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
-#gl,#hud{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(56.25vw,100vh);display:block}
-#hud{pointer-events:none}
-h1,h2,h3{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:1px;margin:0;line-height:.95}
-p{margin:0}
-button{font:700 17px Barlow,system-ui,sans-serif;color:var(--ink);background:rgba(30,36,72,.7);border:1px solid var(--line);border-radius:12px;padding:12px 22px;cursor:pointer;min-height:44px;transition:background .15s,border-color .15s,transform .15s}
-button:hover{background:rgba(52,62,120,.85);border-color:rgba(255,210,74,.6)}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button.primary{background:linear-gradient(180deg,#ffcf47,#ff7a1f);color:#1a0d02;border:0}
-button.primary:hover{filter:brightness(1.08)}
-button.ghost{background:transparent}
-.ov>button.ghost{position:absolute;top:18px;left:22px;background:rgba(14,18,42,.7)} /* back buttons live in the corner, out of the content's way */
-kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2346;border:1px solid #3b4685;border-bottom-width:3px;border-radius:6px;padding:1px 7px;font:700 14px Barlow,sans-serif;color:#fff;line-height:1.5}
-/* screens */
-.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;overflow:auto;background:radial-gradient(ellipse at 50% 40%,rgba(18,22,58,.86),rgba(3,4,12,.96));animation:fade .25s ease}
-.ov.on{display:flex}.ov.dim{background:rgba(3,4,12,.6);backdrop-filter:var(--glass)}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.head{text-align:center;display:grid;gap:4px}.head h2{font-size:min(56px,7.5vh,5vw)}.head p{color:var(--muted)}
-.bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
-/* main menu */
-body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@media(max-aspect-ratio:1){body:has(#menu.on) #gl{left:calc(50% - 39vh)}#loading:not(.match)::before{background-position:0 0,0 0,calc(50vw - 127.89vh) 50%}} /* on the menu the picture fills the window; a tall window looks at the sword */
-.gfx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:1.6vh;max-width:460px;font-weight:600}.gfx small{flex-basis:100%;color:var(--muted);font-size:13px;font-weight:500}#pause .gfx{justify-content:center;text-align:center}#pause #fxSw{max-width:none}#fxSw button{white-space:nowrap}
-.lowfx *{backdrop-filter:none!important}
-#menu{align-items:flex-start;justify-content:center;gap:0;padding:0 0 4vh 8vw;overflow:hidden;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%);animation:none}
-.logo{font:700 min(7.4vw,12.5vh,92px)/1.05 Cinzel,Georgia,serif;letter-spacing:.05em;color:transparent;background:linear-gradient(180deg,#fff 12%,#cfdcec 42%,#7f93ad 58%,#dfe9f5 72%,#93a6be 92%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 rgba(4,8,16,.9)) drop-shadow(0 6px 26px rgba(4,8,16,.6))} /* carved letters in cold steel, like the sword */
-.mlist{display:grid;justify-items:start;gap:min(6px,.8vh);margin:min(52px,6vh) 0 0}
-.mbtn{position:relative;padding:8px 24px 8px 0;border:0;border-radius:0;background:none;color:rgba(232,238,248,.76);font:400 min(30px,4.4vh)/1.1 'Bebas Neue',Impact,sans-serif;letter-spacing:.09em;transition:color .25s,transform .35s cubic-bezier(.2,.8,.3,1)}
-.mbtn::before{content:"";position:absolute;left:-34px;top:50%;width:22px;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
-.mbtn:hover{background:none}.mbtn:focus{background:none;color:var(--gold);transform:translateX(8px)}.mbtn:focus::before{transform:none}.mbtn:focus-visible{outline:0} /* the gold line and gold text mark the keyboard's place */
-.mbtn small{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);white-space:nowrap;font:500 15px/1.4 Barlow,sans-serif;letter-spacing:.02em;color:rgba(232,238,248,.72);opacity:0;transition:opacity .3s;pointer-events:none}.mbtn:focus small{opacity:1}
-#menu .gfx{position:absolute;left:8vw;bottom:min(34px,4vh);margin:0;gap:4px 18px;max-width:none;font-size:14px;color:rgba(232,238,248,.66)}#menu .gfx small{display:none}
-#menu .seg{background:none;border:0;padding:0;gap:16px;backdrop-filter:none}#menu .seg button{background:none;border:0;padding:4px 0;min-height:32px;font-size:14px;font-weight:600;color:rgba(232,238,248,.66);box-shadow:none}#menu .seg button:hover{color:#fff}#menu .seg button.sel{color:var(--gold)}
-#menu>*{position:relative;z-index:1}#menu::after{content:"";position:absolute;left:-60%;bottom:-6%;width:220%;height:46%;pointer-events:none;background:radial-gradient(28% 60% at 22% 70%,rgba(170,200,235,.13),transparent),radial-gradient(34% 50% at 56% 80%,rgba(170,200,235,.1),transparent),radial-gradient(24% 60% at 84% 66%,rgba(170,200,235,.12),transparent);animation:mist 46s ease-in-out infinite alternate}@keyframes mist{from{transform:translateX(-9%)}to{transform:translateX(12%)}}
-#menu .mlist,#menu .gfx{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}.mlist{animation-delay:.25s!important}#menu .gfx{animation-delay:.5s!important}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
-/* champion select */
-#pick{justify-content:flex-start;padding-top:3vh;padding-bottom:12px;gap:min(18px,2.2vh)}
-.roomBadge{position:absolute;right:28px;top:22px;display:grid;justify-items:center;gap:0;padding:8px 18px;border-radius:14px;border:1px solid var(--line);background:var(--panel);backdrop-filter:var(--glass);color:#fff;cursor:pointer;font:inherit}
-.roomBadge[hidden]{display:none}.roomBadge em{font:700 15px Barlow,sans-serif;color:#1a0d02;background:#ffcf47;border-radius:8px;padding:2px 10px;margin-bottom:4px}.roomBadge span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}.roomBadge b{font:400 34px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:4px;color:#ffd24a}.roomBadge small{font-size:11px;color:var(--muted)}.roomBadge:hover{border-color:#ffd24a}
-#prevWrap{position:relative;margin:-16px -18px 0;border-radius:18px 18px 0 0;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--c,#ffd24a) 38%,transparent),transparent 62%),linear-gradient(180deg,rgba(8,10,26,.2),rgba(8,10,26,.65))}
-#prev3d{display:block;width:100%;height:clamp(170px,calc(100vh - 530px),460px);cursor:grab;touch-action:none}#prev3d:active{cursor:grabbing}
-#pickText{display:grid;gap:7px}
-.lockBtn{background:var(--gold);color:#1a0d02;border-color:transparent;padding:9px 14px}.lockBtn.change{background:rgba(30,36,72,.7);color:var(--ink);border-color:var(--line)}
-#cards .card{touch-action:manipulation;user-select:none}#cards .card.cur{outline:3px dashed #ffd24a;outline-offset:-3px}
-#pickText.swap>*{animation:infoIn .35s cubic-bezier(.2,.9,.3,1.2) both}
-#pickText>p{font-size:13.5px;line-height:1.35}
-#pickText .stat{font-size:12.5px}
-.card{position:relative;overflow:hidden;text-align:left;--c:#8fdcff;
-  transition:transform .18s cubic-bezier(.2,.9,.3,1.4),box-shadow .18s,border-color .18s;animation:cardIn .5s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0)*35ms)}
-.card::after{content:'';position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-70%);pointer-events:none;opacity:0}
-.card:hover::after,.card:focus-visible::after{opacity:1;animation:shine .7s ease}
-.card img{transition:transform .25s ease}.card:hover img,.card:focus-visible img{transform:scale(1.08)}
-.card.sel{animation:selGlow 1.1s ease-in-out infinite alternate}
-@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}
-@keyframes shine{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
-@keyframes selGlow{from{box-shadow:0 0 0 2px var(--c),0 0 18px -2px var(--c)}to{box-shadow:0 0 0 2px var(--c),0 0 40px 4px var(--c)}}
-@keyframes infoIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-#pickInfo{box-shadow:0 -12px 40px -24px var(--c,#ffd24a) inset}
-.card b{font:400 28px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px}
-.card .el{font-weight:700;color:#0c0c14;background:var(--c);border-radius:99px}
-.card:hover,.card:focus-visible,.card.prev{border-color:color-mix(in srgb,var(--c) 60%,transparent);transform:translateY(-3px);z-index:2} /* hover/preview: a light touch only */
-.card.sel{box-shadow:0 0 0 2px var(--c),0 16px 38px -8px var(--c);z-index:3}
-.card.sel::before{content:attr(data-tag);position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:4;padding:2px 10px;border-radius:999px;background:var(--c);color:#0a0a12;font:400 15px/1.2 "Bebas Neue",Impact,sans-serif;letter-spacing:1px;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.5)}
-#cards:has(.card.sel) .card:not(.sel):not(:hover):not(.prev){filter:saturate(.75) brightness(.85)}
-.matchBar{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px;min-height:34px}.matchBar em{font:400 22px "Bebas Neue",Impact,sans-serif;color:#ffd24a;font-style:normal}
-.matchBar .slot{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);color:var(--muted);font-weight:700;font-size:14px}
-.matchBar .slot i{font-style:normal;font:400 14px "Bebas Neue",Impact,sans-serif;letter-spacing:1px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff}
-.matchBar .slot img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#10142e}.matchBar .slot.on{border:1px solid var(--c);color:#fff;box-shadow:0 0 18px -6px var(--c)}.matchBar .slot.on i{background:var(--c);color:#0a0a12}
-#pickInfo{background:var(--panel);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:9px;align-content:start}
-#pickInfo h3{font-size:min(44px,6vh)}#pickInfo .t{color:var(--muted);margin-top:-6px}
-.stat{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
-.stat i{display:block;height:9px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.stat u{display:block;height:100%;width:var(--v);border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--c,#ffd24a) 60%,#fff),var(--c,#ffd24a));box-shadow:0 0 12px var(--c,#ffd24a);animation:grow .6s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--d,0s)}
-@keyframes grow{from{width:0}}
-#diffRow{display:none}#diffRow.show{display:flex}
-.seg{display:inline-flex;background:rgba(14,18,42,.8);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
-.seg button{border:0;background:transparent;padding:8px 16px;min-height:40px;border-radius:9px}
-.seg button.sel{background:var(--gold);color:#1a0d02}
-/* arenas */
-#stg{justify-content:flex-end;align-items:stretch;gap:0;padding:0 4vw 4vh;background:#05070e}#stg>:not(button){position:relative;flex:none}
-#stg .head{margin:22px 0 auto}#stg .head h2{font-size:26px;letter-spacing:3px;text-shadow:0 2px 14px #000}
-#stgBg,#stgBg::after{position:absolute!important;inset:0}#stgBg{overflow:hidden;isolation:isolate;pointer-events:none;transition:filter .35s}#stgBg.any{filter:blur(14px) brightness(.5)}#stgBg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}#stgBg img.on{opacity:1}
-#stgBg::after{content:"";z-index:1;background:linear-gradient(0deg,rgba(4,6,14,.94),rgba(4,6,14,.62) var(--a,190px),transparent var(--b,370px)),linear-gradient(180deg,rgba(4,6,14,.6),transparent 18%)}
-#stgName{font:400 38px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1.5px;text-shadow:0 2px 16px #000}#stgNote{min-height:22px;margin:4px 0 16px;font-size:15px;color:#d5daea;text-shadow:0 1px 8px #000}
-#stages{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:10px;align-items:start}
-.stage{display:block;min-width:0;padding:0;text-align:left;background:none;border:0;border-radius:0;color:rgba(232,238,248,.72)}.stage:hover{background:none}
-.stage img,.stage i{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:4px;opacity:.72;box-shadow:0 0 0 1px rgba(255,255,255,.2);transition:opacity .15s,box-shadow .15s}
-.stage i{display:grid;place-items:center;font:400 30px/1 'Bebas Neue',Impact,sans-serif;background:rgba(10,13,26,.75)}
-.stage b{display:block;margin-top:7px;font:600 12.5px/1.2 Barlow,sans-serif}
-.stage.sel{color:var(--gold)}.stage.sel img,.stage.sel i{opacity:1;box-shadow:0 0 0 2px var(--gold)}.stage:focus-visible{outline:0}
-@media(max-width:900px){#stages{grid-template-columns:repeat(6,minmax(0,1fr))}#stgBg{--a:270px;--b:460px}}@media(max-width:560px){#stages{grid-template-columns:repeat(4,minmax(0,1fr))}#stg .head{text-align:right}#stgBg{--a:340px;--b:520px}}
-/* moves list */
-#moves{justify-content:flex-start;padding-top:5vh}
-.tabs{display:inline-flex;gap:4px;background:rgba(14,18,42,.8);border:1px solid var(--line);border-radius:14px;padding:5px}
-.tabs button{border:0;background:transparent;min-height:42px}.tabs button[aria-selected=true]{background:var(--gold);color:#1a0d02}
-.mpanel{width:min(980px,100%);background:var(--panel);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:20px;padding:22px 26px}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 26px}
-.mrow{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}
-.mrow span{color:#d8ddf6}.mrow em{font-style:normal;white-space:nowrap}
-.mpanel h3{font-size:30px;margin:16px 0 4px;color:var(--gold)}.mpanel h3:first-child{margin-top:0}
-.champ{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
-.champ img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:2px solid var(--c)}
-.champ .note{margin:4px 0 8px}.mvs{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#cdd3f0}.mvs kbd{font-size:12px}
-.champ b{font:400 26px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px}.champ p{color:#cdd3f0;font-size:15px}
-.note{color:var(--muted);font-size:14px}
-/* online, loading, end, pause */
-.panel{width:min(560px,100%);background:var(--panel);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;gap:16px;text-align:center}
-.code{font:400 76px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:12px;color:var(--gold);user-select:all;min-height:0}
-.code:empty{display:none}
-.join{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
-#joinCode{font:700 24px Barlow,sans-serif;letter-spacing:5px;text-transform:uppercase;width:10ch;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0e22;color:#fff;min-height:48px;text-align:center}
-#joinCode:focus-visible{outline:3px solid var(--gold)}
-.or{color:var(--muted);font-size:14px}
-#netStatus{color:#cfe3ff;min-height:24px}
-#hostBtn small,#host3Btn small{display:block;font-size:13px;font-weight:600;opacity:.8}
-#online .off{background:rgba(14,18,42,.8);color:var(--muted);border:1px solid var(--line)}
-#online .sel{outline:3px solid #fff;outline-offset:3px}
-#netMode{display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px auto 6px;padding:10px 28px;width:max-content;max-width:100%;border-radius:14px;border:2px solid #ffcf47;background:rgba(255,190,50,.14)}
-#netMode[hidden]{display:none}
-#netMode b{font:400 46px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:2px;color:#ffcf47}
-#netMode span{font-weight:600;color:#fff}
-#loading{align-items:flex-start;justify-content:center;gap:0;padding:0 0 4vh 8vw;overflow:hidden;animation:none;background:#0a1322}
-#loading::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%),var(--pic,url("lib/pics/menu.webp?v=20261229190119")) 50% 50%/max(100vw,177.78vh) max(56.25vw,100vh) no-repeat;background-size:auto,auto,max(100vw,177.78vh) max(56.25vw,100vh)}
-#loading.match::before{inset:-40px;background-size:auto,auto,cover;filter:blur(14px)}
-.loadbox{height:calc(min(52px,6vh) + 3*max(44px,min(30px,4.4vh)*1.1 + 16px) + 2*min(6px,.8vh) );padding-top:min(64px,7.4vh);width:min(420px,76vw)} /* as tall as the menu's list, so the title does not move when the menu arrives */
-#loadBar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(232,238,248,.18);overflow:hidden}#loadBar i{display:block;height:100%;background:var(--gold);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .5s ease-out}
-.match #loadBar i{width:35%;transform:none;animation:sweep 1.5s ease-in-out infinite alternate}@keyframes sweep{from{transform:translateX(-60%)}to{transform:translateX(250%)}}
-#loadT{position:absolute;left:8vw;bottom:min(34px,4vh);max-width:min(520px,80vw);font:500 15px/1.45 Barlow,sans-serif;color:rgba(232,238,248,.76)}
-#end{align-items:flex-start;padding-left:max(28px,6vw);background:linear-gradient(90deg,rgba(3,4,12,.86),rgba(3,4,12,.45) 42%,rgba(3,4,12,0) 68%);backdrop-filter:none}#end h1{max-width:56vw;text-align:left}
-#endT{font-size:clamp(70px,10vw,130px);background:linear-gradient(180deg,#fff,var(--gold) 55%,var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,110,30,.5))}
-@media(max-width:900px){#menu,#loading{padding-left:calc(5vw + 24px)}#menu .gfx,#loadT{left:calc(5vw + 24px)}}@media(max-width:700px){.mbtn small{display:none}}
-
-/* champion select: the display in the middle, half the champions on each side; cards shrink so four rows fit the window */
-#cards{--cw:min(128px,calc((100vw - 460px)/6),calc((100vh - 296px)*.1875));--nm:min(17px,calc(var(--cw)*.155));display:grid;grid-template-columns:auto min(420px,calc(100vw - 148px - 6*var(--cw))) auto;gap:26px;justify-content:center;align-items:start;width:100%}
-.side{display:grid;grid-template-columns:repeat(3,var(--cw));gap:10px}
-@media(min-width:901px){.side:first-child .card:last-child:nth-child(3n+1){grid-column-start:3}.side:first-child .card:nth-last-child(2):nth-child(3n+1){grid-column-start:2}} /* a short last row leaves its gap on the outer edge */
-#cards .card{display:block;padding:0;aspect-ratio:3/4;border-radius:14px;border:1px solid var(--line);border-bottom:3px solid color-mix(in srgb,var(--c) 70%,transparent);background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--c) 32%,#10142e),#070914 75%)}
-#cards .card img{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;object-fit:cover;object-position:50% 10%;background:none}
-#cards .card small{position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(180deg,transparent,rgba(6,8,20,.55) 40%,rgba(6,8,20,.96));font-size:0;z-index:1;pointer-events:none}
-#cards .card b{position:absolute;left:9px;right:6px;bottom:8px;z-index:2;font-size:var(--nm)!important;line-height:.95;color:#fff;text-shadow:0 2px 8px #000;overflow-wrap:normal;word-break:keep-all}
-#cards .card .el{position:absolute;left:8px;bottom:calc(10px + var(--nm)*2);z-index:2;font-size:10.5px;padding:0 7px;line-height:16px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-#cards .card:hover,#cards .card:focus-visible,#cards .card.prev{border-color:var(--c);box-shadow:0 10px 28px -10px var(--c)}
-#cards .card.sel{transform:translateY(-4px) scale(1.03)}
-#cards .card.sel::before{top:7px;font-size:14px}
-@media(max-width:900px){#cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.side{display:contents}#pickInfo{order:-1;grid-column:1/-1}#prev3d{height:34vh}#cards .card b{font-size:min(21px,2.2vw)!important}#cards .card .el{bottom:calc(10px + min(21px,2.2vw)*2)}}
-@media(max-width:700px){#cards{grid-template-columns:repeat(4,minmax(0,1fr))}#cards .card b{font-size:17px!important}#cards .card .el{bottom:44px}}
-</style></head><body>
+<link rel="preload" as="image" href="lib/pics/menu.webp?v=20261229204318">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="lib/fonts/cinzel-900.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="lib/fonts/saira-x-800.woff2">
+<link rel="stylesheet" href="ui.css?v=20261229204318">
+</head><body>
 <canvas id="gl"></canvas><canvas id="hud" width="1280" height="720"></canvas>
 
-<div class="ov on" id="loading"><h1 class="logo" id="loadH">Balayya War</h1><div class="loadbox"><div id="loadBar" aria-hidden="true"><i></i></div><p id="loadT" role="status">Loading…</p></div></div>
+<div class="ov on" id="loading" style="--pic:url(lib/pics/menu.webp?v=20261229204318)"><h1 class="logo" id="loadH">Balayya War</h1><div class="loadbox"><div id="loadBar" aria-hidden="true"><i></i></div><p id="loadT" role="status">Loading…</p></div></div>
 <script>
 // the gold line follows the files as they arrive; the numbers are megabytes, for the big ones. A new big file at start-up belongs in this list.
 {const MB={assets:1.2,audio:4,fightanims:2.2,bodies:2.4,surf:1.7,fx:4.7,arena8:2.1,f_volkar:1.8,three:.6,game:.5},all=Object.values(MB).reduce((a,b)=>a+b);let got=0;
@@ -169,23 +23,25 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
     <button class="mbtn" id="bPVP" hidden style="display:none">2 Players<small>Two friends, one keyboard</small></button>
     <button class="mbtn" id="bNet">Play Online<small>Host a room or join a friend with a code</small></button>
     <button class="mbtn" id="bMoves">Moves List<small>Controls, specials, combos and every champion</small></button>
+    <button class="mbtn" id="bSet">Settings<small>Picture, effects and sound</small></button>
   </nav>
-  <div class="gfx"><span>Graphics</span><div class="seg" role="group" aria-label="Graphics quality"><button data-g="auto">Auto</button><button data-g="low">Low</button><button data-g="medium">Medium</button><button data-g="high">High</button><button data-g="ultra">Ultra</button></div><small></small></div>
 </div>
 
 <div class="ov" id="pick">
-  <div class="head"><h2 id="pickT"></h2><p id="pickSub"></p><div id="matchBar" class="matchBar"></div><button id="roomBadge" class="roomBadge" hidden title="Copy the room code"><em></em><span>Room code</span><b></b><small>Click to copy</small></button></div>
-  <div class="bar" id="diffRow"><span class="note">Computer</span><div class="seg" id="diff" role="group" aria-label="Computer difficulty"><button data-d="easy">Easy</button><button data-d="normal" class="sel">Normal</button><button data-d="hard">Hard</button></div></div>
-  <div id="cards"><div class="side"></div><aside id="pickInfo" aria-live="polite"><div id="prevWrap"><canvas id="prev3d" aria-label="3D preview of the champion: drag to rotate"></canvas></div><button id="lockBtn" class="lockBtn" hidden></button><div id="pickText"></div></aside><div class="side"></div></div>
-  <button class="ghost" id="back1">← Back</button>
+  <button class="back" id="back1"><kbd>Esc</kbd>Back</button>
+  <div class="top"><h2 id="pickT"></h2><p id="pickSub"></p></div>
+  <button id="roomBadge" class="roomBadge" hidden title="Copy the room code"><em></em><span>Room code</span><b></b><small>Click to copy</small></button>
+  <div id="diffRow"><span class="note">Computer</span><div class="seg" id="diff" role="group" aria-label="Computer difficulty"><button data-d="easy">Easy</button><button data-d="normal" class="sel">Normal</button><button data-d="hard">Hard</button></div></div>
+  <div id="cards"><div class="side"></div><aside id="pickInfo" aria-live="polite"><div id="prevWrap"><canvas id="prev3d" aria-label="3D preview of the champion: drag to rotate"></canvas></div><div id="pickText"></div><button id="lockBtn" class="lockBtn" hidden></button></aside><div class="side"></div></div>
+  <div id="matchBar" class="matchBar"></div>
 </div>
 
-<div class="ov" id="stg"><div id="stgBg"></div><div class="head"><h2>Choose the arena</h2></div><div id="stgName" aria-live="polite"></div><p id="stgNote"></p><div id="stages"></div><button class="ghost" id="back2">← Back</button></div>
+<div class="ov" id="stg"><div id="stgBg"></div><div class="top"><h2>Choose the arena</h2></div><div id="stgName" aria-live="polite"></div><p id="stgNote"></p><div id="stages"></div><button class="back" id="back2"><kbd>Esc</kbd>Back</button></div>
 
 <div class="ov" id="moves">
-  <div class="head"><h2>Moves List</h2></div>
-  <div class="tabs" role="tablist"><button role="tab" data-t="mvControls" aria-selected="true">Controls</button><button role="tab" data-t="mvSpecials" aria-selected="false">Specials &amp; combos</button><button role="tab" data-t="mvChamps" aria-selected="false">Champions</button></div>
-  <div class="mpanel">
+  <button class="back" id="back4"><kbd>Esc</kbd>Back</button>
+  <div class="plate book"><header><h2>Moves List</h2><div class="tabs" role="tablist"><button role="tab" data-t="mvControls" aria-selected="true">Controls</button><button role="tab" data-t="mvSpecials" aria-selected="false">Specials &amp; combos</button><button role="tab" data-t="mvChamps" aria-selected="false">Champions</button></div></header>
+  <div class="mpanel" tabindex="-1">
     <div id="mvControls" role="tabpanel">
       <div class="mgrid">
         <div><h3>Move</h3>
@@ -208,7 +64,7 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
           <div class="mrow"><span>Pause</span><em><kbd>Esc</kbd></em></div>
           <div class="mrow"><span>Music / mute all</span><em><kbd>M</kbd> / <kbd>N</kbd></em></div></div>
       </div>
-      <p class="note">Standing block stops everything from the front except crouching attacks and grabs. It does not cover your back, so grab a blocker, or dash through and hit them from behind; crouch-block (S + ↑) stops crouching attacks but not jump-ins or a back + ← power punch. Blocking isn't free: normal attacks chip 5% through (specials 12%), blocking builds no super meter, and every blocked hit drains your guard meter (the thin blue bar under your super meter). Four or five blocked hits empty it and your guard breaks, leaving you stunned and open. It starts refilling 1.5 seconds after the last blocked hit, while you're not blocking. A block held when your opponent's super starts stops every hit of it, with no damage and no wear on your guard; if they catch you mid-attack, the super lands.</p>
+      <dl class="rules"><div><dt>Standing block</dt><dd>Stops everything from the front except crouching attacks and grabs. It does not cover your back, so grab a blocker, or dash through and hit them from behind.</dd></div><div><dt>Crouch-block</dt><dd>Stops crouching attacks, but not jump-ins or a back + ← power punch.</dd></div><div><dt>Blocking costs</dt><dd>Normal attacks chip 5% through, specials 12%, and you build no super meter. Every blocked hit drains the thin guard bar under your super meter.</dd></div><div><dt>Guard break</dt><dd>Four or five blocked hits empty the guard bar and leave you stunned and open. It refills 1.5 seconds after the last blocked hit, while you are not blocking.</dd></div><div><dt>Blocking a super</dt><dd>A block held as the super starts stops every hit of it, with no damage and no wear on your guard. If it catches you mid-attack, it lands.</dd></div></dl>
     </div>
     <div id="mvSpecials" role="tabpanel" hidden>
       <div class="mgrid">
@@ -230,47 +86,70 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
           <div class="mrow"><span>Big kick into heavy or punch ender</span><em><kbd>→</kbd> <kbd>→</kbd> or <kbd>→</kbd> <kbd>←</kbd></em></div>
           <div class="mrow"><span>Launch, then juggle</span><em>down + <kbd>←</kbd>, then <kbd>←</kbd> or <kbd>→</kbd></em></div></div>
       </div>
-      <p class="note">The direction you hold decides the move, the same way for every champion: none, forward, back or down. The back punch and back kick are each champion's own (see Champions). Down wins if you hold two. Press a little early and the move comes out as soon as you can act. A landed hit can flow straight into the next move. Juggles end in a knockdown after three air hits. The two enders are each champion's own. Hit someone while their attack is on its way for a counter, or after it missed for a punish: both hurt more and leave more time to follow up. One attack per jump, and a jump attack has landing recovery, so a blocked jump-in can be punished. Sweeps can only be blocked crouching.</p>
+      <dl class="rules"><div><dt>Direction decides</dt><dd>None, forward, back or down: the direction you hold picks the move, the same way for every champion. Down wins if you hold two.</dd></div><div><dt>Timing</dt><dd>Press a little early and the move comes out as soon as you can act. A landed hit can flow straight into the next move.</dd></div><div><dt>Counter and punish</dt><dd>Hit someone while their attack is on its way for a counter, or after it missed for a punish. Both hurt more and leave more time to follow up.</dd></div><div><dt>Juggles</dt><dd>A juggle ends in a knockdown after three air hits.</dd></div><div><dt>In the air</dt><dd>One attack per jump. Landing takes a moment, so a blocked jump-in can be punished. Sweeps can only be blocked crouching.</dd></div><div><dt>Their own moves</dt><dd>The back punch, the back kick and the two enders are different for every champion. See Champions.</dd></div></dl>
     </div>
-    <div id="mvChamps" role="tabpanel" hidden></div>
-  </div>
-  <button class="ghost" id="back4">← Back</button>
+    <div id="mvChamps" role="tabpanel" hidden><div class="wall"></div><div id="mvOne" aria-live="polite"></div></div>
+  </div></div>
 </div>
 
-<div class="ov" id="online"><div class="head"><h2>Play Online</h2><p>Pick a mode, then share the code. Everyone joins the same room.</p></div>
-  <div class="panel">
-    <div class="bar"><button class="primary" id="hostBtn">Host 1 v 1<small>2 players</small></button><button class="primary" id="host3Btn">Host 1 v 1 v 1<small>3 players</small></button></div>
-    <p id="hostCode" class="code" aria-live="polite"></p>
-    <p class="or">or join a friend</p>
-    <div class="join"><label for="joinCode" class="note">Room code</label><input id="joinCode" maxlength="2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="42"><button id="joinBtn">Join</button></div>
-    <div id="netMode" role="status" hidden><b></b><span></span></div>
-    <p id="netStatus" aria-live="polite"></p>
-  </div>
-  <button class="ghost" id="back3">← Back</button></div>
+<div class="ov" id="settings">
+  <button class="back" id="back5"><kbd>Esc</kbd>Back</button>
+  <div class="plate sheet"><h2>Settings</h2><div>
+    <h3>Picture</h3>
+    <div class="set gfxSet"><div class="gfx"><span>Graphics quality</span><div class="seg" role="group" aria-label="Graphics quality"><button data-g="auto">Auto</button><button data-g="low">Low</button><button data-g="medium">Medium</button><button data-g="high">High</button><button data-g="ultra">Ultra</button></div><small></small></div></div>
+    <div id="fxSw">
+      <button class="sw" data-f="glow"><span>Glow<small>Light spills from fire, energy and lamps</small></span></button>
+      <button class="sw" data-f="blur"><span>Soft background<small>The far arena is slightly out of focus</small></span></button>
+      <button class="sw" data-f="shade"><span>Contact shadows<small>Darker creases where things touch</small></span></button>
+      <button class="sw" data-f="mirror"><span>Reflections<small>Wet ground and polished floors mirror the fight</small></span></button>
+      <button class="sw" data-f="shake"><span>Screen shake<small>Heavy hits shake the camera</small></span></button>
+    </div>
+    <h3>Sound</h3>
+    <div class="set"><span><label for="volMus">Music</label><small>M switches it off and on</small></span><div class="vol"><input type="range" id="volMus" min="0" max="100" step="5"><output></output></div></div>
+    <div class="set"><span><label for="volSfx">Hits and voices</label><small>N mutes everything</small></span><div class="vol"><input type="range" id="volSfx" min="0" max="100" step="5"><output></output></div></div>
+  </div></div>
+</div>
 
-<div class="ov dim" id="end"><h1 id="endT"></h1><div class="bar"><button class="primary" id="again">Rematch</button><button id="rechar">Change champions</button><button id="home">Main menu</button></div></div>
-<div class="ov dim" id="pause"><h2 class="display" style="font-size:64px">Paused</h2><div class="bar"><button class="primary" id="resume">Resume</button><button id="pMoves">Moves list</button><button id="quit">Quit to menu</button></div><div class="gfx"><span>Graphics</span><div class="seg" role="group" aria-label="Graphics quality"><button data-g="auto">Auto</button><button data-g="low">Low</button><button data-g="medium">Medium</button><button data-g="high">High</button><button data-g="ultra">Ultra</button></div><small></small></div><div class="gfx" id="fxSw"><span>Effects</span><div class="seg" role="group" aria-label="Picture effects"><button data-f="glow">Glow</button><button data-f="blur">Soft background</button><button data-f="shade">Contact shadows</button><button data-f="mirror">Reflections</button><button data-f="shake">Screen shake</button></div></div></div>
+<div class="ov" id="online">
+  <button class="back" id="back3"><kbd>Esc</kbd>Back</button>
+  <div class="plate duo">
+    <section><h2>Host a room</h2><p class="note">You get a two-digit code. Give it to your friends.</p>
+      <p id="hostCode" class="code" aria-live="polite"></p>
+      <div id="netMode" role="status" hidden><b></b><span></span></div>
+      <div class="bar"><button id="hostBtn">1 v 1<small>2 players</small></button><button id="host3Btn">1 v 1 v 1<small>3 players</small></button></div></section>
+    <section><h2>Join a friend</h2><p class="note">Type the code your friend sees.</p>
+      <div class="join"><input id="joinCode" aria-label="Room code" maxlength="2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="00"><button class="primary" id="joinBtn">Join</button></div></section>
+    <footer><p id="netStatus" aria-live="polite"></p></footer>
+  </div>
+</div>
+
+<div class="ov" id="end"><p id="endK"></p><h1 id="endT"></h1><div class="tally" id="endS"></div>
+  <nav class="mlist" aria-label="After the match"><button class="mbtn" id="again">Rematch</button><button class="mbtn" id="rechar">Change champions</button><button class="mbtn" id="home">Main menu</button></nav></div>
+
+<div class="ov" id="pause"><div class="plate rail"><h2>Paused</h2><p id="pauseT"></p>
+  <nav class="mlist" aria-label="Pause menu"><button class="mbtn" id="resume">Resume</button><button class="mbtn" id="pMoves">Moves list</button><button class="mbtn" id="pSet">Settings</button><button class="mbtn" id="quit">Quit to menu</button></nav>
+  <div class="ask" hidden><p>Leave this fight? The score so far is lost.</p><div class="bar"><button class="danger" id="quitYes">Quit</button><button id="quitNo">Keep fighting</button></div></div></div></div>
 
 <script>
 // show a clear message if the game fails to start (for example a half-updated browser cache)
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261229190119"></script>
-<script src="lib/three.min.js?v=20261229190119"></script>
-<script src="lib/GLTFLoader.js?v=20261229190119"></script>
-<script src="lib/CopyShader.js?v=20261229190119"></script>
-<script src="lib/EffectComposer.js?v=20261229190119"></script>
-<script src="lib/RenderPass.js?v=20261229190119"></script>
-<script src="lib/ShaderPass.js?v=20261229190119"></script>
-<script src="lib/Reflector.js?v=20261229190119"></script>
-<script src="lib/assets.js?v=20261229190119"></script>
-<script src="lib/audio.js?v=20261229190119"></script>
-<script src="lib/bodies.js?v=20261229190119"></script>
-<script src="lib/fightanims.js?v=20261229190119"></script>
-<script src="lib/osanims.js?v=20261229190119"></script>
-<script src="hair.js?v=20261229190119"></script>
-<script src="swings.js?v=20261229190119"></script>
-<script src="powers.js?v=20261229190119"></script>
-<script src="game.js?v=20261229190119"></script>
+<script src="lib/peerjs.min.js?v=20261229204318"></script>
+<script src="lib/three.min.js?v=20261229204318"></script>
+<script src="lib/GLTFLoader.js?v=20261229204318"></script>
+<script src="lib/CopyShader.js?v=20261229204318"></script>
+<script src="lib/EffectComposer.js?v=20261229204318"></script>
+<script src="lib/RenderPass.js?v=20261229204318"></script>
+<script src="lib/ShaderPass.js?v=20261229204318"></script>
+<script src="lib/Reflector.js?v=20261229204318"></script>
+<script src="lib/assets.js?v=20261229204318"></script>
+<script src="lib/audio.js?v=20261229204318"></script>
+<script src="lib/bodies.js?v=20261229204318"></script>
+<script src="lib/fightanims.js?v=20261229204318"></script>
+<script src="lib/osanims.js?v=20261229204318"></script>
+<script src="hair.js?v=20261229204318"></script>
+<script src="swings.js?v=20261229204318"></script>
+<script src="powers.js?v=20261229204318"></script>
+<script src="game.js?v=20261229204318"></script>
 </body></html>
