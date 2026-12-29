@@ -1944,7 +1944,7 @@ function particles(o){const n=o.n,seed=new Float32Array(n*4*(o.streak?2:1)),end=
   const vs=`attribute vec4 aSeed;attribute float aEnd;uniform float uTime,uSway,uPt,uLen,uFlick,uRes;uniform vec3 uMin,uSize,uVel;varying float vA;
    void main(){float sp=.6+.8*aSeed.w;vec3 p=uMin+aSeed.xyz*uSize+uVel*uTime*sp;p=uMin+mod(p-uMin,uSize);
     p.x+=sin(uTime*(.7+aSeed.w)+aSeed.y*40.)*uSway;p.z+=cos(uTime*(.6+aSeed.x)+aSeed.z*30.)*uSway*.6;p-=normalize(uVel)*uLen*aEnd;
-    vA=(1.-aEnd*.85)*(uFlick>0.?.5+.5*sin(uTime*(2.+aSeed.x*3.)+aSeed.y*50.):1.);vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=uPt*uRes*(.5+aSeed.w)*(60./-mv.z);gl_Position=projectionMatrix*mv;}`;
+    vA=(1.-aEnd*.85)*(uFlick>0.?.5+.5*sin(uTime*(2.+aSeed.x*3.)+aSeed.y*50.):1.);vec4 mv=modelViewMatrix*vec4(p,1.);vA*=smoothstep(1.2,4.,-mv.z);gl_PointSize=uPt*uRes*(.5+aSeed.w)*(60./-mv.z);gl_Position=projectionMatrix*mv;}`;
   const fs=o.streak?'uniform vec3 uCol;uniform float uOp;varying float vA;void main(){gl_FragColor=vec4(uCol,uOp*vA);}':
     'uniform vec3 uCol;uniform float uOp;varying float vA;void main(){vec2 q=gl_PointCoord-.5;float a=smoothstep(.5,.0,length(q));gl_FragColor=vec4(uCol*(1.+a),uOp*a*vA);}';
   const mat=new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,blending:o.additive===false?THREE.NormalBlending:THREE.AdditiveBlending,toneMapped:false});
@@ -2036,8 +2036,8 @@ function photoArena(i,o={}){const A=window.ARENA[i],T=A.tex,g=new THREE.Group(),
   for(const p of o.parts||[]){const m=particles(p);g.add(m);tick.push(m)}
   for(const[k,l,q]of o.fx||[]){const m=plumes(k,l,q);g.add(m);tick.push(m)}
   if(o.falls){const m=fallingWater(o.falls);g.add(m);tick.push(m)}
-  const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*15))*(1-c/.9)*(c<.12||c>.25?1:0):0;glow.value=1+f*1.1;d.intensity=dk*(1+f*1.6)}; // lightning lights the whole valley: two strikes, never a fast flicker (light-sensitive players)
-  g.userData={rim:g.userData0,bg:new THREE.Color(0x000000),fog:null,env,sun:d,look:{bg:1,dof:.25,ao:.3,...o.look},update:t=>{const s=t/60;for(const m of tick)m.userData.u.uTime.value=s;fu.uMir.value=mir&&mir.visible?1:0;if(o.storm)storm(s)},
+  const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*15))*(1-c/.9)*(c<.12||c>.25?1:0):0;const k=ARENAFX?.light(s)??1;glow.value=(1+f*1.1)*k;d.intensity=dk*(1+f*1.6)*k}; // lightning lights the whole valley: two strikes, never a fast flicker (light-sensitive players)
+  g.userData={rim:g.userData0,bg:new THREE.Color(0x000000),fog:null,env,sun:d,look:{bg:1,dof:.25,ao:.3,...o.look},update:t=>{const s=t/60;for(const m of tick)m.userData.u.uTime.value=s;fu.uMir.value=mir&&mir.visible?1:0;storm(s)},
     free(){env.dispose();mir?.getRenderTarget().dispose();g.traverse(m=>{m.geometry?.dispose();const M=m.material;if(M){for(const k of['map','normalMap'])M[k]?.dispose();const t=M.uniforms?.map?.value;if(t&&!Object.values(fxTex).includes(t))t.dispose();M.dispose()}});lm.dispose();wear.dispose();fu.tMark.value?.dispose()}};
   return g}
 const STAGES=[
@@ -2098,7 +2098,8 @@ const DROP_N=460,ROCK_N=150,SPLAT_N=150,CRACK_N=12;
 const drops=Array.from({length:DROP_N},()=>({on:0,p:new THREE.Vector3(),v:new THREE.Vector3(),s:0})),rocks=Array.from({length:ROCK_N},()=>({on:0,p:new THREE.Vector3(),v:new THREE.Vector3(),ax:new THREE.Vector3(),a:0,w:0,s:0,wet:0})),splats=Array.from({length:SPLAT_N},()=>({g:1,k:1,x:0,z:0,s:0,r:0}));
 let dropI=0,rockI=0,splatI=0,crackI=0,puffI=0,glowI=0;
 const dropMesh=instPool(new THREE.SphereGeometry(1,7,6),new THREE.MeshStandardMaterial({color:'#7d0306',roughness:.12,envMapIntensity:1.3}),DROP_N);
-const rockMesh=instPool(new THREE.DodecahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.85,flatShading:true}),ROCK_N);rockMesh.castShadow=true;for(let i=0;i<ROCK_N;i++)rockMesh.setColorAt(i,CC.set('#555'));
+const rockGeo=(()=>{const g=new THREE.DodecahedronGeometry(1,0),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const q=Math.sin(v.x*12.9+v.y*78.2+v.z*37.7)*43758.5,f=.62+.55*(q-Math.floor(q));p.setXYZ(i,v.x*f*1.15,v.y*f*.8,v.z*f)}g.computeVertexNormals();return g})(); // no two corners alike: a splinter of stone, not a die
+const rockMesh=instPool(rockGeo,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.85,flatShading:true}),ROCK_N);rockMesh.castShadow=true;for(let i=0;i<ROCK_N;i++)rockMesh.setColorAt(i,CC.set('#555'));
 const splatMesh=(()=>{const g=flatPlane(),o=new Float32Array(SPLAT_N*2);for(let i=0;i<SPLAT_N;i++){o[i*2]=i%2*.5;o[i*2+1]=(i>>1)%2*.5}g.setAttribute('aO',new THREE.InstancedBufferAttribute(o,2));
   const m=new THREE.MeshStandardMaterial({color:'#2c0103',roughness:.34,envMapIntensity:.22,alphaMap:splatTex,transparent:true,opacity:.94,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   m.onBeforeCompile=s=>{s.vertexShader='attribute vec2 aO;\n'+s.vertexShader.replace('#include <uv_vertex>','vUv=uv*.5+aO;')};const q=instPool(g,m,SPLAT_N);q.renderOrder=2;return q})();
@@ -2149,7 +2150,7 @@ const tickShock=dt=>{SHK.t+=dt*1.9;SHK.chroma*=Math.exp(-dt*8);SHK.rad*=Math.exp
 const lens=[];function lensBlood(n){if(quiet)return;if(game?.fk>=0)n=Math.ceil(n/2);for(let i=0;i<n&&lens.length<26;i++){const e=Math.random()<.5;lens.push({x:e?R(0,W*.3)+(Math.random()<.5?0:W*.7):R(0,W),y:R(0,H),r:R(14,70),t:0,q:i%4,a:R(0,6)})}}
 function chunk(x,y,z,vx,vy,vz,s,col,wet=0){const i=rockI++%ROCK_N,r=rocks[i];r.on=1;r.p.set(x,y,z);r.v.set(vx,vy,vz);r.ax.set(R(-1,1),R(-1,1),R(-1,1)).normalize();r.a=R(0,6);r.w=R(4,16);r.s=s;r.wet=wet;rockMesh.setColorAt(i,CC.set(col));rockMesh.instanceColor.needsUpdate=true}
 // the floor gives way: a crack that stays, glowing for a moment in the hitter's colour, with slabs and dust thrown up
-function breakGround(x,pow,col){if(quiet)return;const X0=wx(x),s=2.1+pow*1.7;CM4.compose(CV.set(X0,.011,.1),CQ.setFromAxisAngle(UP,R(0,6)),CS.set(s,1,s));crackMesh.setMatrixAt(crackI++%CRACK_N,CM4);crackMesh.instanceMatrix.needsUpdate=true;
+function breakGround(x,pow,col){wreck(x,pow);if(quiet)return;ARENAFX?.jolt(x,pow);const X0=wx(x),s=2.1+pow*1.7;CM4.compose(CV.set(X0,.011,.1),CQ.setFromAxisAngle(UP,R(0,6)),CS.set(s,1,s));crackMesh.setMatrixAt(crackI++%CRACK_N,CM4);crackMesh.instanceMatrix.needsUpdate=true;
   const g=crackGlow[glowI++%4];g.position.copy(CV);g.quaternion.copy(CQ);g.scale.copy(CS);g.material.uniforms.c.value.set(col);g.material.uniforms.k.value=1;g.visible=true;
   const base='#'+CC.copy(scene.fog?.color||CC.set('#777')).multiplyScalar(.5).lerp(new THREE.Color('#4a4641'),.8).getHexString();for(let i=0;i<10+pow*12;i++){const a=R(0,PI*2);chunk(X0+Math.cos(a)*.3,.05,Math.sin(a)*.3+.1,Math.cos(a)*R(.6,3)*pow**.5,R(2,6)*pow**.5,Math.sin(a)*R(.4,2.4),R(.02,.075)*(Math.random()<.16?1.9:1),base)}
   const dc='#'+CC.copy(scene.fog?.color||CC.set('#999')).lerp(new THREE.Color('#8a8078'),.5).getHexString();for(let i=0;i<5+pow*3;i++){const sd=i%2?1:-1;puff(X0+sd*R(.1,.7),.25,R(-.4,.4),dc,R(1,2)*pow**.5,R(.7,1.4),.42,sd*R(.6,2.2)*pow**.5,R(.1,.6))}}
@@ -2169,6 +2170,9 @@ function updCarnage(dt){let any=0;updFly(dt);
   for(const g of crackGlow)if(g.visible){const k=g.material.uniforms.k;k.value-=dt*.8;if(k.value<=0)g.visible=false}
   for(const s of puffs)if(s.visible){const u=s.userData;u.t+=dt/u.life;if(u.t>=1){s.visible=false;continue}u.v.multiplyScalar(1-2.2*dt);s.position.addScaledVector(u.v,dt);const z=u.s*(.35+.9*Math.sqrt(u.t));s.scale.set(z,z,1);s.material.opacity=u.o*(1-u.t)**1.5}
   for(let i=lens.length;i--;){lens[i].t+=dt*(game?.fk>=0?1.9:1);if(lens[i].t>3.2)lens.splice(i,1)}}
+// things that shake and break behind the fighters, arenafx.js
+const ARENAFX=window.makeArenaFx?.({THREE,scene,R,cl,W,wx,libFile,inflate,puff,launch,chunk,sfx:(...a)=>sfx(...a),lowGfx:()=>gfxQ().parts<.5,unpackImage:async(u,srgb)=>{const im=new Image();im.src=u;await im.decode();const t=new THREE.Texture(im);t.flipY=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t}});
+const wreck=(x,pow)=>{const g=game;if(ARENAFX&&g?.F&&!g.over&&!(g.vsT>0)&&g.phase!=='intro')ARENAFX.wreck(g,x,pow)}; // fight state: runs in replayed frames too
 const splatShapes=[0,1,2,3].map(q=>{const mk=n=>{const c=document.createElement('canvas');c.width=c.height=n;return[c,c.getContext('2d')]},[a,y]=mk(30),[c,x]=mk(256);y.drawImage(splatTex.image,q%2*256,(q>>1)*256,256,256,0,0,30,30);x.imageSmoothingQuality='high';x.drawImage(a,0,0,256,256); // shrunk and stretched again: soft, as drops on glass right before the lens are
   try{const d=x.getImageData(0,0,256,256);for(let i=0;i<d.data.length;i+=4){const v=d.data[i]/255,e=cl((v-.12)/.5,0,1),rim=1-Math.abs(e-.45)*2;d.data[i]=64+rim*60;d.data[i+1]=2+rim*6;d.data[i+2]=5+rim*6;d.data[i+3]=255*e*e*(3-2*e)*(.78+.22*rim)}x.putImageData(d,0,0)}catch(e){}return c});
 function drawLens(){for(const l of lens){X.save();X.globalAlpha=.6*cl(l.t*12,0,1)*cl((3.2-l.t)/1.6,0,1);X.translate(l.x,l.y+Math.max(0,l.t-.3)*l.r*.18);X.rotate(l.a);const s=l.r*3.2;X.drawImage(splatShapes[l.q],-s/2,-s/2,s,s);X.restore()}}
@@ -2494,8 +2498,8 @@ function mkF(ch,x,dir,pi){return{guard:100,supLeft:0,airUsed:0,juggle:0,downT:0,
 function loadLook(i){const e=$('loading');e.classList.add('match');e.style.setProperty('--pic',`url("lib/pics/arena${i}.webp?${VER}")`);$('loadH').textContent=STAGES[i].name;$('loadT').textContent='Loading the fighters…'}
 async function newMatch(mode,picks,stage,diff){const no=++loadNo; // true once the match is on screen
   warmQ=[];setXray(null);clearCarnage();loadLook(stage);show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
-  const[avs]=await Promise.all([Promise.all(picks.map(avatar)),arenaReady(stage)]);if(no!==loadNo){avs.forEach(disposeAvatar);return false}
-  game=null;avs.forEach(a=>scene.add(a.wrap));useStage(stage);applyGfx(true);
+  const[avs]=await Promise.all([Promise.all(picks.map(avatar)),arenaReady(stage),ARENAFX?.load(stage)]);if(no!==loadNo){avs.forEach(disposeAvatar);return false}
+  ARENAFX?.use(stage);game=null;avs.forEach(a=>scene.add(a.wrap));useStage(stage);applyGfx(true);
   const ex=avs.flatMap(a=>[a.extra?.field,a.extra?.weapon,...(a.hero?.fly||[])]).filter(Boolean).map(o=>{if(!o.parent)scene.add(o);const v=o.visible;o.visible=true;return[o,v]});
   const linked=linkAhead([()=>{},...fightLooks(avs)]);setXray(null);finG.visible=false;for(const[o,v]of ex)o.visible=v;avs.forEach(a=>scene.remove(a.wrap));await linked;if(no!==loadNo){avs.forEach(disposeAvatar);return false}
   tally.t=0;tally.combo=[];game={mode,picks,stage,diff,wins:picks.map(()=>0),round:1,t:0,proj:[],parts:[],meters:picks.map(()=>0),avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
@@ -2697,7 +2701,7 @@ function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.
     if(cm)addPart({x,y:y-70,vx:0,vy:-.8,life:44,max:44,c:cm==='COUNTER'?'#ff7a4a':'#ffd24a',txt:cm,type:'text'});
     if(m.name&&!quiet)Object.assign(hudFx[a.pi]||={},{mv:m.name.toUpperCase(),mvT:54});
     a.combo++;a.comboT=70;burst(x,y,a.ch.accent,3+dmg/12);impact(x,y,Math.sign(d.x-a.x)||1,Math.min(2,.5+dmg/90),a.ch.accent);flashLight(x,y,a.ch.accent,4+dmg/14);
-    {const bd=Math.sign(d.x-a.x)||1;blood(x+bd*8,y,bd,Math.min(1.7,.7+dmg/110),Math.min(150,20+dmg*.9|0));if(dmg>=45)sfx('wet',{x});if(dmg>=60)shockAt(x,y,Math.min(1.1,.25+dmg/190));if(dmg>=95){sfx('sub');lensBlood(3);nova(x,y,a.ch.accent,.3+dmg/500,.2)}if(dmg>=110&&d.y>G-140)breakGround(d.x,Math.min(1.5,dmg/130),a.ch.accent)}
+    {const bd=Math.sign(d.x-a.x)||1;blood(x+bd*8,y,bd,Math.min(1.7,.7+dmg/110),Math.min(150,20+dmg*.9|0));if(dmg>=45)sfx('wet',{x});if(dmg>=60){shockAt(x,y,Math.min(1.1,.25+dmg/190));wreck(d.x,dmg/170)}if(dmg>=95){sfx('sub');lensBlood(3);nova(x,y,a.ch.accent,.3+dmg/500,.2)}if(dmg>=110&&d.y>G-140)breakGround(d.x,Math.min(1.5,dmg/130),a.ch.accent)}
     sfx(dmg>=70||cm==='COUNTER'?'hhit':'hit',{x,w:hitKind(a,m)});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.07;g.punch=.45}g.hitstop=(dmg>=60?Math.min(13,6+dmg/16|0):3+dmg/14|0)+(cm==='COUNTER'?3:0);g.shake=Math.min(18,dmg/6);a.meter=Math.min(100,a.meter+dmg*(a.ch.play.includes('Balanced')?.16:a.ch.play.includes('Zoner')&&(m.sp||!m.key)?.22:.14));d.meter=Math.min(100,d.meter+dmg*.09)}
   if(sup){a.meter=m0[0];d.meter=m0[1]}
   if(d.hp<=0){d.hp=0;ko(d,a)}return true}
@@ -3207,14 +3211,14 @@ function rnd(){let t=game.rng=(game.rng+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);
 const SR=(a,b)=>a+rnd()*(b-a);
 const BITS=['L','R','U','D','P','K','G','S','B'];
 const enc=i=>BITS.reduce((v,k,b)=>v|(i[k]?1<<b:0),0),dec=v=>Object.fromEntries(BITS.map((k,b)=>[k,!!(v&1<<b)]));
-const SIMKEYS=['round','t','phase','pt','timer','ft','hitstop','slow','endText','win','over','rng','vsT','ultEnd','xrT','xrV','xrA','xrB','fk','fv','fx','fvx'];
+const SIMKEYS=['brk','brkX','round','t','phase','pt','timer','ft','hitstop','slow','endText','win','over','rng','vsT','ultEnd','xrT','xrV','xrA','xrB','fk','fv','fx','fvx'];
 function snap(g){return{g:Object.fromEntries(SIMKEYS.map(k=>[k,g[k]])),wins:[...g.wins],meters:[...g.meters],cine:g.cine?{fi:g.cine.f.pi,t:g.cine.t}:null,
   F:g.F.map(f=>{const o={};for(const k in f)if(k!=='av'&&k!=='ai'&&k!=='ch')o[k]=f[k];o.mv=f.mv?f.mv.key:null;o.buf=f.buf?{...f.buf}:null;return o}),
   proj:g.proj.map(p=>({...p,o:p.o.pi}))}}
 function restore(g,s){Object.assign(g,s.g);g.wins=[...s.wins];g.meters=[...s.meters];
   s.F.forEach((o,i)=>{const f=g.F[i];for(const k in f)if(!(k in o)&&k!=='av'&&k!=='ai'&&k!=='ch')delete f[k];Object.assign(f,o);f.mv=o.mv?f.ch.mv[o.mv]:null;f.buf=o.buf?{...o.buf}:null});
   g.cine=s.cine?{f:g.F[s.cine.fi],t:s.cine.t}:null;g.proj=s.proj.map(p=>({...p,o:g.F[p.o]}))}
-function stateHash(g){const s=JSON.stringify([g.F.map(f=>[f.x,f.y,f.vx,f.vy,f.hp,f.meter,f.state,f.mt,f.dir]),g.proj.map(p=>[p.x,p.y,p.life]),g.timer,g.rng,g.wins,g.phase,g.pt]);
+function stateHash(g){const s=JSON.stringify([g.F.map(f=>[f.x,f.y,f.vx,f.vy,f.hp,f.meter,f.state,f.mt,f.dir]),g.proj.map(p=>[p.x,p.y,p.life]),g.timer,g.rng,g.wins,g.phase,g.pt,g.brk|0]);
   let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return h}
 const NET={SN:48,delay:2,maxPred:12,
   reset(me,delay=2,n=2){this.delay=delay;this.maxPred=n>2?24:12;Object.assign(this,{me,n,frame:0,local:[],remote:{},used:{},lastR:{},snaps:[],rollFrom:Infinity,hashes:{},theirHashes:{},desyncs:0,resyncs:0,rollbacks:0,maxRoll:0,stalls:0,seenF:{},adv:{},theirAdv:{},round:1});
@@ -3583,7 +3587,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
   const t=ts/16.67,fall=k=>Math.pow(k,dt*60),shown=game?.F||$('menu').classList.contains('on');if(curStage>=0&&shown)STAGES[curStage].g.userData.update(game?.F?t:t*.35); // the menu's snow drifts, a fight's snow storms
   hitLights.forEach(l=>l.intensity*=fall(.85));if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*fall(.8)}else grade.uniforms.uFlash.value=0;
   X.setTransform(HR,0,0,HR,0,0);X.clearRect(0,0,W,H);
-  if(game&&game.F){const g=game,held=g.paused||g.over?[]:between(cl(acc*60,0,1)),E=entrance(g),frozen=g.hitstop>0||g.paused||g.over,xr=g.xrT>0,fatal=g.phase==='fatal'||(g.phase==='end'&&g.fk>=0);warmTick(g);if(!g.paused)tickShock(dt);tickAct(g,dt,E);if(!g.paused&&(!frozen||g.over))updCarnage(dt*(xr?.3:g.slow>0?.35:1));
+  if(game&&game.F){const g=game,held=g.paused||g.over?[]:between(cl(acc*60,0,1)),E=entrance(g),frozen=g.hitstop>0||g.paused||g.over,xr=g.xrT>0,fatal=g.phase==='fatal'||(g.phase==='end'&&g.fk>=0);warmTick(g);if(!g.paused)tickShock(dt);tickAct(g,dt,E);ARENAFX?.tick(g,g.paused?0:dt*(xr?.2:g.slow>0?.4:1));if(!g.paused&&(!frozen||g.over))updCarnage(dt*(xr?.3:g.slow>0?.35:1));
     for(const f of g.F)f.vsep=0;for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state==='ko'||b.state==='ko'||a.state==='grabbed'||b.state==='grabbed'||Math.abs(a.y-b.y)>140)continue;
       const want=78*(a.ch.scale+b.ch.scale)/2,gap=Math.abs(b.x-a.x);if(gap<want){const sh=(want-gap)/200,sg=Math.sign(b.x-a.x)||1;a.vsep-=sg*sh;b.vsep+=sg*sh}} // visual push boxes: bodies never sink into each other
     for(const f of g.F){const live=!g.cine||g.cine.f===f;f.av&&(f.av.vsep=lerp(f.av.vsep||0,f.vsep,frozen?0:dk(.35,dt)));const d=g.over&&!g.paused&&g.wins[f.pi]>=2?dt:(frozen&&(g.paused||g.over||!['hurt','down','ko'].includes(f.state)))||!live?0:dt*(xr?.12:g.slow>0?.35:1);g.vsT>0?updEntrance(f,E,d,t):updAvatar(f,d,t)}
@@ -3691,7 +3695,7 @@ function askQuit(v){const r=$('pause');r.querySelector('.mlist').hidden=v;r.quer
 let showcase=null,loadNo=0; // each menu or match load gets a number; if a newer one starts while the models load, the older one throws its fighters away
 // the menu's picture: one champion, seen from behind, in front of the titan's sword on the glacier
 const MENU_ST=8;
-async function startShowcase(){clearCarnage();finG.visible=false;const no=++loadNo;clearShowcase();const picks=[ROSTER[0]];const[avs]=await Promise.all([Promise.all(picks.map(avatar)),arenaReady(MENU_ST)]);if(no!==loadNo){avs.forEach(disposeAvatar);return}
+async function startShowcase(){clearCarnage();ARENAFX?.use(-1);finG.visible=false;const no=++loadNo;clearShowcase();const picks=[ROSTER[0]];const[avs]=await Promise.all([Promise.all(picks.map(avatar)),arenaReady(MENU_ST)]);if(no!==loadNo){avs.forEach(disposeAvatar);return}
   avs.forEach(a=>scene.add(a.wrap));useStage(MENU_ST);const linked=linkAhead([()=>{}]);avs.forEach(a=>scene.remove(a.wrap));await linked;if(no!==loadNo){avs.forEach(disposeAvatar);return}
   showcase={F:picks.map((ch,i)=>({...mkF(ch,752,1,i),av:avs[i],calm:['Idle_Loop'],turn:2.8}))};showcase.F.forEach(f=>{scene.add(f.av.wrap);f.av.wrap.rotation.y=f.dir*PI/2*(1-f.turn);f.av.extra.cape.gale=1;for(let k=0;k<90;k++)updAvatar(f,1/60,k)});useStage(MENU_ST)} // settles into his stance before he is seen
 function clearShowcase(){if(!showcase)return;showcase.F.forEach(f=>disposeAvatar(f.av));showcase=null}

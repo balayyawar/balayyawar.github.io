@@ -16,3 +16,6 @@ Use of these pictures does not imply any endorsement by NASA.
 Mountain shapes: Terrain Tiles on AWS (https://registry.opendata.aws/terrain-tiles/), from SRTM and GMTED2010 data courtesy of the U.S. Geological Survey, and ETOPO1 courtesy of NOAA.
 
 Fire and smoke (lib/fx.js): simulated and rendered in Blender for this game.
+
+Things that break in the arenas (lib/p_*.js), made lighter and cut into pieces in Blender from Poly Haven scans, CC0 1.0:
+antique_ceramic_vase_01, Barrel_01, concrete_road_barrier_02, marble_bust_01, namaqualand_boulder_02, planter_box_01, vintage_suitcase, wine_barrel_01, wooden_crate_02, wooden_military_crate
