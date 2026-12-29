@@ -502,7 +502,8 @@ const BLOOD_GL=`if(uBlood>.01){float bn=n3(vBind*11.)*.55+n3(vBind*37.)*.3+n3(ve
 const SKIN_GL=`
 uniform vec3 uGlow,uSss,uTone,uLip,uLid,uHairC;uniform float uNeck,uWaist,uShoulder,uWrist,uGlowK,uBlood,uRecol,uLipK,uLidK,uStub;
 varying vec3 vBind,vBn;varying vec4 vFace;varying float vDip;float bloodM=0.;
-vec3 skinTone(vec3 t){float l=dot(t,vec3(.3,.6,.1)),red=clamp((t.r-t.g)*2.2-.25,0.,1.);vec3 c=mix(t*uTone,uTone*(.12+l*1.7)*mix(vec3(1.),vec3(1.25,.7,.78),red*.5),uRecol);
+vec3 skinTone(vec3 t){float l=dot(t,vec3(.3,.6,.1)),red=clamp((t.r-t.g)*2.2-.25,0.,1.);vec3 c=mix(t*uTone,uTone*(.12+l*1.7)*mix(vec3(1.),vec3(1.25,.7,.78),red*.5),uRecol);c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.86+.14*uRecol); // photographed skin is too orange once the sun is on it
+ 
  c=mix(c,uLip*(.35+l*1.5),vFace.x*uLipK);c=mix(c,c*uLid,vFace.y*uLidK);c=mix(c,c*vec3(1.12,.72,.7),vFace.w*uLipK*.45);return mix(c,uHairC*.6+c*.12,vFace.z*uStub);}
 `;
 // what only one champion's skin does: Glint's is cut away where the jacket covers it, Double Trouble's carries glowing rune lines
@@ -510,7 +511,7 @@ const SKIN_EXTRA={glint:['float ax=abs(vBind.x),y=vBind.y;if((ax>uShoulder+.03&&
  dt:['','{float y=vBind.y,rune=step(uWaist+.07,y)*(1.-step(uNeck,y)*(1.-step(uShoulder*.9,abs(vBind.x))))*(1.-smoothstep(.025,.05,abs(fract(y*7.+sin(vBind.x*11.)*.2)-.5)));totalEmissiveRadiance+=uGlow*rune*1.6*uGlowK;}']};
 function skinMaterial(m,ch,av,bones){
   const M=ch.mp,lin=c=>new THREE.Color(c).convertSRGBToLinear(),v=n=>bones[n].getWorldPosition(new THREE.Vector3()),[cut,runes]=SKIN_EXTRA[ch.id]||['',''];
-  const U={uGlow:new THREE.Color(ch.accent),uSss:ch.sss?new THREE.Color(ch.sss):new THREE.Color(1,.38,.28),uTone:lin(M.tone||'#fff'),uRecol:M.recol?1:0,uLip:lin(M.lip||'#b0606a'),uLipK:M.lip?.75:0,uLid:lin(M.lid||'#8a6a70'),uLidK:M.lip?.8:0,uHairC:lin(M.brow||ch.hairColor),uStub:Math.max(M.stub||0,M.beard?.92:0),
+  const U={uGlow:new THREE.Color(ch.accent),uSss:ch.sss?new THREE.Color(ch.sss):new THREE.Color(1,.56,.45),uTone:lin(M.tone||'#fff'),uRecol:M.recol?1:0,uLip:lin(M.lip||'#b0606a'),uLipK:M.lip?.75:0,uLid:lin(M.lid||'#8a6a70'),uLidK:M.lip?.8:0,uHairC:lin(M.brow||ch.hairColor),uStub:Math.max(M.stub||0,M.beard?.92:0),
     uNeck:v('upperarm_r').y+(ch.body==='male'?.075:.07),uWaist:v('pelvis').y-.03,uShoulder:Math.abs(v('upperarm_r').x),uWrist:Math.abs(v('hand_r').x),uGlowK:1,uBlood:0};
   for(const k in U)U[k]={value:U[k]};av.lookU=U;
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,SURF);
@@ -524,7 +525,7 @@ if(uDet>0.){dX=dFdx(vBind);dY=dFdy(vBind);vec4 g=detail(vBind,normalize(vBn),0.,
 else{vec3 q=vBind*720.;float fw=clamp(1.-length(fwidth(q))*.35,0.,1.);
  normal=normalize(normal+vec3(sin(q.x*1.7+sin(q.y*2.3)),sin(q.y*1.9+sin(q.z*1.3)),sin(q.z*2.1+sin(q.x*1.1)))*.018*fw*fw);}`)
       // light scatters under the skin: warm where it grazes, and a little warmth left in the shadows
-      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n${runes}{float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=diffuseColor.rgb*uSss*(fres*.22+vec3(.9,1.2,1.35)*.03);}`)};
+      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n${runes}{float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=diffuseColor.rgb*uSss*(fres*.15+vec3(.9,1.2,1.35)*.03);}`)};
   m.customProgramCacheKey=()=>'skin'+cut.length+runes.length;return m}
 // ----- Lucy: the creator's own sculpted model and materials (lib/lucy.js), fitted onto the female skeleton.
 // Her parts were posed into the skeleton's rest pose offline; geometry, shading and textures follow her viewer page.
@@ -1273,6 +1274,10 @@ ${BLOOD_GL}`)
     .replace('#include <aomap_fragment>','{float a=mix(1.,kQ.w,.95);reflectedLight.indirectDiffuse*=a;reflectedLight.indirectSpecular*=clamp(pow(clamp(dot(geometry.normal,geometry.viewDir),0.,1.)+a,exp2(-16.*material.roughness-1.))-1.+a,0.,1.);reflectedLight.directDiffuse*=mix(1.,a,.45);reflectedLight.directSpecular*=mix(1.,a,.6);}')
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uGlow*kG*1.5*uGlowK;')};
   m.customProgramCacheKey=()=>'kit';return m}
+// Bulwark and Baingan Baba have bare heads: the skull is rounded, instead of rising to a point at the back. Moves the body and everything worn on it alike
+const ROUND=new Set(['bulwark','jamuni']),SKULL=[[-.18,-.02],[-.16,-.036],[-.12,-.010],[-.08,.002],[-.04,.010],[0,.014],[.03,.016],[.06,.012],[.10,0]];
+function roundSkull(G,top){const P=G.position.array,A=G.normal,N=A.array,q=A.normalized?32767:1,f=(y,z)=>{const w=cl((y-top+.11)/.07,0,1);if(!w)return 0;let k=0;while(k<SKULL.length-2&&z>SKULL[k+1][0])k++;const[a,b]=[SKULL[k],SKULL[k+1]],u=cl((z-a[0])/(b[0]-a[0]),0,1);return lerp(a[1],b[1],u*u*(3-2*u))*w*w*(3-2*w)};
+  for(let i=0;i<P.length;i+=3){const y=P[i+1],z=P[i+2];if(y<top-.11||Math.abs(P[i])>.13||z<-.2)continue;const d=f(y,z),e=.012,fz=(f(y,z+e)-f(y,z-e))/(2*e),fy=1+(f(y+e,z)-f(y-e,z))/(2*e),ny=N[i+1]/fy,nz=N[i+2]-ny*fz,l=Math.hypot(N[i],ny,nz)||1;P[i+1]=y+d;N[i]*=q/l;N[i+1]=ny*q/l;N[i+2]=nz*q/l}}
 const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{await loadFaces();const C=mpCh(ch),b=await inflate(C.d),g=ch.body==='female'?0:1,out={};let at=0;
   for(const n of C.parts){const p=await mpPart(n),v=p.v,P=new Float32Array(v*3),N=new Float32Array(v*3),r=p.ref[g];
     for(let k=0;k<3;k++)for(let i=0;i<v;i++)P[i*3+k]=(r[i*3+k]+((b[at+k*v+i]|b[at+(3+k)*v+i]<<8)<<16>>16))/BODIES.q;at+=v*6;
@@ -1291,6 +1296,7 @@ const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{await loadFaces();const C
     for(let i=0;i<p.s;i++){const x=V[i*3],y=V[i*3+1];if(y<nk||Math.abs(x)>.12)continue;D[i]=0;if(mouth.has(p.vi[i])){D[i]=255;continue}if(y<ey-.03||!roots.length)continue;let d=1;for(const r of roots){const X=x-r[0],Y=y-r[1],Z=V[i*3+2]-r[2],q=X*X+Y*Y+Z*Z;if(q<d)d=q}D[i]=127*cl((.017-Math.sqrt(d))/.014,0,1)}}
   if(K.fine){const G=out.body,X=K.fine,n=G.attributes.position.count,add=(o,x)=>{const z=new o.constructor(o.length+x.length);z.set(o);z.set(x,o.length);return z};G.setIndex(new THREE.BufferAttribute(add(G.index.array,X.ix.map(i=>i+n)),1));
     for(const k in G.attributes){const a=G.attributes[k];G.setAttribute(k,new THREE.BufferAttribute(add(a.array,X[k]),a.itemSize,a.normalized))}for(const k in G.morphAttributes)G.morphAttributes[k]=G.morphAttributes[k].map(a=>new THREE.BufferAttribute(add(a.array,new Float32Array(K.F.x.v*3)),3))}
+  if(ROUND.has(ch.id)){let top=0;const p=out.body.attributes.position.array;for(let i=1;i<p.length;i+=3)top=Math.max(top,p[i]);const kit=Object.values(K.geo)[0];for(const g of[out.body,kit])if(g)roundSkull(g.attributes,top)}
   return out})());
 // ----- hair, beards and pelts. The files hold guide strands only (or a beard is sampled from the jaw's skin); every guide grows a few narrow cards, and the shader draws single hairs on them.
 // The cards lie in rounds, one per guide, so a weaker PC draws fewer rounds with wider cards.
