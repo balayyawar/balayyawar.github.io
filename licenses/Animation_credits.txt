@@ -19,6 +19,6 @@ Universal Animation Library 1 and 2, by Quaternius      https://quaternius.com
   Changed: fitted to this game's skeleton, unused clips removed
 
 Made for this game (no outside source)
-  swings.js    weapon swings, palm strikes, claws, whip, throws, sweeps and slides (every clip name starting with CUT_, HIT_, LOW_, CLAW_, TWIN_, WHIP_, CAST_)
+  swings.js    weapon swings, palm strikes, claws, whip, throws, sweeps and slides (every clip name starting with CUT_, HIT_, LOW_, CLAW_, TWIN_, WHIP_, CAST_), hit reactions and the throw escape (RE_), falls, get-ups and knockouts (FALL_)
   hair.js      hair movement, worked out while playing
   game.js      stances, grabs and throws, Bulky's super, all 72 finishers, entrances and win acts, capes and foot planting
