@@ -28,7 +28,7 @@ const ROSTER=[
  hp:1150,spd:3.7,jump:15,accent:'#ffae4a',weapon:'fists',light:{dmg:46,reach:75,s:6,r:11},heavy:{dmg:95,reach:110,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
  fin:'hook',finName:'Boulder Hook',finClip:'Melee_Hook',special:'shock',sname:'Rift Slam',ult:'quake',uname:'TECTONIC RAGE'},
 {id:'chris',name:'Prajwalas Chris',title:'The Executive',style:'Shirtless swordsman in suit trousers and a tie. Slow, huge reach, every slash a board decision.',
- body:'male',scale:1.15,mp:{skin:'m1',tone:'#f6e8dc',beard:.9,stub:.7,eye:'blue'},hairColor:'#3a2a1e',
+ body:'male',scale:1.15,mp:{skin:'m1',tone:'#f6e8dc',eye:'blue'},hairColor:'#3a2a1e',
  hp:1045,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'CUT_down'},
  fin:'upper',finName:'Hostile Takeover',finClip:'CUT_rise',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
 {id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior with his own echo. Slow and tough; every strike lands twice.',
