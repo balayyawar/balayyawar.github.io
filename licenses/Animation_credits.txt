@@ -1,0 +1,21 @@
+Where every movement in Balayya War comes from
+==============================================
+
+Mixamo (Adobe)                     https://www.mixamo.com
+  Clips: every name in lib/fightanims.js that starts with MX_ (stance, steps, jabs, hooks, uppercut, elbow, knee, kicks, sweep, cast, throw, block, hit reactions, knockdown, knockout, two wins)
+  Terms: free with an Adobe account, royalty free inside a game; the original files may not be passed on by themselves
+  Terms page: https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html
+  Changed: fitted to this game's skeleton, shortened, stored in a compact form
+
+Universal Animation Library 1 and 2, by Quaternius      https://quaternius.com
+  Clips: the other clip names in lib/assets.js (walk, idle, jump, roll, slide, shield, spell, getting up, and the older sword clips)
+  Licence: CC0 1.0 (public domain), no credit required
+  Changed: fitted to this game's skeleton, unused clips removed
+
+Made for this game (no outside source)
+  swings.js    weapon swings of Prajwalas Chris, Volkar, Odinson, Double Trouble and Dr Dhamaka
+  hair.js      hair movement, worked out while playing
+  game.js      stances, grabs and throws, Bulky's super, all 72 finishers, entrances and win acts, capes and foot planting
+
+Looked at, NOT in the game
+  Ohio State University Motion Capture Lab (ACCAD), Open Motion Project, CC BY 3.0: needs a credit line here if any clip is ever used

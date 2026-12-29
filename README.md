@@ -64,7 +64,7 @@ All of this is for display only, so it never changes the fight or online play.
 - **Materials:** skin, cloth, leather, metal and mail have their own surface detail (`lib/surf.js`), on every level except Low.
 - **Costumes:** twenty champions wear real garments, armour, hair and weapons made piece by piece (`lib/f_<id>.js`, about 1.4 MB each, loaded when that champion is picked). Suzie, Clawman, Pandaman and Yellowman keep their own models.
 - **Faces:** champions blink, shout through heavy blows, grimace when hit and close their eyes when out cold (`lib/faces.js`). Suzie, Clawman, Pandaman, Yellowman and Electric Pole keep their own fixed faces.
-- **Hair, beards and fur:** grown from guide strands, fewer strands on lower levels; long hair sways.
+- **Hair, beards and fur:** grown from guide strands, fewer strands on lower levels. Hair hangs, rests on the head and shoulders and swings with every move (`hair.js`).
 - **Stances:** every champion has a fighting stance of their own, with bent knees and soles flat on the floor.
 - **Movement:** capes are simulated cloth; planted feet stay on their spot and step when the body moves on; changes of pose glide instead of jumping.
 - **Picture:** contact shading, bloom, a soft background blur and colour grading. Low turns off the expensive ones, and the pause menu can switch glow, soft background, contact shadows, reflections and screen shake on or off one by one.
@@ -107,7 +107,8 @@ One player chooses **Play online → Host a game** and shares the 2-digit code; 
 ## Credits
 - Characters: bodies, faces, hair and boots made with *MPFB2 / MakeHuman* (generated output and system assets are CC0), on the skeletons of *Universal Base Characters* by Quaternius (CC0)
 - Animations: *Universal Animation Library* 1 and 2 by Quaternius (CC0), retargeted
-- Fighting motion capture (stance, steps, punches, kicks, hit reactions, knockdowns, wins): Mixamo by Adobe, retargeted to the game skeleton; used under Mixamo's terms for use in games
+- Fighting motion capture (stance, steps, punches, kicks, hit reactions, knockdowns, wins): Mixamo by Adobe, retargeted to the game skeleton; used under Mixamo's terms for use in games. Every clip and its source: `licenses/Animation_credits.txt`
+- Weapon swings of Chris, Volkar, Odinson, Double Trouble and Dr Dhamaka: made for this game (`swings.js`)
 - Facial expressions: mixed from *MakeHuman* expression units (CC0)
 - Surface detail: leather, rock and cloth from *Poly Haven* scans (CC0), the rest generated
 - Costumes, armour and weapons: made for this game in Blender; metal, leather and cloth surfaces from *ambientCG* scans (CC0). Full list in `licenses/Costume_scans.txt`
