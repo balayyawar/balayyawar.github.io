@@ -47,9 +47,14 @@ A 3D fighting game that runs in the browser. A star shattered, twenty-four fight
 | Turn round | Fighters do not turn by themselves: press towards the opponent when they are behind you |
 | Graphics | Main menu or pause: Auto, Low, Medium, High, Ultra. Auto lowers the detail when the frame rate drops, down to Low; Ultra is only ever chosen by hand and wants a strong graphics card |
 
-Specials: forward + punch for your element's special, forward + kick for a heavy strike, back + punch for a slow power hit that goes through a crouching block, back + kick for a kick of the champion's own, down + kick to sweep, down + punch to launch. Down wins over back and forward. A press made a little early is remembered and comes out as soon as the fighter can act. Combos: punch punch punch, punch punch kick, punch kick kick, kick kick. In the air, punch is a flying kick and kick a dive stomp.
+Specials: forward + punch for your element's special, forward + kick for a heavy strike, back + punch for a slow power hit that goes through a crouching block, back + kick for a kick of the champion's own, down + kick to sweep, down + punch to launch. Down wins over back and forward. A press made a little early is remembered and comes out as soon as the fighter can act. Combos: punch punch punch; punch punch kick and punch kick punch (or kick punch) end in two moves of the champion's own; punch kick kick and kick kick end in the heavy strike. In the air, punch is a flying kick and kick a dive stomp.
 
 A block held when your opponent's super starts stops every hit of it, with no damage and no wear on the guard; if they catch you mid-attack, the super lands. Esc pauses, M toggles music, N mutes everything.
+
+## Playstyles
+Every champion has one or two styles (shown on the select screen, explained in the moves list), and each style gives a small real edge: Rushdown (jab and cross recover faster), Grappler (throws reach further and hurt more), Zoner (specials that land fill the super meter faster), Balanced (super meter fills faster), Technical (counters and punishes hurt more), Mix-up (sweep and launcher come out faster), Weapon specialist (heavy blows wear a guard down faster). Bulwark, Bulky, Baingan Baba, Odinson and Vendiman also shrug off one light blow while winding up their heavy strike.
+
+Hitting someone while their attack is on its way is a COUNTER, after it missed a PUNISH: both hurt more and leave more time to follow up.
 
 ## Cinematic supers
 - Supers open with a low hero-shot camera that swings around the champion, with cinema letterbox bars and the super's title banner.
@@ -59,8 +64,10 @@ All of this is for display only, so it never changes the fight or online play.
 - **Materials:** skin, cloth, leather, metal and mail have their own surface detail (`lib/surf.js`), on every level except Low.
 - **Costumes:** twenty champions wear real garments, armour, hair and weapons made piece by piece (`lib/f_<id>.js`, about 1.4 MB each, loaded when that champion is picked). Suzie, Clawman, Pandaman and Yellowman keep their own models.
 - **Faces:** champions blink, shout through heavy blows, grimace when hit and close their eyes when out cold (`lib/faces.js`). Suzie, Clawman, Pandaman, Yellowman and Electric Pole keep their own fixed faces.
+- **Hair, beards and fur:** grown from guide strands, fewer strands on lower levels; long hair sways.
+- **Stances:** every champion has a fighting stance of their own, with bent knees and soles flat on the floor.
 - **Movement:** capes are simulated cloth; planted feet stay on their spot and step when the body moves on; changes of pose glide instead of jumping.
-- **Picture:** contact shading, bloom, a soft background blur and colour grading. Low turns off the expensive ones.
+- **Picture:** contact shading, bloom, a soft background blur and colour grading. Low turns off the expensive ones, and the pause menu can switch glow, soft background, contact shadows, reflections and screen shake on or off one by one.
 
 ## Fair play
 Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed or turtled to a win:
