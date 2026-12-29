@@ -333,6 +333,7 @@ function applyGfx(full){const[l,res]=gfxStep(),q=QUALITY[l],p=l==='ultra'?res:re
   {const r=l==='low'?1:Math.min(l==='medium'?1.25:l==='high'?1.5:2,Math.max(1,(hc.clientHeight||H)*(devicePixelRatio||1)/H));if(r!==HR){HR=r;hc.width=W*r;hc.height=H*r}}
   if(l==='low')Object.defineProperty(X,'shadowBlur',{configurable:true,get:()=>0,set(){}});else delete X.shadowBlur; // blurred 2D glows are slow on weak PCs
   document.body.classList.toggle('lowfx',l==='low');
+  hairRounds(l);
   if(full){const ty=q.soft?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;gfx.hits=q.lights?3:1;hitLights.forEach((h,i)=>h.visible=i<gfx.hits);
     if(renderer.shadowMap.type!==ty){renderer.shadowMap.type=ty;const mark=o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true};scene.traverse(mark)}}
   if(curStage>=0)stageGfx(STAGES[curStage].g);gfxLabel()}
@@ -1178,10 +1179,14 @@ const fitOf=ch=>fitP[ch.id]||(fitP[ch.id]=(async()=>{await libFile('f_'+ch.id);c
   const ix=take(Uint16Array,F.i),si=take(Uint8Array,n*4),sw=take(Uint8Array,n*4),lay=take(Uint8Array,n*2),geo={};let from=0;
   const A={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3,true),uv:new THREE.BufferAttribute(uv,2,true),skinIndex:new THREE.BufferAttribute(si,4),skinWeight:new THREE.BufferAttribute(sw,4,true),aLay:new THREE.BufferAttribute(lay,2)};
   for(const[g,k]of F.g){const G=new THREE.BufferGeometry();for(const a in A)G.setAttribute(a,A[a]);G.setIndex(new THREE.BufferAttribute(ix.slice(from,from+k),1));from+=k;SHARED_GEO.add(G);geo[g]=G}
+  // hair guides: six points each, outward directions, bones, width; one mesh per hair material
+  const hair=[];if(F.h){const x=F.h,b=(await inflate(x.d)).buffer,N=x.n*6;let at=0;const take=(T,k)=>{const a=new T(b.slice(at,at+k*T.BYTES_PER_ELEMENT));at+=k*T.BYTES_PER_ELEMENT;return a},by=(a,q)=>{const o=new Float32Array(N*3);for(let i=0;i<N;i++)for(let k=0;k<3;k++)o[i*3+k]=a[k*N+i]/q;return o};
+    const C=by(take(Int16Array,N*3),16000),U=by(take(Int8Array,N*3),127),si=take(Uint8Array,N*4),sw=take(Uint8Array,N*4),w=take(Uint8Array,x.n);let g=0;x.d=null;
+    for(const m of x.m){const r=(a,k)=>a.subarray(g*k,(g+m.k)*k);hair.push({m,roots:Array.from({length:m.k},(_,i)=>C.subarray((g+i)*18,(g+i)*18+3)),geo:hairGeo({n:m.k,s:6,C:r(C,18),U:r(U,18),si:r(si,24),sw:r(sw,24),w:Float32Array.from(r(w,1),v=>v/4000)})});g+=m.k}}
   // a costume file may bring its own finer skin for the bare torso and arms (made by bodies/sculpt.py)
   let fine=null;if(F.x){const x=F.x,b=(await inflate(x.d)).buffer,n=x.v;let at=0;const take=(T,k)=>{const a=new T(b.slice(at,at+k*T.BYTES_PER_ELEMENT));at+=k*T.BYTES_PER_ELEMENT;return a},by=(a,w,f,T)=>{const o=new T(n*w);for(let i=0;i<n;i++)for(let k=0;k<w;k++)o[i*w+k]=a[k*n+i]*f;return o};
     fine={position:by(take(Int16Array,n*3),3,1/16000,Float32Array),normal:by(take(Int16Array,n*3),3,1/32767,Float32Array),uv:by(take(Uint16Array,n*2),2,1,Uint16Array),ix:take(Uint16Array,x.i),skinIndex:take(Uint8Array,n*4),skinWeight:take(Uint8Array,n*4),aDip:take(Uint8Array,n),aFace:new Uint8Array(n*4)};x.d=null}
-  const s=await inflate(F.skin),m=F.q+7>>3;F.d=F.skin=null;return{id:ch.id,F,geo,fine,seen:i=>s[i>>3]>>(i&7)&1,soft:s.subarray(m)}})());
+  const s=await inflate(F.skin),m=F.q+7>>3;F.d=F.skin=null;return{id:ch.id,F,geo,fine,hair,seen:i=>s[i>>3]>>(i&7)&1,soft:s.subarray(m)}})());
 // colour, slopes, roughness, shading and metal arrive as two pictures; the graphics chip sorts them into two textures at the size this level needs
 const kitQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{a:{value:null},b:{value:null},uM:{value:0},uP:{value:0}},depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D a,b;uniform float uM,uP;varying vec2 u;float g(vec2 o,vec2 s){vec2 q=clamp(u,uP,1.-uP);return texture2D(b,(o+q*s)/vec2(4.,3.)).r;}
@@ -1222,11 +1227,59 @@ const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{await loadFaces();const C
   const K=await fitOf(ch);{const G=out.body,p=await mpPart('body'),x=p.idx,keep=[],D=G.attributes.aDip.array;for(let q=0;q<K.F.q;q++)if(K.seen(q))for(let t=q*6;t<q*6+6;t++)keep.push(x[t]); // only the skin that shows, darker where it meets the clothes
     G.setIndex(new THREE.BufferAttribute(new Uint16Array(keep),1));for(let i=0;i<p.s;i++)D[i]=Math.min(255,D[i]+(255-K.soft[p.vi[i]])*1.4)}
   // on the head the crease channel carries two other things: skin darkening into the hairline (up to a half) and the inside of the mouth (full)
-  {const G=out.body,p=await mpPart('body'),V=G.attributes.position.array,D=G.attributes.aDip.array,nk=C.heads[BODIES.bones.indexOf('upperarm_r')][1]+.045,ey=C.heads[BODIES.bones.indexOf('Head')][1]+C.land.eye,mouth=new Set(window.FACES?.mouth||[]);
-    for(let i=0;i<p.s;i++){const x=V[i*3],y=V[i*3+1];if(y<nk||Math.abs(x)>.12)continue;D[i]=0;if(mouth.has(p.vi[i])){D[i]=255;continue}if(y>ey+.03)D[i]=(255-K.soft[p.vi[i]])*.35;if(!near||y<ey-.03||Math.abs(x)<.045&&y<ey+.035)continue;D[i]=127*cl((.024-near[i]/8500)/.016,0,1)}}
+  {const G=out.body,p=await mpPart('body'),V=G.attributes.position.array,D=G.attributes.aDip.array,nk=C.heads[BODIES.bones.indexOf('upperarm_r')][1]+.045,ey=C.heads[BODIES.bones.indexOf('Head')][1]+C.land.eye,mouth=new Set(window.FACES?.mouth||[]),roots=K.hair.filter(h=>!h.m.f).flatMap(h=>h.roots);
+    for(let i=0;i<p.s;i++){const x=V[i*3],y=V[i*3+1];if(y<nk||Math.abs(x)>.12)continue;D[i]=0;if(mouth.has(p.vi[i])){D[i]=255;continue}if(y<ey-.03||!roots.length)continue;let d=1;for(const r of roots){const X=x-r[0],Y=y-r[1],Z=V[i*3+2]-r[2],q=X*X+Y*Y+Z*Z;if(q<d)d=q}D[i]=127*cl((.017-Math.sqrt(d))/.014,0,1)}}
   if(K.fine){const G=out.body,X=K.fine,n=G.attributes.position.count,add=(o,x)=>{const z=new o.constructor(o.length+x.length);z.set(o);z.set(x,o.length);return z};G.setIndex(new THREE.BufferAttribute(add(G.index.array,X.ix.map(i=>i+n)),1));
     for(const k in G.attributes){const a=G.attributes[k];G.setAttribute(k,new THREE.BufferAttribute(add(a.array,X[k]),a.itemSize,a.normalized))}for(const k in G.morphAttributes)G.morphAttributes[k]=G.morphAttributes[k].map(a=>new THREE.BufferAttribute(add(a.array,new Float32Array(K.F.x.v*3)),3))}
   return out})());
+// ----- hair, beards and pelts. The files hold guide strands only (or a beard is sampled from the jaw's skin); every guide grows a few narrow cards, and the shader draws single hairs on them.
+// The cards lie in rounds, one per guide, so a weaker PC draws fewer rounds with wider cards.
+const HAIR_N=6,HAIR_ON={low:[2,1.75],medium:[4,1.2],high:[6,1],ultra:[6,1]},hairGeos=new Set(),hairWide={value:1};
+function hairRounds(l){const[n,w]=HAIR_ON[l];hairWide.value=w;for(const g of hairGeos)g.setDrawRange(0,g.index.count/HAIR_N*n)}
+function hairGeo(H){const{n,s}=H,V=n*HAIR_N*s*2,pos=new Float32Array(V*3),nor=new Float32Array(V*3),tan=new Float32Array(V*3),wid=new Float32Array(V*3),uv=new Float32Array(V*2),aH=new Float32Array(V*2),si=new Uint8Array(V*4),sw=new Uint8Array(V*4),src=H.src&&new Uint32Array(V),idx=[];
+  let sd=n*7+3,v=0;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,p=new THREE.Vector3(),q=new THREE.Vector3(),T=new THREE.Vector3(),U=new THREE.Vector3(),S=new THREE.Vector3(),B=new THREE.Vector3(),at=(o,a,g,t)=>{const f=Math.min(t*(s-1),s-1.001),i=f|0,k=f-i,j=(g*s+i)*3;return o.set(lerp(a[j],a[j+3],k),lerp(a[j+1],a[j+4],k),lerp(a[j+2],a[j+5],k))};
+  for(let r=0;r<HAIR_N;r++)for(let g=0;g<n;g++){const w=H.w[g]*.5,ph=R()*6.283,ra=r?Math.sqrt(R())*1.5:0,ox=Math.cos(ph)*ra*w,oy=(r?Math.sin(ph)*ra*.55:.3)*w,len=r?.72+.36*R():1,turn=(R()-.5)*1.3,hw=w*(r?.42+.3*R():.8),wave=R()*6.28,wa=w*(.12+.18*R()),seed=R(),deep=cl(.62+oy/w*.45,.3,1),o=v;
+    for(let i=0;i<s;i++){const t=i/(s-1),e=Math.min(1.08,t*len);at(p,H.C,g,Math.min(1,e));if(e>1){at(q,H.C,g,.9);p.addScaledVector(p.clone().sub(q),(e-1)*10)}
+      at(q,H.C,g,Math.max(0,e-.06));at(T,H.C,g,Math.min(1,e+.06)).sub(q).normalize();at(U,H.U,g,Math.min(1,e)).normalize();S.crossVectors(T,U).normalize();B.crossVectors(S,T);const k=1-.5*t;p.addScaledVector(S,ox*k+Math.sin(t*7+wave)*wa*t).addScaledVector(B,oy*k);
+      const c=Math.cos(turn),z=Math.sin(turn),half=hw*[.75,1,1,.92,.75,.45][Math.round(t*5)];
+      for(const y of[-1,1]){q.set(0,0,0).addScaledVector(S,c*y*half).addScaledVector(B,z*y*half);const j=v*3;pos[j]=p.x+q.x;pos[j+1]=p.y+q.y;pos[j+2]=p.z+q.z;wid[j]=q.x;wid[j+1]=q.y;wid[j+2]=q.z;
+        q.copy(U).addScaledVector(S,y*.45+ox/w*.35).normalize();nor[j]=q.x;nor[j+1]=q.y;nor[j+2]=q.z;tan[j]=T.x;tan[j+1]=T.y;tan[j+2]=T.z;uv[v*2]=(y+1)/2;uv[v*2+1]=t;aH[v*2]=seed;aH[v*2+1]=deep;
+        const b=(g*s+Math.min(s-1,Math.round(e*(s-1))))*4;for(let m=0;m<4;m++){si[v*4+m]=H.si[b+m];sw[v*4+m]=H.sw[b+m]}if(src)src[v]=H.src[g];v++}}
+    for(let i=0;i<s-1;i++){const a=o+i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
+  const G=new THREE.BufferGeometry(),A=(k,a,m,z)=>G.setAttribute(k,new THREE.BufferAttribute(a,m,z));A('position',pos,3);A('normal',nor,3);A('aTan',tan,3);A('aWid',wid,3);A('uv',uv,2);A('aH',aH,2);A('skinIndex',si,4);A('skinWeight',sw,4,true);G.setIndex(idx);
+  if(H.face){G.morphAttributes.position=H.face.map(a=>{const d=new Float32Array(V*3);for(let i=0;i<V;i++)for(let k=0;k<3;k++)d[i*3+k]=a.array[src[i]*3+k];return new THREE.BufferAttribute(d,3)});G.morphTargetsRelative=true}
+  SHARED_GEO.add(G);hairGeos.add(G);G.setDrawRange(0,idx.length/HAIR_N*HAIR_ON[gfxStep()[0]][0]);return G}
+// two highlights that run along the hair (Kajiya-Kay), light wrapping round the head, single hairs that end at their own length. sway: how far the tips lag behind the head
+function hairMat({c,t,r=.45,f=0,b=0},sway={value:new THREE.Vector3()}){const m=new THREE.MeshStandardMaterial({roughness:.8,envMapIntensity:.3,side:2,alphaToCoverage:true});m.name='hair';
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{hC:{value:new THREE.Vector3(...c)},hT:{value:new THREE.Vector3(...t)},hSway:sway,hWide:hairWide});
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aTan,aWid;attribute vec2 aH;uniform vec3 hSway;uniform float hWide;varying vec3 vTan;varying vec2 vS,vH;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvS=uv;vH=aH;transformed+=aWid*(hWide-1.)+hSway*uv.y*uv.y*(.7+.6*aH.x);').replace('#include <skinnormal_vertex>','#include <skinnormal_vertex>\nvTan=aTan;\n#ifdef USE_SKINNING\nvTan=(skinMatrix*vec4(aTan,0.)).xyz;\n#endif\nvTan=(modelViewMatrix*vec4(vTan,0.)).xyz;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 hC,hT;varying vec3 vTan;varying vec2 vS,vH;float hAO=1.,hJ=0.,hA=1.;float hh(float x){return fract(sin(x*127.1)*43758.5453);}')
+      .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
+void RE_Direct_Hair(const in IncidentLight L,const in GeometricContext g,const in PhysicalMaterial m,inout ReflectedLight o){float nl=dot(g.normal,L.direction);vec3 h=normalize(L.direction+g.viewDir),T=normalize(vTan);
+ float a=dot(normalize(T+g.normal*(hJ-.10)),h),b=dot(normalize(T+g.normal*(hJ+.14)),h),s1=pow(max(0.,1.-a*a),${(60/r).toFixed(1)}),s2=pow(max(0.,1.-b*b),${(9/r).toFixed(1)}),lit=smoothstep(-.25,.45,nl);
+ o.directDiffuse+=L.color*clamp((nl+.4)/1.4,0.,1.)*BRDF_Lambert(m.diffuseColor)*(.45+.55*hAO);o.directSpecular+=L.color*lit*hAO*RECIPROCAL_PI*(vec3(s1*${(f?.02:.05).toFixed(2)})+(m.diffuseColor*1.5+.004)*s2*${(f?.3:.7).toFixed(2)});}
+#undef RE_Direct
+#define RE_Direct RE_Direct_Hair`)
+      .replace('#include <map_fragment>',`{float u=vS.x*${f?'5.':'8.'},i=floor(u)+floor(vH.x*997.)*8.,f=abs(fract(u)-.5)*2.,h1=hh(i),h2=hh(i+.37),end=${f?'.45+.55*h1':'.62+.42*h1'},fw=fwidth(u),th=mix(.95,.3,smoothstep(.3,1.05,vS.y));
+ hA=mix(1.-smoothstep(th-.2,th+.1,f+(h2-.5)*.25),max(th,.86),clamp(fw*1.3-.35,0.,1.))*(1.-smoothstep(end-.12,end+.02,vS.y))*smoothstep(h2*.14-.02,h2*.14+.05,vS.y);
+#ifdef HAIR_SOFT
+ hA=mix(clamp((hA-.5)/max(fwidth(hA),.001)+.5,0.,1.),hA,clamp(fw*1.3-.35,0.,1.));if(hA<.05)discard;
+#else
+ if(hA<.42)discard;
+#endif
+ hJ=(h2-.5)*.16;hAO=vH.y*mix(${b?'.8':'.35'},1.,smoothstep(0.,.35,vS.y));diffuseColor.rgb=mix(hC*(.55+.45*smoothstep(0.,.4,vS.y)),hT,smoothstep(.35,1.1,vS.y+h1*.35)*.6)*(.62+.76*h1);}`)
+      .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);geometryNormal=normal;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=hAO;reflectedLight.indirectSpecular*=hAO*hAO*.5;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=hA;');
+    if(gfxQ().msaa)s.fragmentShader='#define HAIR_SOFT\n'+s.fragmentShader};
+  m.customProgramCacheKey=()=>'hair'+f+r+b+(gfxQ().msaa?1:0);return m}
+// guides for a beard: roots spread over the jaw where the skin says hair grows, combed down along the face, longest on the chin
+function beardHair(B,len,lipY,face){const P=B.attributes.position.array,N=B.attributes.normal.array,f=B.attributes.aFace.array,ix=B.index.array,S0=B.attributes.skinIndex.array,W0=B.attributes.skinWeight.array;let sd=17;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,V=(a,k)=>new THREE.Vector3(a[k*3],a[k*3+1],a[k*3+2]);
+  const T=[];let A=0,yl=1e9,cx=0;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],m=Math.min(f[a*4+2],f[b*4+2],f[c*4+2]);if(m<12)continue;const p=V(P,a);A+=V(P,b).sub(p).cross(V(P,c).sub(p)).length()*(.25+m/255);yl=Math.min(yl,p.y);T.push([A,a,b,c])}
+  const n=Math.round(Math.min(1000,A/2*85000)),s=4,C=new Float32Array(n*s*3),U=new Float32Array(n*s*3),si=new Uint8Array(n*s*4),sw=new Uint8Array(n*s*4),w=new Float32Array(n),src=new Uint32Array(n);
+  for(let g=0;g<n;g++){const x=R()*A;let l=0,h=T.length-1;while(l<h){const m=(l+h)>>1;T[m][0]<x?l=m+1:h=m}const[,a,b,c]=T[l];let u=R(),v=R();if(u+v>1){u=1-u;v=1-v}const mix=X=>V(X,a).multiplyScalar(1-u-v).addScaledVector(V(X,b),u).addScaledVector(V(X,c),v),p=mix(P),q=mix(N).normalize(),k=f[a*4+2]/255,lip=p.y>lipY&&Math.abs(p.x)<.036&&q.z>.3;
+    const chin=Math.exp(-((p.x/.036)**2))*cl(1-(p.y-yl)/.085,0,1),L=lip?.010+.006*R():(.011+len*(.25+.75*chin))*(.55+.45*k)*(.8+.4*R()),d=lip?new THREE.Vector3(Math.sign(p.x||1)*(.5+Math.abs(p.x)*14),-.75,.1):new THREE.Vector3(-p.x*3*chin,-1,.12+.3*chin);d.addScaledVector(q,-d.dot(q)*.85).add(new THREE.Vector3(R()-.5,R()-.5,R()-.5).multiplyScalar(.45)).normalize();
+    for(let i=0;i<s;i++){const t=i/(s-1),o=p.clone().addScaledVector(q,-.0015+L*(lip?.32:.42)*t*(1-.35*t)).addScaledVector(d,L*t),j=(g*s+i)*3;o.y-=L*.22*t*t;o.toArray(C,j);q.toArray(U,j);for(let m=0;m<4;m++){si[(g*s+i)*4+m]=S0[a*4+m];sw[(g*s+i)*4+m]=W0[a*4+m]}}w[g]=.0044;src[g]=a}
+  return hairGeo({n,s,C,U,si,sw,w,src,face})}
 // a beard as short fur: the jaw's own skin repeated in thin layers that shrink to strands, combed down and forward
 function mpBeard(B,len,scalp,face){const n=B.attributes.position.count,f=B.attributes.aFace.array,P=B.attributes.position.array,N=B.attributes.normal.array,ix=B.index.array,map=new Int32Array(n).fill(-1),src=[];
   const keep=[];for(let t=0;t<ix.length;t+=3)if(f[ix[t]*4+2]>12&&f[ix[t+1]*4+2]>12&&f[ix[t+2]*4+2]>12)for(let k=0;k<3;k++){const v=ix[t+k];if(map[v]<0){map[v]=src.length;src.push(v)}keep.push(map[v])}
@@ -1296,7 +1349,8 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh
   if(M.curl){const y=heads.Head[1]+C.land.eye,[top,chin]=mpFade(geo.body,geo.near,y,heads.Head[2],C.land,M.fade),F=chin.attributes.aFace.array.slice(),s=top.attributes.aFace.array;jaw=chin;
     put(mpBeard(top,.016,true),furMat(ch.hairColor),'fade');put(mpCurls(top,M.curl,y,ch.hairColor),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,envMapIntensity:.5}),'curls');
     for(let i=2;i<F.length;i+=4)F[i]=Math.max(F[i],s[i]);gl.body.geometry=geo.body.clone();gl.body.geometry.setAttribute('aFace',new THREE.BufferAttribute(F,4,true))} // the skin under it is tinted like stubble
-  if(M.beard)put(mpBeard(jaw,M.beard/100,false,geo.body.morphAttributes.position),furMat(M.brow||ch.hairColor),'beard');
+  gl.sway={value:new THREE.Vector3()};for(const h of K.hair)put(h.geo,hairMat(h.m,h.m.f?undefined:gl.sway),'hair');
+  if(M.beard){const c=new THREE.Color(M.brow||ch.hairColor).convertSRGBToLinear().toArray(),H=K.hair.find(h=>!h.m.f)?.m||{c,t:c.map(v=>v*1.8+.01)};put(geo.beard||(geo.beard=beardHair(jaw,M.beard/100,heads.Head[1]+C.land.lip,geo.body.morphAttributes.position)),hairMat({c:H.c,t:H.t,r:.6,b:1}),'beard')}
   const fm=[];scn.traverse(o=>{if(o.isSkinnedMesh&&o.morphTargetInfluences)fm.push(o)});
   if(fm.length&&!M.hood){const I=gl.face=fm[0].morphTargetInfluences;for(const o of fm)o.morphTargetInfluences=I;const tm=new THREE.MeshStandardMaterial({map:teethTex,roughness:.3,envMapIntensity:.5}),h=heads.Head,L=C.land;
     gl.teeth=[1,-1].map(k=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.021,.0205,.009,16,1,true,-1.05,2.1),tm);t.position.set(h[0],h[1]+L.lip+k*.0062,h[2]+L.lz-.0335);scn.add(t);t.updateMatrixWorld(true);bones.Head.attach(t);t.visible=false;t.userData.y=t.position.clone();return t})}
@@ -1338,7 +1392,7 @@ async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)
   const both=fn=>{fn('Right',-1);fn('Left',1)};
   if(ch.ghost){const gm=new THREE.MeshBasicMaterial({color:new THREE.Color(ch.accent),transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});
     scn.traverse(o=>{if(o.isMesh){o.material=gm;o.castShadow=false}});av.bodyM={emissive:new THREE.Color()};av.lookU={uGlowK:{}};av.mixer=new THREE.AnimationMixer(scn);av.clips={};av.rim={dispose(){}};return av}
-  av.faceI=gl.face;av.teeth=gl.teeth;BUILD[ch.id]?.(av,{add,seg,both,glow});if(!av.lucy&&!av.hero)dress(av);
+  av.sway=gl.sway;av.faceI=gl.face;av.teeth=gl.teeth;BUILD[ch.id]?.(av,{add,seg,both,glow});if(!av.lucy&&!av.hero)dress(av);
   av.clips=clipCache[ch.model||ch.id]||(clipCache[ch.model||ch.id]=withFight(buildClips(window.ANIMS[ch.body],scn),ch.body,scn));
   av.mixer=new THREE.AnimationMixer(scn);
   // breathing: the idle loop layered additively on whatever stance is playing
@@ -1346,7 +1400,7 @@ async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)
   av.breath=av.mixer.clipAction(br);av.breath.blendMode=THREE.AdditiveAnimationBlendMode;av.breath.setEffectiveWeight(0);av.breath.play();av.fl=0;
   if(ch.echo){av.echo=await avatar({...ch,echo:false,ghost:true});av.echoBones=Object.keys(av.bones).filter(n=>av.echo.bones[n]);av.hist=[]}
   guardMesh(av);
-  av.rim=new THREE.PointLight(new THREE.Color(ch.accent),Math.min(ch.rimI||2.4,2.4),2.6);wrap.add(av.rim); // coloured back light in the hero's shard colour
+  av.rim=new THREE.PointLight(new THREE.Color(ch.accent),Math.min(ch.rimI||1.5,1.5),2.6);wrap.add(av.rim); // coloured back light in the hero's shard colour
   return av}
 // ----- capes: a sheet of cloth hung from the shoulders. Points fall, trail behind movement and rest against the back, legs and floor. Display only
 const CAPE={X:13,Y:15};
@@ -1539,6 +1593,35 @@ function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,st
   return stance}
 // angle from Jamuni's shoulder down (or up) to the opponent's chest, in screen terms
 function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
+// how each champion stands ready: right arm, right forearm, left arm, left forearm, lean, legs (deep, wide, tall), breaths per second and how much they move. Laid over the guard clip; the feet stay on the floor
+const LEGS={deep:{RightUpLeg:[-.36,-.86,-.2],RightLeg:[-.12,-.88,-.46],LeftUpLeg:[.26,-.76,.6],LeftLeg:[.06,-1,-.22]},wide:{RightUpLeg:[-.42,-.9,.04],RightLeg:[-.12,-.96,-.26],LeftUpLeg:[.4,-.86,.34],LeftLeg:[.1,-1,-.16]},tall:{RightUpLeg:[-.16,-1,-.1],RightLeg:[-.06,-1,-.12],LeftUpLeg:[.14,-1,.2],LeftLeg:[.05,-1,-.05]}};
+const READY={
+ volkar:[[-.55,-.72,-.2],[-.35,.05,.95],[.35,-.45,.8],[0,.2,1],.06,'wide',.32,1],
+ kade:[[-.7,-.55,-.2],[-.35,.15,.9],[.4,-.4,.8],[.12,.55,.8],.3,'deep',.62,1.5],
+ ravenna:[[-.75,-.15,-.45],[-.3,.85,.25],[.22,-.2,1],[.05,.2,1],.1,'deep',.38,1.2],
+ bulwark:[[-.78,-.62,.12],[-.3,-.3,.9],[.78,-.62,.2],[.3,-.25,.92],.26,'wide',.22,1.4],
+ chris:[[-.4,-.82,.3],[-.05,.22,1],[.5,-.82,-.3],[-.62,-.3,-.55],-.03,'tall',.3,.8],
+ dt:[[-.6,-.7,.2],[-.1,.3,.95],[.6,-.62,.35],[-.15,.1,1],.05,'wide',.28,1.3],
+ ember:[[-.5,-.75,.2],[-.4,.5,.8],[.45,-.6,.6],[.2,.45,.88],-.02,'tall',.36,1],
+ viridia:[[-.55,-.25,.6],[-.12,.92,.3],[.35,-.6,.7],[.1,-.1,1],.08,'tall',.34,1.5],
+ kestrel:[[-.28,-.68,.62],[.08,.6,.8],[.24,-.5,.85],[0,.5,.87],.14,0,.5,.8],
+ skein:[[-.9,-.12,-.3],[-.45,.75,.5],[.25,-.75,.6],[.05,-.45,.9],.46,'deep',.55,1.2],
+ thunraz:[[-.52,-.7,.32],[-.25,.95,-.05],[.5,-.72,.3],[.1,.15,1],0,'wide',.26,1],
+ mohan:[[-.55,-.75,-.15],[-.2,.25,.95],[.35,-.35,.85],[-.45,.15,.88],.06,0,.3,.8],
+ brakka:[[-.82,-.52,.2],[-.35,-.1,.95],[.8,-.5,.35],[.3,0,.95],.42,'wide',.42,1.8],
+ abra:[[-.45,-.8,.2],[.02,.35,.95],[.35,-.3,.9],[0,.4,.92],.02,'tall',.33,1.1],
+ dhamaka:[[-.7,-.3,.25],[-.2,.95,.2],[.8,-.6,-.1],[-.55,-.45,.6],-.06,'tall',.4,1.2],
+ onyx:[[-.55,-.5,.55],[-.12,.35,.93],[.42,-.62,.62],[.1,-.05,1],.34,'deep',.44,1.1],
+ mayavi:[[-.5,-.72,.3],[-.28,.72,.6],[.5,-.82,-.3],[-.55,-.3,-.6],-.05,'tall',.27,.9],
+ jamuni:[[-.62,-.8,0],[-.25,-.4,.88],[.45,-.6,.62],[.05,.4,.92],-.02,'wide',.22,.8],
+ glint:[[-.32,-.85,.35],[.22,.85,.45],[.3,-.58,.7],[-.08,.75,.65],.16,0,.75,1.6],
+ pole:[[-.55,-.85,.02],[-.1,.12,1],[.55,-.8,.15],[.1,.2,.98],0,'wide',.2,.5],
+ lucy:[[-.35,-.6,.6],[-.05,.5,.86],[.5,-.52,.5],[.28,.78,.55],.04,'tall',.42,1.3],
+ clawman:[[-.72,-.32,.35],[-.3,.6,.75],[.45,-.58,.62],[.12,.12,1],.28,'deep',.48,1.5],
+ pandaman:[[-.55,-.72,-.3],[-.12,.4,.9],[.25,-.15,1],[.05,.3,.95],.05,'deep',.3,.8],
+ yellowman:[[-.75,-.48,-.1],[-.25,.6,.75],[.32,-.62,.7],[.1,-.05,1],.26,'deep',.6,1.7]};
+function readyPose(f,walk){const R=READY[f.ch.id];if(!R)return P3.none;const[ra,rf,la,lf,ln,legs,hz,k]=R,t=(f.t+(f.av.frac||0))/60*6.2832*hz+f.ch.id.length,a=Math.sin(t)*.045*k,b=Math.sin(t*.5+1)*.05*k,up=(v,d,x)=>[v[0]+x,v[1]+d,v[2]];
+  const o={RightArm:up(ra,a*.6,b*.4),RightForeArm:up(rf,a*1.2,b),LeftArm:up(la,a*.5,b*.4),LeftForeArm:up(lf,a,b*.8),Spine:[b*.35,1,ln+a*.25]};if(!walk&&legs)Object.assign(o,LEGS[legs]);return o}
 function poseFor(f){if(f.calm)return f.calm[1]||P3.none;switch(f.state){
   case'doom':return P3[f.fp]||P3.send;
   case'throw':{const t=f.mt+(f.av.frac||0),st=grabOf(f),K=st==='slam'?[[0,'grab1'],[7,'clinch'],[15,'scoop'],[23,'hoist'],[32,'hoist'],[39,'hurl'],[47,'hurl'],[60,'clinch']]:st==='choke'?[[0,'grab1'],[8,'throat'],[22,'throat'],[31,'cock'],[34,'cock'],[39,'smite'],[46,'smite'],[60,'clinch']]:null;return K?poseAt(K,t):P3.none}
@@ -1546,7 +1629,7 @@ function poseFor(f){if(f.calm)return f.calm[1]||P3.none;switch(f.state){
     const h=KNEES.reduce((m,k)=>Math.max(m,t>=k?1-(t-k)/14:0),0);return poseMix(P3.held0,P3.gut,cl(h*1.6,.25,1))}
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
     if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash')return f.smashT?P3.pound:P3.fists;if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='eyebeam')return game?.cine?.f===f?P3.eyeCharge:P3.eyeBlast;if(f.ch.ult==='fingers')return game?.cine?.f===f?P3.volt:P3.voltOut;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
-  case'walk':return P3.none;case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;case'win':return actOf(f)?.pose||P3.none;
+  case'idle':return f.landT>0?P3.none:readyPose(f);case'walk':return readyPose(f,1);case'block':return P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;case'win':return actOf(f)?.pose||P3.none;
   case'attack':{const m=f.mv;return m.clip||m.mx?P3.none:P3[m.pose+(f.mt<m.s?0:f.mt<m.s+m.a+2?1:2)]}}return P3.none}
 
 const poseAt=(K,t)=>{let i=0;while(i<K.length-1&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1];return b?poseMix(P3[a[1]],P3[b[1]],easeInOut(cl((t-a[0])/(b[0]-a[0]),0,1))):P3[a[1]]};
@@ -1633,6 +1716,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   if(e.cape&&dt>0)capeTick(av,e.cape,dt,t);
   if(av.guard)tickGuard(f,av,dt,t);
   faceTick(av,f,dt);
+  if(av.sway&&dt>0){const S=av.hs||(av.hs={p:null,v:new THREE.Vector3(),x:new THREE.Vector3()});av.B.Head.getWorldPosition(_hp);if(S.p){_ep.copy(_hp).sub(S.p).divideScalar(Math.max(dt,.004)).clampLength(0,9);av.B.Head.getWorldQuaternion(_fq).invert();_ep.x*=f.dir;_ep.applyQuaternion(_fq).multiplyScalar(-.011);_ep.y+=Math.sin(t*.03)*.002;S.v.addScaledVector(_toe.copy(_ep).sub(S.x),150*Math.min(dt,.033)).multiplyScalar(Math.exp(-9*dt));S.x.addScaledVector(S.v,Math.min(dt,.033)).clampLength(0,.07);av.sway.value.copy(S.x)}S.p=(S.p||new THREE.Vector3()).copy(_hp)}
   if(e.shield){const fp=game?.proj?.find(p=>p.o===f&&p.kind==='disc'&&p.delay<=0);e.shield.visible=!fp&&!(game?.fk===1&&f.pi===game.win&&game.phase==='fatal'&&game.pt>24&&game.pt<108);
     if(e.fly){const T=e.fly.tilt;if(!T.parent)scene.add(T);T.visible=!!fp;if(fp){e.shield.getWorldScale(_ep);T.scale.copy(_ep);T.position.set(wx(fp.x),wy(fp.y),.15);T.rotation.set(.55,0,Math.sin(t*.12)*.18);e.fly.spin.rotation.y-=fp.dir*.55}}}
   if(av.echo){const E=av.echo;if(!E.wrap.parent)scene.add(E.wrap);
@@ -1641,9 +1725,15 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
     E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.inner.scale.copy(av.inner.scale);E.model.scale.copy(av.model.scale)}
   if(e.weapon)weaponToHand(av);
   if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);
-  groundFeet(f,av,dt);plantFeet(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av)}
+  flatFeet(f,av,dt);groundFeet(f,av,dt);plantFeet(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av)}
 // Feet stay planted: when a fighter is on the ground, measure the lowest foot after every layer has posed the body and
 // spring the whole model up or down so that foot meets the floor (no hovering or sinking from different body proportions).
+// the ready stances bend the legs, so the soles are laid flat again: each foot keeps where it points and takes its rest angle to the floor
+const _toe=new THREE.Vector3(),_fq=new THREE.Quaternion();
+function flatFeet(f,av,dt){const k=av.flat=lerp(av.flat||0,f.state==='idle'&&!f.calm&&f.ground&&READY[f.ch.id]?.[5]?1:0,dk(.2,dt));if(k<.02)return;
+  const R=av.sole||(av.sole=['l','r'].map(s=>{const m=n=>av.rest.inv[av.rest.names.indexOf(n+s)].clone().invert(),A=m('foot_'),d=new THREE.Vector3().setFromMatrixPosition(m('ball_')).sub(new THREE.Vector3().setFromMatrixPosition(A));return{f:av.bones['foot_'+s],b:av.bones['ball_'+s],q:new THREE.Quaternion().setFromRotationMatrix(A),a:Math.atan2(d.x,d.z)}}));
+  for(const r of R){_qh.identity();for(let p=r.f.parent;p&&p!==av.model;p=p.parent)_qh.premultiply(p.quaternion);_toe.copy(r.b.position).applyQuaternion(_fq.copy(_qh).multiply(r.f.quaternion));
+    r.f.quaternion.slerp(_qh.invert().multiply(_fq.setFromAxisAngle(UP,Math.atan2(_toe.x,_toe.z)-r.a).multiply(r.q)),k)}}
 const GROUNDED=new Set(['daze','doom','idle','walk','block','crouch','attack','hurt','win','ult']);
 function groundFeet(f,av,dt){if(!av.footH?.foot_l)return;const S=av.gnd||(av.gnd={x:0,v:0});
   let want=0;if(f.ground&&GROUNDED.has(f.state)&&!(f.state==='attack'&&f.mv?.air)){av.wrap.updateMatrixWorld(true);
