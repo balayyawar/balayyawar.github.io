@@ -375,9 +375,10 @@ const QUALITY={ultra:{msaa:4,shadow:4096,soft:1,bloom:1,ao:16,dof:22,parts:1,mir
 const GFX_STEPS=[['high',1.5],['high',1],['medium',1],['medium',.85],['low',.75],['low',.6],['ultra',2]],AUTO_LAST=5,GFX_FIXED={high:0,medium:2,low:4,ultra:6},GFX_RES={value:1};
 const GPU=(()=>{try{const gl=renderer.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');return String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER))}catch(e){return''}})();
 const SOFT_GPU=/swiftshader|llvmpipe|softpipe|basic render|software/i.test(GPU);
-const gfx={mode:'auto',step:SOFT_GPU?5:/intel|mali|adreno|powervr|radeon\(tm\) graphics|vega \d/i.test(GPU)?(/iris|arc/i.test(GPU)?3:4):1,floor:0,fps:0,was:0,fails:0,hits:3};
+const gfx={off:new Set(),mode:'auto',step:SOFT_GPU?5:/intel|mali|adreno|powervr|radeon\(tm\) graphics|vega \d/i.test(GPU)?(/iris|arc/i.test(GPU)?3:4):1,floor:0,fps:0,was:0,fails:0,hits:3};
+try{(localStorage.getItem('balayyawar.gfxOff')||'').split(',').filter(Boolean).forEach(k=>gfx.off.add(k))}catch(e){}
 try{const m=localStorage.getItem('balayyawar.gfx');if(QUALITY[m])gfx.mode=m;else{const n=parseInt(localStorage.getItem('balayyawar.gfxStep'));if(n>=0&&n<=AUTO_LAST&&!SOFT_GPU)gfx.step=n}}catch(e){}
-const gfxStep=()=>GFX_STEPS[gfx.mode==='auto'?gfx.step:GFX_FIXED[gfx.mode]],gfxQ=()=>QUALITY[gfxStep()[0]];
+const gfxStep=()=>GFX_STEPS[gfx.mode==='auto'?gfx.step:GFX_FIXED[gfx.mode]],gfxQ=()=>{const q=QUALITY[gfxStep()[0]];return gfx.off.size?{...q,bloom:has('glow')&&q.bloom,dof:has('blur')?q.dof:0,ao:has('shade')?q.ao:0,mirror:has('mirror')?q.mirror:0}:q},has=k=>!gfx.off.has(k); // single effects can be switched off by hand on any level
 // everything in an arena that depends on the graphics level
 function stageGfx(g){const q=gfxQ();g.traverse(o=>{const u=o.userData.u;
   if(o.isDirectionalLight&&o.castShadow&&o.shadow.mapSize.x!==q.shadow){o.shadow.mapSize.set(q.shadow,q.shadow);o.shadow.map?.dispose();o.shadow.map=null}
@@ -403,11 +404,13 @@ function gfxCalibrate(){if(gfx.mode!=='auto')return;const gl=renderer.getContext
   const most=()=>gfxStep()[0]==='medium'?18:12,go=n=>{gfxMove(n);applyGfx(true);return cost()};
   let c=cost();if(c>most()){while(c>most()&&gfx.step<AUTO_LAST)c=go(gfx.step+1);return}
   while(c<10&&gfx.step>Math.max(gfx.floor,(devicePixelRatio||1)>1?0:1)){const n=gfx.step;c=go(n-1);if(c>most()){go(n);break}}} // room to spare: try one level up, and go back if that is too much
-function gfxLabel(){document.querySelectorAll('.gfx').forEach(b=>{b.querySelectorAll('button').forEach(x=>{const on=x.dataset.g===gfx.mode;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
+function gfxLabel(){document.querySelectorAll('.gfx:not(#fxSw)').forEach(b=>{b.querySelectorAll('button').forEach(x=>{const on=x.dataset.g===gfx.mode;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
   const chip=(GPU.match(/ANGLE \([^,]*, (?:ANGLE \w+ Renderer: )?([^,(]+(?:\([^)]*\)[^,(]*)*)/)||[,GPU])[1].replace(/ (Direct3D|OpenGL|Vulkan).*/,'').trim();
   b.querySelector('small').textContent=SOFT_GPU?'Your browser is not using your graphics chip, so the game will be slow. Turn on "graphics acceleration" (or "hardware acceleration") in the browser settings, then restart it.'
     :`${gfx.mode==='auto'?'Now on '+gfxStep()[0]+' · ':''}${gfx.fps?gfx.fps+' FPS · ':''}${chip||'unknown graphics chip'}${gfx.fps>=28&&gfx.fps<=31&&gfx.fails>1?' · Locked to 30? Turn off the browser\'s Energy Saver':''}`})}
-document.querySelectorAll('.gfx button').forEach(b=>b.onclick=()=>setGfx(b.dataset.g));
+document.querySelectorAll('.gfx:not(#fxSw) button').forEach(b=>b.onclick=()=>setGfx(b.dataset.g));
+document.querySelectorAll('#fxSw button').forEach(b=>{const k=b.dataset.f,mark=()=>{b.classList.toggle('sel',has(k));b.setAttribute('aria-pressed',has(k))};mark();
+  b.onclick=()=>{gfx.off.delete(k)||gfx.off.add(k);mark();try{localStorage.setItem('balayyawar.gfxOff',[...gfx.off])}catch(e){}applyGfx()}});
 const UP=new THREE.Vector3(0,1,0),BOX=new THREE.BoxGeometry(1,1,1),SPH=new THREE.SphereGeometry(1,24,16),DOD=new THREE.DodecahedronGeometry(1,0),CYL=new THREE.CylinderGeometry(1,1,1,16);
 const ctex=(w,h,fn,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}return t};
 const unb64=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -1726,7 +1729,7 @@ function plantFeet(f,av,dt){if(!av.footH?.foot_l||!av.B.RightFoot)return;const F
       if(e.t<0&&far>(mv?.07:.17)*s&&(other.t<0||other.t>T*.8)&&!(other.on&&other.t<0&&lag(other)>far)){e.t=0;e.from=e.p.clone()}
       let up=0;if(e.t>=0){e.t+=dt;const q=cl(e.t/T,0,1),w=q*q*(3-2*q);e.p.set(lerp(e.from.x,rx+v*T*.5,w),0,lerp(e.from.z,_f.z,w));up=Math.sin(q*PI)*.055*s;if(q>=1)e.t=-1}
       const mx=.3*s,l=e.p.x-rx;if(Math.abs(l)>mx)e.p.x=rx+Math.sign(l)*mx; // out of reach: drag it along
-      e.o.set(e.p.x-_f.x,lerp(e.o.y,up-(walk?sole:0),dk(.6,dt)),e.p.z-_f.z)}
+      e.o.set(e.p.x-_f.x,lerp(e.o.y,up-(f.state==='attack'?0:sole),dk(.92,dt)),e.p.z-_f.z)}
     if(e.o.lengthSq()>1e-6)bendLeg(av,e)}}
 // two-bone reach in the model's own space (the model is mirrored when facing left, so world rotations would not do)
 function bendLeg(av,e,n=[e.s+'UpLeg',e.s+'Leg',e.s+'Foot']){const A=av.B[n[0]],K=av.B[n[1]],B=av.B[n[2]],m=av.model;
@@ -1764,7 +1767,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   av.wrap.updateMatrixWorld();av.rim.position.copy(av.wrap.worldToLocal(_hp.set(wx(f.x)-f.dir*.4,wy(f.y)+1.9*av.ch.scale,-1.3)));
   av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,dk(.25,dt));
   av.inner.position.z=lerp(av.inner.position.z,(strike&&!f.mv.roll?.13:f.state==='attack'&&f.mt<f.mv.s?-.04:0)*av.ch.scale,dk(.3,dt)); if(f.state==='throw')holdOn(f); // weight shifts back on wind-up and drives forward into every strike
-  av.bodyM.emissive.setScalar(f.flash>4?.1:0);if(f.flash>0)f.flash--;
+  av.bodyM.emissive.setScalar(f.flash>4?.035:0);if(f.flash>0)f.flash--;
   const gk=f.meter>=100||f.state==='ult'?1.7+Math.sin(t*.25)*.6:1;for(const [m,i] of av.glows)m.emissiveIntensity=i*gk;
   if(av.lookU.uBlood){av.bl=Math.max(av.bl||0,cl((1-f.hp/f.ch.hp)*1.15-.12,0,1));av.lookU.uBlood.value=lerp(av.lookU.uBlood.value,av.bl,dk(.12,dt))} // wounds stay for the whole match
   if(f.state==='ko'&&f.ground&&f.koT>18&&av.pool!==game?.round&&!(game?.fk>=0&&FIN_HIDE.has(finS(game)?.e))){av.pool=game.round;splat(wx(f.x)-f.dir*.55,.05,1.9,.35)}
@@ -1787,16 +1790,17 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
 // spring the whole model up or down so that foot meets the floor (no hovering or sinking from different body proportions).
 // the ready stances bend the legs, so the soles are laid flat again: each foot keeps where it points and takes its rest angle to the floor
 const _toe=new THREE.Vector3(),_fq=new THREE.Quaternion();
-function flatFeet(f,av,dt){const k=av.flat=lerp(av.flat||0,f.state==='idle'&&!f.calm&&f.ground&&READY[f.ch.id]?.[5]?1:0,dk(.2,dt));if(k<.02)return;
-  const R=av.sole||(av.sole=['l','r'].map(s=>{const m=n=>av.rest.inv[av.rest.names.indexOf(n+s)].clone().invert(),A=m('foot_'),d=new THREE.Vector3().setFromMatrixPosition(m('ball_')).sub(new THREE.Vector3().setFromMatrixPosition(A));return{f:av.bones['foot_'+s],b:av.bones['ball_'+s],q:new THREE.Quaternion().setFromRotationMatrix(A),a:Math.atan2(d.x,d.z)}}));
+function flatFeet(f,av,dt){const k=av.flat=lerp(av.flat||0,['idle','walk','block'].includes(f.state)&&!f.calm&&f.ground?1:0,dk(.2,dt));if(k<.02)return;
+  const R=av.sole||(av.sole=['l','r'].map(s=>{const m=n=>av.rest.inv[av.rest.names.indexOf(n+s)].clone().invert(),A=m('foot_'),d=new THREE.Vector3().setFromMatrixPosition(m('ball_')).sub(new THREE.Vector3().setFromMatrixPosition(A));return{f:av.bones['foot_'+s],b:av.bones['ball_'+s],q:new THREE.Quaternion().setFromRotationMatrix(A),t:new THREE.Quaternion().setFromRotationMatrix(A).invert().multiply(new THREE.Quaternion().setFromRotationMatrix(m('ball_'))),a:Math.atan2(d.x,d.z)}}));
   for(const r of R){_qh.identity();for(let p=r.f.parent;p&&p!==av.model;p=p.parent)_qh.premultiply(p.quaternion);_toe.copy(r.b.position).applyQuaternion(_fq.copy(_qh).multiply(r.f.quaternion));
-    r.f.quaternion.slerp(_qh.invert().multiply(_fq.setFromAxisAngle(UP,Math.atan2(_toe.x,_toe.z)-r.a).multiply(r.q)),k)}}
+    r.f.quaternion.slerp(_qh.invert().multiply(_fq.setFromAxisAngle(UP,Math.atan2(_toe.x,_toe.z)-r.a).multiply(r.q)),k);r.b.quaternion.slerp(r.t,k)}}
 const GROUNDED=new Set(['daze','doom','idle','walk','block','crouch','attack','hurt','win','ult']);
 function groundFeet(f,av,dt){if(!av.footH?.foot_l)return;const S=av.gnd||(av.gnd={x:0,v:0});
   let want=0;if(f.ground&&GROUNDED.has(f.state)&&!(f.state==='attack'&&f.mv?.air)){av.wrap.updateMatrixWorld(true);
     let lo=1e9;for(const n in av.footH){av.bones[n].getWorldPosition(_hp);lo=Math.min(lo,_hp.y-av.footH[n])} // each joint's own height above the sole, measured on the rest pose
-    want=cl(S.x+(av.wrap.position.y-lo),-.3*av.ch.scale,.3*av.ch.scale)}
-  if(dt>0)spring(S,want,320,30,dt);av.model.position.y=S.x}
+    S.sink=lerp(S.sink||0,!f.calm&&['idle','walk','block'].includes(f.state)&&!(f.lock>0)&&!game?.cine?.055:0,dk(.2,dt)); // knees stay bent: the hips sit lower than the clip has them, and plantFeet bends the legs to the floor
+    want=cl(S.x+(av.wrap.position.y-lo)-S.sink*av.ch.scale,-.3*av.ch.scale,.3*av.ch.scale)}
+  if(dt>0)spring(S,want,2500,100,dt);av.model.position.y=S.x}
 // Ravenna's whip: a tapered cord, coiled in the hand and cracking out to the length of the blow
 const WN=26,WS=5;
 function whipTick(f,av){let m=av.extra.whip;const s=av.ch.scale;if(!m){const g=new THREE.BufferGeometry(),ix=[];for(let i=0;i<WN-1;i++)for(let j=0;j<WS;j++){const a=i*WS+j,b=i*WS+(j+1)%WS;ix.push(a,b,a+WS,b,b+WS,a+WS)}g.setIndex(ix);for(const k of['position','normal'])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(WN*WS*3),3).setUsage(THREE.DynamicDrawUsage));
@@ -2311,11 +2315,12 @@ function noise(d,f,v,{type='lowpass',q=1,f2,at=0,bus=sfxBus}={}){const t=AC.curr
 function tone(f1,f2,d,type,v,{at=0,bus=sfxBus,attack=.002}={}){const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(f2,1),t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d+.02)}
 const LIGHT=['hit01','hit02','hit03','hit04','hit09','hit10','hit11','hit12'],HEAVY=['hit05','hit06','hit07','hit08','hit14','hit18','hit22','hit27'],PUNCH=['pun1','pun2','pun3','pun4','pun5'],IMPS=['imp1','imp2','imp3','imp4','imp5','imp6','imp7','imp8','imp9','imp10'];
+const slice=(v,pan)=>{noise(.09,5200,.3*v,{type:'bandpass',q:1.4,f2:1700});noise(.05,8500,.16*v,{type:'highpass',at:.02});tone(2900,2300,.16,'triangle',.035*v)}; // an edge going through
 let hush=false;function sfx(k,o={}){if(!AC||quiet||hush)return;const pan=o.x!==undefined?(o.x-640)/700:0;
   switch(k){
-  case'hit':sample(pick(LIGHT),{vol:.85,rate:R(.95,1.12),pan});sample(pick(PUNCH),{vol:.5,rate:R(1,1.2),pan});tone(170,60,.1,'sine',.35);break;
-  case'hhit':sample(pick(HEAVY),{vol:1,rate:R(.85,1),pan});sample(pick(PUNCH),{vol:.8,rate:R(.8,.95),pan});tone(120,32,.3,'sine',.6);noise(.25,1800,.25,{f2:300});break;
-  case'block':sample(pick(IMPS),{vol:.7,rate:R(1.05,1.3),pan});tone(900,640,.07,'square',.04);break;
+  case'hit':{const kick=o.w==='kick',big=o.w==='stone';sample(pick(LIGHT),{vol:.85,rate:R(.95,1.12)*(kick?.86:big?.76:1),pan});if(o.w==='blade')slice(.8,pan);else sample(pick(PUNCH),{vol:.5,rate:R(1,1.2)*(kick?.8:big?.7:1),pan});tone(kick?130:big?105:170,kick?48:40,kick||big?.16:.1,'sine',kick||big?.45:.35);break}
+  case'hhit':sample(pick(HEAVY),{vol:1,rate:R(.85,1),pan});sample(pick(PUNCH),{vol:.8,rate:R(.8,.95),pan});tone(120,32,.3,'sine',.6);noise(.25,1800,.25,{f2:300});if(o.w==='blade')slice(1,pan);if(o.w==='stone'){tone(62,24,.45,'sine',.5);noise(.3,500,.35,{f2:90})}break;
+  case'block':sample(pick(IMPS),{vol:.7,rate:R(1.05,1.3)*(o.big?.72:1),pan});if(o.w==='blade'){tone(2600,2100,.28,'triangle',.07);noise(.08,6500,.16,{type:'highpass'})}else tone(900,640,.07,'square',.04);if(o.big)tone(110,45,.18,'sine',.4);break;
   case'whoosh':noise(o.heavy?.24:.14,o.heavy?700:1300,o.heavy?.3:.2,{type:'bandpass',q:1.2,f2:o.heavy?2200:3200});break;
   case'jump':noise(.12,900,.08,{type:'bandpass',f2:2400});break;
   case'land':tone(90,40,.12,'sine',.25);noise(.1,600,.08);break;
@@ -2545,6 +2550,8 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(m.dmg&&!f.hitDone&&t>=m.s&&t<m.s+m.a){const box={x:f.x+(m.round?0:f.dir*(18+m.reach/2)*s),y:f.y-(HY[m.pose]??125)*s,w:m.reach*s*(m.round?2:1),h:70*s};
     for(const o of(game.F.length>2?foes(f):[other(f)])){if(m.throwIt&&(o.y<G-20||o.state==='down'))continue;if(ov(box,hurtBox(o))){f.hitDone=true;if(m.throwIt){grab(f,o);return}if(hit(f,o,m.dmg,last?m.kb:3,m.stun,o.x-f.dir*20,box.y,last?m:{...m,kd:0,launch:0})&&f.ch.echo)proj(f,{kind:'echohit',x:o.x,follow:1,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9});break}}}
   if(t>=m.s+m.a+m.r){f.state=f.ground?'idle':'jump';f.mv=null;if(f.hitBlk&&f.ground)f.lock=Math.max(f.lock||0,4)}} // minus on block: a blocked attack leaves you open for a moment
+// what struck: a blade, a foot, a giant's fist or a bare hand. Sound only
+const EDGED=new Set(['glaive','blades','whip','sword','trishul']),hitKind=(a,m)=>/^(kick|knee|sweep)/.test(m.mx||'')||/kick|round|sweep|stomp|qs/.test(m.pose||'')?'kick':EDGED.has(a.ch.weapon)&&/^Sword/.test(m.clip||'')||a.ch.id==='clawman'?'blade':TOUGH.has(a.ch.id)&&m.heavyish?'stone':'';
 function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a);if(d.state==='ko'||d.inv>(sup?999:0))return false; // lying down or just getting up is no escape from a super
   const m0=[a.meter,d.meter]; // hits from a super never change either super meter
   if(a.ch.rage&&!sup)dmg=Math.round(dmg*(1+.25*(1-Math.max(0,a.hp)/a.ch.hp))); // Brakka hits harder the more hurt he is
@@ -2557,7 +2564,7 @@ function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.
   if(!sup&&a.spam>1)dmg=Math.max(1,Math.round(dmg*Math.max(.5,1-.1*(a.spam-1)))); // stale-move scaling: spamming one move weakens it (as in Smash)
   if(g.F.length>2&&!sup)dmg=Math.round(dmg*(FFA_TAKEN[d.ch.id]||1)); // free-for-all only: area supers shine with two targets, so damage taken is evened out per champion
   if(blk){const spc=m.sp||!m.key; // specials and projectiles chip harder than normal attacks (as in MK and SF). A guard held as a super starts stops all of its hits: no damage and no wear, or a worn guard would break halfway and let the rest in
-    if(!sup)d.hp-=Math.max(1,Math.round(dmg*(spc?.12:.05)));d.lock=10;d.vx=-d.dir*kb*.6;if(a.state==='attack'){a.hitBlk=1;if(a.ground&&!sup)a.vx=(Math.sign(a.x-d.x)||1)*4}burst(x,y,'#8fc4ff',9);flashLight(x,y,'#8fc4ff',3.5);puff(wx(x),wy(y),.3,'#b8c4d0',.45,.3,.22);sfx('block',{x});g.hitstop=3;
+    if(!sup)d.hp-=Math.max(1,Math.round(dmg*(spc?.12:.05)));d.lock=10;d.vx=-d.dir*kb*.6;if(a.state==='attack'){a.hitBlk=1;if(a.ground&&!sup)a.vx=(Math.sign(a.x-d.x)||1)*4}burst(x,y,'#8fc4ff',9);flashLight(x,y,'#8fc4ff',3.5);puff(wx(x),wy(y),.3,'#b8c4d0',.45,.3,.22);sfx('block',{x,w:hitKind(a,m),big:m.heavyish});g.hitstop=m.heavyish?5:3;
     a.meter=Math.min(100,a.meter+dmg*.05); // pressure is rewarded a little; blocking itself builds no meter
     if(!sup){d.guardT=90;d.guard=(d.guard??100)-(!m.key&&dmg<30?7:20+dmg*.07+(m.heavyish&&a.ch.play.includes('Weapon specialist')?4:0))} // five blocked hits break a guard, four if they are heavy; the small parts of a split projectile count less
     if(d.guard<=0){d.guard=100;d.state='hurt';d.stun=48;d.mv=null;d.hurtId=(d.hurtId||0)+1;d.hurtClip='Hit_Head';d.vx=(Math.sign(d.x-a.x)||1)*3;d.flash=10;g.hitstop=8;g.shake=12; // guard break: open for a punish
@@ -2573,7 +2580,7 @@ function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.
     if(m.name&&!quiet)Object.assign(hudFx[a.pi]||={},{mv:m.name.toUpperCase(),mvT:54});
     a.combo++;a.comboT=70;burst(x,y,a.ch.accent,3+dmg/12);impact(x,y,Math.sign(d.x-a.x)||1,Math.min(2,.5+dmg/90),a.ch.accent);flashLight(x,y,a.ch.accent,4+dmg/14);
     {const bd=Math.sign(d.x-a.x)||1;blood(x+bd*8,y,bd,Math.min(1.7,.7+dmg/110),Math.min(150,20+dmg*.9|0));if(dmg>=45)sfx('wet',{x});if(dmg>=60)shockAt(x,y,Math.min(1.1,.25+dmg/190));if(dmg>=95){sfx('sub');lensBlood(3);nova(x,y,a.ch.accent,.3+dmg/500,.2)}if(dmg>=110&&d.y>G-140)breakGround(d.x,Math.min(1.5,dmg/130),a.ch.accent)}
-    sfx(dmg>=70?'hhit':'hit',{x});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.07;g.punch=.45}g.hitstop=(dmg>=60?Math.min(13,6+dmg/16|0):3+dmg/14|0)+(cm==='COUNTER'?3:0);g.shake=Math.min(18,dmg/6);a.meter=Math.min(100,a.meter+dmg*(a.ch.play.includes('Balanced')?.16:.14));d.meter=Math.min(100,d.meter+dmg*.09)}
+    sfx(dmg>=70||cm==='COUNTER'?'hhit':'hit',{x,w:hitKind(a,m)});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.07;g.punch=.45}g.hitstop=(dmg>=60?Math.min(13,6+dmg/16|0):3+dmg/14|0)+(cm==='COUNTER'?3:0);g.shake=Math.min(18,dmg/6);a.meter=Math.min(100,a.meter+dmg*(a.ch.play.includes('Balanced')?.16:.14));d.meter=Math.min(100,d.meter+dmg*.09)}
   if(sup){a.meter=m0[0];d.meter=m0[1]}
   if(d.hp<=0){d.hp=0;ko(d,a)}return true}
 function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;sfx('ko',{x:d.x});
@@ -3497,7 +3504,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.08+4.9,7.1,17)+air*.6;ty=1.34+air*.62+(tz-7.1)*.03;tx+=Math.sin(t*.013)*.05;ty+=Math.sin(t*.017)*.02;if(g.proj.some(p=>p.eye||p.volt)){g.punch=0;tz+=.7;if(c.z<tz-1)c.z=lerp(c.z,tz,dk(.2,dt))}} // the laser needs both ends in view
     {const f=g.cine?.f,k=g.cine?1-g.cine.t/80:0;if(cut){c.yaw=lerp(c.yaw||0,cut[0],dk(.09,dt));c.ly=lerp(c.ly??c.y,cut[1],dk(.14,dt))}else if(E){c.yaw=lerp(c.yaw,E.f.dir*(.7-E.k*.45),dk(.07,dt));c.ly=lerp(c.ly,E.ly,dk(.08,dt))}else{c.yaw=lerp(c.yaw||0,f?f.dir*(-.75+k*1.05):0,dk(f?.07:.35,dt));c.ly=lerp(c.ly??c.y,f?1.55*f.ch.scale:c.y,dk(f?.08:.35,dt))}} // snap back fast so the super's effects are visible as it fires
     c.x=lerp(c.x,tx,dk(.08,dt));{const y0=c.y;c.y=lerp(c.y,ty,dk(.08,dt));if(!cut&&!E&&!g.cine)c.ly+=c.y-y0} /* look height rises with the camera, or every 2D effect would drop out during jumps */ c.z=lerp(c.z,tz-(g.punch||0),dk(.06+(g.punch||0)*.5,dt));g.punch=(g.punch||0)*fall(.9);
-    const sh=g.shake>0?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=fall(.88);if(g.shake<.5)g.shake=0}
+    const sh=g.shake>0&&has('shake')?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=fall(.88);if(g.shake<.5)g.shake=0}
     placeCamera(c,sh);
     {const u=grade.uniforms,p=_hp.set(SHK.x,SHK.y,0).project(camera);u.uShock.value.set(p.x*.5+.5,p.y*.5+.5,SHK.t*.9,SHK.t<1.1?SHK.str*(1-SHK.t/1.1):0);g.finK=lerp(g.finK||0,g.phase==='finish'?.55:fatal&&g.pt<150?.85:0,dk(.08,dt));u.uFx.value.set(SHK.chroma+(xr?.35:0),SHK.rad,g.finK,xr?1:0);u.uTime.value=t%100}
     aimLens(c.z,cut||E||g.cine);uFocus.value.w=bgLight*(g.vsT>g.F.length*ENT_T?.34:1);composer.render();
