@@ -90,10 +90,11 @@ function shades(f){const av=f.av;if(av.shades)return av.shades;const cfg=GHOSTS[
   if(src.length)for(let i=0;i<4;i++){const pose=snap();out.trail.push({g:body(shadeM(f.ch.accent,f.ch.id==='ravenna'?.6:.05),pose),pose,t:1})}
   return out}
 function ghostAt(f,i,x,y,z,dir,a){const h=f.av.shades,g=h?.ghosts[i];if(!g)return;g.visible=true;g.matrix.compose(P.set(x,y,z),QT.setFromEuler(E3.set(0,dir*PI/2,0)),S.set(1,1,1)).multiply(h.home);g.matrixWorldNeedsUpdate=true;g.children[0].material.uniforms.a.value=a}
+let film=false; // during a finisher no outlines are left behind
 // a dash leaves the fighter's own outline behind, fading
 function trails(f){const h=f.av?.shades;if(!h)return;for(const g of h.ghosts)g.visible=false;if(!h.trail.length)return;const m=f.mv,on=f.state==='attack'&&(m?.dash||m?.fdash||m?.sp&&BLINK[f.ch.id])&&f.mt>=m.s-3&&f.mt<m.s+m.a+2;
   if(on&&DT>0&&T-h.last>.05){h.last=T;const s=h.trail[h.ti++%4];for(const[k,z]of s.pose){z.boneMatrices.set(k.boneMatrices);z.boneTexture.needsUpdate=true}s.t=0}
-  for(const s of h.trail){s.t+=DT/.3;s.g.visible=s.t<1&&!xray();if(s.g.visible)s.g.children[0].material.uniforms.a.value=.75*(1-s.t)**1.5}}
+  for(const s of h.trail){s.t+=DT/.3;if(film)s.t=9;s.g.visible=s.t<1&&!xray();if(s.g.visible)s.g.children[0].material.uniforms.a.value=.75*(1-s.t)**1.5}}
 
 // ----- what each power looks like
 const hand=(f,s='Right')=>f.av.B[s+'Hand'].getWorldPosition(A),seen={}; // seen: the last place each fighter's ground wave broke the floor
@@ -132,7 +133,7 @@ const LOOK={
 };
 const SOLO_KINDS=new Set(['slash','swing']);
 function tick(g,dt,t){DT=dt;T+=dt;Q=gfxQ().parts;bi=0;rib.n=0;for(const k in KIT){KIT[k].count=0;KIT[k].visible=false}for(const b of beams)b.visible=false;let k=0;
-  for(const f of g.F){trails(f)}
+  film=g.phase==='finish'||g.phase==='fatal'||g.fk>=0;for(const f of g.F){trails(f)}
   if(!xray()&&!(g.fk>=0))for(const p of g.proj){if(!p.o?.av)continue;const early=p.kind==='slam'&&p.o.ch.id==='dt'&&p.delay<=9;if(early){const s=p.off<0||p.off===0&&p.life%2?-1:1;ghostAt(p.o,k%4,wx(p.x+s*95),0,.1*(k%3),-s,p.delay>0?1-p.delay/10:1.5);if(p.delay<=0)hold(3,wx(p.x+s*30),1.1,.35,.95,p.col,p.life/8,T%1,s>0?PI:0);k++}
     if(p.delay>0&&(p.kind==='beam'||p.kind==='prism')&&!p.eye&&!p.volt){const k=1-p.delay/20,pr=p.kind==='prism';if(pr)hand(p.o,'Left');const x=pr?A.x:wx(p.x0),y=pr?A.y:wy(p.y);hold(2,x,y,.3,.15+k*.6,pr?'#a070ff':p.col,1);if(pr)for(let i=0;i<7;i++){const a=T*7+i*.9,r=.85*(1-k);hold(2,x+Math.cos(a)*r,y+Math.sin(a)*r,.3,.13,['#ff3b3b','#ff9a2e','#ffe23b','#3bff6a','#3bc8ff','#5a6bff','#c43bff'][i],1)}} // the light gathers first
     if(p.delay>0||!LOOK[p.kind])continue;if(SOLO_KINDS.has(p.kind)&&(p.x<-60||p.x>W+60||k>=(Q<.5?2:4)))continue;LOOK[p.kind](p,wx(p.x),wy(p.y),p.col,k);if(SOLO_KINDS.has(p.kind))k++}
