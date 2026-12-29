@@ -557,7 +557,8 @@ vec3 skinTone(vec3 t){float l=dot(t,vec3(.3,.6,.1)),red=clamp((t.r-t.g)*2.2-.25,
 `;
 // what only one champion's skin does: Glint's is cut away where the jacket covers it, Double Trouble's carries glowing rune lines
 const SKIN_EXTRA={glint:['float ax=abs(vBind.x),y=vBind.y;if((ax>uShoulder+.03&&ax<uWrist-.075)||(ax<=uShoulder+.03&&y>uWaist+.13&&y<uNeck-.03&&(vBind.z<0.||ax>.078+.024*smoothstep(uWaist+.1,uNeck-.02,y))))discard;',''],
- dt:['','{float y=vBind.y,rune=step(uWaist+.07,y)*(1.-step(uNeck,y)*(1.-step(uShoulder*.9,abs(vBind.x))))*(1.-smoothstep(.025,.05,abs(fract(y*7.+sin(vBind.x*11.)*.2)-.5)));totalEmissiveRadiance+=uGlow*rune*1.6*uGlowK;}']};
+ dt:['','{float y=vBind.y,rune=step(uWaist+.07,y)*(1.-step(uNeck,y)*(1.-step(uShoulder*.9,abs(vBind.x))))*(1.-smoothstep(.025,.05,abs(fract(y*7.+sin(vBind.x*11.)*.2)-.5)));totalEmissiveRadiance+=uGlow*rune*1.6*uGlowK;}'],
+ jamuni:['','{float cx=vBind.x*(1.+(1.59-vBind.y)*1.5)/.0088,cm=smoothstep(1.607,1.597,vBind.y)*smoothstep(1.525,1.545,vBind.y)*smoothstep(-.035,-.005,vBind.z)*smoothstep(3.75,3.3,abs(cx)),cd=(fract(cx)-.5)*2.,cg=exp(-cd*cd*9.);normal=bump(normal,vec3(-cd*cg*2.6*cm,0.,0.),vec2(0.));diffuseColor.rgb*=1.-.62*cg*cm;roughnessFactor=mix(roughnessFactor,1.,cg*cm);}']}; // Baingan Baba: the deep cuts down his chin
 function skinMaterial(m,ch,av,bones){
   const M=ch.mp,lin=c=>new THREE.Color(c).convertSRGBToLinear(),v=n=>bones[n].getWorldPosition(new THREE.Vector3()),[cut,runes]=SKIN_EXTRA[ch.id]||['',''];
   const U={uGlow:new THREE.Color(ch.accent),uSss:ch.sss?new THREE.Color(ch.sss):new THREE.Color(1,.56,.45),uTone:lin(M.tone||'#fff'),uRecol:M.recol?1:0,uLip:lin(M.lip||'#b0606a'),uLipK:M.lip?.75:0,uLid:lin(M.lid||'#8a6a70'),uLidK:M.lip?.8:0,uHairC:lin(M.brow||ch.hairColor),uStub:Math.max(M.stub||0,M.beard?.92:0),
@@ -638,7 +639,7 @@ diffuseColor.rgb*=.72+.28*smoothstep(.0,.32,wp.y);normal=bump(normal,g.xyz*faceD
 #include <clearcoat_normal_fragment_begin>`)};m.customProgramCacheKey=()=>key()+k}return look}
 // Body proportions of the creator's own models: each limb longer or shorter along its bone, the trunk by height and by width at hip, waist, chest and shoulder; W = how thick a segment is.
 // Their files stay as made: every point keeps its first place in `rest`, and that is what the materials are painted by. The head only moves, so faces are untouched.
-const SHAPE={lucy:{torso:.955,sho:1.05,armL:1.22,foreL:1.12,foreR:1.04,leg:1.07},clawman:{torso:.90,hip:.98,waist:.96,chest:.94,sho:.96,arm:1.08,fore:1.08,leg:1.09,upperarmW:.95,thighW:.93},pandaman:{torso:.90,chest:.98,sho:1.03,fore:1.16,leg:1.09},yellowman:{torso:.95,arm:1.09,fore:1.08,leg:1.06,lowerarmW:1.06,calfW:1.16}};
+const SHAPE={lucy:{torso:.955,sho:1.05,armL:1.22,armR:.95,foreL:.98,foreR:1.09,leg:1.07},clawman:{torso:.90,hip:.98,waist:.96,chest:.94,sho:.96,arm:1.08,fore:1.08,leg:1.09,upperarmW:.95,thighW:.93},pandaman:{torso:.90,chest:.98,sho:1.03,fore:1.16,leg:1.09},yellowman:{torso:.95,arm:1.09,fore:1.08,leg:1.06,lowerarmW:1.06,calfW:1.16}};
 const SEGS={upperarm:['lowerarm','arm'],lowerarm:['hand','fore'],thigh:['calf','leg'],calf:['foot','leg']};
 function shaper(id,H){const k=SHAPE[id],V=THREE.Vector3,N={},hy=H.pelvis.y,ny=H.neck_01.y,sy=H.upperarm_l.y,cx=H.pelvis.x,cz=H.spine_02.z,Y=[hy,hy+(sy-hy)*.38,sy-(sy-hy)*.16,sy,ny],W=['hip','waist','chest','sho'].map(n=>k[n]??1).concat(1),g=(n,s)=>k[n+s.toUpperCase()]??k[n]??1;
   const wide=y=>{if(y<=Y[0])return W[0];for(let i=1;i<5;i++)if(y<Y[i])return lerp(W[i-1],W[i],THREE.MathUtils.smoothstep(y,Y[i-1],Y[i]));return 1};
@@ -1496,6 +1497,9 @@ let surfP=null;const loadSurf=()=>surfP||(surfP=(async()=>{try{if(!renderer.capa
   const n=im.width,L=im.height/n,c=document.createElement('canvas');c.width=n;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
   const t=new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0,0,n,im.height).data.buffer),n,n,L);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;
   SURF.uSurf.value=t;SURF.uDet.value=gfxQ().det}catch(e){console.warn('surface detail off',e)}})());
+// skin, cloth, leather and armour scatter most of the light that hits them: without this every fighter looks wet or lacquered. Eyes, glass and glowing parts keep their shine
+function matte(m){if(!m.isMeshStandardMaterial||m.userData.matte||m.transparent)return;m.userData.matte=1;if(m.clearcoat){if(m.clearcoatRoughness<.05)return;m.clearcoat*=.3;m.clearcoatRoughness=Math.max(.45,m.clearcoatRoughness)}
+  const f=m.onBeforeCompile,k=m.customProgramCacheKey;m.onBeforeCompile=(s,r)=>{f.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>','roughnessFactor=mix(roughnessFactor,1.,mix(.5,.26,metalnessFactor));\n#include <lights_physical_fragment>').replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n#ifdef USE_ENVMAP\nradiance*=mix(.55,.8,metalnessFactor);\n#endif')};m.customProgramCacheKey=()=>'matte'+k.call(m)}
 async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)await libFile(ch.model);
   const gl=await(own?own():mpModel(ch)),scn=gl.scene,wrap=new THREE.Group(),tip=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
   wrap.add(tip);tip.add(inner);inner.add(model);model.add(scn);scn.updateMatrixWorld(true); // model space: +Z forward, +Y up, feet at 0
@@ -1524,7 +1528,7 @@ async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)
   const br=THREE.AnimationUtils.makeClipAdditive(av.clips.Idle_Loop.clone());br.tracks=br.tracks.filter(t=>!t.name.startsWith('pelvis.position'));
   av.breath=av.mixer.clipAction(br);av.breath.blendMode=THREE.AdditiveAnimationBlendMode;av.breath.setEffectiveWeight(0);av.breath.play();av.fl=0;
   if(ch.echo){av.echo=await avatar({...ch,echo:false,ghost:true});av.echoBones=Object.keys(av.bones).filter(n=>av.echo.bones[n]);av.hist=[]}
-  guardMesh(av);
+  guardMesh(av);av.wrap.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material))matte(m)});
   av.rim=new THREE.PointLight(new THREE.Color(ch.accent),Math.min(ch.rimI||1.5,1.5),2.6);wrap.add(av.rim); // coloured back light in the hero's shard colour
   return av}
 // ----- capes: a sheet of cloth hung from the shoulders. Points fall, trail behind movement and rest against the back, legs and floor. Display only
@@ -2483,7 +2487,7 @@ function updEntrance(f,E,dt,t){const g=game,i=g.F.indexOf(f),cur=E?g.F.indexOf(E
     const av=f.av,d=f.dir;f.pose3={clip:[c,{fade:.01}],pose:p||P3.none,x:-d*(VS_X+(1-q)*2.4)-wx(f.x),y:VS_EYE-(VS_LOW[f.ch.id]||1.62)*s,ry:d*.5,go:1,o:{}};f.wait=false;f.state='win';
     f.dir=av.ms=-d;av.wrap.rotation.y=d*.5;if(av.yaw)av.yaw.v=0;updAvatar(f,dt,t);f.dir=av.ms=d;f.state=st;f.pose3=null;return}
   f.wait=i>cur;if(i!==cur)return updAvatar(f,dt,t);f.state='win';updAvatar(f,dt,t);f.state=st}
-const VS_EYE=1.62,VS_LOW={yellowman:1.12},vsK=g=>1-(g.vsT-g.F.length*ENT_T)/VS_T; // VS_LOW: head height of those who crouch
+const VS_EYE=1.62,VS_LOW={yellowman:1.24},vsK=g=>1-(g.vsT-g.F.length*ENT_T)/VS_T; // VS_LOW: head height of those who crouch
 const finalRound=g=>g.wins.every(w=>w===1); // everyone is one win away, so this round decides the match
 function startRound(){const g=game;if(g.picks.length>2&&g.round===1)g.seatOff=Math.floor(rnd()*3); // who starts in the middle spot is drawn from the synced seed, so no player slot is favoured
   g.F=g.picks.length>2?[0,1,2].map(i=>{const seat=(i+g.seatOff+g.round-1)%3,x=[260,640,1020][seat];return mkF(g.picks[i],x,seat===2?-1:1,i)}):[mkF(g.picks[0],420,1,0),mkF(g.picks[1],860,-1,1)];g.F.forEach((f,i)=>{f.meter=g.meters[i];f.av=g.avs[i];if(f.av){f.av.wrap.rotation.y=f.dir*PI/2;f.av.prev={}}});
@@ -2901,7 +2905,7 @@ jamuni:[FOLD],
 lucy:[IDLE,{...L2([.9,.1,.5],[.5,.85,.3]),...HIPR}],
 clawman:[IDLE,{Spine:[.08,.97,.2],...R2([-.8,.35,.3],[-.1,.95,.3]),...L2([.6,-.6,.5],[-.35,-.05,.95])}],
 pandaman:[IDLE,HIPS],
-yellowman:['Crouch_Idle_Loop',{Neck:[0,1,-.02],...R2([-.75,-.2,.6],[-.55,.3,.8]),...L2([.55,-.75,.35],[.2,-.6,.75])}],
+yellowman:['Crouch_Idle_Loop',{Spine:[0,.9,.42],Spine1:[0,.94,.34],Spine2:[0,.97,.25],Neck:[0,.98,.2],...R2([-.75,-.2,.6],[-.55,.3,.8]),...L2([.55,-.75,.35],[.2,-.6,.75])}],
 glint:[IDLE,{Neck:[.06,1,.02],...R2([-.35,-.82,.45],[.3,.85,.42]),...L2([.42,-.85,.3],[-.92,.08,.42])}],
 pole:[IDLE,{...R2([-1,.02,.05],[-.05,1,.05]),...L2([1,.02,.05],[.05,-1,.05]),Spine:[-.1,1,0]}]};
 // how each champion arrives before the first round, once each, ending in their own pose; see tickAct for the beats. Props are measured from their spot
