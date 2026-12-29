@@ -152,6 +152,35 @@ const BACK={
  glint:[{name:'Visor Crash',pose:'butt',s:13,dmg:68,reach:82,go:[9,13],kb:6,stun:42,fx:'light'},{name:'Dockside Dropkick',mx:'kick_front',s:12,dmg:64,go:[4,12,-7],kd:1,kb:18}],
  pole:[{name:'Short Circuit',pose:'clap',s:15,dmg:66,reach:118,kb:5,stun:42,fx:'zap'},{name:'Live Wire Kick',mx:'kick_round',s:12,dmg:60,stun:36,kb:14,fx:'zap'}]};
 for(const c of ROSTER){const[p,k]=BACK[c.id];c.mv.bpunch={s:15,a:5,r:24,dmg:p.shot&&!p.dmg?0:70,reach:110,kb:11,stun:28,pose:'hand',over:1,heavyish:1,...p};c.mv.bkick={s:11,a:5,r:22,dmg:58,reach:118,kb:20,stun:24,pose:'kick',heavyish:1,...k}}
+// Combo enders, two per champion: Punch Punch Kick and Punch Kick Punch (or Kick Punch). They only come out of a hit that landed, and nothing chains after them. Same fields as BACK
+const ENDS={
+ volkar:[{name:'Thunder Reap',clip:'Sword_Regular_C',dmg:58,reach:140,fx:'zap'},{name:'Sky Splitter',clip:'Sword_Attack',dmg:64,reach:135,kd:1,fx:'zap gr'}],
+ kade:[{name:'Plasma Flurry',mx:'kick_hurricane',a:11,dmg:30,two:[7],go:[5,12],fx:'steel'},{name:'Overclock',clip:'Sword_Regular_C',a:12,dmg:32,two:[8],go:[3,14],fx:'zap'}],
+ ravenna:[{name:'Umbral Snare',clip:'Sword_Regular_B',pose:'swing',dmg:46,reach:190,kb:-9,stun:30,fx:'shadow'},{name:'Nightfall',mx:'kick_high',dmg:56,tele:-1,fx:'shadow'}],
+ bulwark:[{name:'Landslide',pose:'qs',dmg:62,reach:125,round:1,kd:1,fx:'gr'},{name:'Mountain Fall',pose:'dbl',dmg:70,kd:1,fx:'gr'}],
+ chris:[{name:'Quarterly Cut',clip:'Sword_Regular_A',dmg:60,reach:140,fx:'steel'},{name:'Final Notice',clip:'Sword_Attack',dmg:68,reach:140,kd:1,fx:'steel gr'}],
+ dt:[{name:'Double Dose',mx:'knee',dmg:48,kb:4,stun:30,launch:11,fx:'zap'},{name:'Trishul Spin',clip:'Sword_Regular_C',a:12,dmg:32,reach:135,two:[8],fx:'zap'}],
+ ember:[{name:'Scorch Heel',mx:'kick_high',dmg:56,kb:20,fx:'fire'},{name:'Cinder Palm',pose:'push',dmg:58,kb:24,fx:'fire'}],
+ viridia:[{name:'Hex Spiral',mx:'kick_spin',dmg:50,kb:4,stun:30,launch:12,fx:'shadow'},{name:'Witch Slam',pose:'drop',dmg:60,reach:150,kd:1,fx:'shadow gr'}],
+ thunraz:[{name:'Boar Rush',mx:'knee',dmg:56,go:[4,15],kd:1},{name:'Storm Anvil',clip:'Sword_Attack',dmg:68,kd:1,fx:'zap gr'}],
+ kestrel:[{name:'Afterburner',mx:'kick_side',dmg:56,kb:24,fx:'fire'},{name:'Rocket Uppercut',mx:'uppercut',dmg:54,kb:4,stun:30,launch:13,fx:'fire'}],
+ mohan:[{name:'Harbour Sweep',mx:'kick_low',low:1,kd:1,dmg:52},{name:'Shield Crush',clip:'Shield_OneShot',dmg:60,stun:32,kb:6,fx:'steel'}],
+ brakka:[{name:'Quake Kick',mx:'kick_side',dmg:64,kb:26},{name:'Rampage',pose:'dbl',dmg:74,kd:1,fx:'gr'}],
+ skein:[{name:'Web Whirl',mx:'kick_hurricane',a:11,dmg:28,two:[7],go:[5,13]},{name:'Silk Snap',mx:'elbow',dmg:50,go:[4,18],kb:4,stun:30,launch:11}],
+ abra:[{name:'Second Hand',mx:'kick_round',dmg:52,stun:32,kb:6,fx:'light'},{name:'Time Skip',clip:'Spell_Simple_Shoot',dmg:54,reach:140,tele:-1,fx:'light'}],
+ dhamaka:[{name:'Catherine Wheel',mx:'kick_spin',dmg:56,kb:20,fx:'fire'},{name:'Grand Finale',clip:'Sword_Regular_A',dmg:64,kd:1,fx:'fire'}],
+ onyx:[{name:'Piston Rush',mx:'knee',a:12,dmg:30,two:[8],go:[5,11],fx:'steel'},{name:'Reactor Hook',mx:'hook',dmg:64,kb:18,fx:'fire'}],
+ mayavi:[{name:'False Step',mx:'kick_low',low:1,kd:1,dmg:50,fx:'shadow'},{name:'Now You See Me',mx:'hook_rear',s:13,dmg:52,tele:1,fx:'shadow'}],
+ jamuni:[{name:'Titan Boot',mx:'kick_front',dmg:62,kb:24,fx:'light'},{name:'Royal Decree',mx:'uppercut',dmg:60,kb:3,stun:30,launch:14,fx:'light'}],
+ lucy:[{name:'Rainbow Heel',mx:'kick_high',dmg:52,kb:4,stun:30,launch:12,fx:'light'},{name:'Colour Burst',pose:'push',dmg:58,kb:22,fx:'light'}],
+ clawman:[{name:'Moon Kick',mx:'kick_spin',dmg:54,go:[3,12],kb:12},{name:'Triple Rake',clip:'Sword_Regular_A',a:15,dmg:24,two:[6,12],go:[4,11],fx:'steel'}],
+ pandaman:[{name:'Bamboo Break',mx:'sweep',pose:'sweep',low:1,kd:1,dmg:52},{name:'Hundred Paws',mx:'jabcross',a:13,dmg:34,two:[9],go:[4,11]}],
+ yellowman:[{name:'Swing Through',mx:'kick_hurricane',dmg:54,go:[3,14,-6]},{name:'Web Snatch',pose:'yank',dmg:46,reach:170,kb:-9,stun:30}],
+ glint:[{name:'Dock Kick',mx:'kick_front',dmg:56,kd:1,kb:16},{name:'Laser Elbow',mx:'elbow',dmg:60,go:[4,15],kb:14,fx:'light'}],
+ pole:[{name:'Grounded',mx:'kick_low',low:1,kd:1,dmg:50,fx:'zap'},{name:'High Voltage',pose:'clap',dmg:58,stun:32,kb:6,fx:'zap'}]};
+for(const c of ROSTER){const[k,p]=ENDS[c.id];c.mv.endk={s:9,a:5,r:22,reach:125,kb:14,stun:26,pose:'kick',heavyish:1,lunge:5,...k};c.mv.endp={s:10,a:5,r:23,reach:125,kb:14,stun:26,pose:'hand',heavyish:1,go:[3,12],...p};c.mv.light2.kchain='endk';c.mv.fheavy.chain='endp'}
+// the big bruisers shrug off one light blow while they wind up their heavy strike
+const TOUGH=new Set(['bulwark','brakka','jamuni','thunraz','onyx']);
 for(const c of ROSTER)for(const k in c.mv)c.mv[k].key=k;
 // A move plays a motion-captured fighting clip (mx, Mixamo) or a library clip (clip). Display only: the frame data above decides every hit.
 // Weapon users keep their weapon swings; everything thrown with fists or feet uses the fight capture. lean: the clip does not throw the body into the blow itself.
@@ -2491,6 +2520,10 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
 function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a);if(d.state==='ko'||d.inv>(sup?999:0))return false; // lying down or just getting up is no escape from a super
   const m0=[a.meter,d.meter]; // hits from a super never change either super meter
   if(a.ch.rage&&!sup)dmg=Math.round(dmg*(1+.25*(1-Math.max(0,a.hp)/a.ch.hp))); // Brakka hits harder the more hurt he is
+  // caught in the middle of an attack: a counter while it is on its way, a punish once it has missed. Both hurt more and leave more time to follow up
+  const cm=d.state==='attack'&&m.key&&!sup&&!d.mv?.fdash&&!d.mv?.roll?d.mt<d.mv.s+d.mv.a?'COUNTER':'PUNISH':'';
+  if(cm==='COUNTER'&&d.mv.key==='heavy'&&TOUGH.has(d.ch.id)&&d.toughId!==d.mvId&&d.mt>=4&&dmg<60&&d.hp>dmg){d.toughId=d.mvId;d.hp-=Math.round(dmg*.7);d.flash=8;g.hitstop=5;burst(x,y,'#ffd9a0',10);sfx('block',{x});addPart({x,y:y-70,vx:0,vy:-.8,life:40,max:40,c:'#ffd9a0',txt:'ARMOUR',type:'text'});return true}
+  if(cm){dmg=Math.round(dmg*(cm==='COUNTER'?1.2:1.1));stun+=5}
   const guard=d.state==='block'&&(d.lowGuard?!m.air&&!m.over:!m.low),behind=sup?d.open:(a.x-d.x)*d.dir<0&&!(m.tele||a.ch.special==='blink'&&(m.sp||!m.key)),blk=guard&&!behind; // a guard only covers the front (a teleport strike can still be guarded: it gives no time to turn)
   if(guard&&behind)addPart({x,y:y-90,vx:0,vy:-.8,life:46,max:46,c:'#ffd24a',txt:'FROM BEHIND',type:'text'}); // standing block: everything but crouching attacks; crouch-block (down + block): crouching and ground attacks, but not jump-ins
   if(!sup&&a.spam>1)dmg=Math.max(1,Math.round(dmg*Math.max(.5,1-.1*(a.spam-1)))); // stale-move scaling: spamming one move weakens it (as in Smash)
@@ -2508,10 +2541,11 @@ function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.
     if(m.launch)d.vy=-m.launch;
     if(m.throwIt){d.ground=false;d.vy=-6;d.vx=a.dir*9;g.shake=14}
     if(m.kd){d.state='down';d.downT=56;d.downId=(d.downId||0)+1;d.vy=Math.min(d.vy,-6)}
+    if(cm)addPart({x,y:y-70,vx:0,vy:-.8,life:44,max:44,c:cm==='COUNTER'?'#ff7a4a':'#ffd24a',txt:cm,type:'text'});
     if(m.name&&!quiet)Object.assign(hudFx[a.pi]||={},{mv:m.name.toUpperCase(),mvT:54});
     a.combo++;a.comboT=70;burst(x,y,a.ch.accent,3+dmg/12);impact(x,y,Math.sign(d.x-a.x)||1,Math.min(2,.5+dmg/90),a.ch.accent);flashLight(x,y,a.ch.accent,4+dmg/14);
     {const bd=Math.sign(d.x-a.x)||1;blood(x+bd*8,y,bd,Math.min(1.7,.7+dmg/110),Math.min(150,20+dmg*.9|0));if(dmg>=45)sfx('wet',{x});if(dmg>=60)shockAt(x,y,Math.min(1.1,.25+dmg/190));if(dmg>=95){sfx('sub');lensBlood(3);nova(x,y,a.ch.accent,.3+dmg/500,.2)}if(dmg>=110&&d.y>G-140)breakGround(d.x,Math.min(1.5,dmg/130),a.ch.accent)}
-    sfx(dmg>=70?'hhit':'hit',{x});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.07;g.punch=.45}g.hitstop=dmg>=60?Math.min(13,6+dmg/16|0):3+dmg/14|0;g.shake=Math.min(18,dmg/6);a.meter=Math.min(100,a.meter+dmg*.14);d.meter=Math.min(100,d.meter+dmg*.09)}
+    sfx(dmg>=70?'hhit':'hit',{x});if(a.combo===5)voice('combo');if(dmg>=70){g.flashV=.07;g.punch=.45}g.hitstop=(dmg>=60?Math.min(13,6+dmg/16|0):3+dmg/14|0)+(cm==='COUNTER'?3:0);g.shake=Math.min(18,dmg/6);a.meter=Math.min(100,a.meter+dmg*.14);d.meter=Math.min(100,d.meter+dmg*.09)}
   if(sup){a.meter=m0[0];d.meter=m0[1]}
   if(d.hp<=0){d.hp=0;ko(d,a)}return true}
 function ko(d,a){const g=game;d.state='ko';d.koT=0;d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;sfx('ko',{x:d.x});
