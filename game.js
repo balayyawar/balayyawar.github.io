@@ -341,6 +341,8 @@ function applyPose(av,pose,k){
 // ================= renderer =================
 THREE.ColorManagement.legacyMode=false; // treat hex colors as sRGB so the final gamma pass doesn't wash them out
 const glc=$('gl'),hc=$('hud');let X=hc.getContext('2d'),HR=1; // HR: overlay pixels per game unit, sharper text on the higher quality levels
+// hair and fur thin out by coverage; the picture keeps the higher opacity, or the page behind a see-through canvas (select screen, portraits) shows as speckles in the hair
+const STRANDS={alphaToCoverage:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.ZeroFactor,blendEquationAlpha:THREE.MaxEquation};
 const renderer=new THREE.WebGLRenderer({canvas:glc,antialias:false,powerPreference:'high-performance'}); // the post chain smooths edges itself; laptops with two graphics chips should use the fast one
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(W,H,false);
 renderer.domElement.addEventListener('webglcontextrestored',()=>location.reload()); // after a driver reset the costumes, light and arena pictures are gone: they lived only on the graphics chip
@@ -891,7 +893,7 @@ vec3 live(vec3 p,float flex){ float w=uTime*1.8+p.x*.06+p.y*.04; return p+flex*v
         clearcoatSpecular*=ao;
 #endif`)};
     m.customProgramCacheKey=()=>'clawman'+kind+(extra.def??'')+!!extra.physical;return m};
-  const ORANGE='#e08426',CREAM='#cdbb9c',lacquer={color:'#141317',roughness:.36,clearcoat:.8,clearcoatRoughness:.22,envMapIntensity:1.0},steel={color:'#b9bec8',metalness:1,roughness:.3,envMapIntensity:1.2},line={color:'#0b2233',emissive:'#2aa8ff',emissiveIntensity:1.5,roughness:.4},fur=c=>({color:c,roughness:.62,envMapIntensity:.45,alphaToCoverage:true,side:2});
+  const ORANGE='#e08426',CREAM='#cdbb9c',lacquer={color:'#141317',roughness:.36,clearcoat:.8,clearcoatRoughness:.22,envMapIntensity:1.0},steel={color:'#b9bec8',metalness:1,roughness:.3,envMapIntensity:1.2},line={color:'#0b2233',emissive:'#2aa8ff',emissiveIntensity:1.5,roughness:.4},fur=c=>({color:c,roughness:.62,envMapIntensity:.45,...STRANDS,side:2});
   return worn({
     skin:material('SKIN',{color:'#d9a47c',roughness:.54,envMapIntensity:.65},{def:'LID'}),beard:material('',{color:'#1b110d',roughness:.66}),beardfur:material('FUR',fur('#20140f')),brow:material('',{color:'#1b110d',roughness:.75}),scalp:material('',{color:'#120d0c',roughness:.6}),hair:material('FUR',{...fur('#130e0c'),envMapIntensity:.3}),
     ears:material('',{color:'#141216',roughness:.62,envMapIntensity:.7}),earin:material('',{color:'#8d7763',roughness:.85}),earfur:material('FUR',{...fur('#c9b596'),roughness:.85,envMapIntensity:.3}),mantle:material('FUR',{...fur('#0d0b0e'),envMapIntensity:.22},{def:'EMBER'}),
@@ -1053,7 +1055,7 @@ vec3 live(vec3 p,float flex){ float w=uTime*1.7+p.x*.06+p.y*.04; return p+flex*v
         clearcoatSpecular*=ao;
 #endif`)};
     m.customProgramCacheKey=()=>'panda'+kind+(extra.def??[]).join()+!!extra.physical;return m};
-  const gold={color:'#e8b04a',metalness:1,roughness:.24,envMapIntensity:1.25},brown=c=>({color:c,roughness:.46,envMapIntensity:.8}),fur=c=>({color:c,roughness:.62,envMapIntensity:.4,alphaToCoverage:true,side:2}),skin={color:'#c8997a',roughness:.50,envMapIntensity:.62,clearcoat:.10,clearcoatRoughness:.34};
+  const gold={color:'#e8b04a',metalness:1,roughness:.24,envMapIntensity:1.25},brown=c=>({color:c,roughness:.46,envMapIntensity:.8}),fur=c=>({color:c,roughness:.62,envMapIntensity:.4,...STRANDS,side:2}),skin={color:'#c8997a',roughness:.50,envMapIntensity:.62,clearcoat:.10,clearcoatRoughness:.34};
   // the cape: black wool outside, dark satin lining inside, stitched hem; uWrap sweeps it round to his front for the super
   const cape=new THREE.MeshPhysicalMaterial({color:lin('#0a0a0a'),roughness:.80,side:2,envMapIntensity:.15,sheen:.6,sheenColor:new THREE.Color(.034,.031,.029),sheenRoughness:.40});cape.emissive=flash;
   cape.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u,{uTex:{value:T.weaveTex},uGrain:{value:T.grainTex}});
@@ -1369,7 +1371,7 @@ function hairGeo(H){const{n,s,r:rounds=HAIR_N}=H,V=n*rounds*s*2,pos=new Float32A
   if(H.face){G.morphAttributes.position=H.face.map(a=>{const d=new Float32Array(V*3);for(let i=0;i<V;i++)for(let k=0;k<3;k++)d[i*3+k]=a.array[src[i]*3+k];return new THREE.BufferAttribute(d,3)});G.morphTargetsRelative=true}
   SHARED_GEO.add(G);hairGeos.add(G);G.setDrawRange(0,idx.length/HAIR_N*HAIR_ON[gfxStep()[0]][0]);return G}
 // two highlights that run along the hair (Kajiya-Kay), light wrapping round the head, single hairs that end at their own length. bend: where the hair physics (hair.js) has moved each guide strand
-function hairMat({c,t,r=.45,f=0,b=0},bend=null){const m=new THREE.MeshStandardMaterial({roughness:.8,envMapIntensity:.3,side:2,alphaToCoverage:true});m.name='hair';
+function hairMat({c,t,r=.45,f=0,b=0},bend=null){const m=new THREE.MeshStandardMaterial({roughness:.8,envMapIntensity:.3,side:2,...STRANDS});m.name='hair';
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{hC:{value:new THREE.Vector3(...c)},hT:{value:new THREE.Vector3(...t)},hWide:hairWide});if(bend){s.uniforms.hBend={value:bend};s.vertexShader='#define HAIR_BEND\n'+s.vertexShader}
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aTan,aWid;attribute vec2 aH;uniform float hWide;varying vec3 vTan;varying vec2 vS,vH;\n#ifdef HAIR_BEND\nattribute vec2 aG;uniform highp sampler2D hBend;\n#endif\nvec3 hMove=vec3(0.),hTan;')
       .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
