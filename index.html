@@ -106,8 +106,9 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 .mrow{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .mrow span{color:#d8ddf6}.mrow em{font-style:normal;white-space:nowrap}
 .mpanel h3{font-size:30px;margin:16px 0 4px;color:var(--gold)}.mpanel h3:first-child{margin-top:0}
-.champ{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.champ{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .champ img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:2px solid var(--c)}
+.champ .note{margin:4px 0 8px}.mvs{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#cdd3f0}.mvs kbd{font-size:12px}
 .champ b{font:400 26px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px}.champ p{color:#cdd3f0;font-size:15px}
 .note{color:var(--muted);font-size:14px}
 /* online, loading, end, pause */
@@ -223,12 +224,13 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
           <div class="mrow"><span>Dive stomp</span><em>in the air + <kbd>→</kbd></em></div></div>
         <div><h3>Combos</h3>
           <div class="mrow"><span>Jab, cross, finisher</span><em><kbd>←</kbd> <kbd>←</kbd> <kbd>←</kbd></em></div>
-          <div class="mrow"><span>Jab, cross, roundhouse</span><em><kbd>←</kbd> <kbd>←</kbd> <kbd>→</kbd></em></div>
+          <div class="mrow"><span>Jab, cross, kick ender</span><em><kbd>←</kbd> <kbd>←</kbd> <kbd>→</kbd></em></div>
+          <div class="mrow"><span>Jab, roundhouse, punch ender</span><em><kbd>←</kbd> <kbd>→</kbd> <kbd>←</kbd></em></div>
           <div class="mrow"><span>Jab, roundhouse, heavy</span><em><kbd>←</kbd> <kbd>→</kbd> <kbd>→</kbd></em></div>
-          <div class="mrow"><span>Roundhouse into heavy</span><em><kbd>→</kbd> <kbd>→</kbd></em></div>
+          <div class="mrow"><span>Roundhouse into heavy or punch ender</span><em><kbd>→</kbd> <kbd>→</kbd> or <kbd>→</kbd> <kbd>←</kbd></em></div>
           <div class="mrow"><span>Launch, then juggle</span><em>down + <kbd>←</kbd>, then <kbd>←</kbd> or <kbd>→</kbd></em></div></div>
       </div>
-      <p class="note">The direction you hold decides the move, the same way for every champion: none, forward, back or down. The back punch and back kick are each champion's own (see Champions). Down wins if you hold two. Press a little early and the move comes out as soon as you can act. A landed hit can flow straight into the next move. Juggles end in a knockdown after three air hits. One attack per jump, and a jump attack has landing recovery, so a blocked jump-in can be punished. Sweeps can only be blocked crouching.</p>
+      <p class="note">The direction you hold decides the move, the same way for every champion: none, forward, back or down. The back punch and back kick are each champion's own (see Champions). Down wins if you hold two. Press a little early and the move comes out as soon as you can act. A landed hit can flow straight into the next move. Juggles end in a knockdown after three air hits. The two enders are each champion's own. Hit someone while their attack is on its way for a counter, or after it missed for a punish: both hurt more and leave more time to follow up. One attack per jump, and a jump attack has landing recovery, so a blocked jump-in can be punished. Sweeps can only be blocked crouching.</p>
     </div>
     <div id="mvChamps" role="tabpanel" hidden></div>
   </div>
