@@ -29,8 +29,8 @@ const ROSTER=[
  fin:'hook',finName:'Boulder Hook',finClip:'Melee_Hook',special:'shock',sname:'Rift Slam',ult:'quake',uname:'TECTONIC RAGE'},
 {id:'chris',name:'Prajwalas Chris',title:'The Executive',style:'Shirtless swordsman in suit trousers and a tie. Slow, huge reach, every slash a board decision.',
  body:'male',scale:1.15,mp:{skin:'m1',tone:'#f6e8dc',beard:.9,stub:.7,eye:'blue'},hairColor:'#3a2a1e',
- hp:1045,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'Sword_Attack'},
- fin:'upper',finName:'Hostile Takeover',finClip:'Sword_Regular_A',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
+ hp:1045,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'CUT_down'},
+ fin:'upper',finName:'Hostile Takeover',finClip:'CUT_rise',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
 {id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior with his own echo. Slow and tough; every strike lands twice.',
  body:'male',scale:1.1,echo:true,mp:{skin:'m2',tone:'#c3af99',stub:.35},hairColor:'#15110f',
  hp:745,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
@@ -131,7 +131,7 @@ const BACK={
  kade:[{name:'Cross Cut',clip:'Sword_Regular_C',s:10,a:12,r:20,dmg:42,two:[8],go:[8,9],fx:'steel'},{name:'Phase Heel',mx:'kick_spin',go:[1,-10],s:13,reach:165,dmg:56,fx:'zap'}],
  ravenna:[{name:'Reel In',clip:'Sword_Regular_B',pose:'swing',s:15,dmg:48,reach:195,kb:-15,stun:32,fx:'shadow'},{name:'Shadow Wheel',mx:'kick_hurricane',a:11,dmg:34,two:[7],go:[6,12],fx:'shadow'}],
  bulwark:[{name:'Rockslide',pose:'dbl',s:18,dmg:84,reach:120,round:1,kd:1,fx:'gr'},{name:'Faultline Stomp',pose:'qs',s:13,dmg:60,reach:125,round:1,low:1,kd:1,kb:12,fx:'gr'}],
- chris:[{name:'Hostile Takeover',clip:'Sword_Regular_B',s:16,dmg:78,reach:140,go:[13,15],kd:1,fx:'steel'},{name:"You're Fired",mx:'kick_front',dmg:62,kb:29}],
+ chris:[{name:'Hostile Takeover',clip:'CUT_thrust',s:16,dmg:78,reach:140,go:[13,15],kd:1,fx:'steel'},{name:"You're Fired",mx:'kick_front',dmg:62,kb:29}],
  dt:[{name:'Trident Toss',clip:'Sword_Regular_A',s:14,dmg:62,reach:130,kb:4,stun:34,launch:13,fx:'zap'},{name:'Thunder Knee',mx:'knee',s:12,dmg:60,reach:92,go:[7,15],fx:'zap'}],
  ember:[{name:'Flare Burst',pose:'push',s:14,dmg:72,reach:125,kb:23,fx:'fire'},{name:'Phoenix Wheel',mx:'kick_spin',s:12,dmg:56,kb:5,stun:32,launch:12,fx:'fire'}],
  viridia:[{name:'Hex Drop',pose:'drop',s:16,dmg:68,reach:160,kd:1,fx:'shadow gr'},{name:'Hex Heel',mx:'kick_high',s:12,kd:1,kb:14,fx:'shadow'}],
@@ -158,7 +158,7 @@ const ENDS={
  kade:[{name:'Plasma Flurry',mx:'kick_hurricane',a:11,dmg:30,two:[7],go:[5,12],fx:'steel'},{name:'Overclock',clip:'Sword_Regular_C',a:12,dmg:32,two:[8],go:[3,14],fx:'zap'}],
  ravenna:[{name:'Umbral Snare',clip:'Sword_Regular_B',pose:'swing',dmg:46,reach:190,kb:-9,stun:30,fx:'shadow'},{name:'Nightfall',mx:'kick_high',dmg:56,tele:-1,fx:'shadow'}],
  bulwark:[{name:'Landslide',pose:'qs',dmg:62,reach:125,round:1,kd:1,fx:'gr'},{name:'Mountain Fall',pose:'dbl',dmg:70,kd:1,fx:'gr'}],
- chris:[{name:'Quarterly Cut',clip:'Sword_Regular_A',dmg:60,reach:140,fx:'steel'},{name:'Final Notice',clip:'Sword_Attack',dmg:68,reach:140,kd:1,fx:'steel gr'}],
+ chris:[{name:'Quarterly Cut',clip:'CUT_flat',dmg:60,reach:140,fx:'steel'},{name:'Final Notice',clip:'CUT_slam',dmg:68,reach:140,kd:1,fx:'steel gr'}],
  dt:[{name:'Double Dose',mx:'knee',dmg:48,kb:4,stun:30,launch:11,fx:'zap'},{name:'Trishul Spin',clip:'Sword_Regular_C',a:12,dmg:32,reach:135,two:[8],fx:'zap'}],
  ember:[{name:'Scorch Heel',mx:'kick_high',dmg:56,kb:20,fx:'fire'},{name:'Cinder Palm',pose:'push',dmg:58,kb:24,fx:'fire'}],
  viridia:[{name:'Hex Spiral',mx:'kick_spin',dmg:50,kb:4,stun:30,launch:12,fx:'shadow'},{name:'Witch Slam',pose:'drop',dmg:60,reach:150,kd:1,fx:'shadow gr'}],
@@ -212,8 +212,11 @@ const TOUGH=new Set(['bulwark','brakka','jamuni','thunraz','onyx']);
 for(const c of ROSTER)for(const k in c.mv)c.mv[k].key=k;
 // A move plays a motion-captured fighting clip (mx, Mixamo) or a library clip (clip). Display only: the frame data above decides every hit.
 // Weapon users keep their weapon swings; everything thrown with fists or feet uses the fight capture. lean: the clip does not throw the body into the blow itself.
+const SWORDS=new Map([['chris',{}],['volkar',{grip:.42}],['dt',{grip:.42}],['thunraz',{one:1}],['dhamaka',{one:1}]]); // who swings a weapon with the clips of swings.js, and how it is held
+for(const c of ROSTER)if(SWORDS.has(c.id))for(const k in c.mv){const m=c.mv[k];if(/^Sword/.test(m.clip||''))m.clip=m.clip==='Sword_Attack'?(/gr/.test(m.fx||'')?'CUT_slam':'CUT_down'):k==='light3'?'CUT_rise':m.clip==='Sword_Regular_B'?'CUT_thrust':'CUT_flat'}
 const ARMED=c=>!['fists','palms','flame','silk','hex','shell'].includes(c.weapon);
-for(const c of ROSTER){const armed=ARMED(c),sword=n=>/^Sword/.test(n||''),mocap=(m,n)=>{m.mx=n;m.clip=undefined},{light3,heavy,special}=c.mv;
+for(const c of ROSTER){const armed=ARMED(c),sword=n=>/^(Sword|CUT)/.test(n||''),mocap=(m,n)=>{m.mx=n;m.clip=undefined},{light3,heavy,special}=c.mv;
+  if(c.id==='chris'){c.mv.light2.mx=undefined;c.mv.light2.clip='CUT_short';special.clip='CUT_shoulder'}
   if(!armed||!sword(c.finClip))mocap(light3,c.fin==='upper'?'uppercut':'hook_rear');
   if(heavy.pose==='kick')mocap(heavy,'kick_high');else if(heavy.clip==='Melee_Hook')mocap(heavy,c.weapon==='fists'?'hook':'hook_rear');else if(!armed&&sword(heavy.clip))mocap(heavy,'elbow');
   if(special.clip==='Spell_Simple_Enter'&&!['hammer','beacon','shock'].includes(c.special))mocap(special,'cast')}
@@ -221,7 +224,7 @@ const MX_WIN={jamuni:'win_flex',bulwark:'win_flex',brakka:'win_flex',dt:'win_fle
 // how high above the feet each kind of attack hits (sim pixels, before scale)
 const HY={qs:35,dbl:90,kick:95,round:118,upper:140,sweep:25,stomp:55,akick:95};
 // seconds into each animation where the blow lands (measured offline from the clips)
-const IMPACT={Sword_Regular_C:.5,Shield_OneShot:.3,Roll:.35,Sword_Attack:.433,Sword_Regular_A:.233,Sword_Regular_B:.233,Spell_Simple_Enter:.5};
+const SWINGS=makeSwings(THREE),IMPACT={...SWINGS.impact,Sword_Regular_C:.5,Shield_OneShot:.3,Roll:.35,Sword_Attack:.433,Sword_Regular_A:.233,Sword_Regular_B:.233,Spell_Simple_Enter:.5};
 
 //<pose>
 // Hand-made poses for what no clip covers: blocks, the dive stomp, supers, finishers.
@@ -456,6 +459,9 @@ function withFight(clips,body,root){const F=window.FIGHT_ANIMS?.[body];if(!F)ret
     const T=tr[bi],q=best*.18;let s0=bf;while(s0>0&&T[s0].distanceTo(T[0])>q)s0--;let e=bf;while(e<n-1&&T[e].distanceTo(T[0])>q)e++;
     MX_META[body+k]={start:s0/30,imp:bf/30,end:Math.max(bf+3,e)/30};a.stop();mixer.uncacheAction(clip)}
   mixer.stopAllAction();mixer.uncacheRoot(root);return clips}
+// weapon swings from swings.js, for the champions who carry a weapon that is swung
+const BLADES={};
+function withSwings(clips,ch,root){if(!SWORDS.has(ch.id))return clips;const s=SWINGS.build(root,clips.MX_fight_idle,SWORDS.get(ch.id));BLADES[ch.id]=s.blades;return Object.assign(clips,s.clips)}
 // turn the compact retargeted animation data into clips for one body
 function buildClips(data,root){
   const by={};root.traverse(o=>{if(o.isBone)by[o.name]=o});const pel=by.pelvis;root.updateMatrixWorld(true);
@@ -1469,7 +1475,7 @@ async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)
   if(ch.ghost){const gm=new THREE.MeshBasicMaterial({color:new THREE.Color(ch.accent),transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});
     scn.traverse(o=>{if(o.isMesh){o.material=gm;o.castShadow=false}});av.bodyM={emissive:new THREE.Color()};av.lookU={uGlowK:{}};av.mixer=new THREE.AnimationMixer(scn);av.clips={};av.rim={dispose(){}};return av}
   av.hair=gl.hair;av.faceI=gl.face;av.teeth=gl.teeth;BUILD[ch.id]?.(av,{add,seg,both,glow});if(!av.lucy&&!av.hero)dress(av);
-  av.clips=clipCache[ch.model||ch.id]||(clipCache[ch.model||ch.id]=withFight(buildClips(window.ANIMS[ch.body],scn),ch.body,scn));
+  av.clips=clipCache[ch.model||ch.id]||(clipCache[ch.model||ch.id]=withSwings(withFight(buildClips(window.ANIMS[ch.body],scn),ch.body,scn),ch,scn));
   av.mixer=new THREE.AnimationMixer(scn);
   // breathing: the idle loop layered additively on whatever stance is playing
   const br=THREE.AnimationUtils.makeClipAdditive(av.clips.Idle_Loop.clone());br.tracks=br.tracks.filter(t=>!t.name.startsWith('pelvis.position'));
@@ -1593,6 +1599,7 @@ function mxTime(f,av,M){const m=f.mv,t=f.mt+(av.frac||0),pre=M.start+(M.imp-M.st
   if(t<m.s+m.a)return M.imp+(M.end-M.imp)*.15*easeOut((t-m.s)/m.a);
   return M.imp+(M.end-M.imp)*(.15+.85*easeOut(Math.min(1,(t-m.s-m.a)/Math.max(1,m.r))))}
 function attackTime(f,av){const m=f.mv,D=av.clips[m.clip].duration,imp=Math.min(IMPACT[m.clip]??D*.4,D*.9),t=f.mt+(av.frac||0);
+  if(SWINGS.impact[m.clip]&&t<m.s){const l=Math.min(5,m.s*.45),w=m.s-l;return imp*(t<w?.62*easeInOut(t/w):.62+.38*((t-w)/l)**1.6)} // wind up, then the blade gathers speed and arrives exactly with the hit
   if(t<m.s)return imp*.8*easeInOut(Math.min(1,t/m.s/.8));
   if(t<m.s+m.a)return imp+(D-imp)*.2*easeOut((t-m.s)/m.a);
   return imp+(D-imp)*(.2+.8*easeOut(Math.min(1,(t-m.s-m.a)/Math.max(1,m.r))))}
@@ -1768,8 +1775,13 @@ function bendLeg(av,e,n=[e.s+'UpLeg',e.s+'Leg',e.s+'Foot']){const A=av.B[n[0]],K
   _q2.setFromUnitVectors(_f,_g.copy(_h).addScaledVector(_u,d).sub(nk).normalize());
   const hip=_dq.copy(_qh).invert().multiply(_q1).multiply(_qh);A.quaternion.premultiply(hip);
   _qh.multiply(A.quaternion);K.quaternion.premultiply(hip.copy(_qh).invert().multiply(_q2).multiply(_qh));_qh.multiply(K.quaternion);B.quaternion.copy(_qh.invert().multiply(_qf))}
-function weaponToHand(av){const w=av.extra.weapon;av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);
-  w.position.copy(_hp);w.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());w.scale.setScalar(av.ch.scale);if(!w.parent)scene.add(w);w.updateMatrixWorld()}
+const _bd3=new THREE.Vector3(),_bq3=new THREE.Quaternion();
+function weaponToHand(av,dt=0){const w=av.extra.weapon,bl=BLADES[av.ch.id]?.[av.cur?.name];av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);
+  w.position.copy(_hp);w.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());w.scale.setScalar(av.ch.scale);
+  // in a swing the blade has a path of its own, and the grip lies in the fist instead of on the wrist
+  const k=av.bladeK=lerp(av.bladeK||0,bl?1:0,dt?dk(bl?.5:.25,dt):1);if(bl)SWINGS.blade(bl,av.cur.a.time,av.bladeD||(av.bladeD=new THREE.Vector3()));
+  if(k>.01&&av.bladeD){_bd3.copy(av.bladeD).transformDirection(av.model.matrixWorld);w.quaternion.slerp(_bq3.setFromUnitVectors(UP,_bd3),k);if(av.bones.middle_01_r)w.position.lerp(av.bones.middle_01_r.getWorldPosition(_ep),.75*k)}
+  if(!w.parent)scene.add(w);w.updateMatrixWorld()}
 // The champion on the main menu: breathes, lets the free arm hang loose and now and then looks around. Hips and legs never move, so he stays exactly where he stands
 const LOOKS=[[0,0],[.34,-.12],[.34,-.2],[0,0],[-.26,.03],[0,.05]],IDLERS=['Spine','Spine1','Spine2','Neck','Head','LeftArm','LeftForeArm']; // where the head turns to, one after the other: sideways, up or down
 function menuIdle(f,dt){const av=f.av,B=av.B;if(!av.idle0)av.idle0=IDLERS.map(n=>B[n].quaternion.clone());IDLERS.forEach((n,i)=>B[n].quaternion.copy(av.idle0[i]));
@@ -1806,7 +1818,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
     av.hist.push(av.echoBones.map(n=>av.bones[n].quaternion.clone()).concat([av.bones.pelvis.position.clone()]));if(av.hist.length>8)av.hist.shift();
     const h=av.hist[0];av.echoBones.forEach((n,i)=>E.bones[n].quaternion.copy(h[i]));E.bones.pelvis.position.copy(h[h.length-1]);
     E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.inner.scale.copy(av.inner.scale);E.model.scale.copy(av.model.scale)}
-  if(e.weapon)weaponToHand(av);
+  if(e.weapon)weaponToHand(av,dt);
   if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);
   flatFeet(f,av,dt);groundFeet(f,av,dt);plantFeet(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av);combs(av,dt,t/60)}
 const combs=(av,dt,t)=>{if(av.hair)for(const h of av.hair)HAIR.tick(h,dt,t)};
