@@ -29,7 +29,8 @@ window.makeHair=THREE=>{
   function drape(id,C,U,n,S){const O=new Float32Array(C),o=new V3(),d=new V3(),last=new V3(),a=new V3(),T=new V3();
     for(let g=0;g<n;g++){const at=i=>(g*6+i)*3;let len=0;for(let i=1;i<6;i++)len+=Math.hypot(C[at(i)]-C[at(i-1)],C[at(i)+1]-C[at(i-1)+1],C[at(i)+2]-C[at(i-1)+2]);const st=styleOf(id,len),gap=gapOf(g);let arc=0;
       if(st.fall)for(let i=1;i<6;i++){const j=at(i),q=at(i-1);o.set(C[j]-C[q],C[j+1]-C[q+1],C[j+2]-C[q+2]);const L=o.length()||1e-4;arc+=L;o.divideScalar(L);if(i===1){last.copy(o);continue}
-        const b=st.fall*(1-Math.exp(-((arc/st.hold)**1.5)));d.copy(o).multiplyScalar(1-b).addScaledVector(last,.35);d.y-=b;d.normalize();a.set(O[q],O[q+1],O[q+2]);
+        const b=st.fall*(1-Math.exp(-((arc/Math.min(st.hold,len*.32))**1.5)));a.set(O[q],O[q+1],O[q+2]);d.copy(o).multiplyScalar(1-b).addScaledVector(last,.35);d.y-=b;
+        {const x=a.x-S.head.c[0],z=a.z-S.head.c[2],r=Math.hypot(x,z)||1,k=.55*b*Math.min(1,r/.07);d.x-=x/r*k;d.z-=z/r*k}d.normalize(); // hair lies in against the head and nape, not straight down from where it leaves the skull
         for(let k=0;k<4;k++){_p[0]=a.x+d.x*L;_p[1]=a.y+d.y*L;_p[2]=a.z+d.z*L;const h=push(S.head,gap),c=push(S.chest,gap);if(!h&&!c)break;d.set(_p[0]-a.x,_p[1]-a.y,_p[2]-a.z).normalize()}
         if(d.dot(last)<.5)d.addScaledVector(last,.6).normalize();
         O[j]=a.x+d.x*L;O[j+1]=a.y+d.y*L;O[j+2]=a.z+d.z*L;last.copy(d)}
