@@ -2442,7 +2442,10 @@ const musGain=()=>musicMuted?0:.32*vol.mus;
 function initAudio(){if(AC){AC.state==='suspended'&&AC.resume();return}
   try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;
-  master=AC.createGain();master.gain.value=.9;master.connect(comp);comp.connect(AC.destination);
+  // many blows at once can add up to three times what a speaker can play, which crackles: turn sudden peaks down, and round off whatever still gets through
+  const lim=AC.createDynamicsCompressor(),pre=AC.createGain(),clip=AC.createWaveShaper();lim.threshold.value=-2;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.12;pre.gain.value=.22; // .22 = .88 (undoes the limiter's own boost) / 4 (the curve's reach)
+  clip.curve=Float32Array.from({length:4097},(_,i)=>{const x=(i/2048-1)*4,a=Math.abs(x);return a<.7?x:Math.sign(x)*(.7+.28*Math.tanh((a-.7)/.28))});
+  master=AC.createGain();master.gain.value=.9;master.connect(comp);comp.connect(lim);lim.connect(pre);pre.connect(clip);clip.connect(AC.destination);
   sfxBus=AC.createGain();sfxBus.gain.value=vol.sfx;sfxBus.connect(master);voxBus=AC.createGain();voxBus.gain.value=1.15*vol.sfx;voxBus.connect(master);
   musBus=AC.createGain();musBus.gain.value=musGain();musBus.connect(master);
   const n=AC.sampleRate,b=AC.createBuffer(1,n,n),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;noiseBuf=b;
