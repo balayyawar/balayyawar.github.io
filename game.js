@@ -220,6 +220,34 @@ for(const c of ROSTER){const armed=ARMED(c),sword=n=>/^(Sword|CUT)/.test(n||''),
   if(!armed||!sword(c.finClip))mocap(light3,c.fin==='upper'?'uppercut':'hook_rear');
   if(heavy.pose==='kick')mocap(heavy,'kick_high');else if(heavy.clip==='Melee_Hook')mocap(heavy,c.weapon==='fists'?'hook':'hook_rear');else if(!armed&&sword(heavy.clip))mocap(heavy,'elbow');
   if(special.clip==='Spell_Simple_Enter'&&!['hammer','beacon','shock'].includes(c.special))mocap(special,'cast')}
+// What each champion strikes with. Names from swings.js, or a captured clip after "mx.". Only the picture: speed, reach and damage come from the tables above
+const OWN={
+ volkar:{light:'CUT_poke',light2:'CUT_butt',light3:'CUT_thrust',bheavy:'CUT_rise',fheavy:'mx.kick_side',sweep:'CUT_low',special:'CAST_throw'},
+ kade:{light2:'CLAW_r',light3:'CLAW_x',heavy:'TWIN_stab',special:'TWIN_stab',bpunch:'TWIN_two',endp:'TWIN_two',fheavy:'mx.kick_high',sweep:'LOW_slide'},
+ ravenna:{light:'HIT_backfist',light2:'mx.elbow',light3:'WHIP_side',heavy:'WHIP_crack',special:'WHIP_side',bpunch:'WHIP_reel',endk:'WHIP_reel',bheavy:'mx.knee',fheavy:'mx.kick_high',sweep:'LOW_sweep'},
+ bulwark:{light2:'HIT_haymaker',light3:'mx.elbow',heavy:'HIT_over',bheavy:'HIT_scoop',fheavy:'mx.kick_front',sweep:'LOW_swipe',special:'HIT_club',bpunch:'HIT_club',bkick:'HIT_stomp',endk:'HIT_stomp',endp:'HIT_club'},
+ chris:{light3:'CUT_flat',bheavy:'CUT_rise',endk:'CUT_down',fheavy:'mx.kick_front',sweep:'CUT_low'},
+ dt:{light:'CUT_poke',light2:'CUT_butt',light3:'CUT_flat',special:'CUT_thrust',bpunch:'CUT_rise',sweep:'CUT_low'},
+ ember:{light:'HIT_palmL',light2:'HIT_palmR',light3:'mx.elbow',special:'CAST_push',bpunch:'HIT_shove',endp:'HIT_shove',bheavy:'HIT_lift',fheavy:'mx.kick_spin',sweep:'LOW_sweep'},
+ viridia:{light:'HIT_backfist',light2:'HIT_palmR',light3:'HIT_lift',heavy:'CAST_push',special:'CAST_lift',bheavy:'CAST_lift',bpunch:'CAST_drop',endp:'CAST_drop',fheavy:'mx.kick_high',sweep:'LOW_sweep'},
+ thunraz:{light2:'CUT_short',light3:'CUT_flat',bheavy:'CUT_rise',special:'CAST_throw',fheavy:'mx.kick_front',sweep:'CUT_low'},
+ kestrel:{light3:'mx.elbow',heavy:'HIT_shove',special:'HIT_palmR',fheavy:'mx.kick_high',sweep:'LOW_slide'},
+ mohan:{light3:'mx.elbow',bpunch:'HIT_shield',endp:'HIT_shield',special:'CAST_lift',fheavy:'mx.kick_front',sweep:'LOW_sweep'},
+ brakka:{light:'HIT_backfist',light2:'mx.hook_rear',light3:'HIT_over',heavy:'HIT_haymaker',bheavy:'HIT_scoop',bpunch:'HIT_club',endp:'HIT_club',fheavy:'mx.kick_front',sweep:'LOW_swipe'},
+ skein:{light2:'mx.elbow',light3:'mx.knee',special:'HIT_palmL',fheavy:'mx.kick_hurricane',sweep:'LOW_slide'},
+ abra:{light:'HIT_palmL',light2:'HIT_palmR',light3:'HIT_lift',heavy:'CAST_point',special:'CAST_clock',bpunch:'CAST_clock',endp:'HIT_shove',bheavy:'HIT_lift',sweep:'LOW_sweep'},
+ dhamaka:{light2:'CUT_short',special:'CAST_bowl',bheavy:'mx.knee',fheavy:'mx.kick_front',endp:'CUT_slam',sweep:'CUT_low'},
+ onyx:{light2:'HIT_over',heavy:'HIT_haymaker',special:'CAST_brace',fheavy:'mx.kick_front',sweep:'LOW_swipe'},
+ mayavi:{light2:'HIT_backfist',light3:'HIT_lift',heavy:'CAST_point',special:'CAST_throw',bheavy:'mx.knee',fheavy:'mx.kick_spin',sweep:'LOW_sweep'},
+ jamuni:{light:'HIT_backfist',light2:'mx.hook',light3:'HIT_over',heavy:'HIT_haymaker',special:'HIT_club',bheavy:'HIT_scoop',bkick:'HIT_stomp',fheavy:'mx.kick_side',sweep:'LOW_swipe'},
+ lucy:{light:'HIT_palmL',heavy:'HIT_shove',special:'HIT_palmR',bpunch:'HIT_shove',endp:'CAST_lift',fheavy:'mx.kick_high',sweep:'LOW_sweep'},
+ clawman:{light:'CLAW_l',light2:'CLAW_r',light3:'CLAW_rise',heavy:'CLAW_x',bpunch:'CLAW_rake',endp:'CLAW_rake',special:'CAST_throw',bheavy:'mx.knee',fheavy:'mx.kick_side',sweep:'LOW_slide'},
+ pandaman:{light2:'mx.hook',light3:'HIT_over',heavy:'mx.elbow',special:'CAST_bowl',bheavy:'HIT_scoop',endk:'LOW_slide',sweep:'LOW_sweep'},
+ yellowman:{light2:'mx.hook_rear',light3:'mx.knee',special:'HIT_palmL',bpunch:'WHIP_reel',endp:'WHIP_reel',fheavy:'mx.kick_spin',sweep:'LOW_slide'},
+ glint:{light3:'mx.elbow',special:'CAST_temple',bpunch:'HIT_butt',fheavy:'mx.kick_side',sweep:'LOW_slide'},
+ pole:{light2:'HIT_over',light3:'mx.hook',special:'CAST_push',bpunch:'HIT_clap',endp:'HIT_clap',bheavy:'HIT_scoop',sweep:'LOW_swipe'}};
+const KICK_NAME={kick_side:'Side Kick',kick_front:'Front Kick',kick_high:'High Kick',kick_spin:'Spinning Kick',kick_hurricane:'Hurricane Kick'};
+for(const c of ROSTER)for(const[k,n]of Object.entries(OWN[c.id])){const m=c.mv[k],mx=n.startsWith('mx.');m.mx=mx?n.slice(3):undefined;m.clip=mx?undefined:n;if(k==='fheavy')m.name=KICK_NAME[m.mx]}
 const MX_WIN={jamuni:'win_flex',bulwark:'win_flex',brakka:'win_flex',dt:'win_flex',thunraz:'win_flex'};
 // how high above the feet each kind of attack hits (sim pixels, before scale)
 const HY={qs:35,dbl:90,kick:95,round:118,upper:140,sweep:25,stomp:55,akick:95};
@@ -471,9 +499,9 @@ function withFight(clips,body,root){const F=window.FIGHT_ANIMS?.[body];if(!F)ret
     const T=tr[bi],q=best*.18;let s0=bf;while(s0>0&&T[s0].distanceTo(T[0])>q)s0--;let e=bf;while(e<n-1&&T[e].distanceTo(T[0])>q)e++;
     MX_META[body+k]={start:s0/30,imp:bf/30,end:Math.max(bf+3,e)/30};a.stop();mixer.uncacheAction(clip)}
   mixer.stopAllAction();mixer.uncacheRoot(root);return clips}
-// weapon swings from swings.js, for the champions who carry a weapon that is swung
+// this champion's own strikes and swings, from swings.js
 const BLADES={};
-function withSwings(clips,ch,root){if(!SWORDS.has(ch.id))return clips;const s=SWINGS.build(root,clips.MX_fight_idle,SWORDS.get(ch.id));BLADES[ch.id]=s.blades;return Object.assign(clips,s.clips)}
+function withSwings(clips,ch,root){const own=[...new Set(Object.values(ch.mv).map(m=>m.clip))].filter(n=>SWINGS.impact[n]),s=SWINGS.build(root,clips.MX_fight_idle,SWORDS.get(ch.id),own);BLADES[ch.id]=s.blades;return Object.assign(clips,s.clips)}
 // turn the compact retargeted animation data into clips for one body
 function buildClips(data,root){
   const by={};root.traverse(o=>{if(o.isBone)by[o.name]=o});const pel=by.pelvis;root.updateMatrixWorld(true);
@@ -1611,8 +1639,9 @@ function mxTime(f,av,M){const m=f.mv,t=f.mt+(av.frac||0),pre=M.start+(M.imp-M.st
   if(t<m.s)return M.start+(pre-M.start)*easeInOut(Math.min(1,t/m.s/.85));
   if(t<m.s+m.a)return M.imp+(M.end-M.imp)*.15*easeOut((t-m.s)/m.a);
   return M.imp+(M.end-M.imp)*(.15+.85*easeOut(Math.min(1,(t-m.s-m.a)/Math.max(1,m.r))))}
-function attackTime(f,av){const m=f.mv,D=av.clips[m.clip].duration,imp=Math.min(IMPACT[m.clip]??D*.4,D*.9),t=f.mt+(av.frac||0);
+function attackTime(f,av){const m=f.mv,D=av.clips[m.clip].duration,imp=Math.min(IMPACT[m.clip]??D*.4,D*.9),t=f.mt+(av.frac||0),H=m.two&&SWINGS.hits[m.clip];
   if(SWINGS.impact[m.clip]&&t<m.s){const l=Math.min(5,m.s*.45),w=m.s-l;return imp*(t<w?.62*easeInOut(t/w):.62+.38*((t-w)/l)**1.6)} // wind up, then the blade gathers speed and arrives exactly with the hit
+  if(H&&t>=m.s){for(let i=0;i<m.two.length&&i<H.length-1;i++){const a=m.s+(m.two[i-1]||0),b=m.s+m.two[i];if(t<b)return lerp(H[i],H[i+1],(t-a)/(b-a))}const h=H[Math.min(m.two.length,H.length-1)],e=m.s+m.two[m.two.length-1];return h+(D-h)*easeOut(Math.min(1,(t-e)/Math.max(1,m.s+m.a+m.r-e)))} // every blow of a flurry lands on its own frame
   if(t<m.s)return imp*.8*easeInOut(Math.min(1,t/m.s/.8));
   if(t<m.s+m.a)return imp+(D-imp)*.2*easeOut((t-m.s)/m.a);
   return imp+(D-imp)*(.2+.8*easeOut(Math.min(1,(t-m.s-m.a)/Math.max(1,m.r))))}
@@ -1761,7 +1790,7 @@ function smoothPose(f,av,dt){const M=av.sm||(av.sm={J:JOINTS.filter(n=>av.B[n]).
 // Planted feet: a foot that carries weight is pinned to its spot on the floor and the leg bends to reach it. When the body has moved too far from it, that foot takes a step
 const STEPPERS=new Set(['idle','walk','block','crouch','attack','win']),_h=new THREE.Vector3(),_k=new THREE.Vector3(),_f=new THREE.Vector3(),_g=new THREE.Vector3(),_u=new THREE.Vector3(),_q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_qh=new THREE.Quaternion(),_qf=new THREE.Quaternion();
 function plantFeet(f,av,dt){if(!av.footH?.foot_l||!av.B.RightFoot)return;const F=av.feet||(av.feet=[1,0].map(r=>({r,s:r?'Right':'Left',n:r?'foot_r':'foot_l',o:new THREE.Vector3(),p:new THREE.Vector3(),a:new THREE.Vector3(),t:-1,on:false}))),s=av.ch.scale;
-  const v=dt>0?f.vx/100*60:0,ok=f.ground&&(STEPPERS.has(f.state)&&!game?.cine||f.state==='ult'&&f.ch.ult==='smash')&&!(f.state==='win'&&actOf(f)?.go)&&!f.mv?.air&&!f.mv?.roll&&!((f.lock||0)>0)&&!(game?.fk>=0)&&Math.abs(v)<5.2;
+  const v=dt>0?f.vx/100*60:0,ok=f.ground&&(STEPPERS.has(f.state)&&!game?.cine||f.state==='ult'&&f.ch.ult==='smash')&&!(f.state==='win'&&actOf(f)?.go)&&!f.mv?.air&&!f.mv?.roll&&!(f.state==='attack'&&/^LOW|STOMP$/i.test(f.mv.clip||''))&&!((f.lock||0)>0)&&!(game?.fk>=0)&&Math.abs(v)<5.2;
   av.wrap.updateMatrixWorld(true);const floor=av.wrap.position.y;
   const walk=f.state==='walk'||stepping(av),cx=av.wrap.position.x;
   for(const e of F){const B=av.B[e.s+'Foot'];B.getWorldPosition(_f);const sole=_f.y-av.footH[e.n]-floor;e.m=lerp(e.m??_f.x-cx,_f.x-cx,dk(walk?.03:.15,dt));
@@ -1800,13 +1829,16 @@ function menuIdle(f,dt){const av=f.av,B=av.B;if(!av.idle0)av.idle0=IDLERS.map(n=
   const t=av.idleT=(av.idleT||0)+dt,b=Math.sin(t*1.5),i=Math.floor(t/5),k=easeInOut(cl(t%5/1.7,0,1)),p=LOOKS[(i+LOOKS.length-1)%LOOKS.length],q=LOOKS[i%LOOKS.length],yaw=lerp(p[0],q[0],k)+Math.sin(t*.37)*.02,pitch=lerp(p[1],q[1],k);
   B.Spine.rotateX(-.006*b);B.Spine1.rotateX(-.016*b);B.Spine2.rotateX(-.02*b);B.Spine2.rotateY(yaw*.14);B.Neck.rotateX(.016*b+pitch*.4);B.Neck.rotateY(yaw*.4);B.Head.rotateX(.016*b+pitch*.6);B.Head.rotateY(yaw*.6);
   B.LeftArm.rotateX(.022*Math.sin(t*1.5-.7)+.02*Math.sin(t*.61));B.LeftForeArm.rotateX(-.03+.03*Math.sin(t*.61-.5));av.wrap.updateMatrixWorld(true);if(av.extra.weapon)weaponToHand(av)}
+// some captured clips fold a hand back further than a wrist goes: it stops at 48 degrees from the forearm
+const _wa=new THREE.Vector3(),_wb=new THREE.Vector3(),_wrq=new THREE.Quaternion(),WRIST=48*PI/180;
+function easeWrists(av){for(const s of['r','l']){const h=av.bones['hand_'+s],m=av.bones['middle_01_'+s];if(!m)continue;_wa.copy(h.position).normalize();_wb.copy(m.position).applyQuaternion(h.quaternion).normalize();const a=_wa.angleTo(_wb);if(a>WRIST)h.quaternion.premultiply(_wrq.setFromAxisAngle(_wb.cross(_wa).normalize(),a-WRIST))}}
 function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   av.wph=(av.wph||0)+Math.min(dt,.05)*60*Math.abs(f.vx)/(52*f.ch.scale);av.bph=(av.bph||0)+Math.min(dt,.05)*.45;
   if(dt>0)av.frac=cl(acc*60,0,.999); // how far we are between two simulation frames, so frame-locked poses move smoothly on fast screens
   const [name,o]=animFor(f);playClip(av,name,o);
   const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,dk(.1,dt)));
   const va=f.state==='win'?actOf(f):null;if(va&&av.sm)for(const j of av.sm.J)if(j.clip)j.b.quaternion.copy(j.clip);
-  av.mixer.update(dt);if(va&&av.sm)for(const j of av.sm.J)(j.clip||(j.clip=new THREE.Quaternion())).copy(j.b.quaternion); // an act bends joints the calm clips never move, and the mixer would leave those bent
+  av.mixer.update(dt);easeWrists(av);if(va&&av.sm)for(const j of av.sm.J)(j.clip||(j.clip=new THREE.Quaternion())).copy(j.b.quaternion); // an act bends joints the calm clips never move, and the mixer would leave those bent
   const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='throw'||f.state==='grabbed'?.7:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists||pz===P3.overhead?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field'||f.ch.ult==='smash')?.5:.25,dt));
   bodyLayer(f,av,dt);smoothPose(f,av,dt);
   av.wrap.position.set(wx(f.x)+(va?.x||0)+(av.vsep||0),wy(f.y)+(va?.y||0),0);av.inner.visible=f.y<G+60||game?.fk>=0; /* only the body: hiding its light too would rebuild every material */ // hidden while swallowed by a portal
@@ -3550,7 +3582,7 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
   // the champion holds their own pose and every few seconds shows off a strike, their finisher, then their special
   tick(dt){if(!this.r||!this.av)return;const av=this.av,ch=av.ch,cv=this.r.domElement,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
     if(cv.width!==Math.round(w*this.r.getPixelRatio())||cv.height!==Math.round(h*this.r.getPixelRatio())){this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix()}
-    this.t+=dt;if(this.t>3.6){this.t=0;const h=ch.mv.heavy,seq=['MX_jabcross',h.clip||'MX_'+h.mx,'MX_kick_round',ch.mv.special.mx?'MX_cast':'MX_uppercut'],name=seq[this.cue++%4];playClip(av,name,{once:1,key:'pv'+this.cue,fade:.12});this.back=av.clips[name].duration*.95}
+    this.t+=dt;if(this.t>3.6){this.t=0;const m=ch.mv,seq=[m.light2,m.heavy,m.fheavy,m.light3].map(x=>x.clip||'MX_'+x.mx),name=seq[this.cue++%4];playClip(av,name,{once:1,key:'pv'+this.cue,fade:.12});this.back=av.clips[name].duration*.95}
     if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,this.st[0],{...this.st[1],key:'st'+this.cue,fade:.25})}
     if(!this.drag){this.idle+=dt;this.rot+=this.vel*dt*60;this.vel*=1-dk(.08,dt);if(this.idle>1.5)this.rot+=dt*.35}
     av.wrap.rotation.y=this.rot;if(av.bare)CTRL.forEach((n,i)=>av.B[n].quaternion.copy(av.bare[i]));av.mixer.update(dt);av.bare=CTRL.map(n=>av.B[n].quaternion.clone()); // the mixer only rewrites joints that changed, so they are put back first

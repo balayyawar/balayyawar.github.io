@@ -3,7 +3,7 @@
 <title>Balayya War</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M32 2 48 32 32 62 16 32Z%27 fill=%27%23ffd24a%27/%3E%3Cpath d=%27M32 2 40 32 32 62 24 32Z%27 fill=%27%23ff5a1f%27/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="lib/pics/menu.webp?v=20261229174101">
+<link rel="preload" as="image" href="lib/pics/menu.webp?v=20261229175444">
 <style>
 :root{--gold:#ffd24a;--ember:#ff5a1f;--ink:#f4f6ff;--muted:#aeb6da;--panel:rgba(12,15,36,.72);--line:rgba(140,155,230,.22);--glass:blur(14px)}
 *{box-sizing:border-box;min-width:0}
@@ -128,7 +128,7 @@ body:has(#menu.on) #gl{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@medi
 #netMode b{font:400 46px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:2px;color:#ffcf47}
 #netMode span{font-weight:600;color:#fff}
 #loading{align-items:flex-start;justify-content:center;gap:0;padding:0 0 4vh 8vw;overflow:hidden;animation:none;background:#0a1322}
-#loading::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%),var(--pic,url("lib/pics/menu.webp?v=20261229174101")) 50% 50%/max(100vw,177.78vh) max(56.25vw,100vh) no-repeat;background-size:auto,auto,max(100vw,177.78vh) max(56.25vw,100vh)}
+#loading::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(4,8,16,.9) 0,rgba(5,13,28,.68) 34%,rgba(8,26,54,.3) 66%,rgba(6,16,36,.5)),linear-gradient(0deg,rgba(4,9,20,.8),transparent 34%),var(--pic,url("lib/pics/menu.webp?v=20261229175444")) 50% 50%/max(100vw,177.78vh) max(56.25vw,100vh) no-repeat;background-size:auto,auto,max(100vw,177.78vh) max(56.25vw,100vh)}
 #loading.match::before{inset:-40px;background-size:auto,auto,cover;filter:blur(14px)}
 .loadbox{height:calc(min(52px,6vh) + 3*max(44px,min(30px,4.4vh)*1.1 + 16px) + 2*min(6px,.8vh) );padding-top:min(64px,7.4vh);width:min(420px,76vw)} /* as tall as the menu's list, so the title does not move when the menu arrives */
 #loadBar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(232,238,248,.18);overflow:hidden}#loadBar i{display:block;height:100%;background:var(--gold);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .5s ease-out}
@@ -217,7 +217,7 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
           <div class="mrow"><span>Heavy strike</span><em>forward + <kbd>→</kbd></em></div>
           <div class="mrow"><span>Power punch (beats a crouch-block)</span><em>back + <kbd>←</kbd></em></div>
           <div class="mrow"><span>Back kick</span><em>back + <kbd>→</kbd></em></div>
-          <div class="mrow"><span>Roundhouse</span><em><kbd>→</kbd></em></div>
+          <div class="mrow"><span>Big kick</span><em><kbd>→</kbd></em></div>
           <div class="mrow"><span>Sweep (knocks down)</span><em>down + <kbd>→</kbd></em></div>
           <div class="mrow"><span>Launcher</span><em>down + <kbd>←</kbd></em></div>
           <div class="mrow"><span>Flying kick</span><em>in the air + <kbd>←</kbd></em></div>
@@ -227,7 +227,7 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
           <div class="mrow"><span>Jab, cross, kick ender</span><em><kbd>←</kbd> <kbd>←</kbd> <kbd>→</kbd></em></div>
           <div class="mrow"><span>Jab, roundhouse, punch ender</span><em><kbd>←</kbd> <kbd>→</kbd> <kbd>←</kbd></em></div>
           <div class="mrow"><span>Jab, roundhouse, heavy</span><em><kbd>←</kbd> <kbd>→</kbd> <kbd>→</kbd></em></div>
-          <div class="mrow"><span>Roundhouse into heavy or punch ender</span><em><kbd>→</kbd> <kbd>→</kbd> or <kbd>→</kbd> <kbd>←</kbd></em></div>
+          <div class="mrow"><span>Big kick into heavy or punch ender</span><em><kbd>→</kbd> <kbd>→</kbd> or <kbd>→</kbd> <kbd>←</kbd></em></div>
           <div class="mrow"><span>Launch, then juggle</span><em>down + <kbd>←</kbd>, then <kbd>←</kbd> or <kbd>→</kbd></em></div></div>
       </div>
       <p class="note">The direction you hold decides the move, the same way for every champion: none, forward, back or down. The back punch and back kick are each champion's own (see Champions). Down wins if you hold two. Press a little early and the move comes out as soon as you can act. A landed hit can flow straight into the next move. Juggles end in a knockdown after three air hits. The two enders are each champion's own. Hit someone while their attack is on its way for a counter, or after it missed for a punish: both hurt more and leave more time to follow up. One attack per jump, and a jump attack has landing recovery, so a blocked jump-in can be punished. Sweeps can only be blocked crouching.</p>
@@ -256,20 +256,20 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261229174101"></script>
-<script src="lib/three.min.js?v=20261229174101"></script>
-<script src="lib/GLTFLoader.js?v=20261229174101"></script>
-<script src="lib/CopyShader.js?v=20261229174101"></script>
-<script src="lib/EffectComposer.js?v=20261229174101"></script>
-<script src="lib/RenderPass.js?v=20261229174101"></script>
-<script src="lib/ShaderPass.js?v=20261229174101"></script>
-<script src="lib/Reflector.js?v=20261229174101"></script>
-<script src="lib/assets.js?v=20261229174101"></script>
-<script src="lib/audio.js?v=20261229174101"></script>
-<script src="lib/bodies.js?v=20261229174101"></script>
-<script src="lib/fightanims.js?v=20261229174101"></script>
-<script src="hair.js?v=20261229174101"></script>
-<script src="swings.js?v=20261229174101"></script>
-<script src="powers.js?v=20261229174101"></script>
-<script src="game.js?v=20261229174101"></script>
+<script src="lib/peerjs.min.js?v=20261229175444"></script>
+<script src="lib/three.min.js?v=20261229175444"></script>
+<script src="lib/GLTFLoader.js?v=20261229175444"></script>
+<script src="lib/CopyShader.js?v=20261229175444"></script>
+<script src="lib/EffectComposer.js?v=20261229175444"></script>
+<script src="lib/RenderPass.js?v=20261229175444"></script>
+<script src="lib/ShaderPass.js?v=20261229175444"></script>
+<script src="lib/Reflector.js?v=20261229175444"></script>
+<script src="lib/assets.js?v=20261229175444"></script>
+<script src="lib/audio.js?v=20261229175444"></script>
+<script src="lib/bodies.js?v=20261229175444"></script>
+<script src="lib/fightanims.js?v=20261229175444"></script>
+<script src="hair.js?v=20261229175444"></script>
+<script src="swings.js?v=20261229175444"></script>
+<script src="powers.js?v=20261229175444"></script>
+<script src="game.js?v=20261229175444"></script>
 </body></html>
