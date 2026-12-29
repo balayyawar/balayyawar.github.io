@@ -1723,7 +1723,7 @@ function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,st
   case'idle':if(broke(f))return['RE_break',{once:1,time:Math.max(0,f.t-f.brk+(f.av.frac||0))/60,key:'b'+f.brk,fade:.03}];if(f.landT>0)return['NinjaJump_Land',{once:1,ts:2.6,key:'l'+f.landId,fade:.05}];break;
   case'hurt':{const v=f.av,K=f.hurtK||'head',key='h'+f.hurtId,fr=v.frac||0;if(v.hId!==f.hurtId||f.stun>v.hS){v.hId=f.hurtId;v.hS=f.stun}
     if(K==='air'&&!f.ground)return['RE_air',{once:1,time:f.vy<0?cl(.5+f.vy/32,0,.5):cl(Math.max(.5+f.vy/32,1-(G-f.y)/100),.5,1),key:'air',fade:.05}]; // turns over with its own flight, feet back under it before it lands
-    const e=v.hS-f.stun+(f.stun<v.hS?fr:0),n=cl(v.hS,14,70);return['RE_'+(K==='air'?'up':K==='head'||K==='big'?K+(f.hurtId%2+1):K),{once:1,time:e<5?.09*e/5:lerp(.09,.6,cl((e-5)/(n-5),0,1)),key,fade:.03}]}
+    const e=v.hS-f.stun+(f.stun<v.hS?fr:0),n=cl(v.hS,14,70);return['RE_'+(K==='air'?'up':K==='head'||K==='big'?K+((f.hurtId|0)%2+1):K),{once:1,time:e<5?.09*e/5:lerp(.09,.6,cl((e-5)/(n-5),0,1)),key,fade:.03}]}
   case'down':{const K=f.lay===f.downId?'back':f.downK||'back',fl=SWINGS.floor,t=f.ground?fl+(DOWN_T-f.downT+(f.av.frac||0))/60:fl*cl((f.vy+6)/12,0,1);return['FALL_'+K+(K==='front'?'':'_'+riseOf(c)),{once:1,time:f.lay===f.downId?Math.max(t,.4):t,key:'d'+f.downId,fade:f.lay===f.downId?.01:.04}]} // the back meets the floor on the frame the fall ends
   case'ko':{const S=f.pi===game?.fv&&finS(game);if(S&&S.e!=='flat'&&finKeep(S)&&finLie(S))return['MX_ko',{once:1,at:f.av.clips.MX_ko.duration-.02,key:'lie',fade:.4}]}if(f.pi!==game?.fv){const K=f.lay===-1?'back':f.downK||'back',fl=SWINGS.floor,t=f.ground?Math.min(.68,fl+(f.koT+(f.av.frac||0))/60):fl*cl((f.vy+11)/22,0,1);return['FALL_'+K+(K==='front'?'':'_'+riseOf(c)),{once:1,time:f.lay===-1?Math.max(t,.4):t,key:'k'+(f.hurtId||0),fade:.04}]} // knocked out: thrown, down, and stays down
     if(f.lay===-1)return['MX_knockdown',{once:1,ts:.8,at:LAY,key:'kl',fade:.01}];return['MX_ko',{once:1,ts:1.1,fade:.08}];
@@ -2036,7 +2036,8 @@ function photoArena(i,o={}){const A=window.ARENA[i],T=A.tex,g=new THREE.Group(),
   for(const p of o.parts||[]){const m=particles(p);g.add(m);tick.push(m)}
   for(const[k,l,q]of o.fx||[]){const m=plumes(k,l,q);g.add(m);tick.push(m)}
   if(o.falls){const m=fallingWater(o.falls);g.add(m);tick.push(m)}
-  const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*15))*(1-c/.9)*(c<.12||c>.25?1:0):0;const k=ARENAFX?.light(s)??1;glow.value=(1+f*1.1)*k;d.intensity=dk*(1+f*1.6)*k}; // lightning lights the whole valley: two strikes, never a fast flicker (light-sensitive players)
+  const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*15))*(1-c/.9)*(c<.12||c>.25?1:0):0;const k=ARENAFX?.light(s)??1;glow.value=(1+f*1.1)*k;d.intensity=dk*(1+f*1.6)*(.45*k+.55)}; // the fighters stay readable when the arena goes dark
+ // lightning lights the whole valley: two strikes, never a fast flicker (light-sensitive players)
   g.userData={rim:g.userData0,bg:new THREE.Color(0x000000),fog:null,env,sun:d,look:{bg:1,dof:.25,ao:.3,...o.look},update:t=>{const s=t/60;for(const m of tick)m.userData.u.uTime.value=s;fu.uMir.value=mir&&mir.visible?1:0;storm(s)},
     free(){env.dispose();mir?.getRenderTarget().dispose();g.traverse(m=>{m.geometry?.dispose();const M=m.material;if(M){for(const k of['map','normalMap'])M[k]?.dispose();const t=M.uniforms?.map?.value;if(t&&!Object.values(fxTex).includes(t))t.dispose();M.dispose()}});lm.dispose();wear.dispose();fu.tMark.value?.dispose()}};
   return g}
@@ -2108,6 +2109,7 @@ const crackGlow=Array.from({length:4},()=>{const m=new THREE.Mesh(flatPlane(),ne
   vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;uniform vec3 c;uniform float k;varying vec2 u;void main(){float a=texture2D(t,u).a,r=length(u-.5);gl_FragColor=vec4(c*3.*k,a*k*smoothstep(.5,.1,r));}'}));m.visible=false;m.renderOrder=3;scene.add(m);return m});
 const puffs=Array.from({length:34},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,opacity:0,depthWrite:false}));s.visible=false;s.userData={t:1,life:1,s:1,o:0,v:new THREE.Vector3()};s.renderOrder=4;scene.add(s);return s});
 function puff(x,y,z,col,size,life,op,vx=0,vy=.3){if(quiet)return;const s=puffs[puffI++%puffs.length],u=s.userData;s.position.set(x,y,z);s.material.color.set(col);s.material.rotation=R(0,6);u.t=0;u.life=life;u.s=size;u.o=op;u.v.set(vx,vy,R(-.15,.15));s.visible=true}
+const ARENAFX=window.makeArenaFx?.({THREE,scene,R,cl,W,wx,libFile,inflate,puff,launch,chunk,sfx:(...a)=>sfx(...a),lowGfx:()=>gfxQ().parts<.5,crackTex,flatPlane,particles,plumes,fxReady,rockGeo,look:(v,w)=>{const L=STAGES[curStage]?.g.userData.look||{};grade.uniforms.uLook.value.set((L.exp??1)*(1-.035*v),(L.con??1.08)+.045*v,(L.sat??1.05)-.07*v,(L.warm??0)+w*v)},unpackImage:async(u,srgb)=>{const im=new Image();im.src=u;await im.decode();const t=new THREE.Texture(im);t.flipY=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t}});
 // everything small that flies off a hit, in one draw call: hot sparks (0), sweat and spit (1), splashes of blood (2), grit (3), and the flash of the blow itself (4)
 const FLY_N=420,fly=Array.from({length:FLY_N},()=>({on:0,k:0,t:0,life:1,s:1,g:0,drag:0,p:new THREE.Vector3(),v:new THREE.Vector3(),c:new THREE.Color()}));let flyI=0,flyLive=0;
 const flyMesh=(()=>{const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1);g.setIndex(q.index);g.setAttribute('position',q.attributes.position);for(const n of['aP','aV','aC']){const a=new THREE.InstancedBufferAttribute(new Float32Array(FLY_N*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a)}g.instanceCount=0;
@@ -2159,7 +2161,7 @@ const SHK={x:0,y:0,t:9,str:0,chroma:0,rad:0};
 function shockAt(x,y,str){if(quiet)return;SHK.x=wx(x);SHK.y=wy(y);SHK.t=0;SHK.str=str;SHK.chroma=Math.max(SHK.chroma,str*.8);if(str>.85)SHK.rad=Math.max(SHK.rad,str*.45)}
 // a body bursting: meat, bone and a storm of blood
 function gibs(x,y,dir){if(quiet)return;for(let i=0;i<48;i++){const b=i%4===0,a=R(0,PI*2);chunk(wx(x)+R(-.2,.2),wy(y)+R(-.7,.7),R(-.15,.2),Math.cos(a)*R(.6,4)+dir*1.4,R(1.5,7),Math.sin(a)*R(.4,3),R(.035,.1),b?'#d9cdb0':i%3?'#3a0406':'#5e0d10',1)}for(let k=0;k<5;k++)blood(x,y+R(-70,70),k%2?1:-1,1.7,56);for(let i=0;i<12;i++)puff(wx(x)+R(-.4,.4),wy(y)+R(-.7,.8),R(0,.4),'#5a0306',R(1,2.1),R(.6,1.2),.7,R(-1.6,1.6),R(-.2,1.2));lensBlood(9)}
-function clearCarnage(){POWERS.clear();for(const f of fly)f.on=0;flyLive=0;flyMesh.geometry.instanceCount=0;novas.forEach(m=>m.visible=false);for(let i=0;i<DROP_N;i++){drops[i].on=0;hideInst(dropMesh,i)}for(let i=0;i<ROCK_N;i++){rocks[i].on=0;hideInst(rockMesh,i)}for(let i=0;i<SPLAT_N;i++){splats[i].g=1;hideInst(splatMesh,i)}for(let i=0;i<CRACK_N;i++)hideInst(crackMesh,i);crackGlow.forEach(g=>g.visible=false);puffs.forEach(s=>s.visible=false);lens.length=0;Object.assign(SHK,{t:9,str:0,chroma:0,rad:0});grade.uniforms.uFx.value.set(0,0,0,0);grade.uniforms.uShock.value.set(0,0,0,0)}
+function clearCarnage(keep){POWERS.clear();for(const f of fly)f.on=0;flyLive=0;flyMesh.geometry.instanceCount=0;novas.forEach(m=>m.visible=false);for(let i=0;i<DROP_N;i++){drops[i].on=0;hideInst(dropMesh,i)}for(let i=0;i<ROCK_N;i++){rocks[i].on=0;hideInst(rockMesh,i)}if(!keep){for(let i=0;i<SPLAT_N;i++){splats[i].g=1;hideInst(splatMesh,i)}for(let i=0;i<CRACK_N;i++)hideInst(crackMesh,i)}crackGlow.forEach(g=>g.visible=false);puffs.forEach(s=>s.visible=false);lens.length=0;Object.assign(SHK,{t:9,str:0,chroma:0,rad:0});grade.uniforms.uFx.value.set(0,0,0,0);grade.uniforms.uShock.value.set(0,0,0,0)}
 function updCarnage(dt){let any=0;updFly(dt);
   for(let i=0;i<DROP_N;i++){const d=drops[i];if(!d.on)continue;any=1;d.v.y-=11.5*dt;d.v.multiplyScalar(1-.5*dt);d.p.addScaledVector(d.v,dt);
     if(d.p.y<.015){d.on=0;hideInst(dropMesh,i);if(d.s>.0068&&d.p.z<3)splat(d.p.x,d.p.z,d.s*R(15,34));continue}
@@ -2171,8 +2173,7 @@ function updCarnage(dt){let any=0;updFly(dt);
   for(const s of puffs)if(s.visible){const u=s.userData;u.t+=dt/u.life;if(u.t>=1){s.visible=false;continue}u.v.multiplyScalar(1-2.2*dt);s.position.addScaledVector(u.v,dt);const z=u.s*(.35+.9*Math.sqrt(u.t));s.scale.set(z,z,1);s.material.opacity=u.o*(1-u.t)**1.5}
   for(let i=lens.length;i--;){lens[i].t+=dt*(game?.fk>=0?1.9:1);if(lens[i].t>3.2)lens.splice(i,1)}}
 // things that shake and break behind the fighters, arenafx.js
-const ARENAFX=window.makeArenaFx?.({THREE,scene,R,cl,W,wx,libFile,inflate,puff,launch,chunk,sfx:(...a)=>sfx(...a),lowGfx:()=>gfxQ().parts<.5,unpackImage:async(u,srgb)=>{const im=new Image();im.src=u;await im.decode();const t=new THREE.Texture(im);t.flipY=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t}});
-const wreck=(x,pow)=>{const g=game;if(ARENAFX&&g?.F&&!g.over&&!(g.vsT>0)&&g.phase!=='intro')ARENAFX.wreck(g,x,pow)}; // fight state: runs in replayed frames too
+const wreck=(x,pow)=>{const g=game;if(ARENAFX&&g?.F&&!g.over&&!(g.vsT>0)&&g.phase!=='intro')ARENAFX.wreck(g,x,pow*(g.sv?.45:1))}; // in Survival the same things have to last fifteen fights // fight state: runs in replayed frames too
 const splatShapes=[0,1,2,3].map(q=>{const mk=n=>{const c=document.createElement('canvas');c.width=c.height=n;return[c,c.getContext('2d')]},[a,y]=mk(30),[c,x]=mk(256);y.drawImage(splatTex.image,q%2*256,(q>>1)*256,256,256,0,0,30,30);x.imageSmoothingQuality='high';x.drawImage(a,0,0,256,256); // shrunk and stretched again: soft, as drops on glass right before the lens are
   try{const d=x.getImageData(0,0,256,256);for(let i=0;i<d.data.length;i+=4){const v=d.data[i]/255,e=cl((v-.12)/.5,0,1),rim=1-Math.abs(e-.45)*2;d.data[i]=64+rim*60;d.data[i+1]=2+rim*6;d.data[i+2]=5+rim*6;d.data[i+3]=255*e*e*(3-2*e)*(.78+.22*rim)}x.putImageData(d,0,0)}catch(e){}return c});
 function drawLens(){for(const l of lens){X.save();X.globalAlpha=.6*cl(l.t*12,0,1)*cl((3.2-l.t)/1.6,0,1);X.translate(l.x,l.y+Math.max(0,l.t-.3)*l.r*.18);X.rotate(l.a);const s=l.r*3.2;X.drawImage(splatShapes[l.q],-s/2,-s/2,s,s);X.restore()}}
@@ -2277,7 +2278,7 @@ const XR_T=64,XR_K=36,XR_BONES=[ // joint, blood height, text, size of the break
 const XR_CAM=[[.75,.25,.1,.1,2.5,1.95],[-1.15,.55,.15,.05,2.3,1.8],[.5,-.2,-.75,-.45,2,1.5],[2.5,1.2,.35,.1,2.4,1.8],[.2,.95,1.15,.7,2.3,1.75]];
 let XR=null; // what is currently swapped to X-ray materials
 function setXray(v,a,melt,look){if(XR){for(const[o,m]of XR.sw)o.material=m;if(XR.v.av?.xs)XR.v.av.xs.visible=false;if(XR.st)XR.st.visible=true;if(!XR.melt){scene.background=STAGES[curStage]?.g.userData.bg||XR.bg;rockMesh.visible=true}XR=null}if(!v?.av?.xs)return;
-  const sw=[];for(const[f,m]of[[v,ghostV],[a,ghostA]])if(f?.av)for(const root of[f.av.wrap,f.av.extra.weapon])root?.traverse(o=>{if(o.isMesh&&o!==f.av.xs){sw.push([o,o.material]);o.material=look?lookMat(o.material,look):m}});
+  const sw=[];for(const[f,m]of[[v,ghostV],[a,ghostA]])if(f?.av)for(const root of[f.av.wrap,f.av.extra.weapon])root?.traverse(o=>{if(o.isMesh&&o!==f.av.xs&&o!==f.av.guard){sw.push([o,o.material]);o.material=look?lookMat(o.material,look):m}});
   const st=melt?null:STAGES[curStage]?.g;XR={v,a,sw,st,melt,bg:scene.background};v.av.xs.visible=!look;boneU.uReal.value=melt?.75:0;ghostV.uniforms.c.value.set(melt||'#2f8cff');if(!melt){if(st)st.visible=false;scene.background=XBG;rockMesh.visible=false}}
 const boneAt=(f,b)=>{const p=f.av.B[XR_BONES[b][0]].getWorldPosition(new THREE.Vector3());if(b===0)p.y+=.09*f.ch.scale;if(b===9)p.lerp(f.av.B.LeftLeg.getWorldPosition(_v1),.5);return p};
 // decides each frame which look applies, and drives the fracture
@@ -2301,9 +2302,9 @@ let warmQ=[],warmN=0;
 function warmStep(){const[avs,go]=warmQ.shift();try{avs.forEach((a,i)=>{a.wrap.position.set(i-.5,0,0);a.inner.visible=true});placeCamera({x:0,y:1.3,z:7},[0,0]);go();composer.render()}catch(e){console.warn('effects warm-up',e)}setXray(null);finG.visible=false}
 function warmTick(g){if(!warmQ.length||g.paused)return;const left=g.vsT-g.F.length*ENT_T;if(left>0){if(left<VS_T-55&&++warmN%4===0)warmStep()}else while(warmQ.length)warmStep()} // skipped the versus screen: do the rest at the cut
 const POWERS=makePowers({R,cl,lerp,PI,W,wx,wy,scene,ghostMat,IMPACT,prismAim,other:f=>other(f),gfxQ,xray:()=>XR}); // the look of specials and supers, powers.js
-function warmCarnage(avs){clearCarnage();const show=[...novas,...crackGlow,...puffs,...avs.flatMap(a=>a.extra.beam?[a.extra.beam,a.extra.star]:[]),...avs.map(a=>a.guard)];
+function warmCarnage(avs,keep){clearCarnage(keep);const show=[...novas,...crackGlow,...puffs,...avs.flatMap(a=>a.extra.beam?[a.extra.beam,a.extra.star]:[]),...avs.map(a=>a.guard)];
   try{avs.forEach((a,i)=>{a.wrap.position.set(i-.5,0,0);a.inner.visible=true});placeCamera({x:0,y:1.3,z:7},[0,0]);show.forEach(m=>m.visible=true);for(let k=0;k<5;k++)launch(k,0,1,0,0,.1,0,.05,9,'#fff');updFly(.001);POWERS.warm(game.F); // drawn for real, behind the loading screen: compiling alone still left a hitch
-    composer.render();warmQ=fightLooks(avs).map(go=>[avs,go]);warmN=0;if(avs.length>2)while(warmQ.length)warmStep()}catch(e){console.warn('effects warm-up',e)}setXray(null);clearCarnage();for(const a of avs){a.guard.visible=false;if(a.extra.beam)a.extra.beam.visible=a.extra.star.visible=false}}
+    composer.render();warmQ=fightLooks(avs).map(go=>[avs,go]);warmN=0;if(avs.length>2)while(warmQ.length)warmStep()}catch(e){console.warn('effects warm-up',e)}setXray(null);clearCarnage(keep);for(const a of avs){a.guard.visible=false;if(a.extra.beam)a.extra.beam.visible=a.extra.star.visible=false}}
 
 // ----- finisher stage: props, body looks and the loser's tumbling. Drawn from the clock alone, so rewinding online play needs nothing here
 const finG=new THREE.Group();finG.visible=false;scene.add(finG);
@@ -2499,7 +2500,7 @@ function loadLook(i){const e=$('loading');e.classList.add('match');e.style.setPr
 async function newMatch(mode,picks,stage,diff){const no=++loadNo; // true once the match is on screen
   warmQ=[];setXray(null);clearCarnage();loadLook(stage);show('loading');clearShowcase();if(game)game.F?.forEach(f=>disposeAvatar(f.av));
   const[avs]=await Promise.all([Promise.all(picks.map(avatar)),arenaReady(stage),ARENAFX?.load(stage)]);if(no!==loadNo){avs.forEach(disposeAvatar);return false}
-  ARENAFX?.use(stage);game=null;avs.forEach(a=>scene.add(a.wrap));useStage(stage);applyGfx(true);
+  ARENAFX?.use(stage);ARENAFX?.mood(0,true);game=null;avs.forEach(a=>scene.add(a.wrap));useStage(stage);applyGfx(true);
   const ex=avs.flatMap(a=>[a.extra?.field,a.extra?.weapon,...(a.hero?.fly||[])]).filter(Boolean).map(o=>{if(!o.parent)scene.add(o);const v=o.visible;o.visible=true;return[o,v]});
   const linked=linkAhead([()=>{},...fightLooks(avs)]);setXray(null);finG.visible=false;for(const[o,v]of ex)o.visible=v;avs.forEach(a=>scene.remove(a.wrap));await linked;if(no!==loadNo){avs.forEach(disposeAvatar);return false}
   tally.t=0;tally.combo=[];game={mode,picks,stage,diff,wins:picks.map(()=>0),round:1,t:0,proj:[],parts:[],meters:picks.map(()=>0),avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
@@ -2516,7 +2517,8 @@ function updEntrance(f,E,dt,t){const g=game,i=g.F.indexOf(f),cur=E?g.F.indexOf(E
     f.dir=av.ms=-d;av.wrap.rotation.y=d*.5;if(av.yaw)av.yaw.v=0;updAvatar(f,dt,t);f.dir=av.ms=d;f.state=st;f.pose3=null;return}
   f.wait=i>cur;if(i!==cur)return updAvatar(f,dt,t);f.state='win';updAvatar(f,dt,t);f.state=st}
 const VS_EYE=1.62,VS_LOW={yellowman:1.24},vsK=g=>1-(g.vsT-g.F.length*ENT_T)/VS_T; // VS_LOW: head height of those who crouch
-const finalRound=g=>g.wins.every(w=>w===1); // everyone is one win away, so this round decides the match
+const topDog=g=>g.sv?g.win:g.wins.findIndex(v=>v>=2); // who won the whole match
+const finalRound=g=>g.sv?g.sv.i===SURV.N-1:g.wins.every(w=>w===1); // everyone is one win away, so this round decides the match
 function startRound(){const g=game;if(g.picks.length>2&&g.round===1)g.seatOff=Math.floor(rnd()*3); // who starts in the middle spot is drawn from the synced seed, so no player slot is favoured
   g.F=g.picks.length>2?[0,1,2].map(i=>{const seat=(i+g.seatOff+g.round-1)%3,x=[260,640,1020][seat];return mkF(g.picks[i],x,seat===2?-1:1,i)}):[mkF(g.picks[0],420,1,0),mkF(g.picks[1],860,-1,1)];g.F.forEach((f,i)=>{f.meter=g.meters[i];f.av=g.avs[i];if(f.av){f.av.wrap.rotation.y=f.dir*PI/2;f.av.prev={}}});
   Object.assign(g,{proj:[],phase:'intro',pt:0,timer:60,ft:0,shake:0,hitstop:0,cine:null,slow:0,endText:'',xrT:0,fk:-1,fv:-1})}
@@ -2537,10 +2539,17 @@ function readInput(maps){const h=v=>maps.some(m=>[].concat(m[v]).some(k=>keys.ha
   const q=v=>h(v)||p(v); // a tap shorter than one frame still counts
   return{L:q('L'),R:q('R'),U:q('U'),D:q('D'),P:p('P'),K:p('K'),G:p('G'),S:p('S'),B:q('B')}}
 
+const SURV=window.makeSurvival?.({$,ROSTER,rangeOf:id=>PLAY[id][1].toLowerCase(),cl,sfx:(...a)=>sfx(...a),show:id=>show(id),VER});
 // ----- AI
 const DIFF={easy:{turn:28,react:22,block:.2,agg:.35,ult:.3},normal:{turn:18,react:13,block:.5,agg:.55,ult:.6},hard:{turn:9,react:6,block:.82,agg:.75,ult:.9}};
-function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,fw=i=>tw?i.R=1:i.L=1,bk=i=>tw?i.L=1:i.R=1;
-  if(f.state==='attack'&&f.hitDone&&!f.hitBlk&&(f.mv.chain||f.mv.kchain)&&Math.random()<D.agg*.3)return Math.random()<.6&&f.mv.chain?{P:1}:{K:1};
+// habits of a fighting style, used in Survival (survival.js): true once it has made up its mind
+function lean(f,o,D,d,i,fw,bk){const r=Math.random,s=f.ch.scale,near=f.ch.mv.light.reach*s;if(!f.ground)return false;
+  if(D.grab&&o.ground&&d<130*s&&r()<D.grab*.5)i.G=1;else if(D.rush&&d>170&&d<430&&r()<D.rush)i.X=1;
+  else if(D.zone&&f.cd<=0&&d>170&&r()<D.zone){fw(i);i.P=1}else if(D.zone&&d>60&&d<200&&r()<D.zone*.4)bk(i);
+  else if(D.poke&&d>near*.8&&d<f.ch.mv.heavy.reach*s&&r()<D.poke){fw(i);i.K=1}else if(D.mix&&d<near*1.1&&r()<D.mix){i.D=1;i[r()<.5?'K':'P']=1}
+  else if(D.bait&&d<near*1.5&&r()<D.bait)bk(i);else return false;return true}
+function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=game.brains?.[f.pi]||DIFF[game.diff],tw=o.x>f.x,fw=i=>tw?i.R=1:i.L=1,bk=i=>tw?i.L=1:i.R=1;
+  if(f.state==='attack'&&f.hitDone&&!f.hitBlk&&(f.mv.chain||f.mv.kchain)&&Math.random()<(D.combo??D.agg*.3))return Math.random()<.6&&f.mv.chain?{P:1}:{K:1};
   if(f.state==='jump'&&Math.abs(o.x-f.x)<150&&Math.random()<D.agg*.08)return Math.random()<.5?{P:1}:{K:1};
   if(f.state==='grabbed')return Math.random()<D.block*.04?{G:1}:{};
   if(f.ground&&FREE.includes(f.state)&&(o.x-f.x)*f.dir<0){a.tn=(a.tn||0)+1;if(a.tn<D.turn+Math.random()*8)return{};a.tn=a.t=0;return tw?{R:1}:{L:1}}a.tn=0; // someone got behind: it takes a moment to notice and turn
@@ -2553,15 +2562,16 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=DIFF[game.diff],tw=o.x>f.x,
   const opening=o.state==='attack'&&!o.mv?.fdash&&(o.hitBlk||!o.hitDone)&&o.ground&&o.mt>=o.mv.s+(o.mv.a||0)&&d<f.ch.mv.light.reach*f.ch.scale*1.15; // the attacker is recovering from a blocked or missed attack: punish it
   const jumpIn=!o.ground&&(o.state==='jump'||(o.state==='attack'&&o.mv?.air))&&d<190&&Math.sign(o.vx||0)!==(tw?1:-1);
   if(f.ground&&game.proj.some(p=>p.o===o&&p.kind==='quake'&&p.delay<12)&&Math.random()<D.block)i.U=1;
-  else if(f.ground&&opening&&Math.random()<D.block){i.P=1;if(Math.random()<.35)i.D=1}
+  else if(f.ground&&opening&&Math.random()<(D.punish??D.block)){i.P=1;if(Math.random()<.35)i.D=1}
   else if(f.ground&&o.ground&&(o.spam||0)>=2&&d<160&&Math.random()<D.block){i.B=1;if(o.mv?.low)i.D=1} // a spammer gets blocked and punished, not walked into
   else if(f.ground&&o.state==='walk'&&Math.sign(o.vx)===(f.x>o.x?1:-1)&&d<f.ch.mv.light.reach*f.ch.scale*1.3&&Math.random()<D.block*.8)i.P=1; // check someone walking in with a quick jab
-  else if(f.ground&&jumpIn&&Math.random()<D.block){if(d<130&&Math.random()<.55){i.D=1;i.P=1}else i.B=1} // anti-air: uppercut a close jump-in, otherwise block it
+  else if(f.ground&&jumpIn&&Math.random()<(D.aa??D.block)){if(d<130&&Math.random()<.55){i.D=1;i.P=1}else i.B=1} // anti-air: uppercut a close jump-in, otherwise block it
   else if(f.meter>=100&&rnd<D.ult)i.S=1;
   else if(o.state==='block'&&o.lowGuard&&f.ground&&d<110&&rnd<D.agg*.3){bk(i);i.P=1} // the back punch goes through a crouching block
   else if(o.state==='block'&&f.ground&&d<140&&rnd<D.agg*.55){if(d<140*f.ch.scale&&rnd<D.agg*.35)i.G=1;else{i.X=1;a.inp={};a.tn=99;a.t=0;return i}} // open a guard up: throw them, or dash through and hit their back
   else if(threat&&Math.random()<D.block){if(near&&d>240&&near.kind!=='bolt'&&near.kind!=='fire'&&Math.random()<.6)i.U=1; // jump a projectile only from far away; up close, block it
     else{i.B=1;if(o.mv?.low)i.D=1}} // block; crouch-block a crouching attack
+  else if(lean(f,o,D,d,i,fw,bk));
   else if(d>260){if(f.cd<=0&&rnd<.3){fw(i);i.P=1}else{fw(i);if(rnd>.93)i.U=1}}
   else if(d>f.ch.mv.heavy.reach*f.ch.scale*.95){fw(i);if(rnd<.08)i.U=1;else if(rnd<.2&&f.cd<=0)i.P=1}
   else{if(rnd<D.agg*.45)i.P=1;else if(rnd<D.agg*.58){i.D=1;i.K=1}else if(rnd<D.agg*.7)i.K=1;else if(rnd<D.agg*.8){i.D=1;i.P=1}
@@ -2708,8 +2718,8 @@ function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.
 function ko(d,a){const g=game;d.state='ko';d.koT=0;d.downK=behindOf(a,d)?'front':d.hurtK==='leg'?'sweep':'back';d.vy=-11;d.vx=(Math.sign(d.x-a.x)||1)*9;d.ground=false;sfx('ko',{x:d.x});
   const alive=g.F.filter(f=>f.state!=='ko');if(g.F.length>2&&alive.length>1){g.slow=40;g.shake=18;addPart({x:d.x,y:d.y-170,vx:0,vy:-.6,life:80,max:80,c:'#ff5a4a',txt:'ELIMINATED',type:'text'});return}
   const w=g.F.length>2?(alive[0]||a):a;g.proj=[];g.phase='end';g.pt=0;g.slow=90;g.win=w.pi;g.wins[w.pi]++;g.endText='K.O.';
-  if(g.wins[w.pi]>=2){g.phase='finish';g.slow=60;g.fv=d.pi;g.endText='';d.state='hurt';d.stun=50;d.hurtK='big';d.vy=-6;d.vx*=.5;d.inv=1e6}} // match won: they stay up just long enough to be finished
-function timeUp(){const g=game,r=g.F.map(f=>f.state==='ko'?-1:f.hp/f.ch.hp),mx=Math.max(...r);g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=r.filter(v=>v===mx).length>1?-1:r.indexOf(mx);if(g.win>=0)g.wins[g.win]++}
+  if(g.sv?g.sv.boss&&!w.pi:g.wins[w.pi]>=2){g.phase='finish';g.slow=60;g.fv=d.pi;g.endText='';d.state='hurt';d.stun=50;d.hurtK='big';d.vy=-6;d.vx*=.5;d.inv=1e6}} // match won: they stay up just long enough to be finished
+function timeUp(){const g=game,r=g.F.map(f=>f.state==='ko'?-9:f.hp/f.ch.hp-(g.sv&&!f.pi?g.sv.hp0:1)), /* who lost less; in Survival counted from the health you walked in with */mx=Math.max(...r);g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=r.filter(v=>v===mx).length>1?-1:r.indexOf(mx);if(g.sv&&g.win<0)g.win=0;if(g.win>=0)g.wins[g.win]++}
 function upd(f,o){if(f.fz)return; // left as a finisher placed them
   f.t++;if(f.spam>0&&f.t%40===0)f.spam--; // a stale move freshens up when you mix things up or pause
   if(f.guardT>0)f.guardT--;else if(f.state!=='block'&&f.lock<=0)f.guard=Math.min(100,(f.guard??100)+.3); // the guard recovers only while you are not blocking, and not until 1.5 s after the last blocked hit
@@ -3013,7 +3023,7 @@ pole:{b:[[0,'Idle_Loop',{...DOWN,Spine:[0,.85,.55],Neck:[0,.5,.85]}],[26,,{...DO
  p:[{k:'bolt',t:[26,52],n:4,st:3,f:[-200,900],dx:130,o:[0,170],L:1,s:.6},{k:'bolt',t:[36,86],n:3,f:'h',o:'l',L:1,s:.3},{k:'bolt',t:[88,116],n:2,st:3,f:'h',o:[-260,420,-60],L:1,s:.4},{k:'bolt',t:[88,116],n:2,st:3,f:'l',o:[260,420,-60],L:1,s:.4},{k:'ring',t:[88,124],n:2,st:10,f:[0,4],hz:1,d:26,e:'out',s:.3,s1:2.2}],fx:[[26,'zap',0,170,2.2],[54,'steel'],[70,'steel'],[88,'zap',0,220,1.6],[90,'gr',0,0,1]]}};
 const actOf=f=>{if(f.pose3)return f.pose3;const A=game?.act;return A&&A.f===f?A:null}; // pose3: how they stand on the versus screen
 // E: the entrance now playing. Entrances use the same beats, once, and may also travel: x metres from their spot (minus = behind them), j jump height on the way, e easing, s 1 = seen from the side
-function tickAct(g,dt,E){if(!g.over&&!E){g.act=null;return}const f=E?E.f:g.F[Math.max(0,g.wins.findIndex(v=>v>=2))],S=(E?ENTERS:WINS)[f.ch.id];if(!S||!E&&f.state!=='win'){g.act=null;return}
+function tickAct(g,dt,E){if(!g.over&&!E){g.act=null;return}const f=E?E.f:g.F[Math.max(0,topDog(g))],S=(E?ENTERS:WINS)[f.ch.id];if(!S||!E&&f.state!=='win'){g.act=null;return}
   const A=g.act?.f===f&&g.act.S===S?g.act:(g.act={f,S,t:0,fired:0,x:0}),B=S.b;A.t=E?E.k*ENT_T:A.t+Math.min(dt,.1)*60;const c=E?0:Math.floor(A.t/S.n),m=A.m=E?A.t:A.t-c*S.n;let i=B.length-1;while(i&&B[i][0]>m)i--;let j=i;while(j&&!B[j][1])j--;
   const b=B[i],pre=B[i?i-1:B.length-1],o=A.o=b[3]||{},po=pre[3]||{},q=c||i?cl((m-b[0])/(o.q||16),0,1):1,k=EASE[o.e||'io'](q),R0=B[B.length-1][3]?.r||0,co=B[j][3]||{},P=b[2]||{},O=pre[2]||{},r0=i?po.r||0:0;
   A.clip=[B[j][1],{once:!/_Loop$|idle/i.test(B[j][1]),ts:co.ts||1,key:'w'+c+'.'+j,fade:.25,at:co.at}];
@@ -3164,7 +3174,7 @@ const cpuFighter=(g,f)=>!g.net&&(g.mode==='cpu'||g.mode!=='pvp'&&f.pi>0);
 function step(){const g=game;g.t++;updParts();
   if(g.vsT>0&&g.phase==='intro'){const n=g.F.length*ENT_T,skip=(g.net?g.netIn:g.mode==='pvp'?MAP.map(m=>readInput([m])):[readInput([SOLO])]).some(i=>i&&(i.P||i.K||i.S));if(!g.net)pressed.clear();
     if(skip)g.vsT=g.vsT>n?n:Math.floor((g.vsT-1)/ENT_T)*ENT_T;else g.vsT--; // punch, kick or super skips to the next part
-    if(g.vsT===n+VS_T-6)sfx('whoosh',{heavy:1});if(g.vsT===n+VS_T-44){sfx('boom');sfx('steel')}return} // VS screen and entrances
+    if(g.sv&&g.vsT===ENT_T-26)svArrive(g);if(g.vsT===n+VS_T-6)sfx('whoosh',{heavy:1});if(g.vsT===n+VS_T-44){sfx('boom');sfx('steel')}return} // VS screen and entrances
   if(g.xrT>0){if(--g.xrT===XR_K)xrSnap(g);if(!g.net)pressed.clear();return}
   if(g.cine){const cf=g.cine.f;if(FLOAT[cf.ch.ult]){cf.y+=(G-FLOAT[cf.ch.ult]-cf.y)*.05;cf.vy=0;cf.ground=false;if(g.t%3===0)addPart({x:cf.x+R(-30,30),y:cf.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:cf.ch.accent,sz:R(3,6),type:'dot',add:1})}
     if(--g.cine.t<=0){const f=g.cine.f,n=g.proj.length;ultFx(f,other(f));for(let i=n;i<g.proj.length;i++)g.proj[i].ult=1;g.ultEnd=g.t+300;g.cine=null}if(!g.net)pressed.clear();return}
@@ -3173,8 +3183,8 @@ function step(){const g=game;g.t++;updParts();
   if(g.hitstop>0){g.hitstop--;return}
   if(g.slow>0){g.slow--;if(g.t%3)return}
   if(g.phase==='fatal'){fatalStep(g);if(!g.net)pressed.clear();return}
-  if(g.phase==='intro'){g.pt++;if(g.pt===8)voice(finalRound(g)?'final_round':'round_'+Math.min(3,g.round));if(g.pt===62)voice('fight');if(g.pt>=100)g.phase='fight'}
-  else if(g.phase==='end'){g.pt++;if(g.fk>=0&&g.pt===FIN_FALL)finFall(g);if(g.pt===70)g.F.forEach(f=>{if(f.pi===g.win&&f.state!=='ko'){f.state='win';f.mv=null}});if(g.pt===220)nextRound()}
+  if(g.phase==='intro'){g.pt++;if(g.pt===8&&(!g.sv||finalRound(g)))voice(finalRound(g)?'final_round':'round_'+Math.min(3,g.round));if(g.pt===62)voice('fight');if(g.pt>=100)g.phase='fight'}
+  else if(g.phase==='end'){g.pt++;if(g.fk>=0&&g.pt===FIN_FALL)finFall(g);if(g.pt===70)g.F.forEach(f=>{if(f.pi===g.win&&f.state!=='ko'){f.state='win';f.mv=null}});if(g.pt===(g.sv&&!g.win&&g.fk<0?150:220))nextRound()}
   const fin=g.phase==='finish';if(fin){const v=g.F[g.fv],a=g.F[g.win];if(++g.pt===20)sfx('roar');if(g.pt%64===40)sfx('sub');
     if(g.pt>FIN_WAIT){endFatal(g,'K.O.');v.vy=-5;v.vx=(Math.sign(v.x-a.x)||1)*4;v.ground=false;sfx('ko',{x:v.x})}}
   for(const f of g.F){const o=fin&&f.pi===g.win?g.F[g.fv]:other(f);
@@ -3195,12 +3205,26 @@ function step(){const g=game;g.t++;updParts();
 // the result: who won, seen from the player's side, and four numbers from the match
 const tally={t:0,combo:[]};
 function tallyTick(g,dt){if(g.phase!=='fight'||g.over||g.vsT>0)return;tally.t+=dt;g.F.forEach((f,i)=>tally.combo[i]=Math.max(tally.combo[i]||0,f.combo))}
-function endScreen(g,w){const me=g.net?NET.me:g.mode==='ai'?0:w,f=g.F[w],won=w===me,s=Math.round(tally.t);$('end').classList.toggle('lost',!won);$('endK').textContent=won?'Victory':'Defeat';$('endT').textContent=f.ch.name;$('endS').textContent='';
+const stat=(v,k)=>{const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');b.textContent=v;t.textContent=k;d.append(b,t);return d};
+function endScreen(g,w){$('endBest').hidden=$('endRun').hidden=true;$('again').textContent='Rematch';$('rechar').textContent='Change champions';const me=g.net?NET.me:g.mode==='ai'?0:w,f=g.F[w],won=w===me,s=Math.round(tally.t);$('end').classList.toggle('lost',!won);$('endK').textContent=won?'Victory':'Defeat';$('endT').textContent=f.ch.name;$('endS').textContent='';
   const rounds=g.wins.map((n,i)=>[n,i===me]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).join(' – ');
-  for(const[v,k]of[[rounds,'Rounds'],[`${s/60|0}:${String(s%60).padStart(2,'0')}`,'Fight time'],[tally.combo[me]||0,'Best combo'],[Math.round(100*Math.max(0,f.hp)/f.ch.hp)+'%',won?'Health left':'Their health left']]){const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');b.textContent=v;t.textContent=k;d.append(b,t);$('endS').append(d)}
+  for(const[v,k]of[[rounds,'Rounds'],[`${s/60|0}:${String(s%60).padStart(2,'0')}`,'Fight time'],[tally.combo[me]||0,'Best combo'],[Math.round(100*Math.max(0,f.hp)/f.ch.hp)+'%',won?'Health left':'Their health left']])$('endS').append(stat(v,k));
   show('end')}
-function nextRound(){const g=game;g.meters=g.F.map(f=>f.meter);const w0=g.wins.findIndex(v=>v>=2);if(w0>=0){g.over=true;const w=w0;endScreen(g,w);
+function nextRound(){const g=game;if(g.sv)return svDone(g);g.meters=g.F.map(f=>f.meter);const w0=g.wins.findIndex(v=>v>=2);if(w0>=0){g.over=true;const w=w0;endScreen(g,w);
     const wf=g.F[w];voice(wf.hp>=wf.ch.hp?'flawless_victory':g.mode==='ai'?(w===0?'you_win':'you_lose'):g.net?(w===NET.me?'you_win':'you_lose'):'winner');Music.play('menu')}else{g.round++;startRound()}}
+
+// ----- Survival (rules and screens in survival.js): g.sv is the run. Every opponent is an ordinary one-round fight in the same arena
+function svArrive(g){const sv=g.sv,f=g.F[1],k=SURV.stage(sv.i),fresh=k&&!(sv.i%SURV.PER);if(fresh)ARENAFX?.mood(k);if(!fresh&&!sv.boss)return;sfx('boom');sfx(sv.boss?'roar':'sub');g.shake=sv.boss?16:12;ARENAFX?.jolt(f.x,sv.boss?1.8:1.5);if(sv.boss){breakGround(f.x,1.1,f.ch.accent);dust(f.x-60);dust(f.x+60)}}
+const svFoe=sv=>ROSTER.find(c=>c.id===sv.ids[sv.i]);
+async function svStart(ch){const sv=SURV.begin(ch.id,STAGES.length);if(await newMatch('ai',[ch,svFoe(sv)],sv.arena,'normal'))svFight(sv)}
+function svFight(sv){const g=game,p=g.F[0];Object.assign(g,{sv,brains:[null,SURV.brain(sv.i,g.picks[1])]});sv.hp0=sv.hp;p.hp=p.chip=sv.hp*p.ch.hp;p.meter=sv.meter;ARENAFX?.mood(Math.max(0,SURV.stage(sv.i)-(sv.i%SURV.PER?0:1)),true)}
+async function svDone(g){const sv=g.sv,p=g.F[0],won=g.win===0;g.over=true;sv.t=tally.t;sv.combo=Math.max(...tally.combo.slice(0,1),0);sv.meter=p.meter;
+  if(!SURV.book(sv,won,won?p.hp/p.ch.hp:0)){$('again').textContent='Try again';$('rechar').textContent='Change champion';SURV.results(sv,stat);voice(won?'you_win':'you_lose');Music.play('menu');return}
+  const scr=SURV.between(sv),no=++loadNo,me=g.avs[0],av=await avatar(svFoe(sv)),gone=()=>game!==g||no!==loadNo;if(gone())return disposeAvatar(av);
+  scene.add(av.wrap);const ex=[av.extra?.field,av.extra?.weapon,...(av.hero?.fly||[])].filter(Boolean).map(o=>{if(!o.parent)scene.add(o);const v=o.visible;o.visible=true;return[o,v]}),linked=linkAhead([()=>{},...fightLooks([me,av])]);setXray(null);finG.visible=false;for(const[o,v]of ex)o.visible=v;scene.remove(av.wrap);await linked;await scr.wait;if(!gone())await scr.black();if(gone())return disposeAvatar(av);
+  // behind the dark screen: the loser is taken away, the winner and the damaged arena stay
+  disposeAvatar(g.avs[1]);warmQ=[];const avs=[me,av];game={mode:'ai',picks:[g.picks[0],svFoe(sv)],stage:g.stage,diff:'normal',wins:[0,0],round:1,t:0,proj:[],parts:[],meters:[sv.meter,0],avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0,brk:g.brk,brkX:g.brkX};
+  scene.add(av.wrap);startRound();svFight(sv);warmCarnage(avs,true);while(warmQ.length)warmStep();Object.assign(perf,{sum:0,n:0,bad:0,sec:-1});game.vsT=ENT_T;pressed.clear();show(null)}
 
 // ================= online play: peer-to-peer with rollback =================
 // Both computers run the same fight from the same seed. Each frame they swap inputs; a missing opponent input is
@@ -3488,7 +3512,8 @@ function drawEntrance(E){const c=E.f.ch,bar=H*.1*Math.min(1,E.k*8),L=mirrored()?
   X.save();X.fillStyle='#000';X.fillRect(0,0,W,bar);X.fillRect(0,H-bar,W,bar);
   X.globalAlpha=q;X.translate(o,0);X.textAlign=L?'left':'right';X.textBaseline='alphabetic';
   const gr=X.createLinearGradient(L?0:W,0,L?W*.6:W*.4,0);gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=gr;X.fillRect(L?-W*.4:W*.4,H*.66,W,H*.21);
-  X.letterSpacing='1px';carved(c.name,x,H*.795,96,W*.6);X.letterSpacing='2px';label(`${c.title}, ${ELEMENT[c.id]}`.toUpperCase(),x,H*.845,30,c.accent);X.restore();
+  const sv=E.f.pi?game.sv:null;if(sv){X.letterSpacing='2px';X.font='800 26px "Saira X","Arial Narrow",sans-serif';const T=[[finalRound(game)?'THE LAST OPPONENT':`OPPONENT ${sv.i+1} OF ${SURV.N}`,STEEL],[SURV.STAGE[SURV.stage(sv.i)].toUpperCase(),BRASS],...(sv.boss?[['BOSS','#ff5a5f']]:[])],w=T.map(q=>X.measureText(q[0]).width+24);let lx=L?x:x-w.reduce((p,q)=>p+q,-24);X.textAlign='left';T.forEach(([q,c],i)=>{label(q,lx,H*(sv.boss?.662:.688),26,c);lx+=w[i]});X.textAlign=L?'left':'right'}
+  X.letterSpacing='1px';carved(c.name,x,H*(sv?.8:.795),sv?.boss?122:96,W*.6);X.letterSpacing='2px';label(`${c.title}, ${ELEMENT[c.id]}`.toUpperCase(),x,H*.845,30,c.accent);X.restore();
   X.save();X.font='500 15px Saira,sans-serif';X.textAlign='center';X.fillStyle='rgba(255,255,255,.7)';X.fillText('Punch or kick to skip',W/2,H-bar/2+5);X.restore()}
 // versus screen: both champions live in the arena, each half washed in its champion's colour, a steel slash between them
 const CARVED='900 SIZEpx Cinzel,Georgia,serif';
@@ -3530,26 +3555,30 @@ function plate(f,L,tag){const c=f.ch,key=[c.id,L,tag?.[0],!!c.face?.width,HR].jo
   X.save();X.translate(bx,75);if(!L)X.scale(-1,1);X.textAlign=L?'left':'right';X.letterSpacing='1.2px';const nm=c.name.toUpperCase();label(nm,0,0,28,FROST);if(tag){const w=X.measureText(nm).width+11;X.letterSpacing='1px';label(tag[0],L?w:-w,-1,19,tag[1])}X.restore();
   X=X0;plates.set(key,p);return p}
 function skew(x,y,w,h,k){X.beginPath();if(w<.5)return;k=Math.min(k,w);X.moveTo(x,y);X.lineTo(x+w,y);X.lineTo(x+w-k,y+h);X.lineTo(x,y+h);X.closePath()} // square at the portrait, slanted towards the timer
+// Survival, under the clock: fifteen marks in five groups, the longer one in each is the boss
+function svHud(g){const sv=g.sv,n=SURV.N,P=SURV.PER,w=13,gap=4,grp=11,W0=n*(w+gap)-gap+(n/P-1)*(grp-gap)+n/P*7;let x=W/2-W0/2;X.save();for(let i=0;i<n;i++){const b=SURV.boss(i),q=w+(b?7:0);skew(x,86,q,6,4);X.fillStyle=i<sv.i?BRASS:i===sv.i?`rgba(255,255,255,${.72+.28*Math.sin(g.t*.12)})`:'rgba(8,10,13,.72)';X.fill();if(i>sv.i){X.strokeStyle=b?'rgba(216,52,58,.85)':'rgba(166,184,204,.5)';X.lineWidth=1;X.stroke()}x+=q+(i%P===P-1?grp:gap)}
+  X.textAlign='center';X.letterSpacing='1.5px';label(`${sv.i+1} OF ${n}`,W/2,116,20,FROST);X.restore()}
 function hud(){const g=game;if(g.F.length>2)return hud3();X.save();const[bx,by,bw,bh]=HB,[mx,my,mw,mh]=HM;
-  for(const f of g.F){const L=mirrored()?!!f.pi:!f.pi,hr=cl(f.hp/f.ch.hp,0,1),cr=cl(f.chip/f.ch.hp,0,1),low=hr<=.3&&hr>0,full=f.meter>=100,A=f.ch.accent,hf=hudFx[f.pi]||={},o=g.F[1-f.pi];hf.hp??=f.hp;hf.from??=1;hf.flash??=0;
+  for(const f of g.F){const L=mirrored()?!!f.pi:!f.pi,back=g.sv&&!f.pi&&g.phase==='intro'?1-(1-cl(g.pt/70,0,1))**3:1,hr=lerp(g.sv?.from??0,cl(f.hp/f.ch.hp,0,1),back),cr=cl(f.chip/f.ch.hp,0,1),low=hr<=.3&&hr>0,full=f.meter>=100,A=f.ch.accent,hf=hudFx[f.pi]||={},o=g.F[1-f.pi];hf.hp??=f.hp;hf.from??=1;hf.flash??=0;
     if(!(f.combo>0&&f.comboT>0))hf.was=o.hp; // the opponent's health before this combo, to show what the combo took
     if(f.hp<hf.hp-.5){hf.from=Math.max(hf.from,hf.hp/f.ch.hp);hf.flash=16}hf.hp=f.hp;if(hf.flash>0)hf.flash--;else hf.from=hr;
     const p=plate(f,L,tagFor(f));X.drawImage(p,L?0:W-620,0,620,114);
     X.save();if(!L){X.translate(W,0);X.scale(-1,1)} // from here on both sides are drawn as the left one
     X.fillStyle='#8c1f26';skew(bx,by,bw*cr,bh,8);X.fill();
     X.fillStyle=healthMetal(by,bh,low);skew(bx,by,bw*hr,bh,8);X.fill();
+    if(g.sv&&!f.pi&&g.phase==='intro'&&hr>g.sv.from){X.fillStyle=BRASS;X.globalAlpha=g.pt>70?1-(g.pt-70)/30:1;skew(bx+bw*g.sv.from,by,bw*(hr-g.sv.from),bh,8);X.fill();X.globalAlpha=1} // the health won back glows in
     if(low){X.globalAlpha=.16+.16*Math.sin(g.t*.2);X.fillStyle='#fff';X.fill();X.globalAlpha=1}
     if(hf.flash>0){X.globalAlpha=hf.flash/16;X.fillStyle='#fff';X.beginPath();X.rect(bx+bw*hr-8,by,bw*Math.max(0,hf.from-hr)+8,bh);X.fill();X.globalAlpha=1}
     X.fillStyle='rgba(8,10,13,.45)';for(let k=1;k<4;k++)X.fillRect(bx+bw*k/4,by+bh*.5,1.5,bh*.5); // quarter marks
     for(let k=0;k<4;k++){const sg=mw/4,x=mx+k*sg,fill=cl((f.meter-k*25)/25,0,1);X.fillStyle='rgba(166,184,204,.16)';skew(x,my,sg-3,mh,4);X.fill();if(fill>0){X.fillStyle=A;skew(x,my,(sg-3)*fill,mh,4);X.fill();X.fillStyle=full?`rgba(255,255,255,${.35+.35*Math.sin(g.t*.16)})`:'rgba(255,255,255,.28)';skew(x,my,(sg-3)*fill,full?mh:2.5,4);X.fill()}}
     {const gd=f.guard??100;if(gd<99.5){X.fillStyle='rgba(8,10,13,.8)';X.fillRect(mx-2,my+14,mw*.62+4,7);X.fillStyle=gd<35&&g.t%12<6?'#ff6a5a':'#b9cfe4';X.fillRect(mx,my+15.5,mw*.62*gd/100,4)}} // guard meter: only shown while it is draining or refilling
-    for(let i=0;i<2;i++)roundMark(562-i*28,64,g.wins[f.pi]>i);
+    if(!g.sv)for(let i=0;i<2;i++)roundMark(562-i*28,64,g.wins[f.pi]>i);
     X.restore();
     const at=(x,y,fn)=>{X.save();X.translate(L?x:W-x,y);X.textAlign=L?'left':'right';fn();X.restore()};
     if(full)at(mx,122,()=>{X.letterSpacing='1px';X.globalAlpha=.75+.25*Math.sin(g.t*.16);label(`${f.ch.uname} READY`,0,0,21,A)});
     if(hf.mvT>0){const q=cl((54-hf.mvT)/6,0,1);at(34-(1-q)*30,166,()=>{X.globalAlpha=q*cl(hf.mvT/14,0,1);X.fillStyle=A;X.fillRect(L?0:-3,-22,3,26);X.letterSpacing='1.5px';label(hf.mv.toUpperCase(),L?13:-13,0,28,FROST)});hf.mvT--}
     if(f.combo>=2&&f.comboT>0){const pop=1+Math.max(0,f.comboT-60)/10*.35,d=Math.round(hf.was-o.hp);at(34,254,()=>{X.scale(pop,pop);X.letterSpacing='0px';label(f.combo,0,0,84,FROST);const w=X.measureText(f.combo).width+9;X.letterSpacing='1.5px';label('HITS',L?w:-w,-24,32,A);if(d>0)label(`${d} DAMAGE`,L?w:-w,0,21,STEEL)})}}
-  timerPlate(g,40);if(g.net)netNote(`${ON.ping} ms`,W/2,92);X.restore()}
+  timerPlate(g,40);if(g.sv)svHud(g);if(g.net)netNote(`${ON.ping} ms`,W/2,92);X.restore()}
 
 // ================= camera + render =================
 const TANH=Math.tan(camera.fov*PI/360);
@@ -3590,7 +3619,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
   if(game&&game.F){const g=game,held=g.paused||g.over?[]:between(cl(acc*60,0,1)),E=entrance(g),frozen=g.hitstop>0||g.paused||g.over,xr=g.xrT>0,fatal=g.phase==='fatal'||(g.phase==='end'&&g.fk>=0);warmTick(g);if(!g.paused)tickShock(dt);tickAct(g,dt,E);ARENAFX?.tick(g,g.paused?0:dt*(xr?.2:g.slow>0?.4:1));if(!g.paused&&(!frozen||g.over))updCarnage(dt*(xr?.3:g.slow>0?.35:1));
     for(const f of g.F)f.vsep=0;for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state==='ko'||b.state==='ko'||a.state==='grabbed'||b.state==='grabbed'||Math.abs(a.y-b.y)>140)continue;
       const want=78*(a.ch.scale+b.ch.scale)/2,gap=Math.abs(b.x-a.x);if(gap<want){const sh=(want-gap)/200,sg=Math.sign(b.x-a.x)||1;a.vsep-=sg*sh;b.vsep+=sg*sh}} // visual push boxes: bodies never sink into each other
-    for(const f of g.F){const live=!g.cine||g.cine.f===f;f.av&&(f.av.vsep=lerp(f.av.vsep||0,f.vsep,frozen?0:dk(.35,dt)));const d=g.over&&!g.paused&&g.wins[f.pi]>=2?dt:(frozen&&(g.paused||g.over||!['hurt','down','ko'].includes(f.state)))||!live?0:dt*(xr?.12:g.slow>0?.35:1);g.vsT>0?updEntrance(f,E,d,t):updAvatar(f,d,t)}
+    for(const f of g.F){const live=!g.cine||g.cine.f===f;f.av&&(f.av.vsep=lerp(f.av.vsep||0,f.vsep,frozen?0:dk(.35,dt)));const d=g.over&&!g.paused&&topDog(g)===f.pi?dt:(frozen&&(g.paused||g.over||!['hurt','down','ko'].includes(f.state)))||!live?0:dt*(xr?.12:g.slow>0?.35:1);g.vsT>0?updEntrance(f,E,d,t):updAvatar(f,d,t)}
     updXray(g);finDraw(g);updEnergy(g.paused?0:dt*(g.slow>0?.4:1),t);for(const f of g.F)if(f.av&&xr&&f.pi!==g.xrV&&f.pi!==g.xrA){f.av.inner.visible=false}
     const c=g.cam,a=g.F[0];let tx,ty,tz,leap=0;
     let shot=null,cut=null; // a close, angled camera for bone breaks and finishers: [yaw, height looked at]
@@ -3602,11 +3631,11 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
       if(shot.cut){c.x=tx;c.y=ty;c.z=tz;c.yaw=cut[0];c.ly=cut[1]}else{c.x=lerp(c.x,tx,dk(.2,dt));c.yaw=cut[0]}}
     else if(fatal&&(g.phase==='fatal'||g.pt<200)){const S=finS(g),v=g.F[g.fv],w=g.F[g.win],d=finD(g),C=S.c||[],k=cl(finM(g,S)/S.n,0,1),z=Math.max(v.ch.scale*(v.ch.rscale||1),w.ch.scale*(w.ch.rscale||1)),hid=FIN_HIDE.has(S.e)&&g.phase==='end',vx=cl(hid?g.fvx:v.x,-60,W+60),far=w.y>G-100,hv=hid?0:(G-v.y)/100,hs=far&&hv>5.5?cl((14-hv)/8.5,0,1)*5.5:hv,hw=(G-w.y)/100,top=C[4]||Math.max(hs,hw)+2.15*z,bot=C[4]?0:Math.max(0,Math.min(hs,hw)),ly=(top+bot)/2-.06+(C[1]||0)*.25,sep=Math.abs(vx-w.x)/100;
       tx=(wx(vx)+wx(w.x))/2+d*.1;ty=lerp(1.05*z,ly,.65);tz=Math.max(4.9*z,(3.7+sep*1.05)*z*(C[0]||1),(top-bot)*2.02);cut=[d*(shot?lerp(shot.q[2],shot.q[3],shot.k):lerp(C[2]??-.42,C[3]??.3,k)),ly];if(shot?.cut){c.x=tx;c.y=ty;c.z=tz;c.yaw=cut[0];c.ly=ly}}
-    else if(g.over){const f=g.F[Math.max(0,g.wins.findIndex(v=>v>=2))],s=f.ch.scale*(f.ch.rscale||1);if(!g.wonAt)g.wonAt=t;const k=cl((t-g.wonAt)/360,0,1);cut=[(mirrored()?-1:1)*(.45-.3*k),1.12*s];tx=wx(f.x)-(mirrored()?-1:1)*.95*s;ty=.95*s;tz=(WINS[f.ch.id]?.z||5)*s-.35*k}
+    else if(g.over){const f=g.F[Math.max(0,topDog(g))],s=f.ch.scale*(f.ch.rscale||1);if(!g.wonAt)g.wonAt=t;const k=cl((t-g.wonAt)/360,0,1);cut=[(mirrored()?-1:1)*(.45-.3*k),1.12*s];tx=wx(f.x)-(mirrored()?-1:1)*.95*s;ty=.95*s;tz=(WINS[f.ch.id]?.z||5)*s-.35*k}
     else if(g.phase==='finish'){const v=g.F[g.fv],w=g.F[g.win];tx=(wx(v.x)+wx(w.x))/2;ty=1.42;tz=cl(Math.abs(v.x-w.x)/100*1.15+4.7,5.9,14)}
     else if(g.cine){const f=g.cine.f,k=1-g.cine.t/80;const z=Math.max(1,f.ch.scale),up=Math.max(0,G-f.y)/100;tx=wx(f.x)+f.dir*.3;ty=.75+k*.25+up*.8;tz=(4.2-k*.9)*z+up*.25} // movie hero shot: low, looking up, swinging around the champion
     else if(g.vsT>g.F.length*ENT_T){const k=vsK(g);cut=[0,1.4];tx=0;ty=1.45;tz=3.95-k*.35;if(k<.02||!g.vsCam){g.vsCam=1;c.x=0;c.y=ty;c.z=tz;c.yaw=0;c.ly=1.4}} // versus screen: both from the waist up
-    else if(E){const f=E.f,s=f.ch.scale*(f.ch.rscale||1);tx=wx(f.x);ty=(.8+E.k*.35)*s;tz=(4.6-E.k*.5)*s;E.ly=1.12*s;if(g.entF!==f){g.entF=f;c.x=tx;c.y=ty;c.z=tz;c.yaw=f.dir*.7;c.ly=E.ly}} // cut to each champion as they walk in
+    else if(E){const f=E.f,s=f.ch.scale*(f.ch.rscale||1);const big=g.sv?.boss&&f.pi; /* a boss is seen from below, closer */tx=wx(f.x);ty=(big?.28+E.k*.3:.8+E.k*.35)*s;tz=(big?4-E.k*.9:4.6-E.k*.5)*s;E.ly=(big?1.3:1.12)*s;if(g.entF!==f){g.entF=f;c.x=tx;c.y=ty;c.z=tz;c.yaw=f.dir*.7;c.ly=E.ly}} // cut to each champion as they walk in
     else if(g.phase==='end'&&g.endText==='K.O.'&&g.pt<110){const l=g.F.find(f=>f.state==='ko')||a;tx=wx(l.x);ty=.9;tz=5.2}
     else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.08+4.9,7.1,17)+air*.6;ty=1.34+air*.62+(tz-7.1)*.03;leap=g.F.some(f=>f.state==='ult'&&f.ch.ult==='smash'&&!f.smashT);if(leap)tz+=1.3,ty+=.3;tx+=Math.sin(t*.013)*.05;ty+=Math.sin(t*.017)*.02;if(g.proj.some(p=>p.eye||p.volt)){g.punch=0;tz+=.7;if(c.z<tz-1)c.z=lerp(c.z,tz,dk(.2,dt))}} // the laser needs both ends in view
     if(cut){const y=fitYaw(tx,tz,cut[0]);if(fatal&&finS(g)?.k)c.yaw=y;cut[0]=y}
@@ -3615,7 +3644,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     const sh=g.shake>0&&has('shake')?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=fall(.88);if(g.shake<.5)g.shake=0}
     placeCamera(c,sh);
     {const u=grade.uniforms,p=_hp.set(SHK.x,SHK.y,0).project(camera);u.uShock.value.set(p.x*.5+.5,p.y*.5+.5,SHK.t*.9,SHK.t<1.1?SHK.str*(1-SHK.t/1.1):0);g.finK=lerp(g.finK||0,g.phase==='finish'?.55:fatal&&g.pt<150?.85:0,dk(.08,dt));u.uFx.value.set(SHK.chroma+(xr?.35:0),SHK.rad,g.finK,xr?1:0);u.uTime.value=t%100}
-    aimLens(c.z,cut||E||g.cine);g.dim=lerp(g.dim||0,fatal&&!xr&&finS(g)?.k?.85:!xr&&!fatal&&g.proj.some(p=>p.ult)?1:0,dk(.09,dt));uFocus.value.w=bgLight*(g.vsT>g.F.length*ENT_T?.34:1-.5*g.dim);POWERS.tick(g,g.paused||frozen&&!g.over?0:dt*(g.slow>0?.35:1),t);composer.render();
+    aimLens(c.z,cut||E||g.cine);g.dim=lerp(g.dim||0,fatal&&!xr&&finS(g)?.k?.85:!xr&&!fatal&&g.proj.some(p=>p.ult)?1:0,dk(.09,dt));uFocus.value.w=bgLight*(g.vsT>g.F.length*ENT_T?.34:E&&g.sv?.boss&&E.f.pi?.42:1-.5*g.dim);POWERS.tick(g,g.paused||frozen&&!g.over?0:dt*(g.slow>0?.35:1),t);composer.render();
     const flat=!E&&Math.abs(c.yaw||0)<.03&&Math.abs((c.ly??c.y)-c.y)<.03; // 2D effects line up only with the normal side-on camera
     fxTransform(c,sh);if(flat){for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts()}if(!g.cine&&flat&&!(g.fk>=0))g.F.forEach(f=>{drawGuard(f);if(f.state!=='block')drawTag(f)});X.setTransform(HR,0,0,HR,0,0);
     {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,dk(sp?.07:.05,dt));if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}
@@ -3624,10 +3653,10 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
       const q=1-Math.pow(1-cl(k*5,0,1),3);bigText(cc.uname,H-170,92,cc.accent,q);X.save();X.globalAlpha=q;X.textAlign='center';X.letterSpacing='4px';label(cc.name.toUpperCase(),W/2,H-92,28,FROST);X.restore();
       if(SUPER_LINE[cc.id]&&!(window.SOUNDS||{})['super_'+cc.id]){X.font='italic 500 26px Saira,sans-serif';X.fillStyle='#fff';X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=5;X.strokeText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268);X.fillText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268)}}
     drawLens();superAudio();if(xr)drawXray(g);else if(E)drawEntrance(E);else{if(g.phase==='fatal'||g.fk>=0)bars(.1);else if(!g.cine&&!g.over&&!(g.vsT>0))hud();if(g.vsT>0)drawVS(g)}
-    if(g.phase==='intro'&&!g.vsT)g.pt<55?bigText(finalRound(g)?'FINAL ROUND':`ROUND ${g.round}`,H*.3,112,'#c9d3de',Math.min(1,g.pt/10)):bigText('FIGHT',H*.3,132,'#d8433a');
+    if(g.phase==='intro'&&!g.vsT)g.pt<55?bigText(g.sv?finalRound(g)?'LAST OPPONENT':g.sv.boss?'BOSS FIGHT':`OPPONENT ${g.sv.i+1}`:finalRound(g)?'FINAL ROUND':`ROUND ${g.round}`,H*.3,112,'#c9d3de',Math.min(1,g.pt/10)):bigText('FIGHT',H*.3,132,'#d8433a');
     if(g.phase==='finish'&&!xr&&g.pt>20){const me=g.mode!=='cpu'&&!(g.mode==='ai'&&g.win)&&!(g.net&&g.win!==NET.me);bigText('END THEM',H*.235,96,'#c9232b');if(me&&g.pt>34)finishKeys(g)}
     if(g.phase==='end'&&!g.over&&!xr&&(g.fk<0?g.pt<160:g.pt>16)){const fin=g.fk>=0,y=H*(fin?.745:.28);bigText(g.endText,y,g.endText==='K.O.'?140:Math.min(fin?88:112,2100/g.endText.length),fin?'#c9232b':'#d8343a',fin?cl((g.pt-16)/12,0,1):1);
-      if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS${g.wins[g.win]>1?'':' THE ROUND'}`,y+(g.endText==='K.O.'?122:fin?74:98),fin?34:40,'#e8edf3')}
+      if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS${g.sv||g.wins[g.win]>1?'':' THE ROUND'}`,y+(g.endText==='K.O.'?122:fin?74:98),fin?34:40,'#e8edf3')}
     for(const[o,x,y]of held){o.x=x;o.y=y}}
   else if(showcase&&shown){showcase.F.forEach(f=>{if(dt>0){menuIdle(f,dt);capeTick(f.av,f.av.extra.cape,dt,t);combs(f.av,dt,t/60)}}); // the camera holds still
     placeCamera({x:-.9,y:1.05,ly:2.1,z:8.2},[0,0]);aimLens(8.2);composer.render()}
@@ -3635,7 +3664,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
   }
 
 // ================= menus =================
-const ovs=['loading','menu','pick','stg','end','pause','online','moves','settings'];
+const ovs=['loading','menu','pick','stg','end','pause','online','moves','settings','sv'];
 function show(id){glc.classList.toggle('cover',!game);ovs.forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu'||id==='pause')setTimeout(()=>document.querySelector(`#${id} .mbtn`).focus({preventScroll:true}),30)}
 const ELEMENT={pole:'Voltage',glint:'Laser',yellowman:'Web',pandaman:'Panda',clawman:'Claw',lucy:'Spectrum',volkar:'Thunder',kade:'Plasma',ravenna:'Shadow',bulwark:'Stone',chris:'Steel',dt:'Echo',ember:'Fire',viridia:'Hex',thunraz:'Storm',kestrel:'Alloy',mohan:'Light',brakka:'Rage',skein:'Silk',abra:'Time',dhamaka:'Fireworks',onyx:'Core',mayavi:'Illusion',jamuni:'Prism'};
 const ARENA_NOTE=['A wrecked avenue at dusk, warships overhead, cars and rubble on fire','The apron of a big airport on a bright afternoon','A ruined fort after the battle, a warship torn open in the hills','A drowned fort in the rainforest under a great waterfall','The open deck of a space station, the Earth turning below','A marble terrace facing the golden city of the gods','Old ribs in a sea of sand, and enormous worms breaking through it','An old steelworks: a ladle pours, a river of steel crosses the hall','A glacier under the highest peaks, a titan\'s sword in the ice, a storm rolling in','A helipad over a burning city at the end of the day'];
@@ -3690,7 +3719,7 @@ addEventListener('keydown',e=>{if(!$('stg').classList.contains('on')||!/^Arrow/.
   const j=i+{ArrowLeft:-1,ArrowRight:1,ArrowUp:-row,ArrowDown:row}[e.code];if(/Left|Right/.test(e.code)||(j>=0&&j<n))list[(j+n)%n].focus();e.preventDefault()});
 addEventListener('keydown',e=>{if(!/ArrowUp|ArrowDown/.test(e.code))return;const list=[...document.querySelectorAll('.ov.on .mbtn')].filter(b=>b.offsetParent),i=list.indexOf(document.activeElement);if(!list.length)return;
   list[(i<0?0:i+(e.code==='ArrowDown'?1:-1)+list.length)%list.length].focus();e.preventDefault()});
-function setPause(v){game.paused=v;pressed.clear();askQuit(false);const[a,b]=game.picks;$('pauseT').textContent=`${a.name} against ${b.name}${game.picks[2]?' and '+game.picks[2].name:''}\nRound ${game.round}, ${Math.max(0,game.timer)} seconds left`;show(v?'pause':null)}
+function setPause(v){game.paused=v;pressed.clear();askQuit(false);const[a,b]=game.picks;$('pauseT').textContent=`${a.name} against ${b.name}${game.picks[2]?' and '+game.picks[2].name:''}\n${game.sv?`Opponent ${game.sv.i+1} of ${SURV.N}, ${SURV.STAGE[SURV.stage(game.sv.i)].toLowerCase()}`:`Round ${game.round}`}, ${Math.max(0,game.timer)} seconds left`;$('askT').textContent=game.sv?'Leave this run? It ends here. Your best run is kept.':'Leave this fight? The score so far is lost.';show(v?'pause':null)}
 function askQuit(v){const r=$('pause');r.querySelector('.mlist').hidden=v;r.querySelector('.ask').hidden=!v;if(v)$('quitNo').focus()}
 let showcase=null,loadNo=0; // each menu or match load gets a number; if a newer one starts while the models load, the older one throws its fighters away
 // the menu's picture: one champion, seen from behind, in front of the titan's sword on the glacier
@@ -3731,7 +3760,7 @@ function tagCard(card,t){ // each tag (YOU, CPU, P1, P2) lives on exactly one ca
   const cur=card.dataset.tag?card.dataset.tag.split(' · '):[];if(!cur.includes(t))cur.push(t);card.dataset.tag=cur.join(' · ');card.classList.add('sel')}
 function clearTags(){document.querySelectorAll('#cards .card').forEach(c=>{c.classList.remove('sel');delete c.dataset.tag})}
 function matchBar(){const P=sel.mode==='online'?ON.picks.map((v,p)=>[p===ON.me?'YOU':'P'+(p+1),v===null?null:ROSTER[v],p===ON.me?'Choose…':'Choosing…']):
-    [0,1].map(p=>[(sel.mode==='ai'?['YOU','CPU']:['P1','P2'])[p],sel.picks[p],p>sel.picks.length?'—':'Choose…']);
+    (sel.mode==='survival'?[0]:[0,1]).map(p=>[(sel.mode!=='pvp'?['YOU','CPU']:['P1','P2'])[p],sel.picks[p],p>sel.picks.length?'—':'Choose…']);
   lockBtn();$('matchBar').innerHTML=P.map(([l,c,t])=>`<span class="slot ${c?'on':''}" style="--c:${c?.accent||'#555'}"><i>${l}</i>${c?`<img alt="" src="${c.portrait}">${c.name}`:t}</span>`).join('<em>VS</em>')}
 // One click only looks: it shows the champion in the middle and tells nobody. A double click (or the button, or Enter twice) locks them in.
 const myLock=()=>sel.mode==='online'?ON.picks[ON.me]??null:null;
@@ -3740,14 +3769,14 @@ function lookAt(i){if(myLock()!==null)return;sfx('ui');sel.cur=i;champInfo(ROSTE
 function lockIn(){const i=sel.cur;if(i===null||myLock()!==null)return;sel.cur=null;pickChar(i)}
 function unlock(){sel.cur=ON.picks[ON.me];onlineChose(null)}
 $('lockBtn').onclick=()=>myLock()!==null?unlock():lockIn();
-function pickScreen(){sel.cur=null;sel.picks=[];clearTags();$('pickT').textContent=sel.mode==='ai'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent='';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
+function pickScreen(){sel.cur=null;sel.picks=[];clearTags();$('pickT').textContent=sel.mode!=='pvp'?'Choose your champion':'Player 1, choose your champion';$('pickSub').textContent=sel.mode==='survival'?`${SURV.N} opponents, one round each. Your damage stays with you. ${SURV.best1(SURV.best())}`:'';$('diffRow').classList.toggle('show',sel.mode==='ai');show('pick');matchBar();champInfo(ROSTER[0]);voice('choose_your_character')}
 function pickChar(i){sfx('ui');const card=document.querySelectorAll('#cards .card')[i];if(sel.mode==='online'){champInfo(ROSTER[i]);return onlineChose(i)}
-  sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode==='ai'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is locked in.`}else pickArena()}
-function go(){newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
+  sel.picks.push(ROSTER[i]);champInfo(sel.picks[0]);tagCard(card,sel.mode!=='pvp'?(sel.picks.length===1?'YOU':'CPU'):'P'+sel.picks.length);matchBar();if(sel.mode==='survival')return go();if(sel.picks.length===1){$('pickT').textContent=sel.mode==='ai'?'Choose your opponent':'Player 2, choose your champion';$('pickSub').textContent=`${ROSTER[i].name} is locked in.`}else pickArena()}
+function go(){if(sel.mode==='survival')return svStart(sel.picks[0]);newMatch(sel.mode,sel.picks,sel.stage,sel.diff)}
 const dropFight=()=>{game?.F?.forEach(f=>disposeAvatar(f.av));game=null};
 function leaveFight(){setXray(null);Music.play('menu');$('again').hidden=false;$('rechar').hidden=false;dropFight();startShowcase()}
 function backToMenu(){if(ON.peer)onlineReset();leaveFight();show('menu')}
-$('bAI').onclick=()=>{sel.mode='ai';roomBadge();pickScreen()};$('roomBadge').onclick=()=>{navigator.clipboard?.writeText(ON.code||'').catch(()=>{});const b=$('roomBadge').querySelector('small');b.textContent='Copied!';setTimeout(()=>b.textContent='Click to copy',1200)};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
+$('bAI').onclick=()=>{sel.mode='ai';roomBadge();pickScreen()};$('bSurv').onclick=()=>{sel.mode='survival';roomBadge();pickScreen()};$('roomBadge').onclick=()=>{navigator.clipboard?.writeText(ON.code||'').catch(()=>{});const b=$('roomBadge').querySelector('small');b.textContent='Copied!';setTimeout(()=>b.textContent='Click to copy',1200)};$('bNet').onclick=()=>{show('online');$('hostCode').textContent='';onlineStatus(navigator.onLine===false?'You appear to be offline.':'')};
 $('hostBtn').onclick=()=>onlineHost(2);$('host3Btn').onclick=()=>onlineHost(3);$('joinBtn').onclick=onlineJoin;$('joinCode').onkeydown=e=>{if(e.key==='Enter')onlineJoin()};$('back3').onclick=()=>{onlineReset();show('menu')};$('bPVP').onclick=()=>{sel.mode='pvp';pickScreen()};
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sel.diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('sel',x===b))});
 $('back1').onclick=()=>{if(ON.peer)onlineReset();show('menu')};$('back2').onclick=()=>sel.mode==='online'?unlock():pickScreen();
@@ -3762,8 +3791,13 @@ window.__simMatch=(a,b,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b
   for(let i=0;i<60*60*6&&!game.over;i++)step();const w=game.wins[0]>=2?0:game.wins[1]>=2?1:-1;game=null;return w};
 window.__simMatch3=(a,b,c,diff='hard')=>{game={mode:'cpu',picks:[ROSTER[a],ROSTER[b],ROSTER[c]],stage:0,diff,wins:[0,0,0],round:1,t:0,proj:[],parts:[],meters:[0,0,0],avs:[null,null,null],rng:Math.random()*2**31|0};startRound();
   for(let i=0;i<60*60*9&&!game.over;i++)step();const w=game.wins.findIndex(v=>v>=2),r=game.round;game=null;return[w,r]};
+// one Survival run without graphics: how many opponents a computer player of this strength beats, and its health after each
+window.__simRun=(me,D,order)=>{const S=SURV,ids=order||S.ladder(ROSTER[me].id),log=[];let hp=1,meter=0;
+  for(let i=0;i<S.N;i++){const foe=ROSTER.find(c=>c.id===ids[i]);game={mode:'cpu',picks:[ROSTER[me],foe],stage:0,diff:'normal',wins:[0,0],round:1,t:0,proj:[],parts:[],meters:[meter,0],avs:[null,null],sv:{i,hp0:hp},brains:[D,S.brain(i,foe)]};startRound();
+    const p=game.F[0];p.hp=p.chip=hp*p.ch.hp;for(let k=0;k<60*90&&game.phase!=='end'&&game.phase!=='finish';k++)step();const won=game.win===0,left=Math.max(0,p.hp/p.ch.hp);meter=p.meter;if(!won){log.push(0);game=null;return[i,log]}log.push(+left.toFixed(2));hp=S.heal(left,hp-left,i).hp;game=null}return[S.N,log]};
+window.__SURV=()=>SURV;window.__DIFF=DIFF;
 window.__ROSTER=ROSTER;
-window.__dbg={POWERS,FIN,WINS,ENTERS,VS_T,ENT_T,HOLD,startFatal,Preview,P3,gfx,setGfx,gfxStep,GPU,portraits,stageThumb,avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},step,ko,hit,xray,blood,breakGround,STAGES,useStage,menu:()=>backToMenu(),watch:(a,b,st=0,c)=>newMatch('cpu',[a,b,c].filter(i=>i!==undefined).map(i=>ROSTER[i]),st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),ult:i=>startUlt(game.F[i]),lens:aimLens,get audio(){return{Music,musBus,AC,state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
+window.__dbg={SURV,svStart,ARENAFX,POWERS,FIN,WINS,ENTERS,VS_T,ENT_T,HOLD,startFatal,Preview,P3,gfx,setGfx,gfxStep,GPU,portraits,stageThumb,avatar,disposeAvatar,ROSTER,scene,camera,renderer,composer,get game(){return game},step,ko,hit,xray,blood,breakGround,STAGES,useStage,menu:()=>backToMenu(),watch:(a,b,st=0,c)=>newMatch('cpu',[a,b,c].filter(i=>i!==undefined).map(i=>ROSTER[i]),st,'hard'),startMv:(i,k)=>startMv(game.F[i],k),ult:i=>startUlt(game.F[i]),lens:aimLens,get audio(){return{Music,musBus,AC,state:AC&&AC.state,sounds:Object.keys(SND).length,song:Music.cur,muted:musicMuted}}}; // for screenshots while testing
 if(!window.__NOBOOT)(async()=>{
   ROSTER.forEach(ch=>{ch.portrait=pic(ch.id,ch,'img');pic(ch.id+'_face',ch,'face')});
   ROSTER.forEach((ch,i)=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',ch.accent);b.innerHTML='<img alt=""><b></b>';
