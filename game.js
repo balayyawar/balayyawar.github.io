@@ -1676,7 +1676,7 @@ const READY={
  kade:[[-.7,-.55,-.2],[-.35,.15,.9],[.4,-.4,.8],[.12,.55,.8],.3,'deep',.62,1.5],
  ravenna:[[-.75,-.15,-.45],[-.3,.85,.25],[.22,-.2,1],[.05,.2,1],.1,'deep',.38,1.2],
  bulwark:[[-.78,-.62,.12],[-.3,-.3,.9],[.78,-.62,.2],[.3,-.25,.92],.26,'wide',.22,1.4],
- chris:[[-.4,-.82,.3],[-.05,.22,1],[.5,-.82,-.3],[-.62,-.3,-.55],-.03,'tall',.3,.8],
+ chris:[[-.4,-.82,.3],[-.05,.22,1],[.6,-.74,.12],[.12,.12,1],-.03,'tall',.3,.8],
  dt:[[-.6,-.7,.2],[-.1,.3,.95],[.6,-.62,.35],[-.15,.1,1],.05,'wide',.28,1.3],
  ember:[[-.5,-.75,.2],[-.4,.5,.8],[.45,-.6,.6],[.2,.45,.88],-.02,'tall',.36,1],
  viridia:[[-.55,-.25,.6],[-.12,.92,.3],[.35,-.6,.7],[.1,-.1,1],.08,'tall',.34,1.5],
@@ -1688,7 +1688,7 @@ const READY={
  abra:[[-.45,-.8,.2],[.02,.35,.95],[.35,-.3,.9],[0,.4,.92],.02,'tall',.33,1.1],
  dhamaka:[[-.7,-.3,.25],[-.2,.95,.2],[.8,-.6,-.1],[-.55,-.45,.6],-.06,'tall',.4,1.2],
  onyx:[[-.55,-.5,.55],[-.12,.35,.93],[.42,-.62,.62],[.1,-.05,1],.34,'deep',.44,1.1],
- mayavi:[[-.5,-.72,.3],[-.28,.72,.6],[.5,-.82,-.3],[-.55,-.3,-.6],-.05,'tall',.27,.9],
+ mayavi:[[-.5,-.72,.3],[-.28,.72,.6],[.62,-.72,.08],[.3,-.3,.9],-.05,'tall',.27,.9],
  jamuni:[[-.62,-.8,0],[-.25,-.4,.88],[.45,-.6,.62],[.05,.4,.92],-.02,'wide',.22,.8],
  glint:[[-.32,-.85,.35],[.22,.85,.45],[.3,-.58,.7],[-.08,.75,.65],.16,0,.75,1.6],
  pole:[[-.55,-.85,.02],[-.1,.12,1],[.55,-.8,.15],[.1,.2,.98],0,'wide',.2,.5],
@@ -1715,12 +1715,13 @@ function liftHeld(v,av){const f=game.F[v.thrA],t=f.mt+(f.av?.frac||0),st=grabOf(
   av.wrap.updateMatrixWorld(true);av.B.Hips.getWorldPosition(_hp);const w=cl((t-3)/7,0,1),D=t<25?f.thrD:f.dir;av.wrap.position.x+=(wx(f.x)+D*h[0]*as-_hp.x)*w;av.wrap.position.y+=(h[1]-_hp.y)*w}
 // the thrower's hands: laid on the body they hold, arms bend to reach it
 const ARMS={Right:['RightArm','RightForeArm','RightHand'],Left:['LeftArm','LeftForeArm','LeftHand']},_hd={s:'',o:new THREE.Vector3()};
+const _hq=new THREE.Quaternion();
 function holdOn(f){const v=game.F[f.thrV];if(f.state!=='throw'||!f.av?.B||!v?.av?.B||v.state!=='grabbed')return;const t=f.mt+(f.av.frac||0),st=grabOf(f),B=v.av.B,D=t<25?f.thrD:f.dir,vs=v.ch.scale,low=st==='slam'?cl((t-10)/5,0,1):0,w=cl(t/5,0,1)*(st==='knee'?1-cl((t-32)/6,0,1):1);if(w<=0)return;
   f.av.wrap.updateMatrixWorld(true);v.av.wrap.updateMatrixWorld(true);
   for(const S of['Right','Left']){if(st==='choke'&&S==='Right'&&t>9)continue;const r=S==='Right',o=_hd.o;
     B.Spine2.getWorldPosition(o);if(st==='choke')B.Neck.getWorldPosition(o),o.x-=D*.07*vs,o.y-=.02;else if(st==='knee')B.Neck.getWorldPosition(o),o.x-=D*.02,o.z+=(r?-1:1)*D*.13*vs;
     else{B[r?'Spine2':'Hips'].getWorldPosition(_ep);o.x-=D*.12*vs;o.z+=(r?-1:1)*D*.14*vs;_ep.y-=lerp(0,.13,cl((t-14)/8,0,1))*vs;_ep.x-=D*.1*vs*(1-cl((t-14)/8,0,1));o.lerp(_ep,low)}
-    _hd.s=S;f.av.B[S+'Hand'].getWorldPosition(_f);o.sub(_f).multiplyScalar(w);bendLeg(f.av,_hd,ARMS[S])}}
+    _hd.s=S;f.av.B[S+'Hand'].getWorldPosition(_f);o.sub(_f).multiplyScalar(w);const H=f.av.B[S+'Hand'],q=_hq.copy(H.quaternion);bendLeg(f.av,_hd,ARMS[S]);H.quaternion.copy(q)}} // the hand turns with the forearm, so the wrist never folds
 // per-frame look of one fighter
 const _hp=new THREE.Vector3(),_ep=new THREE.Vector3();
 // Pose changes glide: for a few frames after a fighter starts doing something else, every main joint catches up with the new pose instead of jumping to it. Strikes and hit reactions stay quick
@@ -1736,9 +1737,9 @@ const STEPPERS=new Set(['idle','walk','block','crouch','attack','win']),_h=new T
 function plantFeet(f,av,dt){if(!av.footH?.foot_l||!av.B.RightFoot)return;const F=av.feet||(av.feet=[1,0].map(r=>({r,s:r?'Right':'Left',n:r?'foot_r':'foot_l',o:new THREE.Vector3(),p:new THREE.Vector3(),a:new THREE.Vector3(),t:-1,on:false}))),s=av.ch.scale;
   const v=dt>0?f.vx/100*60:0,ok=f.ground&&STEPPERS.has(f.state)&&!(f.state==='win'&&actOf(f)?.go)&&!f.mv?.air&&!f.mv?.roll&&!((f.lock||0)>0)&&!game?.cine&&!(game?.fk>=0)&&Math.abs(v)<5.2;
   av.wrap.updateMatrixWorld(true);const floor=av.wrap.position.y;
-  const walk=f.state==='walk',cx=av.wrap.position.x;
+  const walk=f.state==='walk'||stepping(av),cx=av.wrap.position.x;
   for(const e of F){const B=av.B[e.s+'Foot'];B.getWorldPosition(_f);const sole=_f.y-av.footH[e.n]-floor;e.m=lerp(e.m??_f.x-cx,_f.x-cx,dk(walk?.03:.15,dt));
-    const rx=walk?cx+e.m:_f.x; // where this foot belongs: while walking, its average place in the stance, because the clip's own leg swing never matches the real speed
+    const rx=walk?cx+e.m*.72:_f.x; // where this foot belongs: while walking, its average place in the stance, because the clip's own leg swing never matches the real speed
     if(!ok||!walk&&sole>.07*s){e.on=false;e.t=-1;if(dt>0)e.o.multiplyScalar(1-dk(.3,dt))}
     else{if(!e.on){e.on=true;e.p.copy(_f).add(e.o)}
       const other=F[e.r?1:0],mv=Math.abs(v)>1,T=mv?.1:.15,lag=o=>mv?(o.a.x-o.p.x)*Math.sign(v):Math.hypot(o.p.x-o.a.x,o.p.z-o.a.z);e.a.set(rx,0,_f.z);const far=lag(e);
@@ -1811,11 +1812,14 @@ function flatFeet(f,av,dt){const k=av.flat=lerp(av.flat||0,['idle','walk','block
   for(const r of R){_qh.identity();for(let p=r.f.parent;p&&p!==av.model;p=p.parent)_qh.premultiply(p.quaternion);_toe.copy(r.b.position).applyQuaternion(_fq.copy(_qh).multiply(r.f.quaternion));
     r.f.quaternion.slerp(_qh.invert().multiply(_fq.setFromAxisAngle(UP,Math.atan2(_toe.x,_toe.z)-r.a).multiply(r.q)),k);r.b.quaternion.slerp(r.t,k)}}
 const GROUNDED=new Set(['daze','doom','idle','walk','block','crouch','attack','hurt','win','ult']);
+const stepping=av=>/^MX_step/.test(av.cur?.name||'');
 function groundFeet(f,av,dt){if(!av.footH?.foot_l)return;const S=av.gnd||(av.gnd={x:0,v:0});
-  let want=0;if(f.ground&&GROUNDED.has(f.state)&&!(f.state==='attack'&&f.mv?.air)){av.wrap.updateMatrixWorld(true);
+  let want=0;if(f.ground&&GROUNDED.has(f.state)&&!(f.state==='attack'&&(f.mv?.air||av.cur?.name==='Roll'))){av.wrap.updateMatrixWorld(true);
     let lo=1e9;for(const n in av.footH){av.bones[n].getWorldPosition(_hp);lo=Math.min(lo,_hp.y-av.footH[n])} // each joint's own height above the sole, measured on the rest pose
-    S.sink=lerp(S.sink||0,!f.calm&&['idle','walk','block'].includes(f.state)&&!(f.lock>0)&&!game?.cine?.055:0,dk(.2,dt)); // knees stay bent: the hips sit lower than the clip has them, and plantFeet bends the legs to the floor
-    want=cl(S.x+(av.wrap.position.y-lo)-S.sink*av.ch.scale,-.3*av.ch.scale,.3*av.ch.scale)}
+    S.sink=lerp(S.sink||0,!f.calm&&['idle','walk','block'].includes(f.state)&&!stepping(av)&&!(f.lock>0)&&!game?.cine?.055:0,dk(.2,dt)); // knees stay bent: the hips sit lower than the clip has them, and plantFeet bends the legs to the floor
+    av.B.Hips.getWorldPosition(_hp);const hip=(_hp.y-lo)/av.ch.scale,tall=av.hipR||(av.hipR=av.rest.inv[av.rest.names.indexOf('pelvis')].clone().invert().elements[13]*av.model.scale.y/av.ch.scale);
+    S.lift=lerp(S.lift||0,stepping(av)&&f.ground?Math.max(0,tall*.97-hip)*.9:0,dk(.35,dt)); // the step clips crouch far lower than any stance: the hips are carried at stance height, and plantFeet stretches the legs to the floor
+    want=cl(S.x+(av.wrap.position.y-lo)+(S.lift-S.sink)*av.ch.scale,-.3*av.ch.scale,.3*av.ch.scale)}
   if(dt>0)spring(S,want,2500,100,dt);av.model.position.y=S.x}
 // Ravenna's whip: a tapered cord, coiled in the hand and cracking out to the length of the blow
 const WN=26,WS=5;
