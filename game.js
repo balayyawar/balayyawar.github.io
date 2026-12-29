@@ -456,7 +456,7 @@ function skinMaterial(m,ch,av,bones){
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,SURF);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aFace;attribute float aDip;varying float vDip;varying vec4 vFace;varying vec3 vBind,vBn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=position;vBn=normal;vFace=aFace;vDip=aDip;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SURF_GL+N3_GL+SKIN_GL)
-      .replace('#include <map_fragment>',`${cut}\n#include <map_fragment>\ndiffuseColor.rgb=skinTone(diffuseColor.rgb);if(vBind.y<uNeck)diffuseColor.rgb*=1.-vDip*.5;else diffuseColor.rgb=vDip>.55?diffuseColor.rgb*vec3(.1,.05,.05):mix(diffuseColor.rgb,uHairC*.5+diffuseColor.rgb*.18,vDip*1.5);${BLOOD_GL}`)
+      .replace('#include <map_fragment>',`${cut}\n#include <map_fragment>\ndiffuseColor.rgb=skinTone(diffuseColor.rgb);if(uDet>0.){float ax=abs(vBind.x),v=n3(vBind*vec3(17.,13.,17.))*.6+n3(vBind*41.)*.4-.5,j=exp(-pow((ax-(uShoulder+uWrist)*.5)/.035,2.))*step(uShoulder+.05,ax)*smoothstep(.2,-.6,vBn.z)+smoothstep(uWrist+.02,uWrist+.10,ax)*.8;diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.05,.93,.90),vec3(.96,1.01,1.03),smoothstep(-.28,.28,v)),.8-.5*uRecol)*mix(vec3(1.),vec3(1.02,.84,.80),j*.55*(1.-uRecol));}if(vBind.y<uNeck)diffuseColor.rgb*=1.-vDip*.5;else diffuseColor.rgb=vDip>.55?diffuseColor.rgb*vec3(.1,.05,.05):mix(diffuseColor.rgb,uHairC*.5+diffuseColor.rgb*.18,vDip*1.5);${BLOOD_GL}`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.2,bloodM);')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 if(uDet>0.){dX=dFdx(vBind);dY=dFdy(vBind);vec4 g=detail(vBind,normalize(vBn),0.,9.);float low=1.-smoothstep(uNeck+.02,uNeck+.05,vBind.y);
@@ -1261,14 +1261,14 @@ void RE_Direct_Hair(const in IncidentLight L,const in GeometricContext g,const i
  o.directDiffuse+=L.color*clamp((nl+.4)/1.4,0.,1.)*BRDF_Lambert(m.diffuseColor)*(.45+.55*hAO);o.directSpecular+=L.color*lit*hAO*RECIPROCAL_PI*(vec3(s1*${(f?.02:.05).toFixed(2)})+(m.diffuseColor*1.5+.004)*s2*${(f?.3:.7).toFixed(2)});}
 #undef RE_Direct
 #define RE_Direct RE_Direct_Hair`)
-      .replace('#include <map_fragment>',`{float u=vS.x*${f?'5.':'8.'},i=floor(u)+floor(vH.x*997.)*8.,f=abs(fract(u)-.5)*2.,h1=hh(i),h2=hh(i+.37),end=${f?'.45+.55*h1':'.62+.42*h1'},fw=fwidth(u),th=mix(.95,.3,smoothstep(.3,1.05,vS.y));
- hA=mix(1.-smoothstep(th-.2,th+.1,f+(h2-.5)*.25),max(th,.86),clamp(fw*1.3-.35,0.,1.))*(1.-smoothstep(end-.12,end+.02,vS.y))*smoothstep(h2*.14-.02,h2*.14+.05,vS.y);
+      .replace('#include <map_fragment>',`{float u=vS.x*${f?'5.':'8.'},i=floor(u)+floor(vH.x*997.)*8.,f=abs(fract(u)-.5)*2.,h1=hh(i),h2=hh(i+.37),end=${f?'.45+.55*h1':'.76+.28*h1'},fw=fwidth(u),th=mix(.95,.3,smoothstep(.3,1.05,vS.y));
+ hA=mix(1.-smoothstep(th-.2,th+.1,f+(h2-.5)*.25),mix(1.,th,smoothstep(.55,1.,vS.y)*.6),clamp(fw*1.3-.35,0.,1.))*(1.-smoothstep(end-.12,end+.02,vS.y))*smoothstep(h2*.14-.02,h2*.14+.05,vS.y);
 #ifdef HAIR_SOFT
  hA=mix(clamp((hA-.5)/max(fwidth(hA),.001)+.5,0.,1.),hA,clamp(fw*1.3-.35,0.,1.));if(hA<.05)discard;
 #else
  if(hA<.42)discard;
 #endif
- hJ=(h2-.5)*.16;hAO=vH.y*mix(${b?'.8':'.35'},1.,smoothstep(0.,.35,vS.y));diffuseColor.rgb=mix(hC*(.55+.45*smoothstep(0.,.4,vS.y)),hT,smoothstep(.35,1.1,vS.y+h1*.35)*.6)*(.62+.76*h1);}`)
+ hJ=(h2-.5)*.16;hAO=vH.y*mix(${b?'.8':'.35'},1.,smoothstep(0.,.35,vS.y));diffuseColor.rgb=mix(hC*(.55+.45*smoothstep(0.,.4,vS.y)),hT,smoothstep(.35,1.1,vS.y+h1*.35)*.6)*(.46+.62*h1);}`)
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);geometryNormal=normal;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=hAO;reflectedLight.indirectSpecular*=hAO*hAO*.5;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=hA;');
     if(gfxQ().msaa)s.fragmentShader='#define HAIR_SOFT\n'+s.fragmentShader};
   m.customProgramCacheKey=()=>'hair'+f+r+b+(gfxQ().msaa?1:0);return m}
