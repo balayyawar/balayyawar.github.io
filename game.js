@@ -2849,7 +2849,7 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
 const EDGED=new Set(['glaive','blades','whip','sword','trishul']),hitKind=(a,m)=>/^(kick|knee|sweep)/.test(m.mx||'')||/kick|round|sweep|stomp|qs/.test(m.pose||'')?'kick':EDGED.has(a.ch.weapon)&&/^Sword/.test(m.clip||'')||a.ch.id==='clawman'?'blade':TOUGH.has(a.ch.id)&&m.heavyish?'stone':'';
 // where a blow lands decides how the body gives way. Only the picture
 const DOWN_T=56,GUT=/knee|kick_front|push|side|back$|spinback|elbow|HIT_(shove|scoop|butt)|CUT_(thrust|poke)|TWIN|double/,behindOf=(a,d)=>(a.x-d.x)*d.dir<0,hurtKind=(a,d,m,dmg)=>m.launch||!d.ground?'air':behindOf(a,d)?'back':m.low||m.key==='sweep'?'leg':GUT.test(m.mx||m.clip||'')?'gut':dmg>=60?'big':'head';
-function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a);if(d.state==='ko'||d.inv>(sup?999:0))return false; // lying down or just getting up is no escape from a super
+function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.some(p=>p.ult&&p.o===a);if(d.state==='ko'||g.phase==='end'||d.inv>(sup?999:0))return false; // the round is decided: a blow that lands late would count it twice. Lying down or just getting up is no escape from a super
   const m0=[a.meter,d.meter]; // hits from a super never change either super meter
   if(a.ch.rage&&!sup)dmg=Math.round(dmg*(1+.25*(1-Math.max(0,a.hp)/a.ch.hp))); // Brakka hits harder the more hurt he is
   // caught in the middle of an attack: a counter while it is on its way, a punish once it has missed. Both hurt more and leave more time to follow up
@@ -2884,7 +2884,7 @@ function ko(d,a){const g=game;d.state='ko';d.koT=0;d.downK=behindOf(a,d)?'front'
   const alive=g.F.filter(f=>f.state!=='ko');if(g.F.length>2&&alive.length>1){g.slow=40;g.shake=18;addPart({x:d.x,y:d.y-170,vx:0,vy:-.6,life:80,max:80,c:'#ff5a4a',txt:'ELIMINATED',type:'text'});return}
   const w=g.F.length>2?(alive[0]||a):a;g.proj=[];g.phase='end';g.pt=0;g.slow=90;g.win=w.pi;g.wins[w.pi]++;g.endText='K.O.';
   if(g.sv?g.sv.boss&&!w.pi:g.wins[w.pi]>=2){g.phase='finish';g.slow=60;g.fv=d.pi;g.endText='';d.state='hurt';d.stun=50;d.hurtK='big';d.vy=-6;d.vx*=.5;d.inv=1e6}} // match won: they stay up just long enough to be finished
-function timeUp(){const g=game,r=g.F.map(f=>f.state==='ko'?-9:f.hp/f.ch.hp-(g.sv&&!f.pi?g.sv.hp0:1)), /* who lost less; in Survival counted from the health you walked in with */mx=Math.max(...r);g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=r.filter(v=>v===mx).length>1?-1:r.indexOf(mx);if(g.sv&&g.win<0)g.win=0;if(g.win>=0)g.wins[g.win]++}
+function timeUp(){const g=game,r=g.F.map(f=>f.state==='ko'?-9:f.hp/f.ch.hp-(g.sv&&!f.pi?g.sv.hp0:1)), /* who lost less; in Survival counted from the health you walked in with */mx=Math.max(...r);g.proj=[];g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=r.filter(v=>v===mx).length>1?-1:r.indexOf(mx);if(g.sv&&g.win<0)g.win=0;if(g.win>=0)g.wins[g.win]++}
 function upd(f,o){if(f.fz)return; // left as a finisher placed them
   f.t++;if(f.spam>0&&f.t%40===0)f.spam--; // a stale move freshens up when you mix things up or pause
   if(f.guardT>0)f.guardT--;else if(f.state!=='block'&&f.lock<=0)f.guard=Math.min(100,(f.guard??100)+.3); // the guard recovers only while you are not blocking, and not until 1.5 s after the last blocked hit
