@@ -104,7 +104,7 @@ const ROSTER=[
  hp:1180,spd:5.4,jump:20,accent:'#ff4fd0',rimI:1.6,weapon:'fists',light:{dmg:35,reach:86,s:5,r:10},heavy:{dmg:72,reach:112,s:14,r:25,pose:'kick'},
  fin:'hook',finName:'Star Hook',finClip:'Melee_Hook',special:'eyeshot',sname:'Eye Shot',ult:'eyebeam',uname:'STARLIGHT GAZE'},
 {id:'pole',name:'Electric Pole',title:'The Live Wire',style:'A walking power line in red armour. Slow and hard-hitting; his super is raw current.',
- body:'male',scale:1.14,mp:{skin:'m2',tone:'#201c1c',hood:1,as:'onyx'},hairColor:'#111111',
+ body:'male',scale:1.14,mp:{skin:'m2',tone:'#201c1c',hood:1,as:'brakka'},hairColor:'#111111',
  hp:1105,spd:4.2,jump:16,accent:'#ff9a4a',rimI:2.5,weapon:'fists',light:{dmg:42,reach:80,s:6,r:11},heavy:{dmg:86,reach:114,s:15,r:25,pose:'swing',clip:'Sword_Attack'},
  fin:'hook',finName:'Breaker Hook',finClip:'Melee_Hook',special:'bolt',sname:'Spark Shot',ult:'fingers',uname:'HIGH VOLTAGE'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
@@ -1324,7 +1324,7 @@ function kitLeave(T){T.use--;if(T.old)kitFree(T);for(const[k,o]of fitTex)if(fitT
 // a weapon or shield made with the costume: a separate object in metres, held at its origin
 function kitProp(av){const{K,T}=av.kit,m=new THREE.Mesh(K.geo.weapon,kitMaterial(T,av.lookU,av.bodyM.emissive));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;return m}
 function kitMaterial(T,U,flash){const m=new THREE.MeshStandardMaterial({envMapIntensity:1,side:2});m.name='kit';m.emissive=flash;m.onBeforeCompile=s=>{Object.assign(s.uniforms,SURF,{uGlow:U.uGlow,uGlowK:U.uGlowK,uBlood:U.uBlood,uWaist:U.uWaist,uNeck:U.uNeck,kA:{value:T.t[0].texture},kB:{value:T.t[1].texture}});
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aLay;varying vec3 vBind,vBn;varying vec2 vLay,kUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=position;vBn=normal;vLay=aLay;kUv=uv;');
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aLay;varying vec3 vBind,vBn;varying vec2 vLay,kUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=position;vBn=normal;vLay=vec2(mod(aLay.x,16.),aLay.y);kUv=uv;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D kA,kB;uniform vec3 uGlow;uniform float uGlowK,uBlood,uWaist,uNeck;varying vec3 vBind,vBn;varying vec2 vLay,kUv;float bloodM=0.;vec4 kP,kQ,kD;float kM,kG,kH;'+SURF_GL+N3_GL)
     .replace('#include <map_fragment>',`kP=texture2D(kA,kUv);kQ=texture2D(kB,kUv);kM=kP.a<.5?kP.a/.47:0.;kG=max(0.,kP.a-.5)*2.;kD=vec4(0.);
 if(uDet>0.){dX=dFdx(vBind);dY=dFdy(vBind);kD=detail(vBind,normalize(vBn),floor(vLay.x+.5),vLay.x>2.5&&vLay.x<3.5?4.:7.)*vLay.y*.01;}
@@ -1623,7 +1623,7 @@ const BUILD={
  viridia(av,{add,both,glow}){both((s,x)=>add(s+'Hand',new THREE.Mesh(SPH,glow(av.ch.accent,2.4)),[x*-3,0,0],[2.2,2.2,2.2]));cape(av,add,'#0b1a12',40,82,[0,14,-4],.27)},
  mayavi(av,{add}){cape(av,add,'#0d3a22',46,100,[0,14,-4],.27)},
  dhamaka(av,{add}){cape(av,add,'#7d8088',58,134,[0,14,-4],.3);av.extra.weapon=kitProp(av)},
- pole(av){const e=av.extra,scn=av.rest.scn,dark=std('#2a292c',{metalness:.7,roughness:.42});
+ pole(av){const e=av.extra,scn=av.rest.scn,dark=std('#4a494f',{metalness:.8,roughness:.38});
   // fingers: a block on every finger bone, so they curl and open with the hand
   const at=b=>scn.worldToLocal(b.getWorldPosition(new THREE.Vector3()));e.tips=[];e.fingers=[];
   for(const s of['l','r'])for(const n of['thumb','index','middle','ring','pinky']){for(let i=1;i<4;i++){const b=av.bones[`${n}_0${i}_${s}`],p=at(b),c=i<3?at(av.bones[`${n}_0${i+1}_${s}`]):p.clone().multiplyScalar(2).sub(at(av.bones[`${n}_02_${s}`])),L=c.distanceTo(p),o=new THREE.Mesh(BOX,dark);e.fingers.push([b,b.quaternion.clone()]);
