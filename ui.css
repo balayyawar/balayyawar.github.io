@@ -76,7 +76,7 @@ button.primary.off{--e1:rgba(214,226,240,.25);--f1:#2b333c;--f2:#171c22;color:va
 
 /* ---------- main menu and loading: the same picture, so the title does not move between them */
 #gl.cover{width:max(100vw,177.78vh);height:max(56.25vw,100vh)}@media(max-aspect-ratio:1){#gl.cover{left:calc(50% - 39vh)}#loading:not(.match)::before{background-position:0 0,0 0,calc(50vw - 127.89vh) 50%}} /* outside a fight the picture fills the window; a tall window looks at the sword */
-#menu,#loading{align-items:flex-start;gap:0;padding:0 0 4vh 8vw;overflow:hidden;backdrop-filter:none}
+#menu,#loading{align-items:flex-start;gap:0;padding:0 0 4vh 8vw;overflow:hidden;overflow:clip;backdrop-filter:none} /* clip: with hidden, focusing a button could slide the whole menu sideways */
 #menu{background:linear-gradient(90deg,rgba(5,7,10,.92) 0,rgba(6,10,16,.7) 32%,rgba(8,18,32,.2) 64%,rgba(6,12,22,.42)),linear-gradient(0deg,rgba(4,7,12,.85),transparent 36%)}
 .logo{position:relative;width:max-content;font:900 min(12vw,20vh,9.75rem)/.86 var(--carved);letter-spacing:.012em;text-transform:uppercase;color:transparent;background:linear-gradient(180deg,#fff 5%,#cfdae6 24%,#6f8093 40%,#e3ebf3 47%,#fff 55%,#cfdae6 74%,#75869a 89%,#dbe5ef 97%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 rgba(3,6,10,.95)) drop-shadow(0 10px 30px rgba(3,6,10,.7))}
 .logo span{display:flex;align-items:center;gap:.16em}.logo span::after{content:"";flex:1;height:.075em;margin-top:.02em;background:linear-gradient(90deg,#f6e2b0,#c8983f 30%,#8a6320);clip-path:polygon(0 0,calc(100% - .075em) 0,100% 100%,.075em 100%)} /* the second word ends in a blade as long as the first word */
