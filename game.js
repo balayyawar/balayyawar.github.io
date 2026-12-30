@@ -2731,8 +2731,12 @@ function lean(f,o,D,d,i,fw,bk){const r=Math.random,s=f.ch.scale,near=f.ch.mv.lig
   else if(D.zone&&f.cd<=0&&d>170&&r()<D.zone){fw(i);i.P=1}else if(D.zone&&d>60&&d<420&&!wall&&r()<D.zone){if(d<330)bk(i);if(d<150&&r()<.3)i.U=1} // keeps you at arm's length, and waits there for the next shot
   else if(D.poke&&d>near*.85&&d<f.ch.mv.heavy.reach*s*1.05&&r()<D.poke)i.K=1;else if(D.poke&&d<near*.85&&!wall&&r()<D.poke*.8)bk(i);else if(D.mix&&d<near*1.1&&r()<D.mix){i.D=1;i[r()<.5?'K':'P']=1}
   else if(D.bait&&d<near*1.5&&r()<D.bait)bk(i);else return false;return true}
-function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=game.brains?.[f.pi]||DIFF[game.diff],tw=o.x>f.x,fw=i=>tw?i.R=1:i.L=1,bk=i=>tw?i.L=1:i.R=1;
+// what the opponent likes to do: a fading count of the last few moves by kind. Doing one thing over and over is what gets read, a mixed game is not
+const kindOf=o=>o.state==='jump'||o.mv?.air?'jump':o.mv?.throwIt?'throw':o.mv?.sp?'special':o.mv?.low?'low':o.mv?.key||'high';
+function habit(a,o){const m=a.mem||(a.mem={});if(o.mvId!==a.seen&&o.state==='attack'||o.state==='jump'&&a.was!=='jump'){a.seen=o.mvId;for(const k in m)m[k]*=.84;const k=kindOf(o);m[k]=(m[k]||0)+1}a.was=o.state;let s=0;for(const k in m)s+=m[k];return s<2.5?0:cl(((m[kindOf(o)]||0)/s-.3)*2,0,1)}
+function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D0=game.brains?.[f.pi]||DIFF[game.diff],know=D0.read?habit(a,o)*D0.read:0,sure=v=>v+(1-v)*know*.6,D=know>.05?{...D0,block:sure(D0.block),punish:sure(D0.punish),aa:sure(D0.aa)}:D0,tw=o.x>f.x,fw=i=>tw?i.R=1:i.L=1,bk=i=>tw?i.L=1:i.R=1;
   if(f.state==='attack'&&f.hitDone&&!f.hitBlk&&(f.mv.chain||f.mv.kchain)&&Math.random()<(D.combo??D.agg*.3))return Math.random()<.6&&f.mv.chain?{P:1}:{K:1};
+  if(D.wise&&f.meter>=100&&f.state==='attack'&&f.hitDone&&!f.hitBlk&&Math.random()<D.wise*.2)return{S:1}; // the blow landed: now the super
   if(f.state==='jump'&&Math.abs(o.x-f.x)<150&&Math.random()<D.agg*.08)return Math.random()<.5?{P:1}:{K:1};
   if(f.state==='grabbed')return Math.random()<D.block*.04?{G:1}:{};
   if(f.ground&&FREE.includes(f.state)&&(o.x-f.x)*f.dir<0){a.tn=(a.tn||0)+1;if(a.tn<D.turn+Math.random()*8)return{};a.tn=a.t=0;return tw?{R:1}:{L:1}}a.tn=0; // someone got behind: it takes a moment to notice and turn
@@ -2749,7 +2753,8 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D=game.brains?.[f.pi]||DIFF[g
   else if(f.ground&&o.ground&&(o.spam||0)>=2&&d<160&&Math.random()<D.block){i.B=1;if(o.mv?.low)i.D=1} // a spammer gets blocked and punished, not walked into
   else if(f.ground&&o.state==='walk'&&Math.sign(o.vx)===(f.x>o.x?1:-1)&&d<f.ch.mv.light.reach*f.ch.scale*1.3&&Math.random()<D.block*.8)i.P=1; // check someone walking in with a quick jab
   else if(f.ground&&jumpIn&&Math.random()<(D.aa??D.block)){if(d<130&&Math.random()<.55){i.D=1;i.P=1}else i.B=1} // anti-air: uppercut a close jump-in, otherwise block it
-  else if(f.meter>=100&&rnd<D.ult)i.S=1;
+  else if(f.meter>=100&&rnd<D.ult&&!(D.wise&&(o.state==='block'||o.state==='down'||d>330)&&Math.random()<D.wise))i.S=1;
+  else if(D.oki&&f.ground&&o.state==='down'&&Math.random()<D.oki){const far=f.ch.mv.heavy.reach*f.ch.scale;if(d>far*1.15)fw(i);else if(d<far*.75)bk(i);else if(o.downT<14)i.B=1} // stand just out of reach and be ready for them
   else if(o.state==='block'&&o.lowGuard&&f.ground&&d<110&&rnd<D.agg*.3){bk(i);i.P=1} // the back punch goes through a crouching block
   else if(o.state==='block'&&f.ground&&d<140&&rnd<D.agg*.55){if(d<140*f.ch.scale&&rnd<D.agg*.35)i.G=1;else{i.X=1;a.inp={};a.tn=99;a.t=0;return i}} // open a guard up: throw them, or dash through and hit their back
   else if(threat&&Math.random()<D.block){if(near&&d>240&&near.kind!=='bolt'&&near.kind!=='fire'&&Math.random()<.6)i.U=1; // jump a projectile only from far away; up close, block it
@@ -3738,7 +3743,7 @@ const cpuFighter=(g,f)=>!g.net&&(g.mode==='cpu'||g.mode!=='pvp'&&f.pi>0);
 function step(){const g=game;g.t++;updParts();
   if(g.vsT>0&&g.phase==='intro'){const n=g.F.length*ENT_T,skip=(g.net?g.netIn:g.mode==='pvp'?MAP.map(m=>readInput([m])):[readInput([SOLO])]).some(i=>i&&(i.P||i.K||i.S));if(!g.net)pressed.clear();
     if(skip)g.vsT=g.vsT>n?n:Math.floor((g.vsT-1)/ENT_T)*ENT_T;else g.vsT--; // punch, kick or super skips to the next part
-    if(g.sv&&g.vsT===ENT_T-26)svArrive(g);if(g.vsT===n+VS_T-6)sfx('whoosh',{heavy:1});if(g.vsT===n+VS_T-44){sfx('boom');sfx('steel')}return} // VS screen and entrances
+    if(g.sv?.boss&&g.vsT===ENT_T-1)ARENAFX?.hush();if(g.sv&&g.vsT===ENT_T-26)svArrive(g);if(g.vsT===n+VS_T-6)sfx('whoosh',{heavy:1});if(g.vsT===n+VS_T-44){sfx('boom');sfx('steel')}return} // VS screen and entrances
   if(g.xrT>0){if(--g.xrT===XR_K)xrSnap(g);if(!g.net)pressed.clear();return}
   if(g.cine){const cf=g.cine.f;if(FLOAT[cf.ch.ult]){cf.y+=(G-FLOAT[cf.ch.ult]-cf.y)*.05;cf.vy=0;cf.ground=false;if(g.t%3===0)addPart({x:cf.x+R(-30,30),y:cf.y+R(-10,10),vx:R(-.5,.5),vy:R(1,3),life:26,max:26,c:cf.ch.accent,sz:R(3,6),type:'dot',add:1})}
     if(--g.cine.t<=0){const f=g.cine.f,n=g.proj.length;ultFx(f,other(f));for(let i=n;i<g.proj.length;i++)g.proj[i].ult=1;g.ultEnd=g.t+300;g.cine=null}if(!g.net)pressed.clear();return}
@@ -3748,6 +3753,7 @@ function step(){const g=game;g.t++;updParts();
   if(g.slow>0){g.slow--;if(g.t%3)return}
   if(g.phase==='fatal'){fatalStep(g);if(!g.net)pressed.clear();return}
   if(g.phase==='intro'){g.pt++;if(g.pt===8&&(!g.sv||finalRound(g)))voice(finalRound(g)?'final_round':'round_'+Math.min(3,g.round));if(g.pt===62)voice('fight');if(g.pt>=100)g.phase='fight'}
+  if(g.sv&&g.phase==='fight')svWind(g);
   else if(g.phase==='end'){g.pt++;if(g.fk>=0&&g.pt===FIN_FALL)finFall(g);if(g.pt===(g.fk>=0?34:70))g.F.forEach(f=>{if(f.pi===g.win&&f.state!=='ko'){f.state='win';f.mv=null}});if(g.pt===(g.sv&&!g.win&&g.fk<0?150:220))nextRound()}
   const fin=g.phase==='finish';if(fin){const v=g.F[g.fv],a=g.F[g.win];if(++g.pt===20)sfx('roar');if(g.pt%64===40)sfx('sub');
     if(g.pt>FIN_WAIT){endFatal(g,'K.O.');v.vy=-5;v.vx=(Math.sign(v.x-a.x)||1)*4;v.ground=false;sfx('ko',{x:v.x})}}
@@ -3778,10 +3784,12 @@ function nextRound(){const g=game;if(g.sv)return svDone(g);g.meters=g.F.map(f=>f
     const wf=g.F[w];voice(wf.hp>=wf.ch.hp?'flawless_victory':g.mode==='ai'?(w===0?'you_win':'you_lose'):g.net?(w===NET.me?'you_win':'you_lose'):'winner');Music.play('menu')}else{g.round++;startRound()}}
 
 // ----- Survival (rules and screens in survival.js): g.sv is the run. Every opponent is an ordinary one-round fight, each in another arena
-function svArrive(g){const sv=g.sv,f=g.F[1],k=SURV.stage(sv.i),fresh=k&&!(sv.i%SURV.PER);if(fresh)ARENAFX?.mood(k);if(!fresh&&!sv.boss)return;sfx('boom');sfx(sv.boss?'roar':'sub');g.shake=sv.boss?16:12;ARENAFX?.jolt(f.x,sv.boss?1.8:1.5);if(sv.boss){breakGround(f.x,1.1,f.ch.accent);dust(f.x-60);dust(f.x+60)}}
+function svArrive(g){const sv=g.sv,f=g.F[1],k=SURV.stage(sv.i),fresh=k&&!(sv.i%SURV.PER);if(fresh||sv.boss)ARENAFX?.mood(k+(sv.boss?.45:0));if(!fresh&&!sv.boss)return;sfx('boom');sfx(sv.boss?'roar':'sub');g.shake=sv.boss?16:12;ARENAFX?.jolt(f.x,sv.boss?1.8:1.5);if(sv.boss){breakGround(f.x,1.1,f.ch.accent);dust(f.x-60);dust(f.x+60)}}
 const svFoe=sv=>ROSTER.find(c=>c.id===sv.ids[sv.i]);
 async function svStart(ch){const sv=SURV.begin(ch.id,STAGES.length);if(await newMatch('ai',[ch,svFoe(sv)],sv.arena,'normal'))svFight(sv)}
-function svFight(sv){const g=game,p=g.F[0];Object.assign(g,{sv,brains:[null,SURV.brain(sv.i,g.picks[1])]});sv.hp0=sv.hp;p.hp=p.chip=sv.hp*p.ch.hp;p.meter=sv.meter;ARENAFX?.mood(Math.max(0,SURV.stage(sv.i)-(sv.i%SURV.PER?0:1)),true);
+// a boss that has lost half its health gets a second wind: it decides faster and attacks more. Its health and its blows stay what they were
+function svWind(g){const f=g.F[1],sv=g.sv;if(sv.wind||!SURV.boss(sv.i)||f.hp>f.ch.hp*SURV.WIND||!f.ground||!FREE.includes(f.state))return;sv.wind=g.t;g.brains[1]=SURV.rage(g.brains[1]);if(quiet)return;sfx('roar',{x:f.x});sfx('sub');g.shake=Math.max(g.shake,14);ARENAFX?.jolt(f.x,1.4);dust(f.x-50);dust(f.x+50);flashLight(f.x,G-110,f.ch.accent,22)}
+function svFight(sv){const g=game,p=g.F[0];sv.wind=0;Object.assign(g,{sv,brains:[null,SURV.brain(sv.i,g.picks[1])]});sv.hp0=sv.hp;p.hp=p.chip=sv.hp*p.ch.hp;p.meter=sv.meter;ARENAFX?.mood(Math.max(0,SURV.stage(sv.i)-(sv.i%SURV.PER?0:1)),true);
   const n=sv.route[sv.i+1];if(n!==undefined)fetch(`lib/arena${n}.js?${VER}`,{priority:'low'}).then(r=>r.blob()).catch(()=>{})} // the next arena is fetched while this fight runs, so the change takes no waiting
 async function svDone(g){const sv=g.sv,p=g.F[0],won=g.win===0;g.over=true;sv.t=tally.t;sv.combo=Math.max(...tally.combo.slice(0,1),0);sv.meter=p.meter;
   if(!SURV.book(sv,won,won?p.hp/p.ch.hp:0)){$('again').textContent='Try again';$('rechar').textContent='Change champion';SURV.results(sv,stat);voice(won?'you_win':'you_lose');Music.play('menu');return}
@@ -4076,8 +4084,8 @@ const hudFx={};
 function drawEntrance(E){const c=E.f.ch,bar=H*.1*Math.min(1,E.k*8),L=mirrored()?E.f.dir<0:E.f.dir>0,a=cl((E.k-.22)/.16,0,1),q=1-Math.pow(1-a,3),x=L?W*.05:W*.95,o=(1-q)*W*.4*(L?-1:1);
   X.save();X.fillStyle='#000';X.fillRect(0,0,W,bar);X.fillRect(0,H-bar,W,bar);
   X.globalAlpha=q;X.translate(o,0);X.textAlign=L?'left':'right';X.textBaseline='alphabetic';
-  const gr=X.createLinearGradient(L?0:W,0,L?W*.6:W*.4,0);gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=gr;const sv=E.f.pi?game.sv:null;X.fillRect(L?-W*.4:W*.4,H*(sv?.6:.66),W,H*(sv?.27:.21));
-  if(sv){X.letterSpacing='2px';X.font='700 26px "Balayya Steel","Arial Narrow",sans-serif';const T=[[finalRound(game)?'THE LAST OPPONENT':`OPPONENT ${sv.i+1} OF ${SURV.N}`,STEEL],[SURV.STAGE[SURV.stage(sv.i)].toUpperCase(),BRASS],...(sv.boss?[['BOSS','#ff5a5f']]:[])],w=T.map(q=>X.measureText(q[0]).width+24);let lx=L?x:x-w.reduce((p,q)=>p+q,-24);X.textAlign='left';T.forEach(([q,c],i)=>{label(q,lx,H*(sv.boss?.622:.65),26,c);lx+=w[i]});X.textAlign=L?'left':'right'}
+  const gr=X.createLinearGradient(L?0:W,0,L?W*.6:W*.4,0);gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=gr;const sv=E.f.pi?game.sv:null;X.fillRect(L?-W*.4:W*.4,H*(sv?.56:.66),W,H*(sv?.31:.21));
+  if(sv){X.letterSpacing='2px';X.font='700 26px "Balayya Steel","Arial Narrow",sans-serif';const T=[[finalRound(game)?'THE LAST OPPONENT':`OPPONENT ${sv.i+1} OF ${SURV.N}`,STEEL],[SURV.STAGE[SURV.stage(sv.i)].toUpperCase(),BRASS],...(sv.boss?[['BOSS','#ff5a5f']]:[])],w=T.map(q=>X.measureText(q[0]).width+24);let lx=L?x:x-w.reduce((p,q)=>p+q,-24);X.textAlign='left';T.forEach(([q,c],i)=>{label(q,lx,H*(sv.boss?.592:.622),26,c);lx+=w[i]});X.textAlign=L?'left':'right'}
   X.letterSpacing='1px';carved(c.name.toUpperCase(),x,H*(sv?.8:.795),sv?.boss?142:116,W*.6);X.letterSpacing='2px';label(`${c.title}, ${ELEMENT[c.id]}`.toUpperCase(),x,H*.845,30,c.accent);X.restore();
   X.save();X.font='500 15px Barlow,sans-serif';X.textAlign='center';X.fillStyle='rgba(255,255,255,.7)';X.fillText('Punch or kick to skip',W/2,H-bar/2+5);X.restore()}
 // versus screen: both champions live in the arena, each half washed in its champion's colour, a steel slash between them
@@ -4142,7 +4150,8 @@ function hud(){const g=game;if(g.F.length>2)return hud3();X.save();const[bx,by,b
     const at=(x,y,fn)=>{X.save();X.translate(L?x:W-x,y);X.textAlign=L?'left':'right';fn();X.restore()};
     if(full)at(mx,122,()=>{X.letterSpacing='1px';X.globalAlpha=.75+.25*Math.sin(g.t*.16);label(`${f.ch.uname} READY`,0,0,21,A)});
     if(hf.mvT>0){const q=cl((54-hf.mvT)/6,0,1);at(34-(1-q)*30,166,()=>{X.globalAlpha=q*cl(hf.mvT/14,0,1);X.fillStyle=A;X.fillRect(L?0:-3,-22,3,26);X.letterSpacing='1.5px';label(hf.mv.toUpperCase(),L?13:-13,0,28,FROST)});hf.mvT--}
-    if(f.combo>=2&&f.comboT>0){const pop=1+Math.max(0,f.comboT-60)/10*.35,d=Math.round(hf.was-o.hp);at(34,254,()=>{X.scale(pop,pop);X.letterSpacing='0px';label(f.combo,0,0,84,FROST);const w=X.measureText(f.combo).width+9;X.letterSpacing='1.5px';label('HITS',L?w:-w,-24,32,A);if(d>0)label(`${d} DAMAGE`,L?w:-w,0,21,STEEL)})}}
+    if(f.combo>=2&&f.comboT>0){const pop=1+Math.max(0,f.comboT-60)/10*.35,d=Math.round(hf.was-o.hp);at(34,268,()=>{X.scale(pop,pop);X.letterSpacing='0px';label(f.combo,0,0,84,FROST);const w=X.measureText(f.combo).width+9;X.letterSpacing='1.5px';label('HITS',L?w:-w,-24,32,A);if(d>0)label(`${d} DAMAGE`,L?w:-w,0,21,STEEL)})}}
+  if(g.sv?.wind&&g.phase==='fight'){const k=g.t-g.sv.wind;if(k<84)bigText('SECOND WIND',H*.25,64,g.F[1].ch.accent,cl(k/8,0,1)*cl((84-k)/18,0,1))}
   timerPlate(g,40);if(g.sv)svHud(g);if(g.net)netNote(`${ON.ping} ms`,W/2,92);X.restore()}
 
 // ================= camera + render =================
@@ -4181,7 +4190,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
   const t=ts/16.67,fall=k=>Math.pow(k,dt*60),shown=game?.F||$('menu').classList.contains('on');if(curStage>=0&&shown)STAGES[curStage].g.userData.update(game?.F?t:t*.35); // the menu's snow drifts, a fight's snow storms
   hitLights.forEach(l=>l.intensity*=fall(.85));if(game){grade.uniforms.uFlash.value=game.flashV||0;game.flashV=(game.flashV||0)*fall(.8)}else grade.uniforms.uFlash.value=0;
   X.setTransform(HR,0,0,HR,0,0);X.clearRect(0,0,W,H);
-  if(game&&game.F){const g=game,held=g.paused||g.over?[]:between(cl(acc*60,0,1)),E=entrance(g),frozen=g.hitstop>0||g.paused||g.over,xr=g.xrT>0,fatal=g.phase==='fatal'||(g.phase==='end'&&g.fk>=0);warmTick(g);if(!g.paused)tickShock(dt);tickAct(g,dt,E);ARENAFX?.tick(g,g.paused?0:dt*(xr?.2:g.slow>0?.4:1));if(!g.paused&&(!frozen||g.over))updCarnage(dt*(xr?.3:g.slow>0?.35:1));
+  if(game&&game.F){const g=game,held=g.paused||g.over?[]:between(cl(acc*60,0,1)),E=entrance(g),frozen=g.hitstop>0||g.paused||g.over,xr=g.xrT>0,fatal=g.phase==='fatal'||(g.phase==='end'&&g.fk>=0);warmTick(g);if(!g.paused)tickShock(dt);tickAct(g,dt,E);ARENAFX?.tick(g,g.paused?0:dt*(xr?.2:g.slow>0?.4:1));{const b=g.sv?.boss&&g.F[1],on=b&&!(g.vsT>0)&&(g.phase==='fight'||g.phase==='intro');ARENAFX?.aura(on?wx(b.x):0,on?b.ch.accent:0,on?g.sv.wind?2:1:0,g.paused?0:dt)}if(!g.paused&&(!frozen||g.over))updCarnage(dt*(xr?.3:g.slow>0?.35:1));
     for(const f of g.F)f.vsep=0;for(let i=0;i<g.F.length;i++)for(let j=i+1;j<g.F.length;j++){const a=g.F[i],b=g.F[j];if(a.state==='ko'||b.state==='ko'||a.state==='grabbed'||b.state==='grabbed'||Math.abs(a.y-b.y)>140)continue;
       const want=78*(a.ch.scale+b.ch.scale)/2,gap=Math.abs(b.x-a.x);if(gap<want){const sh=(want-gap)/200,sg=Math.sign(b.x-a.x)||1;a.vsep-=sg*sh;b.vsep+=sg*sh}} // visual push boxes: bodies never sink into each other
     for(const f of g.F){const live=!g.cine||g.cine.f===f;f.av&&(f.av.vsep=lerp(f.av.vsep||0,f.vsep,frozen?0:dk(.35,dt)));const d=g.over&&!g.paused&&topDog(g)===f.pi?dt:(frozen&&(g.paused||g.over||!['hurt','down','ko'].includes(f.state)))||!live?0:dt*(xr?.12:g.slow>0?.35:1);g.vsT>0?updEntrance(f,E,d,t):updAvatar(f,d,t)}

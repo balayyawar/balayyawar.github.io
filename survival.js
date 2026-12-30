@@ -5,12 +5,15 @@ const N=15,PER=3,STAGE=['Easy','Normal','Challenging','Hard','Very hard'];
 // How well the computer plays at the start of each stage. Only its decisions change, never its health or damage. Between stages it is a mix of two rows.
 // react: frames between decisions (never under 8, so 0.13 to 0.27 seconds, and it decides on what it sees now) · turn: frames to notice someone behind · block, punish, aa: how often it answers an attack, a miss, a jump
 // agg: how readily it attacks · combo: how often it follows up · ult: how soon it uses a full bar · bait: how often it steps back to make you miss
-const ROWS=[{turn:30,react:27,block:.12,punish:.08,aa:.06,agg:.24,combo:.03,ult:.2,bait:0},{turn:20,react:17,block:.34,punish:.3,aa:.23,agg:.43,combo:.09,ult:.45,bait:.03},{turn:14,react:13,block:.49,punish:.48,aa:.41,agg:.54,combo:.15,ult:.65,bait:.07},{turn:11,react:10,block:.61,punish:.64,aa:.57,agg:.63,combo:.2,ult:.8,bait:.11},{turn:9,react:8,block:.72,punish:.78,aa:.7,agg:.73,combo:.26,ult:.9,bait:.15}];
+// wise: how often it keeps a super for a blow that has landed · oki: how often it waits out of reach over someone lying down instead of swinging at nothing · read: how well it learns what you do most (doing something else beats it)
+const ROWS=[{turn:30,react:27,block:.12,punish:.08,aa:.06,agg:.24,combo:.03,ult:.2,bait:0,wise:0,oki:0,read:0},{turn:20,react:17,block:.34,punish:.3,aa:.23,agg:.43,combo:.09,ult:.45,bait:.03,wise:.15,oki:.2,read:.1},{turn:14,react:13,block:.49,punish:.48,aa:.41,agg:.54,combo:.15,ult:.65,bait:.07,wise:.35,oki:.4,read:.25},{turn:11,react:10,block:.61,punish:.64,aa:.57,agg:.63,combo:.2,ult:.8,bait:.11,wise:.55,oki:.6,read:.42},{turn:9,react:8,block:.72,punish:.78,aa:.7,agg:.73,combo:.26,ult:.9,bait:.15,wise:.75,oki:.8,read:.6}];
 // What makes each fighting style feel different, from its weakest to its strongest form
 const LEAN={Rushdown:{rush:.42,agg:.08,block:-.08},Grappler:{grab:.55,agg:.04},Zoner:{zone:.95},Balanced:{punish:.05,block:.03},Technical:{punish:.1,bait:.18,agg:-.05},'Mix-up':{mix:.45},'Weapon specialist':{poke:.55}};
 const boss=i=>i%PER===PER-1,stage=i=>Math.floor(i/PER);
 function brain(i,ch){const t=cl(i/(N-1)*4+(boss(i)?.2:0),0,4),k=Math.min(3,Math.floor(t)),q=t-k,D={};for(const n in ROWS[0])D[n]=ROWS[k][n]+(ROWS[k+1][n]-ROWS[k][n])*q;
   const s=LEAN[ch.play[0]]||{};for(const n in s)D[n]=cl((D[n]||0)+s[n]*(.4+.15*t),0,.95);return D}
+// A boss that has lost more than half its health fights on harder: quicker and bolder, never stronger or tougher
+const WIND=.45,rage=D=>({...D,react:Math.max(8,D.react-2),agg:Math.min(.88,D.agg+.11),combo:Math.min(.4,D.combo+.05),bait:0});
 // Fifteen different champions, never the player's own. Neighbours fight in different styles; the last of each stage is one of the big names.
 const BIG=['brakka','onyx','bulwark','thunraz','mayavi','volkar','mohan','abra','dhamaka','jamuni'];
 function shuffle(a,r){a=[...a];for(let i=a.length;i>1;){const j=Math.floor(r()*i--);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -50,4 +53,4 @@ const best1=b=>b?`Best run: ${b.n} beaten with ${who(b.ch).name}, ${clock(b.t)}`
 function results(sv,stat){const all=sv.beaten===N;$('end').classList.toggle('lost',!all);$('endK').textContent=all?'Run complete':'Run over';$('endT').textContent=all?'Survivor':sv.beaten?`${sv.beaten} beaten`:'None beaten';$('endS').textContent='';
   for(const[v,k]of[[STAGE[stage(sv.i)],'Highest stage'],[who(sv.ids[sv.i]).name,all?'Final opponent':'Beaten by'],[clock(sv.t),'Time survived'],[sv.combo,'Best combo'],[sv.clean,'Little-damage wins'],[`${sv.bosses} of ${N/PER}`,'Bosses beaten']])$('endS').append(stat(v,k));
   $('endBest').textContent=sv.record?`New best run${sv.old?`, before: ${sv.old.n} beaten in ${clock(sv.old.t)}`:''}`:best1(best());$('endBest').classList.toggle('new',sv.record);$('endBest').hidden=false;$('endRun').hidden=false;strip($('endRun'),sv,true);show('end')}
-return{N,PER,STAGE,boss,stage,brain,ladder,tour,heal,HEAL,begin,book,between,results,best,best1}};
+return{N,PER,STAGE,boss,stage,brain,WIND,rage,ladder,tour,heal,HEAL,begin,book,between,results,best,best1}};
