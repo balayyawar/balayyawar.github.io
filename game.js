@@ -361,8 +361,23 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>location.reload(
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 // rough cloth and skin do not turn into mirrors when the light comes from behind them at a flat angle
 THREE.ShaderChunk.bsdfs=THREE.ShaderChunk.bsdfs.replace('F_Schlick( f0, f90, dotVH )','F_Schlick( f0, max( f90 * mix( 1., .15, smoothstep( .3, .7, roughness ) ), max( f0.r, max( f0.g, f0.b ) ) ), dotVH )');
+// The sky behind the fight draws an edge of light along every outline, worked out at each pixel: a plain lamp behind them hardly shows on the bodies and smears over polished floors.
+// The only spot lamp in the scene carries its colour, strength and side (skyEdge, set by useStage) and lights nothing by itself. Floors opt out with NO_EDGE, hair (STRAND) keeps its own colour.
+{const C=THREE.ShaderChunk,L=C.lights_fragment_begin,k='#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )';if(!L.includes(k))console.warn('edge light: shader changed');C.lights_fragment_begin=L.replace(k,'#if 0');
+ C.lights_fragment_end+=`
+#if NUM_SPOT_LIGHTS > 0 && !defined( NO_EDGE )
+{float nv=saturate(dot(geometry.normal,geometry.viewDir)),up=inverseTransformDirection(geometry.normal,viewMatrix).y,sd=smoothstep(-.35,.75,dot(geometry.normal.xy,normalize(spotLights[0].direction.xy)));
+reflectedLight.directSpecular+=spotLights[0].color*pow(1.-nv,2.6)*sd*mix(1.,.2,smoothstep(.4,.9,up))*(1.-smoothstep(.93,.98,up))*
+#ifdef STRAND
+(.01+.8*material.diffuseColor);}
+#else
+(.2+.86*material.diffuseColor);}
+#endif
+#endif
+`}
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,W/H,.1,600);
+const skyEdge=new THREE.SpotLight(),bounce=new THREE.HemisphereLight(0,0xffffff,1);scene.add(skyEdge,skyEdge.target,bounce); // bounce: light the floor throws back up at the fighters
 const pr=renderer.getPixelRatio(),rt=new THREE.WebGLRenderTarget(W*pr,H*pr,{samples:4,type:THREE.HalfFloatType}); // multisampled, so edges stay smooth through the post effects
 const composer=new THREE.EffectComposer(renderer,rt);composer.renderTarget1.samples=0; // the scene is always drawn into target 2
 composer.renderTarget2.depthTexture=new THREE.DepthTexture(W,H,THREE.UnsignedIntType); // the later steps need to know how far away each pixel is
@@ -398,9 +413,9 @@ const glowUp=screenPass({tIn:{value:null},uPx:{value:new THREE.Vector2()},uK:{va
   vec3 S(float x,float y){return texture2D(tIn,vUv+uPx*vec2(x,y)).rgb;}
   void main(){gl_FragColor=vec4((S(0.,0.)*4.+(S(-1.,0.)+S(1.,0.)+S(0.,-1.)+S(0.,1.))*2.+S(-1.,-1.)+S(1.,-1.)+S(-1.,1.)+S(1.,1.))/16.*uK,1.);}`,{blending:THREE.AdditiveBlending,transparent:true});
 // final grade: to sRGB, a touch of contrast and saturation, vignette, and a flash used on big hits
-const grade=screenPass({tDiffuse:uScene,tDepth:uDepth,uLens,uFocus,tAo:{value:null},tDof:{value:null},tGlow:{value:null},uAoFar:{value:1},uOn:{value:new THREE.Vector3(1,1,1)},uLook:{value:new THREE.Vector4(1,1.06,1,0)},uFlash:{value:0},uVig:{value:.9},uShock:{value:new THREE.Vector4()},uFx:{value:new THREE.Vector4()},uTime:{value:0},uPx:{value:new THREE.Vector2(1/W,1/H)}},
+const grade=screenPass({tDiffuse:uScene,tDepth:uDepth,uLens,uFocus,tAo:{value:null},tDof:{value:null},tGlow:{value:null},uAoFar:{value:1},uOn:{value:new THREE.Vector3(1,1,1)},uLook:{value:new THREE.Vector4(1,1.06,1,0)},uDark:{value:new THREE.Vector3(-.014,0,.018)},uLite:{value:new THREE.Vector3(.018,.006,-.014)},uFlash:{value:0},uVig:{value:.9},uShock:{value:new THREE.Vector4()},uFx:{value:new THREE.Vector4()},uTime:{value:0},uPx:{value:new THREE.Vector2(1/W,1/H)}},
   // uShock: centre, radius, strength of an expanding pressure wave. uFx: colour fringing, radial blur, finisher grade, X-ray tint. uOn: contact shading, blur, glow. uLook: exposure, contrast, saturation, warmth
-  `uniform sampler2D tDiffuse,tAo,tDof,tGlow;uniform float uFlash,uVig,uTime;uniform vec4 uShock,uFx,uLook;uniform vec2 uPx;uniform vec3 uOn;uniform float uAoFar;${DEPTH_GL}
+  `uniform sampler2D tDiffuse,tAo,tDof,tGlow;uniform float uFlash,uVig,uTime;uniform vec4 uShock,uFx,uLook;uniform vec3 uDark,uLite;uniform vec2 uPx;uniform vec3 uOn;uniform float uAoFar;${DEPTH_GL}
   vec3 T0(vec2 u){return clamp(texture2D(tDiffuse,u).rgb,0.,4.);} // never below zero: the glow would spread one bad pixel into a black hole
   vec3 T(vec2 u){vec3 c=T0(u);if(uOn.y>0.){vec4 b=texture2D(tDof,u);c=mix(c,b.rgb,b.a*uOn.y);}return c;}
   void main(){vec2 uv=vUv,asp=vec2(1.7778,1.),q=(uv-uShock.xy)*asp;float r=length(q);vec2 dir=q/max(r,.0001)/asp;
@@ -413,7 +428,7 @@ const grade=screenPass({tDiffuse:uScene,tDepth:uDepth,uLens,uFocus,tAo:{value:nu
    c*=mix(1.,uFocus.w,smoothstep(0.,.35,bl))*uLook.x; // the place stays a little darker than the fighters
    if(uOn.z>0.)c+=texture2D(tGlow,uv).rgb*uOn.z;
    vec3 col=LinearTosRGB(vec4(c,1.)).rgb;col=(col-.5)*uLook.y+.5;float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,uLook.z);
-   col+=mix(vec3(-.014,.0,.018),vec3(.018,.006,-.014),smoothstep(.15,.8,l))+vec3(1.,.15,-1.)*uLook.w*.05; // cool shadows, warm highlights
+   col+=mix(uDark,uLite,smoothstep(.12,.8,l))+vec3(1.,.15,-1.)*uLook.w*.05; // each arena has its own tint in the shadows and in the lights
    float red=clamp((col.r-max(col.g,col.b))*3.2,0.,1.);float back=uOn.x+uOn.y>0.?smoothstep(uFocus.x-.3,uFocus.x+1.4,z):.5;col=mix(col,mix(vec3(l)*mix(1.,.6,back),col,mix(.82,.2,back)+(1.-mix(.82,.2,back))*red),uFx.z); // finishers drain the place; the fighters and the blood keep their colour (without depth, everything loses half)
    vec2 d=vUv-.5;col*=1.-(uVig+uFx.z*.9)*dot(d,d)*.9;col+=(fract(sin(dot(vUv+fract(uTime),vec2(12.99,78.23)))*43758.5)-.5)*.018;
    if(uFx.w>0.)col+=vec3(.0,.05,.1)*uFx.w*(.5+.5*sin(vUv.y*900.))*.35;
@@ -445,7 +460,9 @@ function stageGfx(g){const q=gfxQ();g.traverse(o=>{const u=o.userData.u;
   if(u?.uPt){const big=o.isPoints&&(u.base=u.base||[u.uPt.value,u.uOp.value])[0]>=200,k=big&&q.parts<.5?q.parts*.7:q.parts,c=o.geometry.attributes.position.count; // the huge soft smoke puffs cost the most: fewer and smaller, but a little denser
     o.geometry.setDrawRange(0,Math.ceil(c*k/2)*2);if(big){u.uPt.value=u.base[0]*(q.parts<.5?.75:1);u.uOp.value=u.base[1]*(q.parts<.5?1.7:1)}}
   if(o.getRenderTarget){o.visible=q.mirror>0;if(q.mirror)o.getRenderTarget().setSize(W*.6*q.mirror,H*.6*q.mirror)}})}
-function applyGfx(full){const[l,res]=gfxStep(),q=QUALITY[l],p=l==='ultra'?res:res>1?Math.max(1,Math.min(devicePixelRatio||1,res)):res,rt2=composer.renderTarget2;
+const shownSize=()=>(glc.clientHeight||H)*(devicePixelRatio||1)/H; // real screen pixels per picture line of the game
+let resizeT=0;addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>applyGfx(),300)});
+function applyGfx(full){const[l,res]=gfxStep(),q=QUALITY[l],p=l==='ultra'||res<=1?res:cl(Math.round(shownSize()*20)/20,1,res),rt2=composer.renderTarget2;
   if(renderer.getPixelRatio()!==p||gfx.ms!==q.msaa){gfx.ms=rt2.samples=q.msaa;rt2.dispose();renderer.setPixelRatio(p);renderer.setSize(W,H,false);composer.setSize(W*p,H*p)}
   GFX_RES.value=Math.min(1,p);if(SURF.uSurf.value)SURF.uDet.value=q.det;HALF.forEach((t,i)=>{const d=i<4?2:2**(i-3);t.setSize(Math.ceil(W*p/d),Math.ceil(H*p/d))});grade.uniforms.uPx.value.set(1/W,1/H);
   {const r=l==='low'?1:Math.min(l==='medium'?1.25:l==='high'?1.5:2,Math.max(1,(hc.clientHeight||H)*(devicePixelRatio||1)/H));if(r!==HR){HR=r;hc.width=W*r;hc.height=H*r}}
@@ -463,7 +480,7 @@ function gfxCalibrate(){if(gfx.mode!=='auto')return;const gl=renderer.getContext
   // how long a frame may take: Medium looks much better than Low, so it is kept as long as it runs near 60 FPS; should a fight turn out slower than ~49, perfWatch still steps down
   const most=()=>gfxStep()[0]==='medium'?18:12,go=n=>{gfxMove(n);applyGfx(true);return cost()};
   let c=cost();if(c>most()){while(c>most()&&gfx.step<AUTO_LAST)c=go(gfx.step+1);return}
-  while(c<10&&gfx.step>Math.max(gfx.floor,(devicePixelRatio||1)>1?0:1)){const n=gfx.step;c=go(n-1);if(c>most()){go(n);break}}} // room to spare: try one level up, and go back if that is too much
+  while(c<10&&gfx.step>Math.max(gfx.floor,shownSize()>1.05?0:1)){const n=gfx.step;c=go(n-1);if(c>most()){go(n);break}}} // room to spare: try one level up, and go back if that is too much
 function gfxLabel(){document.querySelectorAll('.gfx:not(#fxSw)').forEach(b=>{b.querySelectorAll('button').forEach(x=>{const on=x.dataset.g===gfx.mode;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
   const chip=(GPU.match(/ANGLE \([^,]*, (?:ANGLE \w+ Renderer: )?([^,(]+(?:\([^)]*\)[^,(]*)*)/)||[,GPU])[1].replace(/ (Direct3D|OpenGL|Vulkan).*/,'').trim();
   b.querySelector('small').textContent=SOFT_GPU?'Your browser is not using your graphics chip, so the game will be slow. Turn on "graphics acceleration" (or "hardware acceleration") in the browser settings, then restart it.'
@@ -1547,7 +1564,7 @@ let surfP=null;const loadSurf=()=>surfP||(surfP=(async()=>{try{if(!renderer.capa
   const t=new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0,0,n,im.height).data.buffer),n,n,L);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;
   SURF.uSurf.value=t;SURF.uDet.value=gfxQ().det}catch(e){console.warn('surface detail off',e)}})());
 // skin, cloth, leather and armour scatter most of the light that hits them: without this every fighter looks wet or lacquered. Eyes, glass and glowing parts keep their shine
-function matte(m){if(!m.isMeshStandardMaterial||m.userData.matte||m.transparent)return;m.userData.matte=1;if(m.clearcoat){if(m.clearcoatRoughness<.05)return;m.clearcoat*=.3;m.clearcoatRoughness=Math.max(.45,m.clearcoatRoughness)}
+function matte(m){if(m.alphaToCoverage)m.defines={...m.defines,STRAND:''};if(!m.isMeshStandardMaterial||m.userData.matte||m.transparent)return;m.userData.matte=1;if(m.clearcoat){if(m.clearcoatRoughness<.05)return;m.clearcoat*=.3;m.clearcoatRoughness=Math.max(.45,m.clearcoatRoughness)}
   const f=m.onBeforeCompile,k=m.customProgramCacheKey;m.onBeforeCompile=(s,r)=>{f.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>','roughnessFactor=mix(roughnessFactor,1.,mix(.5,.26,metalnessFactor));\n#include <lights_physical_fragment>').replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n#ifdef USE_ENVMAP\nradiance*=mix(.55,.8,metalnessFactor);\n#endif')};m.customProgramCacheKey=()=>'matte'+k.call(m)}
 async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)await libFile(ch.model);
   const gl=await(own?own():mpModel(ch)),scn=gl.scene,wrap=new THREE.Group(),tip=new THREE.Group(),inner=new THREE.Group(),model=new THREE.Group();
@@ -2174,7 +2191,7 @@ function photoArena(i,o={}){const A=window.ARENA[i],T=A.tex,g=new THREE.Group(),
     const draw=mir.onBeforeRender;mir.onBeforeRender=function(r,...a){const v=r.toneMapping;Object.defineProperty(r,'toneMapping',{get:()=>v,set(){},configurable:true});draw.call(this,r,...a);Object.defineProperty(r,'toneMapping',{value:v,writable:true,configurable:true,enumerable:true})}; // Reflector switches tone mapping off, which would build every shader twice
     fu.uTM.value=mir.material.uniforms.textureMatrix.value;
     mir.material=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});const box=new THREE.Group();box.add(mir);g.add(box)} // this mesh draws nothing itself: being drawn is what refreshes the mirror picture
-  fm.customProgramCacheKey=()=>'floor'+i; // the shader below has this arena's sizes written into it, so arenas must not share it
+  fm.defines={...fm.defines,NO_EDGE:1};fm.customProgramCacheKey=()=>'floor'+i; // the shader below has this arena's sizes written into it, so arenas must not share it
   fm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,fu);const f1=n=>Number(n).toFixed(4),LB=THREE.ShaderChunk.lights_fragment_begin,cutAt=LB.indexOf('#if ( NUM_DIR_LIGHTS > 0 )');
     sh.vertexShader='varying vec3 vP;varying vec4 vM;uniform mat4 uTM;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\nvP=position;vM=uTM*vec4(position.x,-position.z+${f1((z0+z1)/2)},0.,1.);`);
     sh.fragmentShader=`varying vec3 vP;varying vec4 vM;uniform sampler2D tNR,tWear,tLm,tMir,tMark;uniform float uMir;${HDR_GL}\n`+sh.fragmentShader
@@ -2193,45 +2210,53 @@ function photoArena(i,o={}){const A=window.ARENA[i],T=A.tex,g=new THREE.Group(),
   for(const p of o.parts||[]){const m=particles(p);g.add(m);tick.push(m)}
   for(const[k,l,q]of o.fx||[]){const m=plumes(k,l,q);g.add(m);tick.push(m)}
   if(o.falls){const m=fallingWater(o.falls);g.add(m);tick.push(m)}
-  const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*15))*(1-c/.9)*(c<.12||c>.25?1:0):0;const k=ARENAFX?.light(s)??1;glow.value=(1+f*1.1)*k;d.intensity=dk*(1+f*1.6)*(.45*k+.55)}; // the fighters stay readable when the arena goes dark
+  const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*15))*(1-c/.9)*(c<.12||c>.25?1:0):0;const k=ARENAFX?.light(s)??1;glow.value=(1+f*1.1)*k;d.intensity=dk*(1+f*1.6)*(.45*k+.55);if(curStage===i)skyEdge.intensity=(o.sky?.[1]??1)*(1+f*1.8)*(.5*k+.5)}; // the fighters stay readable when the arena goes dark
  // lightning lights the whole valley: two strikes, never a fast flicker (light-sensitive players)
-  g.userData={rim:g.userData0,bg:new THREE.Color(0x000000),fog:null,env,sun:d,look:{bg:1,dof:.25,ao:.3,...o.look},update:t=>{const s=t/60;for(const m of tick)m.userData.u.uTime.value=s;fu.uMir.value=mir&&mir.visible?1:0;storm(s)},
+  g.userData={rim:g.userData0,bg:new THREE.Color(0x000000),fog:null,env,sun:d,look:{bg:1,dof:.25,ao:.3,...o.look},sky:o.sky||['#ffe6cc',1,.4,1],ground:o.ground||['#808080',.4],update:t=>{const s=t/60;for(const m of tick)m.userData.u.uTime.value=s;fu.uMir.value=mir&&mir.visible?1:0;storm(s)},
     free(){env.dispose();mir?.getRenderTarget().dispose();g.traverse(m=>{m.geometry?.dispose();const M=m.material;if(M){for(const k of['map','normalMap'])M[k]?.dispose();const t=M.uniforms?.map?.value;if(t&&!Object.values(fxTex).includes(t))t.dispose();M.dispose()}});lm.dispose();wear.dispose();fu.tMark.value?.dispose()}};
   return g}
 const STAGES=[
-{name:'City Siege',build(){return photoArena(0,{edge:.6,env:1.6,fill:['#ffe2c8',1.25,[-4,5,10]], // a wrecked avenue at dusk: burning wrecks, smoke, ash on the wind
+{name:'City Siege',build(){return photoArena(0,{edge:.6,sky:['#ffc27a',1.5,.5,1],ground:['#8a6a4c',.5],look:{con:1.1,sat:1.04,dark:[-.012,-.004,.016],lite:[.028,.008,-.022]},env:1.6,fill:['#ffe2c8',1.25,[-4,5,10]], // a wrecked avenue at dusk: burning wrecks, smoke, ash on the wind
   parts:[{n:500,box:[-30,30,0,20,-40,8],vel:[1.2,-.6,0],size:2.4,color:'#ffb060',opacity:.7,sway:1.4,flicker:1}],
   fx:[['smoke',[[-7,2,-37,26,.8],[9,2,-45,34,.8],[-14,14,-26,16,.7],[15.5,13,-42,20,.7]],{col:[.2,.17,.15],fps:12}],['fire',[[-6.4,1,-15.4,2.6],[-5.2,.7,-15.2,1.7],[5.4,1,-23.4,3],[6.4,.8,-23,2],[-9,2,-37,5],[-6.5,1.6,-36.5,3.4],[8,1.6,-45,5.4],[-14.6,13,-25,3.4],[14.6,10,-41,4]]]]})}},
-{name:'Airport Showdown',build(){return photoArena(1,{glare:.6, // the apron of a big airport on a bright afternoon
+{name:'Airport Showdown',build(){return photoArena(1,{glare:.6,sky:['#fff1d8',.9,-.6,1],ground:['#a8a49a',.4],look:{con:1.07,sat:1.07,dark:[-.016,-.002,.022],lite:[.014,.008,-.006]}, // the apron of a big airport on a bright afternoon
   parts:[{n:160,box:[-26,26,0,8,-26,8],vel:[1.4,.1,0],size:2,color:'#ffffff',opacity:.35,sway:1}]})}},
-{name:'Last Stand',build(){return photoArena(2,{glare:.35,env:1.3,fill:['#ffe2c8',1,[-4,5,10]], // the end of a battlefield at dusk: a fort in ruins, a warship broken in the hills
+{name:'Last Stand',build(){return photoArena(2,{glare:.35,sky:['#ffad66',1.5,-.5,1],ground:['#8a6648',.5],look:{con:1.1,sat:1.02,dark:[.004,-.004,.006],lite:[.030,.010,-.024]},env:1.3,fill:['#ffe2c8',1,[-4,5,10]], // the end of a battlefield at dusk: a fort in ruins, a warship broken in the hills
   parts:[{n:420,box:[-30,30,0,16,-40,8],vel:[1.8,.35,0],size:2.4,color:'#ff9a50',opacity:.7,sway:1.2,flicker:1}],
   fx:[['smoke',[[20,5,-116,70,.8],[46,9,-126,90,.8],[-22,2,-46,26,.7],[8.8,1,-15.9,7,.5]],{col:[.2,.16,.14],fps:12}],['fire',[[17,4,-114,13],[25,4,-114,9],[43,7,-122,16],[-20.5,1,-40,4],[8.2,.9,-15.6,2.2],[-1.5,.75,-14,1.1],[4,0,-44,3.4]]]]})}},
-{name:'Jungle Falls',build(){return photoArena(3,{ // a drowned fort in the rainforest, a great waterfall behind it
+{name:'Jungle Falls',build(){return photoArena(3,{ sky:['#e2f0d6',1,.4,1],ground:['#6f7a4c',.45],look:{con:1.09,sat:1.08,dark:[-.018,.006,.008],lite:[.012,.014,-.014]}, // a drowned fort in the rainforest, a great waterfall behind it
   falls:[[3,-1.2,28.4,-48,9.6],[-7.5,-1.2,29.6,-50.6,2.7],[13.4,-1.2,30.2,-50.6,1.9]],
   parts:[{n:260,box:[-26,26,0,14,-30,6],vel:[.3,-.15,0],size:2.6,color:'#fff0c0',opacity:.6,sway:.8},{n:120,box:[-22,22,.3,6,-18,6],vel:[.2,.1,.1],size:4,color:'#d8ff7a',flicker:1,sway:1.2}],
   fx:[['smoke',[[-1,-2,-46.5,13,.5],[4,-2,-46,15,.5],[8,-2,-46.5,12,.5],[-7.6,-2,-49,9,.4],[13.4,-2,-49,8,.4]],{col:[12,14,13.5],fps:14,wide:.9}]]})}},
-{name:'Orbital Ring',build(){return photoArena(4,{glare:.5,mirror:.16, // the open deck of a station as big as a moon, the Earth below
+{name:'Orbital Ring',build(){return photoArena(4,{glare:.5,sky:['#9cc6ff',1.5,.6,.8],ground:['#59626e',.4],look:{con:1.12,sat:1.02,dark:[-.018,-.002,.028],lite:[-.004,.004,.014]},mirror:.16, // the open deck of a station as big as a moon, the Earth below
   parts:[{n:300,box:[-30,30,-2,16,-34,6],vel:[.15,.05,.3],size:2,color:'#a8c8ff',opacity:.5,sway:.3}]})}},
-{name:'Asgard',build(){return photoArena(5,{glare:.4,mirror:.3,env:2.2,fill:['#ffe6c8',1.8,[-4,5,10]], // a marble terrace over the sea, the golden city on the cliffs beyond
+{name:'Asgard',build(){return photoArena(5,{glare:.4,sky:['#ffdca4',1.4,-.7,1],ground:['#c9ab86',.45],look:{con:1.06,sat:1.05,dark:[-.002,-.004,.014],lite:[.026,.014,-.018]},mirror:.3,env:2.2,fill:['#ffe6c8',1.8,[-4,5,10]], // a marble terrace over the sea, the golden city on the cliffs beyond
   parts:[{n:260,box:[-26,26,0,14,-30,8],vel:[.5,.25,0],size:3,color:'#ffd88a',opacity:.7,sway:1,flicker:1}],
   fx:[['fire',[[-2.6,1.36,-10.4,1.5],[2.6,1.36,-10.4,1.5],[-12.4,1.36,-10.4,1.5],[12.4,1.36,-10.4,1.5]]]]})}},
-{name:'Wyrm Dunes',build(){return photoArena(6,{glare:.7,env:1.7,fill:['#ffe6c4',1.3,[-4,5,10]], // a sea of sand, and something enormous coming up through it
+{name:'Wyrm Dunes',build(){return photoArena(6,{glare:.7,sky:['#ffd9a4',1.2,.7,1],ground:['#c08f58',.5],look:{con:1.09,sat:1.03,dark:[.010,-.002,.004],lite:[.026,.010,-.022]},env:1.7,fill:['#ffe6c4',1.3,[-4,5,10]], // a sea of sand, and something enormous coming up through it
   parts:[{n:500,box:[-28,28,0,5,-30,8],vel:[5,.1,.6],size:2,color:'#ffd8a0',opacity:.4,sway:.6},{n:70,box:[-60,60,0,5,-60,-18],vel:[6,.1,0],size:230,color:'#e0a870',opacity:.05,sway:2,additive:false}],
   fx:[['smoke',[[60,-4,-146,34,.7],[70,-4,-150,28,.7],[-146,-4,-326,60,.7],[-34,-4,-334,56,.7]],{col:[12,8.2,5.2],fps:10,wide:.9}]]})}},
-{name:'Molten Foundry',build(){return photoArena(7,{ // an old steelworks at work: a ladle pours, a river of steel crosses the hall
+{name:'Molten Foundry',build(){return photoArena(7,{ sky:['#ff8a3a',1.7,-.7,.5],ground:['#5e3c26',.5],look:{con:1.12,sat:1.05,dark:[-.020,.004,.020],lite:[.034,.006,-.028]}, // an old steelworks at work: a ladle pours, a river of steel crosses the hall
   parts:[{n:260,box:[-24,24,0,12,-26,4],vel:[.3,1.1,.1],size:2.6,color:'#ff9a40',opacity:.8,sway:.7,flicker:1},{n:220,box:[-7.6,-1.8,1.2,4.6,-29,-25],vel:[.7,2.4,.5],size:3.4,color:'#ffc070',opacity:1,sway:.5,flicker:1}],
   fx:[['smoke',[[-4.6,1.4,-26.8,15,.35],[3.5,2,-50,20,.35]],{col:[4,2.6,1.7],fps:14}],['fire',[[-4.9,1.35,-26.6,1.8],[-4,1.35,-26.4,1.3],[3.2,1.6,-50.4,3],[-11.6,.9,-9.2,1.1]]]]})}},
-{name:'Stormbreak Summit',build(){return photoArena(8,{glare:.5,storm:1, // a titan's sword standing in a glacier, the highest peaks behind it, a storm rolling in
+{name:'Stormbreak Summit',build(){return photoArena(8,{glare:.5,sky:['#cfe0ff',.8,.5,1],ground:['#a9bbd4',.3],look:{con:1.11,sat:.98,dark:[-.022,-.002,.030],lite:[-.006,.004,.014]},storm:1, // a titan's sword standing in a glacier, the highest peaks behind it, a storm rolling in
   parts:[{n:900,box:[-22,22,0,13,-26,8],vel:[3.4,-1.6,.4],size:3,color:'#ffffff',opacity:.8,sway:.9,additive:false},{n:60,box:[-50,50,0,7,-50,-14],vel:[7,0,0],size:240,color:'#e8f0ff',opacity:.05,sway:2,additive:false}]})}},
-{name:'Skyline Rooftop',build(){return photoArena(9,{env:2,fill:['#ffdcc2',1.7,[-4,5,10]], // a helipad over a burning city at the end of the day
+{name:'Skyline Rooftop',build(){return photoArena(9,{env:2,sky:['#ffac70',1.6,.6,.8],ground:['#6d564a',.5],look:{con:1.1,sat:1.05,dark:[-.004,-.008,.026],lite:[.034,.004,-.016]},fill:['#ffdcc2',1.7,[-4,5,10]], // a helipad over a burning city at the end of the day
   parts:[{n:380,box:[-26,26,0,16,-26,8],vel:[1.8,.5,0],size:2.4,color:'#ffa060',opacity:.8,sway:1.2,flicker:1}],
   fx:[['smoke',[[-96,-20,-300,130,.8],[60,-10,-380,170,.8],[190,-30,-420,150,.7]],{col:[.22,.15,.13],fps:9}],['fire',[[-92,-22,-298,26],[-104,-24,-300,18],[64,-12,-378,34]]]]})}}];
 STAGES.forEach((s,i)=>{let g;Object.defineProperty(s,'g',{get:()=>g||(g=s.build())});s.drop=()=>{if(!g)return;g.userData.free();g=arenaIm[i]=null}}); // built when it is needed, after arenaReady; its pictures are unpacked afresh the next time
 let curStage=-1;
 function useStage(i){if(curStage===i)return;if(curStage>=0)scene.remove(STAGES[curStage].g);STAGES.forEach((s,k)=>{if(k!==i&&k!==curStage)s.drop()});curStage=i; // pictures are big: only this arena and the last one stay in memory
-  const g=STAGES[i].g;scene.add(g);scene.background=g.userData.bg;scene.fog=g.userData.fog;scene.environment=g.userData.env;const L=g.userData.look||{};grade.uniforms.uLook.value.set(L.exp??1,L.con??1.08,L.sat??1.05,L.warm??0);uFocus.value.w=bgLight=L.bg??.85;uFocus.value.z=L.dof??1;grade.uniforms.uAoFar.value=L.ao??1;stageGfx(g)}
+  const g=STAGES[i].g;scene.add(g);scene.background=g.userData.bg;scene.fog=g.userData.fog;scene.environment=g.userData.env;const L=g.userData.look||{};grade.uniforms.uLook.value.set(L.exp??1,L.con??1.08,L.sat??1.05,L.warm??0);grade.uniforms.uDark.value.set(...(L.dark||[-.014,0,.018]));grade.uniforms.uLite.value.set(...(L.lite||[.018,.006,-.014]));
+  {const[c,k,x,y]=g.userData.sky,[e,m]=g.userData.ground;skyEdge.color.set(c);skyEdge.intensity=k;skyEdge.position.set(x*9,y*9,-9);bounce.groundColor.set(e);bounce.intensity=m*3}
+  uFocus.value.w=bgLight=L.bg??.85;uFocus.value.z=L.dof??1;grade.uniforms.uAoFar.value=L.ao??1;stageGfx(g)}
 // how far the lens is focused (metres), and the shadow area that moves along with the fight in steps, so shadows keep their detail without crawling
+const contact=(()=>{const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(2,2).rotateX(-PI/2);g.setIndex(q.index);g.setAttribute('position',q.attributes.position);for(const n of['aP','aS']){const a=new THREE.InstancedBufferAttribute(new Float32Array(9*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a)}g.instanceCount=0;
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,vertexShader:'attribute vec4 aP,aS;varying vec2 u;varying float a;void main(){u=position.xz;a=aS.z;gl_Position=projectionMatrix*viewMatrix*vec4(aP.x+position.x*aS.x,.012,aP.z+position.z*aS.y,1.);}',
+    fragmentShader:'varying vec2 u;varying float a;void main(){float r=dot(u,u);if(r>1.)discard;gl_FragColor=vec4(0.,0.,0.,a*(1.-r)*(1.-r));}'}));m.frustumCulled=false;m.renderOrder=-1;scene.add(m);return m})();
+function groundThem(L){const P=contact.geometry.attributes.aP,S=contact.geometry.attributes.aS,ao=gfxQ().ao?.75:1;let n=0;const put=(b,sx,sz,k,lift)=>{b.getWorldPosition(_hp);const h=Math.max(0,_hp.y-lift),a=k*ao*Math.max(0,1-h*(lift>.5?.45:2.2));if(a<.02||n>8)return;P.setXYZW(n,_hp.x,0,_hp.z,1);S.setXYZW(n++,sx*(1+h*.4),sz*(1+h*.4),a,0)};
+  for(const f of L){const av=f.av;if(!av?.B?.Hips||!av.inner.visible||!av.wrap.visible)continue;const s=f.ch.scale;put(av.B.Hips,.72*s,.42*s,.5,1);put(av.B.LeftFoot,.26*s,.2*s,.8,.1*s);put(av.B.RightFoot,.26*s,.2*s,.8,.1*s)}
+  contact.geometry.instanceCount=n;contact.visible=n>0;P.needsUpdate=S.needsUpdate=true}
 let bgLight=1; // how bright this arena's background is behind the fighters
 function aimLens(dist,close){uFocus.value.x=dist+(close?1.3:3.2);uFocus.value.y=close?7:24;const d=curStage>=0&&STAGES[curStage].g.userData.sun;if(d){const x=Math.round(camera.position.x/2)*2;d.position.x=d.userData.x+x;d.target.position.x=x}}
 // pooled hit lights so impacts light up the fighters
@@ -4231,7 +4256,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     const sh=g.shake>0&&has('shake')?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=fall(.88);if(g.shake<.5)g.shake=0}
     placeCamera(c,sh);
     {const u=grade.uniforms,p=_hp.set(SHK.x,SHK.y,0).project(camera);u.uShock.value.set(p.x*.5+.5,p.y*.5+.5,SHK.t*.9,SHK.t<1.1?SHK.str*(1-SHK.t/1.1):0);g.finK=lerp(g.finK||0,g.phase==='finish'?.55:fatal&&g.pt<150?.85:0,dk(.08,dt));u.uFx.value.set(SHK.chroma+(xr?.35:0),SHK.rad,g.finK,xr?1:0);u.uTime.value=t%100}
-    aimLens(c.z,cut||E||g.cine);g.dim=lerp(g.dim||0,fatal&&!xr&&finS(g)?.k?.85:!xr&&!fatal&&g.proj.some(p=>p.ult)?1:0,dk(.09,dt));uFocus.value.w=bgLight*(g.vsT>g.F.length*ENT_T?.34:E&&g.sv?.boss&&E.f.pi?.42:1-.5*g.dim);POWERS.tick(g,g.paused||frozen&&!g.over?0:dt*(g.slow>0?.35:1),t);composer.render();
+    aimLens(c.z,cut||E||g.cine);g.dim=lerp(g.dim||0,fatal&&!xr&&finS(g)?.k?.85:!xr&&!fatal&&g.proj.some(p=>p.ult)?1:0,dk(.09,dt));uFocus.value.w=bgLight*(g.vsT>g.F.length*ENT_T?.34:E&&g.sv?.boss&&E.f.pi?.42:1-.5*g.dim);POWERS.tick(g,g.paused||frozen&&!g.over?0:dt*(g.slow>0?.35:1),t);groundThem(g.F);composer.render();
     const flat=!E&&Math.abs(c.yaw||0)<.03&&Math.abs((c.ly??c.y)-c.y)<.03; // 2D effects line up only with the normal side-on camera
     fxTransform(c,sh);if(flat){for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts()}if(!g.cine&&flat&&!(g.fk>=0))g.F.forEach(f=>{drawGuard(f);if(f.state!=='block')drawTag(f)});X.setTransform(HR,0,0,HR,0,0);
     {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,dk(sp?.07:.05,dt));if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}
@@ -4246,7 +4271,7 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
       if(g.pt>70)bigText(g.win<0?'DRAW':`${g.picks[g.win].name.toUpperCase()} WINS${g.sv||g.wins[g.win]>1?'':' THE ROUND'}`,y+(g.endText==='K.O.'?122:fin?74:98),fin?34:40,'#e8edf3')}
     for(const[o,x,y]of held){o.x=x;o.y=y}}
   else if(showcase&&shown){showcase.F.forEach(f=>{if(dt>0){menuIdle(f,dt);capeTick(f.av,f.av.extra.cape,dt,t);combs(f.av,dt,t/60)}}); // the camera holds still
-    placeCamera({x:-.9,y:1.05,ly:2.1,z:8.2},[0,0]);aimLens(8.2);composer.render()}
+    placeCamera({x:-.9,y:1.05,ly:2.1,z:8.2},[0,0]);aimLens(8.2);groundThem(showcase.F);composer.render()}
   if($('pick').classList.contains('on'))Preview.tick(dt);if(game?.F&&!game.paused)tallyTick(game,dt);
   }
 
