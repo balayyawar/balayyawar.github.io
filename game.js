@@ -2677,8 +2677,8 @@ const foes=f=>game.F.filter(o=>o!==f&&o.state!=='ko').sort((p,q)=>Math.abs(p.x-f
 const farthest=f=>foes(f).filter(o=>(o.x-f.x)*f.dir>0).pop()||other(f); // the last one in front of f: a ray aimed at them passes through everybody on the way
 const hurtBox=o=>o.state==='crouch'?{x:o.x,y:o.y-60*o.ch.scale,w:66*o.ch.scale,h:120*o.ch.scale}:{x:o.x,y:o.y-90*o.ch.scale,w:60*o.ch.scale,h:180*o.ch.scale};
 const ov=(a,b)=>Math.abs(a.x-b.x)*2<a.w+b.w&&Math.abs(a.y-b.y)*2<a.h+b.h;
-// how much damage each champion takes in 3-player free-for-all (1 = normal); tuned from 32,000 simulated matches (ffa_par.js in the tools folder), 1v1 is unaffected
-const FFA_TAKEN={pole:1.073,lucy:1.006,mayavi:0.826,jamuni:1.035,dt:1.01,bulwark:1.104,dhamaka:1.123,chris:1.046,ember:0.996,skein:0.938,viridia:0.892,kade:0.984,ravenna:1.099,kestrel:0.951,abra:0.954,brakka:0.812,volkar:1.046,mohan:0.95,onyx:1.01,thunraz:1.046,clawman:1.072,pandaman:1.059,yellowman:0.874,glint:0.94};
+// how much damage each champion takes in 3-player free-for-all (1 = normal); tuned from 96,000 simulated matches (ffa_par.js in the tools folder), 1v1 is unaffected
+const FFA_TAKEN={pole:1.052,lucy:1.057,mayavi:.854,jamuni:.891,dt:.865,bulwark:1.281,dhamaka:1.113,chris:1.032,ember:1.059,skein:1,viridia:.935,kade:.987,ravenna:1.123,kestrel:1.004,abra:.914,brakka:.768,volkar:1.043,mohan:1,onyx:.956,thunraz:1.153,clawman:.961,pandaman:1.112,yellowman:.787,glint:.927};
 function mkF(ch,x,dir,pi){return{guard:100,sup0:0,sup1:0,sup2:0,hitSet:0,airUsed:0,juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0,hx:0,hu:0,tapX:0,tapT:99,dbl:0,dblT:0,upT:0,hxL:0,hxT:99,hdT:99,pn:99,pk:'',pd:0,px:0,pm:-1}}
 // before a match the loading screen shows the chosen arena, softly blurred
 function loadLook(i){const e=$('loading');e.classList.add('match');e.style.setProperty('--pic',`url("lib/pics/arena${i}.webp?${VER}")`);$('loadH').textContent=STAGES[i].name;$('loadT').textContent='Loading the fighters…'}
