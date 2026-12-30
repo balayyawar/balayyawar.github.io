@@ -1747,8 +1747,8 @@ function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,st
 function parry(f){if(!(f.lock>0)||f.lowGuard||f.state!=='block')return null;const t=10-f.lock+(f.av.frac||0),n='MX_os_blockhigh'+(Math.round(f.guard??100)%2?'2':''),M=MX_META[f.ch.body+n];if(!M||t<0)return null;return[n,{once:1,time:t<2?lerp(M.start,M.imp,.55+.45*t/2):lerp(M.imp,M.end,easeInOut(cl((t-3)/7,0,1))),key:n,fade:.04}]}
 // angle from Jamuni's shoulder down (or up) to the opponent's chest, in screen terms
 function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
-// how each champion stands ready: right arm, right forearm, left arm, left forearm, lean, legs (deep, wide, tall), breaths per second and how much they move. Laid over the guard clip; the feet stay on the floor
-const LEGS={deep:{RightUpLeg:[-.36,-.86,-.2],RightLeg:[-.12,-.88,-.46],LeftUpLeg:[.26,-.76,.6],LeftLeg:[.06,-1,-.22]},wide:{RightUpLeg:[-.42,-.9,.04],RightLeg:[-.12,-.96,-.26],LeftUpLeg:[.4,-.86,.34],LeftLeg:[.1,-1,-.16]},tall:{RightUpLeg:[-.16,-1,-.1],RightLeg:[-.06,-1,-.12],LeftUpLeg:[.14,-1,.2],LeftLeg:[.05,-1,-.05]}};
+// how each champion stands ready: right arm, right forearm, left arm, left forearm, lean, legs (deep, wide, mid, tall), breaths per second and how much they move. Laid over the guard clip; the feet stay on the floor
+const LEGS={deep:{RightUpLeg:[-.19,-.92,-.34],RightLeg:[-.04,-.88,-.47],LeftUpLeg:[.01,-.82,.57],LeftLeg:[.06,-1,.04]},wide:{RightUpLeg:[-.22,-.97,-.14],RightLeg:[.06,-.91,-.41],LeftUpLeg:[0,-.88,.48],LeftLeg:[.04,-1,-.01]},mid:{RightUpLeg:[-.18,-.98,-.1],RightLeg:[.07,-.93,-.35],LeftUpLeg:[-.02,-.91,.41],LeftLeg:[.02,-1,-.05]},tall:{RightUpLeg:[-.14,-.99,-.05],RightLeg:[.07,-.96,-.26],LeftUpLeg:[-.02,-.95,.3],LeftLeg:[0,-1,-.06]}};
 const READY={
  volkar:[[-.55,-.72,-.2],[-.35,.05,.95],[.35,-.45,.8],[0,.2,1],.06,'wide',.32,1],
  kade:[[-.7,-.55,-.2],[-.35,.15,.9],[.4,-.4,.8],[.12,.55,.8],.3,'deep',.62,1.5],
@@ -1758,17 +1758,17 @@ const READY={
  dt:[[-.6,-.7,.2],[-.1,.3,.95],[.6,-.62,.35],[-.15,.1,1],.05,'wide',.28,1.3],
  ember:[[-.5,-.75,.2],[-.4,.5,.8],[.45,-.6,.6],[.2,.45,.88],-.02,'tall',.36,1],
  viridia:[[-.55,-.25,.6],[-.12,.92,.3],[.35,-.6,.7],[.1,-.1,1],.08,'tall',.34,1.5],
- kestrel:[[-.28,-.68,.62],[.08,.6,.8],[.24,-.5,.85],[0,.5,.87],.14,0,.5,.8],
+ kestrel:[[-.28,-.68,.62],[.08,.6,.8],[.24,-.5,.85],[0,.5,.87],.14,'mid',.5,.8],
  skein:[[-.9,-.12,-.3],[-.45,.75,.5],[.25,-.75,.6],[.05,-.45,.9],.46,'deep',.55,1.2],
  thunraz:[[-.52,-.7,.32],[-.25,.95,-.05],[.5,-.72,.3],[.1,.15,1],0,'wide',.26,1],
- mohan:[[-.55,-.75,-.15],[-.2,.25,.95],[.35,-.35,.85],[-.45,.15,.88],.06,0,.3,.8],
+ mohan:[[-.55,-.75,-.15],[-.2,.25,.95],[.35,-.35,.85],[-.45,.15,.88],.06,'mid',.3,.8],
  brakka:[[-.82,-.52,.2],[-.35,-.1,.95],[.8,-.5,.35],[.3,0,.95],.42,'wide',.42,1.8],
  abra:[[-.45,-.8,.2],[.02,.35,.95],[.35,-.3,.9],[0,.4,.92],.02,'tall',.33,1.1],
  dhamaka:[[-.7,-.3,.25],[-.2,.95,.2],[.8,-.6,-.1],[-.55,-.45,.6],-.06,'tall',.4,1.2],
  onyx:[[-.55,-.5,.55],[-.12,.35,.93],[.42,-.62,.62],[.1,-.05,1],.34,'deep',.44,1.1],
  mayavi:[[-.5,-.72,.3],[-.28,.72,.6],[.62,-.72,.08],[.3,-.3,.9],-.05,'tall',.27,.9],
  jamuni:[[-.62,-.8,0],[-.25,-.4,.88],[.45,-.6,.62],[.05,.4,.92],-.02,'wide',.22,.8],
- glint:[[-.32,-.85,.35],[.22,.85,.45],[.3,-.58,.7],[-.08,.75,.65],.16,0,.75,1.6],
+ glint:[[-.32,-.85,.35],[.22,.85,.45],[.3,-.58,.7],[-.08,.75,.65],.16,'mid',.75,1.6],
  pole:[[-.55,-.85,.02],[-.1,.12,1],[.55,-.8,.15],[.1,.2,.98],0,'wide',.2,.5],
  lucy:[[-.35,-.6,.6],[-.05,.5,.86],[.5,-.52,.5],[.28,.78,.55],.04,'tall',.42,1.3],
  clawman:[[-.72,-.32,.35],[-.3,.6,.75],[.45,-.58,.62],[.12,.12,1],.28,'deep',.48,1.5],
@@ -1830,8 +1830,8 @@ function plantFeet(f,av,dt){if(!av.footH?.foot_l||!av.B.RightFoot)return;const F
 function bendLeg(av,e,n=[e.s+'UpLeg',e.s+'Leg',e.s+'Foot']){const A=av.B[n[0]],K=av.B[n[1]],B=av.B[n[2]],m=av.model;
   m.worldToLocal(A.getWorldPosition(_h));m.worldToLocal(K.getWorldPosition(_k));_g.copy(_f).add(e.o);m.worldToLocal(_g);m.worldToLocal(_f);
   const a=_h.distanceTo(_k),b=_k.distanceTo(_f),d=cl(_h.distanceTo(_g),Math.abs(a-b)+1e-3,(a+b)*.998);_u.subVectors(_g,_h).normalize();
-  const c=cl((a*a+d*d-b*b)/(2*a*d),-1,1),bend=_v1.subVectors(_k,_h);bend.addScaledVector(_u,-bend.dot(_u));if(bend.lengthSq()<1e-8)return;bend.normalize();
-  const nk=_v2.copy(_h).addScaledVector(_u,a*c).addScaledVector(bend,a*Math.sqrt(1-c*c)); // the knee keeps pointing where it was
+  const c=cl((a*a+d*d-b*b)/(2*a*d),-1,1),line=_v2.subVectors(_f,_h).normalize(),bend=_v1.subVectors(_k,_h);bend.addScaledVector(line,-bend.dot(line));if(bend.lengthSq()<1e-8)return;bend.applyQuaternion(_q1.setFromUnitVectors(line,_u)).normalize();
+  const nk=_v2.copy(_h).addScaledVector(_u,a*c).addScaledVector(bend,a*Math.sqrt(1-c*c)); // the knee keeps pointing where it was: seen from the old line hip to ankle, or a foot set down further forward flips it backwards
   _qh.identity();for(let p=A.parent;p&&p!==m;p=p.parent)_qh.premultiply(p.quaternion); // hip's parent in model space
   _qf.copy(_qh).multiply(A.quaternion).multiply(K.quaternion).multiply(B.quaternion);
   _k.sub(_h).normalize();_f.sub(_g.copy(_k).multiplyScalar(a).add(_h)).normalize(); // old thigh and shin directions
@@ -1839,6 +1839,30 @@ function bendLeg(av,e,n=[e.s+'UpLeg',e.s+'Leg',e.s+'Foot']){const A=av.B[n[0]],K
   _q2.setFromUnitVectors(_f,_g.copy(_h).addScaledVector(_u,d).sub(nk).normalize());
   const hip=_dq.copy(_qh).invert().multiply(_q1).multiply(_qh);A.quaternion.premultiply(hip);
   _qh.multiply(A.quaternion);K.quaternion.premultiply(hip.copy(_qh).invert().multiply(_q2).multiply(_qh));_qh.multiply(K.quaternion);B.quaternion.copy(_qh.invert().multiply(_qf))}
+// Standing, walking and guarding: hips half turned to the opponent, front knee and foot towards him, rear knee and foot turned out. The guard clips face the camera with both feet, which bent the knees sideways.
+// Angles from straight ahead, + = to the fighter's left. The chest keeps the turn it had: the waist takes up the difference. Throws, supers and blows posed by hand over the guard clip keep their own knees, within what a leg can do
+const HIP_YAW=-.56,KNEE_YAW={l:-.07,r:-.77},FOOT_YAW={l:-.14,r:-.87},standing=f=>f.ground&&!f.calm&&['idle','walk','block'].includes(f.state),posed=f=>!f.calm&&f.av.cur?.name==='MX_fight_idle'&&['throw','grabbed','daze','attack','ult'].includes(f.state);
+const _m4=new THREE.Matrix4(),_bx=new THREE.Vector3(),facing=(q,dir,front)=>q.setFromRotationMatrix(_m4.makeBasis(_bx.crossVectors(dir,front).normalize(),dir,front)); // columns: side, along the bone, front of it
+function modelQ(av,b,q){q.identity();for(let p=b;p&&p!==av.model;p=p.parent)q.premultiply(p.quaternion);return q}
+function hipsBack(av){if(av.hipQ)for(const[b,q]of av.hipQ)b.quaternion.copy(q)} // before the clip plays on: it only rewrites joints that moved
+function squareHips(f,av,dt){const B=av.B,k=av.stand=lerp(av.stand||0,standing(f)||posed(f)?1:0,dk(.2,dt)),J=av.hipQ||(av.hipQ=[B.Hips,B.Spine,B.Spine1].map(b=>[b,b.quaternion.clone()]));for(const[b,q]of J)q.copy(b.quaternion);if(k<.01)return;
+  const R=av.hipR0||(av.hipR0=new THREE.Quaternion().setFromRotationMatrix(av.rest.inv[av.rest.names.indexOf('pelvis')].clone().invert()).invert());
+  modelQ(av,B.Hips,_wq);_v1.set(0,0,1).applyQuaternion(_dq.copy(_wq).multiply(R));const turn=(HIP_YAW-Math.atan2(_v1.x,_v1.z))*k,s1=modelQ(av,B.Spine,_q1),s2=modelQ(av,B.Spine1,_q2);
+  const to=(b,q)=>b.quaternion.copy(modelQ(av,b.parent,_pq).invert().multiply(q));
+  to(B.Hips,_wq.premultiply(_dq.setFromAxisAngle(UP,turn)));to(B.Spine,s1.premultiply(_dq.setFromAxisAngle(UP,turn*.5)));to(B.Spine1,s2)}
+function trueLegs(f,av,dt){const k=av.stand||0;if(k<.01)return;
+  const R=av.legR||(av.legR=['l','r'].map(s=>{const m=n=>av.rest.inv[av.rest.names.indexOf(n+s)].clone().invert(),P=n=>new THREE.Vector3().setFromMatrixPosition(m(n)),Q=n=>new THREE.Quaternion().setFromRotationMatrix(m(n)),h=P('thigh_'),n=P('calf_'),a=P('foot_'),t=P('ball_').sub(a);
+    const own=(b,c,q)=>{const d=c.clone().sub(b).normalize(),z=new THREE.Vector3(0,0,1);z.addScaledVector(d,-z.dot(d)).normalize();return facing(new THREE.Quaternion(),d,z).invert().multiply(q)}; // the bone seen from its own direction and front
+    return{s,b:['thigh_','calf_','foot_'].map(n=>av.bones[n+s]),t:own(h,n,Q('thigh_')),c:own(n,a,Q('calf_')),f:Q('foot_'),fc:Q('calf_').invert().multiply(Q('foot_')),fa:Math.atan2(t.x,t.z),y:KNEE_YAW[s]}}));
+  const m=av.model,own=!standing(f)&&posed(f),floor=av.wrap.position.y,to=(b,q,w=k)=>b.quaternion.slerp(modelQ(av,b.parent,_pq).invert().multiply(q),w);
+  for(const r of R){const[A,K,F]=r.b,rise=(F.getWorldPosition(_f).y-av.footH['foot_'+r.s]-floor)/av.ch.scale;m.worldToLocal(A.getWorldPosition(_h));m.worldToLocal(K.getWorldPosition(_k));m.worldToLocal(_f);
+    const a=_h.distanceTo(_k),b=_k.distanceTo(_f),d=cl(_h.distanceTo(_f),Math.abs(a-b)+1e-3,(a+b)*.998),u=_u.subVectors(_f,_h).normalize(),c=cl((a*a+d*d-b*b)/(2*a*d),-1,1),y0=KNEE_YAW[r.s];
+    _v1.subVectors(_k,_h);_v1.addScaledVector(u,-_v1.dot(u));const y=r.y=lerp(r.y,own&&_v1.length()>.08*a?cl(Math.atan2(_v1.x,_v1.z),y0-.6,y0+.6):y0,dk(.3,dt));
+    const front=_v1.set(Math.sin(y),0,Math.cos(y));front.addScaledVector(u,-front.dot(u)).normalize();_k.copy(_h).addScaledVector(u,a*c).addScaledVector(front,a*Math.sqrt(1-c*c));
+    const aim=(p,q,own,b)=>{const e=_g.subVectors(q,p).normalize(),z=_v2.copy(front);z.addScaledVector(e,-z.dot(e)).normalize();to(b,facing(_q1,e,z).multiply(own))};
+    _f.copy(_h).addScaledVector(u,d);aim(_h,_k,r.t,A);aim(_k,_f,r.c,K);
+    // on the floor the sole lies flat; in the air, or with the shin on the ground, the foot follows the shin
+    const flat=own?(1-easeInOut(cl((rise-.04)/.1,0,1)))*easeInOut(cl((-_v2.subVectors(_f,_k).normalize().y-.35)/.3,0,1)):1;if(flat<1)to(F,modelQ(av,K,_q1).multiply(r.fc));to(F,_q1.setFromAxisAngle(UP,FOOT_YAW[r.s]+y-y0-r.fa).multiply(r.f),k*flat)}}
 const _bd3=new THREE.Vector3(),_bq3=new THREE.Quaternion();
 function weaponToHand(av,dt=0){const w=av.extra.weapon,bl=BLADES[av.ch.id]?.[av.cur?.name],lie=/^FALL_/.test(av.cur?.name);av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);
   w.position.copy(_hp);w.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());w.scale.setScalar(av.ch.scale);
@@ -1855,7 +1879,7 @@ function menuIdle(f,dt){const av=f.av,B=av.B;if(!av.idle0)av.idle0=IDLERS.map(n=
 // some captured clips fold a hand back further than a wrist goes: it stops at 48 degrees from the forearm
 const _wa=new THREE.Vector3(),_wb=new THREE.Vector3(),_wrq=new THREE.Quaternion(),WRIST=48*PI/180;
 function easeWrists(av){for(const s of['r','l']){const h=av.bones['hand_'+s],m=av.bones['middle_01_'+s];if(!m)continue;_wa.copy(h.position).normalize();_wb.copy(m.position).applyQuaternion(h.quaternion).normalize();const a=_wa.angleTo(_wb);if(a>WRIST)h.quaternion.premultiply(_wrq.setFromAxisAngle(_wb.cross(_wa).normalize(),a-WRIST))}}
-function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
+function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);hipsBack(av);
   av.wph=(av.wph||0)+Math.min(dt,.05)*60*Math.abs(f.vx)/(52*f.ch.scale);av.bph=(av.bph||0)+Math.min(dt,.05)*.45;
   if(dt>0&&!(game?.hitstop>0))av.frac=cl(acc*60,0,.999); // how far we are between two simulation frames, so frame-locked poses move smoothly on fast screens
   const [name,o]=animFor(f);playClip(av,name,o);
@@ -1863,7 +1887,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
   const va=f.state==='win'?actOf(f):null;if(va&&av.sm)for(const j of av.sm.J)if(j.clip)j.b.quaternion.copy(j.clip);
   av.mixer.update(dt);easeWrists(av);if(va&&av.sm)for(const j of av.sm.J)(j.clip||(j.clip=new THREE.Quaternion())).copy(j.b.quaternion); // an act bends joints the calm clips never move, and the mixer would leave those bent
   const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='throw'||f.state==='grabbed'?.7:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists||pz===P3.overhead?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field'||f.ch.ult==='smash')?.5:.25,dt));
-  bodyLayer(f,av,dt);smoothPose(f,av,dt);
+  squareHips(f,av,dt);bodyLayer(f,av,dt);smoothPose(f,av,dt);
   av.wrap.position.set(wx(f.x)+(va?.x||0)+(av.vsep||0),wy(f.y)+(va?.y||0),0);av.inner.visible=f.y<G+60||game?.fk>=0; /* only the body: hiding its light too would rebuild every material */ // hidden while swallowed by a portal
   if(f.state==='grabbed')liftHeld(f,av);
   const ry=va?va.ry:f.dir*PI/2*(1-(f.turn||0));{const S=av.yaw||(av.yaw={x:0,v:0}),k=f.state==='throw'||f.state==='grabbed'?420:620;S.x=av.wrap.rotation.y;if(dt>0)av.wrap.rotation.y=spring(S,ry,k,1.9*Math.sqrt(k),dt)} // a turn starts and stops with some weight
@@ -1887,7 +1911,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);
     E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.inner.scale.copy(av.inner.scale);E.model.scale.copy(av.model.scale)}
   if(e.weapon)weaponToHand(av,dt);
   if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);
-  flatFeet(f,av,dt);groundFeet(f,av,dt);plantFeet(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av);combs(av,dt,t/60)}
+  flatFeet(f,av,dt);groundFeet(f,av,dt);plantFeet(f,av,dt);trueLegs(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av);combs(av,dt,t/60)}
 const combs=(av,dt,t)=>{if(av.hair)for(const h of av.hair)HAIR.tick(h,dt,t)};
 // Feet stay planted: when a fighter is on the ground, measure the lowest foot after every layer has posed the body and
 // spring the whole model up or down so that foot meets the floor (no hovering or sinking from different body proportions).
