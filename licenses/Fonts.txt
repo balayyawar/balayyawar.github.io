@@ -1,9 +1,9 @@
-Fonts in lib/fonts (Latin letters only, as served by Google Fonts)
-  cinzel-900.woff2: Cinzel, Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
-  saira-*.woff2: Saira Semi Condensed and Saira Extra Condensed (their notice is below)
+Fonts in lib/fonts (Latin letters only)
+  steel-700.woff2, steel-900.woff2: "Balayya Steel", made for this game from Big Shoulders. Changed: the upper left and lower right corner of every letter is cut off, and the font has its own name.
+    Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+  barlow-500.woff2, barlow-700.woff2: Barlow Semi Condensed
+    Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 All are free for any use, commercial too, under the SIL Open Font License 1.1:
-
-Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

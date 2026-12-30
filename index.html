@@ -3,13 +3,13 @@
 <title>Balayya War</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M32 2 48 32 32 62 16 32Z%27 fill=%27%23ffd24a%27/%3E%3Cpath d=%27M32 2 40 32 32 62 24 32Z%27 fill=%27%23ff5a1f%27/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="lib/pics/menu.webp?v=20261230202145">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="lib/fonts/cinzel-900.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="lib/fonts/saira-x-800.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="lib/fonts/steel-900.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="lib/fonts/steel-700.woff2">
 <link rel="stylesheet" href="ui.css?v=20261230202145">
 </head><body>
 <canvas id="gl"></canvas><canvas id="hud" width="1280" height="720"></canvas>
 
-<div class="ov on" id="loading" style="--pic:url(lib/pics/menu.webp?v=20261230202145)"><h1 class="logo" id="loadH">Balayya War</h1><div class="loadbox"><div id="loadBar" aria-hidden="true"><i></i></div><p id="loadT" role="status">Loading…</p></div></div>
+<div class="ov on" id="loading" style="--pic:url(lib/pics/menu.webp?v=20261230202145)"><h1 class="logo" id="loadH">Balayya <span>War</span></h1><div class="loadbox"><div id="loadBar" aria-hidden="true"><i></i></div><p id="loadT" role="status">Loading…</p></div></div>
 <script>
 // the gold line follows the files as they arrive; the numbers are megabytes, for the big ones. A new big file at start-up belongs in this list.
 {const MB={assets:1.2,audio:4,fightanims:2.2,bodies:2.4,surf:1.7,fx:4.7,arena8:2.1,f_volkar:1.8,three:.6,game:.5},all=Object.values(MB).reduce((a,b)=>a+b);let got=0;
@@ -17,7 +17,7 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
 </script>
 
 <div class="ov" id="menu">
-  <h1 class="logo">Balayya War</h1>
+  <h1 class="logo">Balayya <span>War</span></h1>
   <nav class="mlist" aria-label="Main menu">
     <button class="mbtn" id="bAI">Fight the AI<small>Pick a champion and choose how tough the computer is</small></button>
     <button class="mbtn" id="bSurv">Survival<small>One life, fifteen opponents, each better than the last</small></button>
@@ -42,7 +42,7 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
 
 <div class="ov" id="moves">
   <button class="back" id="back4"><kbd>Esc</kbd>Back</button>
-  <div class="plate book"><header><h2>Moves List</h2><div class="tabs" role="tablist"><button role="tab" data-t="mvControls" aria-selected="true">Controls</button><button role="tab" data-t="mvSpecials" aria-selected="false">Specials &amp; combos</button><button role="tab" data-t="mvChamps" aria-selected="false">Champions</button></div></header>
+  <div class="plate book"><header class="bandH"><h2>Moves List</h2><div class="tabs" role="tablist"><button role="tab" data-t="mvControls" aria-selected="true">Controls</button><button role="tab" data-t="mvSpecials" aria-selected="false">Specials &amp; combos</button><button role="tab" data-t="mvChamps" aria-selected="false">Champions</button></div></header>
   <div class="mpanel" tabindex="-1">
     <div id="mvControls" role="tabpanel">
       <div class="mgrid">
@@ -96,8 +96,8 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
 
 <div class="ov" id="settings">
   <button class="back" id="back5"><kbd>Esc</kbd>Back</button>
-  <div class="plate sheet"><h2>Settings</h2><div>
-    <h3>Picture</h3>
+  <div class="plate sheet"><header class="bandH"><h2>Settings</h2></header><div>
+    <section><h3>Picture</h3>
     <div class="set gfxSet"><div class="gfx"><span>Graphics quality</span><div class="seg" role="group" aria-label="Graphics quality"><button data-g="auto">Auto</button><button data-g="low">Low</button><button data-g="medium">Medium</button><button data-g="high">High</button><button data-g="ultra">Ultra</button></div><small></small></div></div>
     <div id="fxSw">
       <button class="sw" data-f="glow"><span>Glow<small>Light spills from fire, energy and lamps</small></span></button>
@@ -106,20 +106,20 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
       <button class="sw" data-f="mirror"><span>Reflections<small>Wet ground and polished floors mirror the fight</small></span></button>
       <button class="sw" data-f="shake"><span>Screen shake<small>Heavy hits shake the camera</small></span></button>
     </div>
-    <h3>Sound</h3>
+    </section><section><h3>Sound</h3>
     <div class="set"><span><label for="volMus">Music</label><small>M switches it off and on</small></span><div class="vol"><input type="range" id="volMus" min="0" max="100" step="5"><output></output></div></div>
     <div class="set"><span><label for="volSfx">Hits and voices</label><small>N mutes everything</small></span><div class="vol"><input type="range" id="volSfx" min="0" max="100" step="5"><output></output></div></div>
-  </div></div>
+    </section></div></div>
 </div>
 
 <div class="ov" id="online">
   <button class="back" id="back3"><kbd>Esc</kbd>Back</button>
-  <div class="plate duo">
-    <section><h2>Host a room</h2><p class="note">You get a two-digit code. Give it to your friends.</p>
+  <div class="plate duo"><header class="bandH"><h2>Play online</h2></header>
+    <section><h3>Host a room</h3><p class="note">You get a two-digit code. Give it to your friends.</p>
       <p id="hostCode" class="code" aria-live="polite"></p>
       <div id="netMode" role="status" hidden><b></b><span></span></div>
       <div class="bar"><button id="hostBtn">1 v 1<small>2 players</small></button><button id="host3Btn">1 v 1 v 1<small>3 players</small></button></div></section>
-    <section><h2>Join a friend</h2><p class="note">Type the code your friend sees.</p>
+    <section><h3>Join a friend</h3><p class="note">Type the code your friend sees.</p>
       <div class="join"><input id="joinCode" aria-label="Room code" maxlength="2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="00"><button class="primary" id="joinBtn">Join</button></div></section>
     <footer><p id="netStatus" aria-live="polite"></p></footer>
   </div>
