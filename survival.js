@@ -1,4 +1,4 @@
-// Survival: one life against fifteen opponents, one round each, every one a little better than the last.
+// Survival: one life against fifteen opponents, one round each, every one a little better than the last and in another arena.
 // This part holds the rules (who comes, how well they play, what health comes back) and the screens between fights; the fight itself is the normal game.
 window.makeSurvival=({$,ROSTER,rangeOf,cl,sfx,show,VER})=>{
 const N=15,PER=3,STAGE=['Easy','Normal','Challenging','Hard','Very hard'];
@@ -24,22 +24,24 @@ function heal(hp,lost,i){const parts=[[boss(i)?HEAL.boss:HEAL.win,boss(i)?'Boss 
 // ----- a run, and what is remembered between runs (this browser only)
 const KEY='balayyawar.survival',load=()=>{try{const m=JSON.parse(localStorage.getItem(KEY))||{};return m&&typeof m==='object'?m:{}}catch(e){return{}}},save=m=>{try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}};
 const best=()=>{const b=load().best;return b&&Number.isInteger(b.n)&&b.n>0&&b.n<=N&&ROSTER.some(c=>c.id===b.ch)?b:null};
-function begin(me,arenas){const m=load(),ids=ladder(me,Array.isArray(m.last)?m.last:[]);let arena=Math.floor(Math.random()*arenas);if(arena===m.arena)arena=(arena+1)%arenas;save({...m,last:ids,arena});
-  return{me,ids,arena,i:0,boss:false,hp:1,hp0:1,from:1,meter:0,beaten:0,clean:0,bosses:0,t:0,combo:0,record:false,old:best()}}
+// an arena for every fight: all of them once in a random order, then again in another; never the same one twice running, and a new run starts somewhere else
+function tour(n,last,r=Math.random){const out=[];while(out.length<N){const a=shuffle([...Array(n).keys()],r),p=out.length?out[out.length-1]:last;if(n>1&&a[0]===p)a.push(a.shift());out.push(...a)}return out.slice(0,N)}
+function begin(me,arenas){const m=load(),ids=ladder(me,Array.isArray(m.last)?m.last:[]);const route=tour(arenas,m.arena);save({...m,last:ids,arena:route[0]});
+  return{me,ids,route,arena:route[0],i:0,boss:false,hp:1,hp0:1,from:1,meter:0,beaten:0,clean:0,bosses:0,t:0,combo:0,record:false,old:best()}}
 // books a finished fight; true when another opponent is waiting. The best run is saved after every win, so leaving early keeps it
 function book(sv,won,left){sv.lost=sv.hp0-left;if(!won){sv.hp=0;return false}
   sv.beaten++;if(sv.lost<=HEAL.little)sv.clean++;if(boss(sv.i))sv.bosses++;const b=best();if(!b||sv.beaten>b.n||sv.beaten===b.n&&sv.t<b.t){save({...load(),best:{n:sv.beaten,t:Math.round(sv.t),ch:sv.me}});sv.record=true}
-  const h=heal(left,sv.lost,sv.i);sv.from=left;sv.hp=h.hp;sv.got=h.got;if(sv.i===N-1)return false;sv.i++;sv.boss=boss(sv.i);return true}
+  const h=heal(left,sv.lost,sv.i);sv.from=left;sv.hp=h.hp;sv.got=h.got;if(sv.i===N-1)return false;sv.i++;sv.boss=boss(sv.i);sv.arena=sv.route[sv.i];return true}
 // ----- screens
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},who=id=>ROSTER.find(c=>c.id===id),face=id=>{const im=el('img');im.alt='';im.src=`lib/pics/${id}_face.webp?${VER}`;return im},pc=v=>Math.round(v*100)+'%',clock=s=>`${s/60|0}:${String(Math.round(s)%60).padStart(2,'0')}`;
 // the whole run at a glance: five groups of three. Beaten ones are dimmed and struck through, those to come stay hidden
 function strip(box,sv,over){box.textContent='';box.setAttribute('aria-label',`${sv.beaten} of ${N} opponents beaten`);for(let k=0;k<N/PER;k++){const g=el('div','svG'),r=el('div','svF');for(let i=k*PER;i<k*PER+PER;i++){const c=el('span',(i<sv.beaten?'won':i===sv.i&&(!over||sv.beaten<N)?over?'lost':'now':'')+(boss(i)?' big':''));if(i<=sv.i)c.append(face(sv.ids[i]));r.append(c)}g.append(r,el('b','',STAGE[k]));g.classList.toggle('on',k===stage(sv.i));box.append(g)}}
 let done=null,opened=0;
 // between two fights: what came back, and who is next. Goes on by itself; any attack key or the button goes on at once
-function between(sv){const foe=who(sv.ids[sv.i]),was=who(sv.ids[sv.i-1]);$('svK').textContent=`${was.name} is beaten`;$('svHp').textContent=pc(sv.hp);
+function between(sv,place){const foe=who(sv.ids[sv.i]),was=who(sv.ids[sv.i-1]);$('svK').textContent=`${was.name} is beaten`;$('svHp').textContent=pc(sv.hp);
   const bar=$('svBar');bar.style.setProperty('--a',pc(sv.from));bar.style.setProperty('--b',pc(sv.hp));bar.classList.remove('go');bar.offsetWidth;bar.classList.add('go');
   $('svGot').textContent='';for(const[v,t]of sv.got){const p=el('p');p.append(el('b','','+'+pc(v)),t);$('svGot').append(p)}if(!sv.got.length)$('svGot').append(el('p','','Full health, nothing to recover'));
-  $('svFace').src=`lib/pics/${foe.id}_face.webp?${VER}`;$('svNo').textContent=sv.i===N-1?'The last opponent':`Next, opponent ${sv.i+1} of ${N}`;$('svName').textContent=foe.name;$('svHow').textContent=`${foe.play.join(' and ')}, ${rangeOf(foe.id)} range`;$('svLv').textContent=sv.boss?`Boss of the ${STAGE[stage(sv.i)].toLowerCase()} stage`:STAGE[stage(sv.i)];
+  $('svFace').src=`lib/pics/${foe.id}_face.webp?${VER}`;$('svNo').textContent=(sv.i===N-1?'The last opponent':`Next, opponent ${sv.i+1} of ${N}`)+`, at ${place}`;$('sv').style.setProperty('--pic',`url("lib/pics/arena${sv.arena}.webp?${VER}")`);$('svName').textContent=foe.name;$('svHow').textContent=`${foe.play.join(' and ')}, ${rangeOf(foe.id)} range`;$('svLv').textContent=sv.boss?`Boss of the ${STAGE[stage(sv.i)].toLowerCase()} stage`:STAGE[stage(sv.i)];
   $('sv').classList.toggle('boss',sv.boss);$('sv').classList.remove('out');strip($('svRun'),sv);show('sv');opened=performance.now();const wait=new Promise(ok=>{done=ok;setTimeout(ok,6500)});$('svGo').classList.remove('run');$('svGo').offsetWidth;$('svGo').classList.add('run');setTimeout(()=>$('svGo').focus({preventScroll:true}),30);
   return{wait,black:()=>new Promise(ok=>{$('sv').classList.add('out');setTimeout(ok,260)})}}
 const goOn=()=>{if(performance.now()-opened>700&&done){sfx('ui');done();done=null}}; // not while the last blow is still being mashed
@@ -48,4 +50,4 @@ const best1=b=>b?`Best run: ${b.n} beaten with ${who(b.ch).name}, ${clock(b.t)}`
 function results(sv,stat){const all=sv.beaten===N;$('end').classList.toggle('lost',!all);$('endK').textContent=all?'Run complete':'Run over';$('endT').textContent=all?'Survivor':sv.beaten?`${sv.beaten} beaten`:'None beaten';$('endS').textContent='';
   for(const[v,k]of[[STAGE[stage(sv.i)],'Highest stage'],[who(sv.ids[sv.i]).name,all?'Final opponent':'Beaten by'],[clock(sv.t),'Time survived'],[sv.combo,'Best combo'],[sv.clean,'Little-damage wins'],[`${sv.bosses} of ${N/PER}`,'Bosses beaten']])$('endS').append(stat(v,k));
   $('endBest').textContent=sv.record?`New best run${sv.old?`, before: ${sv.old.n} beaten in ${clock(sv.old.t)}`:''}`:best1(best());$('endBest').classList.toggle('new',sv.record);$('endBest').hidden=false;$('endRun').hidden=false;strip($('endRun'),sv,true);show('end')}
-return{N,PER,STAGE,boss,stage,brain,ladder,heal,HEAL,begin,book,between,results,best,best1}};
+return{N,PER,STAGE,boss,stage,brain,ladder,tour,heal,HEAL,begin,book,between,results,best,best1}};

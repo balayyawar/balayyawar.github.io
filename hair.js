@@ -6,7 +6,7 @@ window.makeHair=THREE=>{
   const N=24,V3=THREE.Vector3,M4=THREE.Matrix4;
   // hold: how far from the root a hairstyle keeps its shape (metres). fall: how much of the rest gives in to gravity
   const STYLE={dhamaka:{hold:9,fall:0},ember:{hold:9,fall:0,long:.2},dt:{hold:.055,fall:.95},kade:{hold:.10,fall:.5},brakka:{hold:.07,fall:.7},ravenna:{hold:.05,fall:0},viridia:{hold:.06,fall:0},mohan:{hold:.07,fall:.4}},PLAIN={hold:.055,fall:.95};
-  const styleOf=(id,len)=>{const s=STYLE[id]||PLAIN;return s.long&&len>s.long?{hold:.05,fall:.6}:s};
+  const styleOf=(id,len)=>{const s=STYLE[id]||PLAIN;return s.long&&len>s.long?{hold:.05,fall:.6,arch:.8}:s};
   // a surface as seen from a point inside it: how far it reaches in every direction (an octahedral map, so a look-up needs no trigonometry)
   function shell(c,rmax,parts){const r=new Float32Array(N*N),all=Array.from({length:N*N},()=>[]);
     for(const[g,bones]of parts){const P=g.attributes.position.array,I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array;for(let i=0,n=P.length/3;i<n;i++){let b=0;for(let k=1;k<4;k++)if(W[i*4+k]>W[i*4+b])b=k;if(!bones.has(I[i*4+b]))continue;
@@ -32,7 +32,7 @@ window.makeHair=THREE=>{
         const b=st.fall*(1-Math.exp(-((arc/Math.min(st.hold,len*.32))**1.5)));a.set(O[q],O[q+1],O[q+2]);d.copy(o).multiplyScalar(1-b).addScaledVector(last,.35);d.y-=b;
         {const x=a.x-S.head.c[0],z=a.z-S.head.c[2],r=Math.hypot(x,z)||1,k=.55*b*Math.min(1,r/.07);d.x-=x/r*k;d.z-=z/r*k}d.normalize(); // hair lies in against the head and nape, not straight down from where it leaves the skull
         for(let k=0;k<4;k++){_p[0]=a.x+d.x*L;_p[1]=a.y+d.y*L;_p[2]=a.z+d.z*L;const h=push(S.head,gap),c=push(S.chest,gap);if(!h&&!c)break;d.set(_p[0]-a.x,_p[1]-a.y,_p[2]-a.z).normalize()}
-        if(d.dot(last)<.5)d.addScaledVector(last,.6).normalize();
+        for(let k=0;k<6&&d.dot(last)<(st.arch||.5);k++)d.addScaledVector(last,st.arch?.35:.6).normalize();
         O[j]=a.x+d.x*L;O[j+1]=a.y+d.y*L;O[j+2]=a.z+d.z*L;last.copy(d)}
       if(st.fall)for(let i=0;i<6;i++){const j=at(i),p=at(Math.max(0,i-1)),q=at(Math.min(5,i+1));T.set(O[q]-O[p],O[q+1]-O[p+1],O[q+2]-O[p+2]).normalize();o.set(O[j]-S.head.c[0],Math.max(0,O[j+1]-S.head.c[1]),O[j+2]-S.head.c[2]);o.addScaledVector(T,-o.dot(T));if(o.lengthSq()<1e-5)continue;o.normalize();U[j]=o.x;U[j+1]=o.y;U[j+2]=o.z}} // which side of each strand faces out
     return O}

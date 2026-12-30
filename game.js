@@ -63,8 +63,8 @@ const ROSTER=[
  body:'female',scale:.97,mp:{skin:'f2',hood:1},hairColor:'#222',
  hp:1400,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
  fin:'round',finName:'Silk Spin Kick',special:'silk',sname:'Silk Yank',ult:'cocoon',uname:'CAUGHT IN SILK'},
-{id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Field magician with a moustache and goatee. Throws spinning seconds; his super buries you in butterflies.',
- body:'male',scale:1.08,mp:{skin:'m1',tone:'#f4e0d2',beard:1.1,goat:1,stub:.12,eye:'brownlight'},hairColor:'#2e211a',
+{id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Field magician with a short, thin goatee. Throws spinning seconds; his super buries you in butterflies.',
+ body:'male',scale:1.08,mp:{skin:'m1',tone:'#f4e0d2',beard:.5,goat:1,eye:'brownlight'},hairColor:'#2e211a',
  hp:990,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Pendulum Swing',finClip:'Sword_Regular_A',special:'seconds',sname:'Three Seconds',ult:'swarm',uname:'A THOUSAND WINGS'},
 {id:'dhamaka',name:'Dr Dhamaka',title:'Maestro of Mayhem',style:'Mad fireworks inventor. Sends chakris down the floor; his super buries you in green smoke.',
@@ -354,6 +354,8 @@ const renderer=new THREE.WebGLRenderer({canvas:glc,antialias:false,powerPreferen
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(W,H,false);
 renderer.domElement.addEventListener('webglcontextrestored',()=>location.reload()); // after a driver reset the costumes, light and arena pictures are gone: they lived only on the graphics chip
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+// rough cloth and skin do not turn into mirrors when the light comes from behind them at a flat angle
+THREE.ShaderChunk.bsdfs=THREE.ShaderChunk.bsdfs.replace('F_Schlick( f0, f90, dotVH )','F_Schlick( f0, max( f90 * mix( 1., .15, smoothstep( .3, .7, roughness ) ), max( f0.r, max( f0.g, f0.b ) ) ), dotVH )');
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,W/H,.1,600);
 const pr=renderer.getPixelRatio(),rt=new THREE.WebGLRenderTarget(W*pr,H*pr,{samples:4,type:THREE.HalfFloatType}); // multisampled, so edges stay smooth through the post effects
@@ -566,16 +568,19 @@ vec3 skinTone(vec3 t){float l=dot(t,vec3(.3,.6,.1)),red=clamp((t.r-t.g)*2.2-.25,
  c=mix(c,uLip*(.35+l*1.5),vFace.x*uLipK);c=mix(c,c*uLid,vFace.y*uLidK);c=mix(c,c*vec3(1.12,.72,.7),vFace.w*uLipK*.45);return mix(c,uHairC*.6+c*.12,vFace.z*uStub);}
 `;
 // what only one champion's skin does: Glint's is cut away where the jacket covers it, Double Trouble's carries glowing rune lines
+// what you can see never faces away from you: deep in a fold it would catch the sun from behind. The fold itself gets little light
+const FACING='float foldM;{vec3 V=normalize(vViewPosition);float nv=dot(normal,V);foldM=1.-.85*clamp(-nv*2.5-.25,0.,1.);if(nv<.02)normal=normalize(normal-(nv-.02)*V);}',FOLDED='reflectedLight.directDiffuse*=foldM;reflectedLight.directSpecular*=foldM;reflectedLight.indirectDiffuse*=foldM;reflectedLight.indirectSpecular*=foldM;';
 const SKIN_EXTRA={glint:['float ax=abs(vBind.x),y=vBind.y;if((ax>uShoulder+.03&&ax<uWrist-.075)||(ax<=uShoulder+.03&&y>uWaist+.13&&y<uNeck-.03&&(vBind.z<0.||ax>.078+.024*smoothstep(uWaist+.1,uNeck-.02,y))))discard;',''],
  dt:['','{float y=vBind.y,rune=step(uWaist+.07,y)*(1.-step(uNeck,y)*(1.-step(uShoulder*.9,abs(vBind.x))))*(1.-smoothstep(.025,.05,abs(fract(y*7.+sin(vBind.x*11.)*.2)-.5)));totalEmissiveRadiance+=uGlow*rune*1.6*uGlowK;}'],
  jamuni:['','{float cx=vBind.x*(1.+(1.59-vBind.y)*1.5)/.0088,cm=smoothstep(1.607,1.597,vBind.y)*smoothstep(1.525,1.545,vBind.y)*smoothstep(-.035,-.005,vBind.z)*smoothstep(3.75,3.3,abs(cx)),cd=(fract(cx)-.5)*2.,cg=exp(-cd*cd*9.);normal=bump(normal,vec3(-cd*cg*2.6*cm,0.,0.),vec2(0.));diffuseColor.rgb*=1.-.62*cg*cm;roughnessFactor=mix(roughnessFactor,1.,cg*cm);}']}; // Baingan Baba: the deep cuts down his chin
 function skinMaterial(m,ch,av,bones){
   const M=ch.mp,lin=c=>new THREE.Color(c).convertSRGBToLinear(),v=n=>bones[n].getWorldPosition(new THREE.Vector3()),[cut,runes]=SKIN_EXTRA[ch.id]||['',''];
-  const U={uGlow:new THREE.Color(ch.accent),uSss:ch.sss?new THREE.Color(ch.sss):new THREE.Color(1,.56,.45),uTone:lin(M.tone||'#fff'),uRecol:M.recol?1:0,uLip:lin(M.lip||'#b0606a'),uLipK:M.lip?.75:0,uLid:lin(M.lid||'#8a6a70'),uLidK:M.lip?.8:0,uHairC:lin(M.brow||ch.hairColor),uStub:Math.max(M.stub||0,M.beard?.92:0),
+  const U={uGlow:new THREE.Color(ch.accent),uSss:ch.sss?new THREE.Color(ch.sss):new THREE.Color(1,.56,.45),uTone:lin(M.tone||'#fff'),uRecol:M.recol?1:0,uLip:lin(M.lip||'#b0606a'),uLipK:M.lip?.75:0,uLid:lin(M.lid||'#8a6a70'),uLidK:M.lip?.8:0,uHairC:lin(M.brow||ch.hairColor),uStub:Math.max(M.stub||0,M.beard&&!M.goat?.92:0),
     uNeck:v('upperarm_r').y+(ch.body==='male'?.075:.07),uWaist:v('pelvis').y-.03,uShoulder:Math.abs(v('upperarm_r').x),uWrist:Math.abs(v('hand_r').x),uGlowK:1,uBlood:0};
   for(const k in U)U[k]={value:U[k]};av.lookU=U;
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,SURF);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aFace;attribute float aDip;varying float vDip;varying vec4 vFace;varying vec3 vBind,vBn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=position;vBn=normal;vFace=aFace;vDip=aDip;');
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aFace;attribute float aDip;uniform float uNeck;varying float vDip;varying vec4 vFace;varying vec3 vBind,vBn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=position;vBn=normal;vFace=aFace;vDip=aDip;')
+      .replace('#include <project_vertex>','#include <project_vertex>\nif(aDip>.998&&position.y<uNeck){vec4 b=projectionMatrix*vec4(mvPosition.xyz+normalize(mvPosition.xyz)*.014,1.);gl_Position.z=b.z/b.w*gl_Position.w;}'); // skin that clothes cover stays under them, like the layers in kitMaterial
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SURF_GL+N3_GL+SKIN_GL)
       .replace('#include <map_fragment>',`${cut}\n#include <map_fragment>\ndiffuseColor.rgb=skinTone(diffuseColor.rgb);if(uDet>0.){float ax=abs(vBind.x),v=n3(vBind*vec3(17.,13.,17.))*.6+n3(vBind*41.)*.4-.5,j=exp(-pow((ax-(uShoulder+uWrist)*.5)/.035,2.))*step(uShoulder+.05,ax)*smoothstep(.2,-.6,vBn.z)+smoothstep(uWrist+.02,uWrist+.10,ax)*.8;diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.05,.93,.90),vec3(.96,1.01,1.03),smoothstep(-.28,.28,v)),.8-.5*uRecol)*mix(vec3(1.),vec3(1.02,.84,.80),j*.55*(1.-uRecol));}if(vBind.y<uNeck)diffuseColor.rgb*=1.-vDip*.5;else diffuseColor.rgb=vDip>.55?diffuseColor.rgb*vec3(.1,.05,.05):mix(diffuseColor.rgb,(uHairC*.34+diffuseColor.rgb*.05)*(.35+1.3*n3(vBind*vec3(1500.,90.,90.))),min(1.,vDip*1.9));${BLOOD_GL}`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.2,bloodM);float scalp=step(uNeck,vBind.y)*step(vDip,.55)*min(1.,vDip*1.9);roughnessFactor=mix(roughnessFactor,1.,scalp);')
@@ -583,8 +588,8 @@ function skinMaterial(m,ch,av,bones){
 if(uDet>0.){dX=dFdx(vBind);dY=dFdy(vBind);vec4 g=detail(vBind,normalize(vBn),0.,9.);float low=1.-smoothstep(uNeck+.02,uNeck+.05,vBind.y);
  roughnessFactor=clamp(roughnessFactor+(.5-g.w)*.3,.2,1.);diffuseColor.rgb*=.9+.2*g.w;normal=bump(normal,g.xyz*(.17+.1*low)*(1.-bloodM*.6),vec2(0.));}
 else{vec3 q=vBind*720.;float fw=clamp(1.-length(fwidth(q))*.35,0.,1.);
- normal=normalize(normal+vec3(sin(q.x*1.7+sin(q.y*2.3)),sin(q.y*1.9+sin(q.z*1.3)),sin(q.z*2.1+sin(q.x*1.1)))*.018*fw*fw);}`)
-      .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.directSpecular*=1.-.92*scalp;reflectedLight.indirectSpecular*=1.-.92*scalp;') // hair roots do not shine like skin
+ normal=normalize(normal+vec3(sin(q.x*1.7+sin(q.y*2.3)),sin(q.y*1.9+sin(q.z*1.3)),sin(q.z*2.1+sin(q.x*1.1)))*.018*fw*fw);}${FACING}`)
+      .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.directSpecular*=1.-.92*scalp;reflectedLight.indirectSpecular*=1.-.92*scalp;'+FOLDED) // hair roots do not shine like skin
       // light scatters under the skin: warm where it grazes, and a little warmth left in the shadows
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n${runes}{float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=diffuseColor.rgb*(1.-scalp)*uSss*(fres*.15+vec3(.9,1.2,1.35)*.03);}`)};
   m.customProgramCacheKey=()=>'skin'+cut.length+runes.length;return m}
@@ -663,6 +668,10 @@ function shaper(id,H){const k=SHAPE[id],V=THREE.Vector3,N={},hy=H.pelvis.y,ny=H.
 function shapeGeo(g,maps){if(g.attributes.rest)return;const p=g.attributes.position,I=g.attributes.skinIndex,w=g.attributes.skinWeight,q=p.clone(),v=new THREE.Vector3(),o=new THREE.Vector3(),t=new THREE.Vector3(),n=w.normalized?255:1;
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);t.set(0,0,0);let sum=0;for(let j=0;j<4;j++){const k=w.array[i*4+j]/n;if(k){t.addScaledVector(maps[I.array[i*4+j]](v,o),k);sum+=k}}p.setXYZ(i,t.x/sum,t.y/sum,t.z/sum)}
   g.setAttribute('rest',q);g.computeBoundingSphere()}
+// keeps one layer of a model under the layer worn over it: where its skin comes closer than gap to the outer one, or through it, it is pushed in. Done once per model
+function tuckUnder(inner,outer,gap,where){const d=inner.userData.under||(inner.userData.under=new Set());if(d.has(outer))return;d.add(outer);const p=inner.attributes.position,n=inner.attributes.normal,P=outer.attributes.position.array,N=outer.attributes.normal.array,q=outer.attributes.normal.normalized?32767:1,m=inner.attributes.normal.normalized?32767:1,A=p.array,B=n.array;
+  for(let i=0;i<A.length;i+=3){const x=A[i],y=A[i+1],z=A[i+2];if(!where(x,y,z))continue;let best=(gap*6)**2,k=-1;for(let j=0;j<P.length;j+=3){const a=x-P[j],b=y-P[j+1],c=z-P[j+2],e=a*a+b*b+c*c;if(e<best&&N[j]*B[i]+N[j+1]*B[i+1]+N[j+2]*B[i+2]>.3*q*m){best=e;k=j}}if(k<0)continue;
+    const a=N[k]/q,b=N[k+1]/q,c=N[k+2]/q,h=(x-P[k])*a+(y-P[k+1])*b+(z-P[k+2])*c;if(h>-gap){A[i]-=a*(h+gap);A[i+1]-=b*(h+gap);A[i+2]-=c*(h+gap)}}p.needsUpdate=true}
 function reshape(id,scn,bones,skel){const H={},names=skel.bones.map(b=>b.name);for(const n of names)H[n]=bones[n].getWorldPosition(new THREE.Vector3());const S=shaper(id,H),maps=names.map(S.map);
   scn.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton===skel)shapeGeo(o.geometry,maps)});for(const n of names){const b=bones[n];b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(S.N[n].clone()))}scn.updateMatrixWorld(true);skel.calculateInverses()}
 function lucyLook(u,flash){
@@ -747,7 +756,7 @@ varying vec2 vAux; varying vec3 vTag,vRest,vRestN; vec3 hairT; float hairN;`+LSP
     belt:material('',{color:'#11213a',roughness:.42}),belttrim:material('',copper),buckle:material('',pearl,{physical:1}),pauldron:material('',pearl,{physical:1}),rings1:material('',copper),rings2:material('',copper),rings3:material('',copper),
     boots:material('',{color:IVORY,roughness:.4}),soles:material('',{color:'#0a1f5b',roughness:.5}),boottrim:material('',copper),handL:material('CLOTH',{color:'#12295c',roughness:.5}),handR:material('CLOTH',{color:'#12295c',roughness:.5}),
     gauntlet:material('',{color:IVORY,roughness:.38}),cuff:material('',{color:IVORY,roughness:.38}),handplate:material('',{color:IVORY,roughness:.38}),palmlens:material('',{...pearl,emissive:'#bfe6ff',emissiveIntensity:0},{physical:1}),
-    coat:material('CLOTH',{color:'#153a80',roughness:.56}),coatin:material('CLOTH',{color:IVORY,roughness:.52})},{skin:'skin',cloth:'suit panels jacket flap collar cord lining handL handR coat coatin under',leather:'belt boots soles gauntlet cuff handplate',metal:'belttrim buckle pauldron rings1 rings2 rings3 boottrim'})}
+    coat:material('CLOTH',{color:'#153a80',roughness:.56}),coatin:material('CLOTH',{color:IVORY,roughness:.52,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:6})},{skin:'skin',cloth:'suit panels jacket flap collar cord lining handL handR coat coatin under',leather:'belt boots soles gauntlet cuff handplate',metal:'belttrim buckle pauldron rings1 rings2 rings3 boottrim'})}
 // her scene: the female skeleton with its main joints moved onto Lucy's, her parts skinned to it, and her eyes on the head bone
 async function lucyModel(){
   const gl=await loadModel('female'),scn=gl.scene,M=window.LUCY.meta,geo=await lucyGeo();
@@ -761,7 +770,7 @@ async function lucyModel(){
     for(let i=0;i<a.count;i++){const z=a.getZ(i)/R,x=a.getX(i)/R,y=a.getY(i)/R;uv.setXY(i,z>0?x*.5+.5:.02,z>0?y*.5+.5:.5);const k=Math.max(0,1-Math.hypot(x,y)/.6)*(z>0?.045:0);a.setXYZ(i,a.getX(i)*(1+k),a.getY(i)*(1+k),a.getZ(i)*(1+k))}
     g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({map:T.eyeTex,roughness:.32,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.55}));m.position.copy(v3(e));m.quaternion.copy(rest);scn.add(m);bones.Head.attach(m)}
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:T.glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));glow.position.copy(v3(M.palm)).addScaledVector(v3(M.palmN),.022);glow.scale.setScalar(.0001);scn.add(glow);bones.hand_l.attach(glow);
-  reshape('lucy',scn,bones,skel);gl.lucy={u,flash,look,glow,blink:2.4};return gl}
+  reshape('lucy',scn,bones,skel);gl.lucy={u,flash,look,glow,blink:2.4};makeTails(gl.lucy,scn,bones,skel);return gl}
 // the force field from her viewer: cut-glass tiles on a sphere, opening out from the axis; here it forms at her palm and is hurled at the enemy
 function lucyField(){
   if(!LUCY.fieldGeo){lucyTex();const rnd=LUCY.rnd,g=new THREE.IcosahedronGeometry(1,7).attributes.position,near=new Map(),id=v=>`${Math.round(v.x*2e4)},${Math.round(v.y*2e4)},${Math.round(v.z*2e4)}`;
@@ -929,6 +938,7 @@ async function clawModel(){
   const u={uTime:{value:0},uGlow:{value:0},uBlink:{value:0},uGlowK:{value:1},uSlit:{value:.2},hO:{value:cm(M.head.o)},hX:{value:v3(M.head.x)},hY:{value:v3(M.head.y)},hZ:{value:v3(M.head.z)}},flash=new THREE.Color(0,0,0);
   const look=clawLook(u,flash),skel=new THREE.Skeleton(M.bones.map(n=>bones[n]));
   for(const p of window.CLAWMAN.parts){const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='claw_'+p.name;m.receiveShadow=true;m.castShadow=CLAW_CAST.has(p.name);m.frustumCulled=false;scn.add(m);m.bind(skel,m.matrixWorld)}
+  for(const k of['gauntlet','fistL','fistR'])tuckUnder(geo.suit,geo[k],.006,x=>Math.abs(x)>.78); // sleeves end inside the gloves
   // cat eyes with slit pupils
   const R=.015*1.15,rest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(M.head.x),v3(M.head.y),v3(M.head.z)));
   for(const e of M.eyes){const g=new THREE.SphereGeometry(R,48,32),a=g.attributes.position,E=[];
@@ -1250,6 +1260,8 @@ async function yellowModel(){
   const gl=await loadModel('male'),scn=gl.scene,geo=await lucyGeo('YELLOWMAN'),bones=placeBones(scn,[]);
   const u={uTime:{value:0},uCharge:{value:.12},uPulse:{value:9},uSquint:{value:0},uBlink:{value:0},uLook:{value:new THREE.Vector2()},uGlowK:{value:1}},flash=new THREE.Color(0,0,0),look=yellowLook(u,flash),skel=yellowRig(bones,scn),I=new THREE.Matrix4();
   for(const p of window.YELLOWMAN.parts){shapeGeo(geo[p.name],yellowShape().maps);const m=new THREE.SkinnedMesh(geo[p.name],look[p.name]);m.name='yellow_'+p.name;m.receiveShadow=true;m.castShadow=YCAST.has(p.name);m.frustumCulled=false;scn.add(m);m.bind(skel,I)}
+  {const P=geo.mask.attributes.position,rim=new Float32Array(48).fill(1e9),turn=(x,z)=>Math.min(47,(Math.atan2(x,z+2)/PI+1)*24|0);for(let i=0;i<P.count;i++){const k=turn(P.getX(i),P.getZ(i));rim[k]=Math.min(rim[k],P.getY(i))}
+    tuckUnder(geo.suit,geo.mask,.35,(x,y,z)=>Math.abs(x)<11&&y>rim[turn(x,z)]+.15)} // his neck stays inside the mask
   // seven webs (six for the super, one for the special), each with its knot and the loop it leaves round the opponent
   const webs=Array.from({length:7},(_,i)=>{const cord=makeWeb(),knot=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),webKnot()),loop=new THREE.Mesh(new THREE.TorusGeometry(.3,.014,6,40),webKnot());loop.rotation.set(PI/2+[.35,-.3,.12,-.45,.5,0,0][i],[.2,-.25,.4,.1,-.35,.15,0][i],0);loop.scale.set(1,.8,1);return{cord,knot,loop,on:0,a:new THREE.Vector3(),b:new THREE.Vector3(),t:0}});
   const fly=webs.flatMap(w=>[w.cord,w.knot,w.loop]);for(const m of fly){m.visible=false;m.frustumCulled=false}
@@ -1293,7 +1305,18 @@ async function mpFace(G,n,p,P){const D=window.FACES?.parts[n];if(!D)return;const
     for(let i=0;i<p.s;i++){const q=p.vi[i];if(!on[q])continue;const l=Math.hypot(N[q*3],N[q*3+1],N[q*3+2])||1;for(let a=0;a<3;a++){d[i*3+a]=Q[q*3+a]-P[q*3+a];dn[i*3+a]=N[q*3+a]/l-N0[i*3+a]}}
     mp.push(new THREE.BufferAttribute(d,3));mn.push(new THREE.BufferAttribute(dn,3))}
   G.morphAttributes={position:mp,normal:mn};G.morphTargetsRelative=true}
-const teethTex=ctex(128,16,x=>{x.fillStyle='#d9d0c0';x.fillRect(0,0,128,16);for(let i=0;i<=11;i++){const g=x.createLinearGradient(i*11.6-2,0,i*11.6+2,0);g.addColorStop(0,'rgba(60,30,25,0)');g.addColorStop(.5,'rgba(60,30,25,.8)');g.addColorStop(1,'rgba(60,30,25,0)');x.fillStyle=g;x.fillRect(i*11.6-2,0,4,16)}});
+// teeth: two rows of separate rounded teeth in an arch, with their gums; one set for every face. Metres: the biting edge of the middle pair is at the origin, the lips are towards +z
+let TEETH;const teethGeo=()=>TEETH||(TEETH=[[[8.5,6.8,7.6,7,6.6],[10,8.9,10.2,8.6,8],[0,.6,.1,.6,1]],[[5.4,6,7,7,6.8],[8.6,8.8,9.8,8.6,8],[0,0,-.3,.4,.8]]].map(([W,H,E],low)=>{
+  const P=[],C=[],I=[],s=low?-1:1,A=26-2*low,B=38,T=[[0,0,0]];for(let q=1;q<=90;q++){const a=q*PI/180,x=A*Math.sin(a),z=B*(Math.cos(a)-1),o=T[q-1];T.push([o[0]+Math.hypot(x-o[1],z-o[2]),x,z])}
+  const arch=(l,y,n,c,k)=>{const m=Math.abs(l);let q=1;while(q<90&&T[q][0]<m)q++;const a=T[q-1],b=T[q],u=(m-a[0])/(b[0]-a[0]),x=lerp(a[1],b[1],u),z=lerp(a[2],b[2],u),nx=x/(A*A),nz=(z+B)/(B*B),L=Math.hypot(nx,nz),g=l<0?-1:1;P.push(g*(x+nx/L*n)/1000,s*y/1000,(z+nz/L*n)/1000);const d=k*lerp(1,.35,cl(-z/24,0,1));C.push(c[0]*d,c[1]*d,c[2]*d)};
+  const sheet=(nu,nv,at)=>{const o=P.length/3;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)at(i,j);for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=o+j*(nu+1)+i,b=a+nu+1;low?I.push(a,b,a+1,a+1,b,b+1):I.push(a,a+1,b,a+1,b+1,b)}},ROW=[0,.3,.62,.86,1,1],COL=[-1.5,-1,-.75,-.3,.3,.75,1,1.5];
+  for(const g of[-1,1]){let l0=0;W.forEach((w,t)=>{const h=H[t],mid=g*(l0+w/2);
+    sheet(7,5,(i,j)=>{const u=COL[i],c=cl(u,-1,1),v=ROW[j],back=j===5,hw=(w/2-.12)*(.8+.2*Math.min(1,v*1.8))*(1-.16*Math.max(0,(v-.8)/.2)**2);arch(mid+c*hw,E[t]+h*(1-v)+(j>3?.9*Math.abs(c)**4:0),(back?-1.4:1.5*(1-c*c*.75)+.9*Math.sin(PI*Math.min(1,v*.85)))-Math.max(0,Math.abs(u)-1)*6,[.95,.87,.72],(1-.3*Math.abs(c)**8)*(.78+.22*Math.min(1,v*2)))});
+    sheet(4,2,(i,j)=>{const u=i/2-1;arch(mid+u*w/2,E[t]+h-2.3*u*u-.2+j*4.5,j?1.6:1.1,[.33,.085,.08],1-.25*j)});l0+=w})}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('color',new THREE.Float32BufferAttribute(C,3));G.setIndex(I);G.computeVertexNormals();SHARED_GEO.add(G);return G}));
+// where the lips meet, and how far pain and a shout move them: [upper, lower] = [height, depth, pain, shout]
+function lipsOf(G){const P=G.attributes.position,M=G.morphAttributes.position,c=[];let a=0,b=0;for(let i=0;i<P.count;i++)if(Math.abs(P.getX(i))<.0015&&(M[2].getY(i)||M[1].getY(i))){c.push(i);a=Math.min(a,M[2].getY(i));b=Math.max(b,M[2].getY(i))}
+  const low=c.filter(i=>M[2].getY(i)<a*.8).reduce((m,i)=>P.getY(i)>P.getY(m)?i:m),up=c.filter(i=>M[2].getY(i)>b*.6).reduce((m,i)=>P.getY(i)<P.getY(m)?i:m);return[up,low].map(i=>[P.getY(i),P.getZ(i),...[1,2].map(k=>new THREE.Vector3(0,M[k].getY(i),M[k].getZ(i)))])}
 // ----- fitted costumes (lib/f_<id>.js): real garments and armour made in the workshop, sharing the body's skeleton. One mesh, one texture sheet
 const fitP={},fitTex=new Map();
 const fitOf=ch=>fitP[ch.id]||(fitP[ch.id]=(async()=>{await libFile('f_'+ch.id);const F=window.FITS[ch.id],b=(await inflate(F.d)).buffer,n=F.v;let at=0;const take=(T,k)=>{const a=new T(b.slice(at,at+k*T.BYTES_PER_ELEMENT));at+=k*T.BYTES_PER_ELEMENT;return a},
@@ -1324,7 +1347,9 @@ function kitLeave(T){T.use--;if(T.old)kitFree(T);for(const[k,o]of fitTex)if(fitT
 // a weapon or shield made with the costume: a separate object in metres, held at its origin
 function kitProp(av){const{K,T}=av.kit,m=new THREE.Mesh(K.geo.weapon,kitMaterial(T,av.lookU,av.bodyM.emissive));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;return m}
 function kitMaterial(T,U,flash){const m=new THREE.MeshStandardMaterial({envMapIntensity:1,side:2});m.name='kit';m.emissive=flash;m.onBeforeCompile=s=>{Object.assign(s.uniforms,SURF,{uGlow:U.uGlow,uGlowK:U.uGlowK,uBlood:U.uBlood,uWaist:U.uWaist,uNeck:U.uNeck,kA:{value:T.t[0].texture},kB:{value:T.t[1].texture}});
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aLay;varying vec3 vBind,vBn;varying vec2 vLay,kUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=position;vBn=normal;vLay=vec2(mod(aLay.x,16.),aLay.y);kUv=uv;');
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aLay;varying vec3 vBind,vBn;varying vec2 vLay,kUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat under=floor(aLay.x/16.);vBind=position;vBn=normal;vLay=vec2(aLay.x-16.*under,aLay.y);kUv=uv;')
+    // what is hidden while the fighter stands straight is drawn as if it were further back, so a bend never brings it through: up to 12 mm under another layer, 4 to 5 cm for legs behind hanging cloth
+    .replace('#include <project_vertex>','#include <project_vertex>\nif(under>0.){vec4 b=projectionMatrix*vec4(mvPosition.xyz+normalize(mvPosition.xyz)*(under*.004),1.);gl_Position.z=b.z/b.w*gl_Position.w;}');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D kA,kB;uniform vec3 uGlow;uniform float uGlowK,uBlood,uWaist,uNeck;varying vec3 vBind,vBn;varying vec2 vLay,kUv;float bloodM=0.;vec4 kP,kQ,kD;float kM,kG,kH;'+SURF_GL+N3_GL)
     .replace('#include <map_fragment>',`kP=texture2D(kA,kUv);kQ=texture2D(kB,kUv);kM=kP.a<.5?kP.a/.47:0.;kG=max(0.,kP.a-.5)*2.;kD=vec4(0.);
 if(uDet>0.){dX=dFdx(vBind);dY=dFdy(vBind);kD=detail(vBind,normalize(vBn),floor(vLay.x+.5),vLay.x>2.5&&vLay.x<3.5?4.:7.)*vLay.y*.01;}
@@ -1332,8 +1357,8 @@ diffuseColor.rgb=pow(kP.rgb,vec3(2.2))*(1.+(kD.w-.5*step(.001,abs(kD.w)))*.35)*(
 kH=step(3.5,vLay.x)*step(vLay.x,4.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*diffuseColor.rgb*1.6+diffuseColor.rgb*.22,kH);
 ${BLOOD_GL}`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(clamp(kQ.z+(.5*step(.001,abs(kD.w))-kD.w)*.25,.06,1.),.2,bloodM);').replace('#include <metalnessmap_fragment>','float metalnessFactor=clamp(kM,0.,1.)*(1.-bloodM);')
-    .replace('#include <normal_fragment_maps>',`{vec2 q=(kQ.xy*2.-1.)*(1.-bloodM*.5);q-=.004;vec3 e0=dFdx(-vViewPosition),e1=dFdy(-vViewPosition),p0=cross(e1,normal),p1=cross(normal,e0);vec2 s0=dFdx(kUv),s1=dFdy(kUv);vec3 T=p0*s0.x+p1*s1.x,B=p0*s0.y+p1*s1.y;float d=max(dot(T,T),dot(B,B)),k=d==0.?0.:faceDirection*inversesqrt(d);normal=normalize(T*q.x*k+B*q.y*k+normal*sqrt(max(.05,1.-dot(q,q))));if(uDet>0.)normal=bump(normal,kD.xyz*.45*faceDirection,vec2(0.));}`)
-    .replace('#include <aomap_fragment>','{float a=mix(1.,kQ.w,.95);reflectedLight.indirectDiffuse*=a;reflectedLight.indirectSpecular*=clamp(pow(clamp(dot(geometry.normal,geometry.viewDir),0.,1.)+a,exp2(-16.*material.roughness-1.))-1.+a,0.,1.);reflectedLight.directDiffuse*=mix(1.,a,.45);reflectedLight.directSpecular*=mix(1.,a,.6)*(1.-.9*kH);reflectedLight.indirectSpecular*=1.-.9*kH;}')
+    .replace('#include <normal_fragment_maps>',`{vec2 q=(kQ.xy*2.-1.)*(1.-bloodM*.5);q-=.004;vec3 e0=dFdx(-vViewPosition),e1=dFdy(-vViewPosition),p0=cross(e1,normal),p1=cross(normal,e0);vec2 s0=dFdx(kUv),s1=dFdy(kUv);vec3 T=p0*s0.x+p1*s1.x,B=p0*s0.y+p1*s1.y;float d=max(dot(T,T),dot(B,B)),k=d==0.?0.:faceDirection*inversesqrt(d);normal=normalize(T*q.x*k+B*q.y*k+normal*sqrt(max(.05,1.-dot(q,q))));if(uDet>0.)normal=bump(normal,kD.xyz*.45*faceDirection,vec2(0.));}${FACING}`)
+    .replace('#include <aomap_fragment>','{float a=mix(1.,kQ.w,.95);reflectedLight.indirectDiffuse*=a;reflectedLight.indirectSpecular*=clamp(pow(clamp(dot(geometry.normal,geometry.viewDir),0.,1.)+a,exp2(-16.*material.roughness-1.))-1.+a,0.,1.);reflectedLight.directDiffuse*=mix(1.,a,.45);reflectedLight.directSpecular*=mix(1.,a,.6)*(1.-.9*kH);reflectedLight.indirectSpecular*=1.-.9*kH;}'+FOLDED)
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uGlow*kG*1.5*uGlowK;')};
   m.customProgramCacheKey=()=>'kit';return m}
 // Bulwark and Baingan Baba have bare heads: the skull is rounded, instead of rising to a point at the back. Moves the body and everything worn on it alike
@@ -1352,7 +1377,7 @@ const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{await loadFaces();const C
     G.setIndex(new THREE.BufferAttribute(p.idx,1));await mpFace(G,n,p,P);SHARED_GEO.add(G);out[n.split(':')[0]]=G}
   const near=out.near=C.hair?b.subarray(at):null; // for each point of the skin, how far the nearest hair was: 255 is 3 cm
   const K=await fitOf(ch);{const G=out.body,p=await mpPart('body'),x=p.idx,keep=[],D=G.attributes.aDip.array;for(let q=0;q<K.F.q;q++)if(K.seen(q))for(let t=q*6;t<q*6+6;t++)keep.push(x[t]); // only the skin that shows, darker where it meets the clothes
-    G.setIndex(new THREE.BufferAttribute(new Uint16Array(keep),1));for(let i=0;i<p.s;i++)D[i]=Math.min(255,D[i]+(255-K.soft[p.vi[i]])*1.4)}
+    G.setIndex(new THREE.BufferAttribute(new Uint16Array(keep),1));for(let i=0;i<p.s;i++){const s=K.soft[p.vi[i]];D[i]=s<26?255:Math.min(254,D[i]+(255-s)*1.4)}} // 255: covered
   // on the head the crease channel carries two other things: skin darkening into the hairline (up to a half) and the inside of the mouth (full)
   {const G=out.body,p=await mpPart('body'),V=G.attributes.position.array,D=G.attributes.aDip.array,nk=C.heads[BODIES.bones.indexOf('upperarm_r')][1]+.045,ey=C.heads[BODIES.bones.indexOf('Head')][1]+C.land.eye,mouth=new Set(window.FACES?.mouth||[]),roots=K.hair.filter(h=>!h.m.f).flatMap(h=>h.roots);
     for(let i=0;i<p.s;i++){const x=V[i*3],y=V[i*3+1];if(y<nk||Math.abs(x)>.12)continue;D[i]=0;if(mouth.has(p.vi[i])){D[i]=255;continue}if(y<ey-.03||!roots.length)continue;let d=1;for(const r of roots){const X=x-r[0],Y=y-r[1],Z=V[i*3+2]-r[2],q=X*X+Y*Y+Z*Z;if(q<d)d=q}const far=y>ey+.085?.032:.017;D[i]=127*cl((far-Math.sqrt(d))/.014,0,1)}}
@@ -1364,16 +1389,18 @@ const mpGeo=ch=>MP.ch[ch.id]||(MP.ch[ch.id]=(async()=>{await loadFaces();const C
 // The cards lie in rounds, one per guide, so a weaker PC draws fewer rounds with wider cards.
 const HAIR=makeHair(THREE),HAIR_N=6,HAIR_ON={low:[2,1.75],medium:[4,1.2],high:[6,1],ultra:[6,1]},hairGeos=new Set(),hairWide={value:1};
 function hairRounds(l){const[n,w]=HAIR_ON[l];hairWide.value=w;for(const g of hairGeos)g.setDrawRange(0,g.index.count/HAIR_N*n)}
-function hairGeo(H){const{n,s,r:rounds=HAIR_N}=H,V=n*rounds*s*2,pos=new Float32Array(V*3),nor=new Float32Array(V*3),tan=new Float32Array(V*3),wid=new Float32Array(V*3),uv=new Float32Array(V*2),aH=new Float32Array(V*2),aG=new Float32Array(V*2),si=new Uint8Array(V*4),sw=new Uint8Array(V*4),src=H.src&&new Uint32Array(V),idx=[];
-  let sd=n*7+3,v=0;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,p=new THREE.Vector3(),q=new THREE.Vector3(),T=new THREE.Vector3(),U=new THREE.Vector3(),S=new THREE.Vector3(),B=new THREE.Vector3(),at=(o,a,g,t)=>{const f=Math.min(t*(s-1),s-1.001),i=f|0,k=f-i,j=(g*s+i)*3;return o.set(lerp(a[j],a[j+3],k),lerp(a[j+1],a[j+4],k),lerp(a[j+2],a[j+5],k))};
+// A strand is a smooth curve through its guide points; long strands (a ponytail) get twice the rows, so they bend round and not in corners
+function hairGeo(H){const{n,s,r:rounds=HAIR_N}=H,rows=Array.from({length:n},(_,g)=>{let l=0;for(let i=1;i<s;i++){const j=(g*s+i)*3;l+=Math.hypot(H.C[j]-H.C[j-3],H.C[j+1]-H.C[j-2],H.C[j+2]-H.C[j-1])}return l>.25?s*2-1:s}),V=rows.reduce((a,b)=>a+b)*rounds*2,WD=[.75,1,1,.92,.75,.45,.45],pos=new Float32Array(V*3),nor=new Float32Array(V*3),tan=new Float32Array(V*3),wid=new Float32Array(V*3),uv=new Float32Array(V*2),aH=new Float32Array(V*2),aG=new Float32Array(V*2),si=new Uint8Array(V*4),sw=new Uint8Array(V*4),src=H.src&&new Uint32Array(V),idx=[];
+  let sd=n*7+3,v=0;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,p=new THREE.Vector3(),q=new THREE.Vector3(),T=new THREE.Vector3(),U=new THREE.Vector3(),S=new THREE.Vector3(),B=new THREE.Vector3(),at=(o,a,g,t)=>{const f=Math.min(t*(s-1),s-1.001),i=f|0,k=f-i,j=(g*s+i)*3;return o.set(lerp(a[j],a[j+3],k),lerp(a[j+1],a[j+4],k),lerp(a[j+2],a[j+5],k))},
+    on=(o,g,t)=>{const f=Math.min(t*(s-1),s-1.001),i=f|0,u=f-i,j=(g*s+i)*3,C=H.C,v=m=>{const b=C[j+m],c=C[j+3+m],a=i?C[j-3+m]:2*b-c,d=i<s-2?C[j+6+m]:2*c-b;return .5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u*u+(3*b-a-3*c+d)*u*u*u)};return o.set(v(0),v(1),v(2))};
   for(let r=0;r<rounds;r++)for(let g=0;g<n;g++){const w=H.w[g]*.5,ph=R()*6.283,ra=r?Math.sqrt(R())*1.5:0,ox=Math.cos(ph)*ra*w,oy=(r?Math.sin(ph)*ra*.55:.3)*w,len=r?.72+.36*R():1,turn=(R()-.5)*1.3,hw=w*(r?.42+.3*R():.8),wave=R()*6.28,wa=w*(.12+.18*R()),seed=R(),deep=cl(.62+oy/w*.45,.3,1),o=v;
-    for(let i=0;i<s;i++){const t=i/(s-1),e=Math.min(1.08,t*len);at(p,H.C,g,Math.min(1,e));if(e>1){at(q,H.C,g,.9);p.addScaledVector(p.clone().sub(q),(e-1)*10)}
-      at(q,H.C,g,Math.max(0,e-.06));at(T,H.C,g,Math.min(1,e+.06)).sub(q).normalize();at(U,H.U,g,Math.min(1,e)).normalize();S.crossVectors(T,U).normalize();B.crossVectors(S,T);const k=1-.5*t;p.addScaledVector(S,ox*k+Math.sin(t*7+wave)*wa*t).addScaledVector(B,oy*k);
-      const c=Math.cos(turn),z=Math.sin(turn),half=hw*[.75,1,1,.92,.75,.45][Math.round(t*5)];
+    const q_=rows[g];for(let i=0;i<q_;i++){const t=i/(q_-1),e=Math.min(1.08,t*len);on(p,g,Math.min(1,e));if(e>1){on(q,g,.9);p.addScaledVector(p.clone().sub(q),(e-1)*10)}
+      on(q,g,Math.max(0,Math.min(1,e)-.06));on(T,g,Math.min(1,e+.06)).sub(q).normalize();at(U,H.U,g,Math.min(1,e)).normalize();S.crossVectors(T,U).normalize();B.crossVectors(S,T);const k=1-.5*t;p.addScaledVector(S,ox*k+Math.sin(t*7+wave)*wa*t).addScaledVector(B,oy*k);
+      const c=Math.cos(turn),z=Math.sin(turn),wi=t*5|0,half=hw*lerp(WD[wi],WD[wi+1],t*5-wi);
       for(const y of[-1,1]){q.set(0,0,0).addScaledVector(S,c*y*half).addScaledVector(B,z*y*half);const j=v*3;pos[j]=p.x+q.x;pos[j+1]=p.y+q.y;pos[j+2]=p.z+q.z;wid[j]=q.x;wid[j+1]=q.y;wid[j+2]=q.z;
         q.copy(U).addScaledVector(S,y*.45+ox/w*.35).normalize();nor[j]=q.x;nor[j+1]=q.y;nor[j+2]=q.z;tan[j]=T.x;tan[j+1]=T.y;tan[j+2]=T.z;uv[v*2]=(y+1)/2;uv[v*2+1]=t;aH[v*2]=seed;aH[v*2+1]=deep;aG[v*2]=g;aG[v*2+1]=e*(s-1);
         const b=(g*s+Math.min(s-1,Math.round(e*(s-1))))*4;for(let m=0;m<4;m++){si[v*4+m]=H.si[b+m];sw[v*4+m]=H.sw[b+m]}if(src)src[v]=H.src[g];v++}}
-    for(let i=0;i<s-1;i++){const a=o+i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
+    for(let i=0;i<q_-1;i++){const a=o+i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
   const G=new THREE.BufferGeometry(),A=(k,a,m,z)=>G.setAttribute(k,new THREE.BufferAttribute(a,m,z));A('position',pos,3);A('normal',nor,3);A('aTan',tan,3);A('aWid',wid,3);A('uv',uv,2);A('aH',aH,2);A('aG',aG,2);A('skinIndex',si,4);A('skinWeight',sw,4,true);G.setIndex(idx);
   if(H.face){G.morphAttributes.position=H.face.map(a=>{const d=new Float32Array(V*3);for(let i=0;i<V;i++)for(let k=0;k<3;k++)d[i*3+k]=a.array[src[i]*3+k];return new THREE.BufferAttribute(d,3)});G.morphTargetsRelative=true}
   SHARED_GEO.add(G);hairGeos.add(G);G.setDrawRange(0,idx.length/HAIR_N*HAIR_ON[gfxStep()[0]][0]);return G}
@@ -1384,7 +1411,8 @@ function hairMat({c,t,r=.45,f=0,b=0},bend=null){const m=new THREE.MeshStandardMa
       .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
 hTan=aTan;
 #ifdef HAIR_BEND
-{int i=int(min(floor(aG.y),4.)),g=int(aG.x+.5);vec4 a=texelFetch(hBend,ivec2(g,i),0),b=texelFetch(hBend,ivec2(g,i+1),0);hMove=mix(a.xyz,b.xyz,aG.y-float(i));hTan=normalize(aTan*max(a.w,.002)+b.xyz-a.xyz);vec3 n=objectNormal-hTan*dot(objectNormal,hTan);if(dot(n,n)>.01)objectNormal=normalize(n);}
+{int i=int(min(floor(aG.y),4.)),g=int(aG.x+.5);vec4 a=texelFetch(hBend,ivec2(g,i),0);vec3 b=texelFetch(hBend,ivec2(g,i+1),0).xyz,z=i>0?texelFetch(hBend,ivec2(g,i-1),0).xyz:2.*a.xyz-b,d=i<4?texelFetch(hBend,ivec2(g,i+2),0).xyz:2.*b-a.xyz,q1=b-z,q2=2.*z-5.*a.xyz+4.*b-d,q3=3.*(a.xyz-b)-z+d;
+float u=min(aG.y-float(i),1.);vec3 dv=.5*(q1+u*(2.*q2+u*3.*q3));hMove=a.xyz+.5*u*(q1+u*(q2+u*q3))+dv*(aG.y-float(i)-u);hTan=normalize(aTan*max(a.w,.002)+dv);vec3 n=objectNormal-hTan*dot(objectNormal,hTan);if(dot(n,n)>.01)objectNormal=normalize(n);}
 #endif`)
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvS=uv;vH=aH;transformed+=aWid*(hWide-1.)+hMove;').replace('#include <skinnormal_vertex>','#include <skinnormal_vertex>\nvTan=hTan;\n#ifdef USE_SKINNING\nvTan=(skinMatrix*vec4(hTan,0.)).xyz;\n#endif\nvTan=(modelViewMatrix*vec4(vTan,0.)).xyz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 hC,hT;varying vec3 vTan;varying vec2 vS,vH;float hAO=1.,hJ=0.,hA=1.;float hh(float x){return fract(sin(x*127.1)*43758.5453);}')
@@ -1407,12 +1435,12 @@ void RE_Direct_Hair(const in IncidentLight L,const in GeometricContext g,const i
   m.customProgramCacheKey=()=>'hair'+f+r+b+(gfxQ().msaa?1:0)+!!bend;return m}
 // guides for a beard: roots spread over the jaw where the skin says hair grows, combed down along the face, longest on the chin
 function beardHair(B,len,lipY,face,goat){const P=B.attributes.position.array,N=B.attributes.normal.array,f=B.attributes.aFace.array,ix=B.index.array,S0=B.attributes.skinIndex.array,W0=B.attributes.skinWeight.array;let sd=17;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,V=(a,k)=>new THREE.Vector3(a[k*3],a[k*3+1],a[k*3+2]);
-  const T=[];let A=0,yl=1e9,cx=0;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],m=Math.min(f[a*4+2],f[b*4+2],f[c*4+2]);if(m<12)continue;const p=V(P,a);if(goat&&(Math.abs(p.x)>.021||p.y>lipY-.012))continue; // a goatee: the chin only
+  const T=[];let A=0,yl=1e9,cx=0;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],m=Math.min(f[a*4+2],f[b*4+2],f[c*4+2]);if(m<12)continue;const p=V(P,a);if(goat&&(Math.abs(p.x)>.013||p.y>lipY-.022))continue; // a goatee: the chin only, short and thin
     A+=V(P,b).sub(p).cross(V(P,c).sub(p)).length()*(.25+m/255);yl=Math.min(yl,p.y);T.push([A,a,b,c])}
   const n=3*Math.round(Math.min(330,A/6*88000)),s=4,C=new Float32Array(n*s*3),U=new Float32Array(n*s*3),si=new Uint8Array(n*s*4),sw=new Uint8Array(n*s*4),w=new Float32Array(n),src=new Uint32Array(n);
   for(let g=0;g<n;g++){const x=R()*A;let l=0,h=T.length-1;while(l<h){const m=(l+h)>>1;T[m][0]<x?l=m+1:h=m}const[,a,b,c]=T[l];let u=R(),v=R();if(u+v>1){u=1-u;v=1-v}const mix=X=>V(X,a).multiplyScalar(1-u-v).addScaledVector(V(X,b),u).addScaledVector(V(X,c),v),p=mix(P),q=mix(N).normalize(),k=f[a*4+2]/255,lip=p.y>lipY&&Math.abs(p.x)<.036&&q.z>.3;
-    const chin=Math.exp(-((p.x/.036)**2))*cl(1-(p.y-yl)/.085,0,1),L=lip?.010+.006*R():(.011+len*(.25+.75*chin))*(.55+.45*k)*(.8+.4*R()),d=lip?new THREE.Vector3(Math.sign(p.x||1)*(.5+Math.abs(p.x)*14),-.75,.1):new THREE.Vector3(-p.x*3*chin,-1,.12+.3*chin);d.addScaledVector(q,-d.dot(q)*.85).add(new THREE.Vector3(R()-.5,R()-.5,R()-.5).multiplyScalar(.45)).normalize();
-    for(let i=0;i<s;i++){const t=i/(s-1),o=p.clone().addScaledVector(q,-.0015+L*(lip?.32:.42)*t*(1-.35*t)).addScaledVector(d,L*t),j=(g*s+i)*3;o.y-=L*.22*t*t;o.toArray(C,j);q.toArray(U,j);for(let m=0;m<4;m++){si[(g*s+i)*4+m]=S0[a*4+m];sw[(g*s+i)*4+m]=W0[a*4+m]}}w[g]=.0046;src[g]=a}
+    const chin=Math.exp(-((p.x/.036)**2))*cl(1-(p.y-yl)/.085,0,1),L=lip?.010+.006*R():((goat?.006:.011)+len*(.25+.75*chin))*(.55+.45*k)*(.8+.4*R()),d=lip?new THREE.Vector3(Math.sign(p.x||1)*(.5+Math.abs(p.x)*14),-.75,.1):new THREE.Vector3(-p.x*3*chin,-1,.12+.3*chin);d.addScaledVector(q,-d.dot(q)*.85).add(new THREE.Vector3(R()-.5,R()-.5,R()-.5).multiplyScalar(.45)).normalize();
+    for(let i=0;i<s;i++){const t=i/(s-1),o=p.clone().addScaledVector(q,-.0015+L*(lip?.32:.42)*t*(1-.35*t)).addScaledVector(d,L*t),j=(g*s+i)*3;o.y-=L*.22*t*t;o.toArray(C,j);q.toArray(U,j);for(let m=0;m<4;m++){si[(g*s+i)*4+m]=S0[a*4+m];sw[(g*s+i)*4+m]=W0[a*4+m]}}w[g]=goat?.0034:.0046;src[g]=a}
   return hairGeo({n,s,C,U,si,sw,w,src,face,r:4})}
 // a beard as short fur: the jaw's own skin repeated in thin layers that shrink to strands, combed down and forward
 function mpBeard(B,len,scalp,face){const n=B.attributes.position.count,f=B.attributes.aFace.array,P=B.attributes.position.array,N=B.attributes.normal.array,ix=B.index.array,map=new Int32Array(n).fill(-1),src=[];
@@ -1488,15 +1516,15 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh
     const S=HAIR.strands(ch.id,h.H.C,h.H.n,K.shells,{head:bones.Head,chest:bones.spine_03}),m=put(h.geo,hairMat(h.m,S.tex),'hair');for(const[k,i]of[['headInv',hd],['chestInv',cb]])S.bones[k]=skel.boneInverses[i].clone().multiply(m.bindMatrix);m.userData.own=S.tex;gl.hair.push(S)}
   if(M.beard){const c=new THREE.Color(M.brow||ch.hairColor).convertSRGBToLinear().toArray(),H=K.hair.find(h=>!h.m.f)?.m||{c,t:c.map(v=>v*1.8+.01)};put(geo.beard||(geo.beard=beardHair(jaw,M.beard/100,heads.Head[1]+C.land.lip,geo.body.morphAttributes.position,M.goat)),hairMat({c:H.c,t:H.t,r:.6,b:1}),'beard')}
   const fm=[];scn.traverse(o=>{if(o.isSkinnedMesh&&o.morphTargetInfluences)fm.push(o)});
-  if(fm.length&&!M.hood){const I=gl.face=fm[0].morphTargetInfluences;for(const o of fm)o.morphTargetInfluences=I;const tm=new THREE.MeshStandardMaterial({map:teethTex,roughness:.3,envMapIntensity:.5}),h=heads.Head,L=C.land;
-    gl.teeth=[1,-1].map(k=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.021,.0205,.009,16,1,true,-1.05,2.1),tm);t.position.set(h[0],h[1]+L.lip+k*.0062,h[2]+L.lz-.0335);scn.add(t);t.updateMatrixWorld(true);bones.Head.attach(t);t.visible=false;t.userData.y=t.position.clone();return t})}
+  if(fm.length&&!M.hood){const I=gl.face=fm[0].morphTargetInfluences;for(const o of fm)o.morphTargetInfluences=I;const tm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.3,envMapIntensity:.35,side:2}),L=lipsOf(geo.body);
+    gl.teeth=teethGeo().map((g,i)=>{const[y,z,pain,shout]=L[i],t=new THREE.Mesh(g,tm);t.receiveShadow=true;t.position.set(heads.Head[0],y+(i?.0035:-.0005),z-(i?.0105:.0045));scn.add(t);t.updateMatrixWorld(true);bones.Head.attach(t);t.visible=false;t.userData={at:t.position.clone(),pain,shout};return t})}
   gl.fit=mpFit(ch,geo.body.attributes.position.array,heads);return gl}
 // what the face is doing: hit, shouting through a blow, set behind a guard, spent, or out cold
 function faceTick(av,f,dt){const I=av.faceI;if(!I)return;let blink=0,pain=0,shout=0,set=.45;const s=f?.state;
   if(f){if(s==='ko'){blink=1;pain=.3;set=0}else if(['hurt','held','daze','grabbed','down'].includes(s)){pain=1;set=0}else if(s==='attack'||s==='throw'){const m=f.mv;shout=m&&f.mt>=m.s-4&&f.mt<m.s+m.a+6?(m.dmg>=60||m.sp?1:.5):.15;set=.7}else if(s==='ult'||s==='doom'){shout=.9;set=.6}else if(s==='block'){set=1;pain=(f.lock||0)>0?.6:0}else if(s==='win'){set=0;shout=actOf(f)?.o.sh??.12}else if(f.hp<f.ch.hp*.25)pain=.35}
   av.blT=(av.blT??2)-dt;if(av.blT<0)av.blT=1.6+Math.random()*3.4;if(av.blT<.13)blink=1;
   const k=dk(.3,dt),to=[blink,pain,shout,set];for(let i=0;i<4;i++)I[i]=lerp(I[i],to[i],i?k:dk(.6,dt));
-  const open=I[1]*.42+I[2]*.85;av.teeth.forEach((t,i)=>{t.visible=open>.12;t.position.copy(t.userData.y);if(i)t.position.y-=open*.021})}
+  const open=I[1]*.5+I[2];av.teeth.forEach((t,i)=>{t.visible=open>.12;if(i){const u=t.userData;t.position.copy(u.at).addScaledVector(u.pain,I[1]).addScaledVector(u.shout,I[2]);t.rotation.x=open*.2}})} // the lower row goes with the jaw
 const clipCache={};
 // the four biggest models are separate files, fetched the first time someone looks at or picks that champion
 const OWN_MODEL={lucy:lucyModel,clawman:clawModel,pandaman:pandaModel,yellowman:yellowModel},heroLoad={},VER=(document.querySelector('script[src*="game.js"]')?.src||'').split('?')[1]||'';
@@ -1530,8 +1558,8 @@ async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)
   const glow=(c,i=2.5)=>{const m=emis(c,i);av.glows.push([m,i]);return m};
   const both=fn=>{fn('Right',-1);fn('Left',1)};
   if(ch.ghost){const gm=new THREE.MeshBasicMaterial({color:new THREE.Color(ch.accent),transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});
-    scn.traverse(o=>{if(o.isMesh){o.material=gm;o.castShadow=false}});av.bodyM={emissive:new THREE.Color()};av.lookU={uGlowK:{}};av.mixer=new THREE.AnimationMixer(scn);av.clips={};av.rim={dispose(){}};av.gm=gm;return av}
-  av.hair=gl.hair;av.faceI=gl.face;av.teeth=gl.teeth;BUILD[ch.id]?.(av,{add,seg,both,glow});if(!av.lucy&&!av.hero)dress(av);
+    const hm=gm.clone();hm.opacity=.02;scn.traverse(o=>{if(o.isMesh){o.material=o.name==='mp_hair'?hm:gm;o.castShadow=false}});av.bodyM={emissive:new THREE.Color()};av.lookU={uGlowK:{}};av.mixer=new THREE.AnimationMixer(scn);av.clips={};av.rim={dispose(){}};av.gm=gm;return av}
+  av.hair=gl.hair;av.faceI=gl.face;av.teeth=gl.teeth;BUILD[ch.id]?.(av,{add,seg,both,glow,bp});if(!av.lucy&&!av.hero)dress(av);
   av.clips=clipCache[ch.model||ch.id]||(clipCache[ch.model||ch.id]=withSwings(withFight(buildClips(window.ANIMS[ch.body],scn),ch,scn),ch,scn));
   av.mixer=new THREE.AnimationMixer(scn);
   // breathing: the idle loop layered additively on whatever stance is playing
@@ -1543,22 +1571,34 @@ async function avatar(ch){await loadSurf();const own=OWN_MODEL[ch.model];if(own)
   return av}
 // ----- capes: a sheet of cloth hung from the shoulders. Points fall, trail behind movement and rest against the back, legs and floor. Display only
 const CAPE={X:20,Y:14,S:2}; // S: the cloth is drawn this many times finer than it is simulated
-// hangs from shoulder to shoulder, lies flat over the shoulder blades and falls in folds that deepen towards a wider hem. sk: how far a full skirt underneath reaches (metres)
-function cape(av,add,color,w,h,pos,sk=0){const{X:NX,Y:NY,S}=CAPE,p=[],uv=[],ix=[],RX=NX*S,RY=NY*S;
-  for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX*2-1,v=j/NY,W=w*(.43+.26*v),fold=Math.cos(u*PI*4.5+.6*Math.sin(v*2+u*3))*w*(.018+.085*Math.pow(v,.8));
-    p.push(u*W,-v*h-(1-v)*w*.10*u*u,-w*(.30-.17*u*u*(1-.5*v)+.05*v)-fold)}
+// how far back a champion and their outfit reach, on a 1 cm grid over the shoulder blades (at rest, in the model's own space): the cape is hung on this surface and rests against it. Measured once per champion
+function backOf(av){const K=av.kit.K;if(K.back)return K.back;const at=n=>new THREE.Vector3().setFromMatrixPosition(_cM.copy(av.rest.inv[av.rest.names.indexOf(n)]).invert()),neck=at('neck_01'),arm=at('upperarm_l'),y0=at('spine_03').y-.05,nx=53,ny=Math.ceil((neck.y+.06-y0)*100)+1,z=new Float32Array(nx*ny).fill(9),
+    on=new Set(['pelvis','spine_01','spine_02','spine_03','neck_01','clavicle_l','clavicle_r'].map(n=>BODIES.bones.indexOf(n)));
+  for(const g of[av.rest.scn.getObjectByName('mp_body').geometry,K.geo['']]){const P=g.attributes.position.array,I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,ix=g.index.array;
+    for(let t=0;t<ix.length;t+=3){const a=ix[t]*3,b=ix[t+1]*3,c=ix[t+2]*3;if(P[a+2]>.02||P[a+1]<y0-.05)continue;let m=0;for(let k=1;k<4;k++)if(W[ix[t]*4+k]>W[ix[t]*4+m])m=k;if(!on.has(I[ix[t]*4+m]))continue;
+      const ax=P[a]*100+26,ay=(P[a+1]-y0)*100,bx=P[b]*100+26,by=(P[b+1]-y0)*100,cx=P[c]*100+26,cy=(P[c+1]-y0)*100,D=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(D)<1e-9)continue;
+      for(let y=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5));y<=Math.min(ny-1,Math.max(ay,by,cy)+.5);y++)for(let x=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5));x<=Math.min(nx-1,Math.max(ax,bx,cx)+.5);x++){const u=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/D,v=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/D;if(u>-.25&&v>-.25&&u+v<1.25){const q=u*P[a+2]+v*P[b+2]+(1-u-v)*P[c+2];if(q<z[y*nx+x])z[y*nx+x]=q}}}}
+  for(let q=0;q<9;q++){const o=z.slice();for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){let s=0,n=0,l=9;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const v=y+j<0||y+j>=ny||x+i<0||x+i>=nx?9:o[(y+j)*nx+x+i];if(v<8){s+=v;n++;l=Math.min(l,v)}}if(n&&(q<2||o[y*nx+x]>8))z[y*nx+x]=q?s/n:o[y*nx+x]>8?s/n:l}} // outermost of the neighbours, evened out, and holes filled from the edges
+  return K.back={z:(x,y)=>{const u=cl(x*100+26,0,nx-1.01),v=cl((y-y0)*100,0,ny-1.01),i=u|0,j=v|0,a=u-i,b=v-j,k=j*nx+i;return(z[k]*(1-a)+z[k+1]*a)*(1-b)+(z[k+nx]*(1-a)+z[k+nx+1]*a)*b},y0,neck,arm}}
+// hangs from a rolled band at the collar with a clasp on each shoulder, lies on the shoulder blades and falls in folds that deepen towards a wider hem. sk: how far a full skirt underneath reaches (metres). under: it comes out from under a mantle that reaches this far below the shoulders (metres), and has no band of its own
+function cape(av,add,color,w,h,pos,sk=0,fat=1,under=0){const{X:NX,Y:NY,S}=CAPE,p=[],uv=[],ix=[],RX=NX*S,RY=NY*S,back=backOf(av);
   for(let j=0;j<=RY;j++)for(let i=0;i<=RX;i++)uv.push(i/RX,j/RY);
   for(let j=0;j<RY;j++)for(let i=0;i<RX;i++){const a=j*(RX+1)+i,b=a+RX+1;ix.push(a,b,a+1,b,b+1,a+1)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(uv.length/2*3),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);capeSmooth(p,g.attributes.position.array);g.computeVertexNormals();
-  const m=add('Spine2',new THREE.Mesh(g,grain(std(color,{roughness:.82,side:THREE.DoubleSide,envMapIntensity:.6}),1,5,.5,{uv:[w*.022,h*.011],hem:av.ch.trim})),pos);m.frustumCulled=false;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(uv.length/2*3),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);
+  const m=add('Spine2',new THREE.Mesh(g,grain(std(color,{roughness:.82,side:THREE.DoubleSide,envMapIntensity:.6}),1,5,.5,{uv:[w*.022,h*.011],hem:av.ch.trim})),pos);m.frustumCulled=false;m.updateMatrixWorld(true);
+  const pin=[],X0=back.arm.x*.74;for(let i=0;i<=NX;i++){const u=i/NX*2-1,x=u*X0,y=lerp(back.neck.y-.030,back.arm.y+.022,Math.abs(u)**1.4)-(under?.03:0);pin.push(m.worldToLocal(av.rest.scn.localToWorld(new THREE.Vector3(x,y,back.z(x,y)+(under?.012:-.010)))))}
+  for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX*2-1,v=j/NY,q=pin[i],fold=Math.cos(u*PI*4.5+.6*Math.sin(v*2+u*3))*w*.10*Math.pow(v,.8);p.push(lerp(q.x,u*w*.69,v),lerp(q.y,-h,v),lerp(q.z,-w*(.35-.085*u*u),v)-fold)}
+  capeSmooth(p,g.attributes.position.array);g.computeVertexNormals();
+  if(!under){const band=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pin),40,1.15,8),m.material);band.castShadow=true;m.add(band);
+  for(const q of[pin[0],pin[NX]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(1,1.12,1,24),std(av.ch.trim,{metalness:.75,roughness:.5}));c.rotation.x=-PI/2;c.scale.set(1.7,.8,1.7);c.position.copy(q);c.position.z-=1.3;c.castShadow=true;m.add(c)}}
   const L=[],id=(i,j)=>j*(NX+1)+i,len=(a,b)=>Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2]),tie=(a,b,k)=>L.push([a,b,len(a,b),k]);
   for(let j=1;j<=NY;j++)for(let i=0;i<=NX;i++){tie(id(i,j-1),id(i,j),1);if(i<NX){tie(id(i,j),id(i+1,j),.8);tie(id(i,j-1),id(i+1,j),.25);tie(id(i+1,j-1),id(i,j),.25)}if(i>1)tie(id(i-2,j),id(i,j),.3);if(j>1)tie(id(i,j-2),id(i,j),.35)} // the last two keep the folds and stop sharp creases
-  av.extra.cape={mesh:m,base:new Float32Array(p),L,h,left:0,sk}}
+  av.extra.cape={mesh:m,base:new Float32Array(p),L,h,left:0,sk,fat,back,hem:under?back.arm.y-under:9,rest:av.rest.scn.matrixWorld.clone().invert().multiply(m.matrixWorld)}}
 // the drawn cloth: a smooth surface through the simulated points
 function capeSmooth(p,out){const{X:NX,Y:NY,S}=CAPE,W=NX+1,RW=NX*S+1,cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
   for(let j=0;j<=NY;j++)for(let i=0;i<NX*S+1;i++){const k=Math.min(NX-1,i/S|0),t=i/S-k,o=(j*S*RW+i)*3,r=j*W;for(let e=0;e<3;e++)out[o+e]=t?cr(p[(r+Math.max(0,k-1))*3+e],p[(r+k)*3+e],p[(r+k+1)*3+e],p[(r+Math.min(NX,k+2))*3+e],t):p[(r+k)*3+e]}
   for(let j=0;j<NY*S;j++){if(j%S===0)continue;const k=j/S|0,t=j/S-k,a=Math.max(0,k-1)*S*RW*3,b=k*S*RW*3,c=(k+1)*S*RW*3,d=Math.min(NY,k+2)*S*RW*3,o=j*RW*3;for(let i=0;i<RW*3;i++)out[o+i]=cr(out[a+i],out[b+i],out[c+i],out[d+i],t)}}
-const _cM=new THREE.Matrix4(),_cV=new THREE.Vector3(),_cA=new THREE.Vector3(),_cB=new THREE.Vector3(),CAPE_BODY=[['Hips','Spine2',.165],['Spine2','Neck',.15],['RightUpLeg','RightLeg',.115],['LeftUpLeg','LeftLeg',.115],['RightLeg','RightFoot',.085],['LeftLeg','LeftFoot',.085],['RightArm','RightForeArm',.07],['LeftArm','LeftForeArm',.07]];
+const _cM=new THREE.Matrix4(),_cN=new THREE.Matrix4(),_cO=new THREE.Matrix4(),_cV=new THREE.Vector3(),_cA=new THREE.Vector3(),_cB=new THREE.Vector3(),CAPE_BODY=[['Hips','Spine2',.165],['Spine2','Neck',.15],['RightUpLeg','RightLeg',.115],['LeftUpLeg','LeftLeg',.115],['RightLeg','RightFoot',.085],['LeftLeg','LeftFoot',.085],['RightArm','RightForeArm',.07],['LeftArm','LeftForeArm',.07]];
 function capeTick(av,C,dt,t){const m=C.mesh,b=C.base,W=CAPE.X+1,n=b.length/3,P=C.out||(C.out=new Float32Array(n*3));m.updateWorldMatrix(true,false);const M=m.matrixWorld,s=av.ch.scale;
   _cV.set(b[0],b[1],b[2]).applyMatrix4(M);const far=C.p&&Math.hypot(_cV.x-C.p[0],_cV.y-C.p[1],_cV.z-C.p[2])>1.1;
   if(!C.p||far){C.p=new Float32Array(n*3);_cA.set(0,0,1).transformDirection(av.wrap.matrixWorld);for(let i=0;i<n;i++)_cV.fromArray(b,i*3).applyMatrix4(M).addScaledVector(_cA,-.7*s*Math.floor(i/W)/(n/W-1)).toArray(C.p,i*3); /* starts blown back, so it falls behind the body and never in front */C.q=C.p.slice();if(!C.unit){C.unit=_cV.setFromMatrixColumn(M,1).length()}}
@@ -1567,14 +1607,15 @@ function capeTick(av,C,dt,t){const m=C.mesh,b=C.base,W=CAPE.X+1,n=b.length/3,P=C
   // the cloth turns with the body: left behind, it would end up hanging in front of the chest
   _cA.set(0,0,1).transformDirection(av.wrap.matrixWorld);const yaw=Math.atan2(_cA.x,_cA.z),dy=Math.atan2(Math.sin(yaw-C.yaw),Math.cos(yaw-C.yaw));C.yaw=yaw;
   if(Math.abs(dy)>.002){const c=Math.cos(dy),z=Math.sin(dy),ox=av.wrap.matrixWorld.elements[12],oz=av.wrap.matrixWorld.elements[14];for(const a of[p,q])for(let i=0;i<n*3;i+=3){const x=a[i]-ox,y=a[i+2]-oz;a[i]=ox+x*c+y*z;a[i+2]=oz-x*z+y*c}}
-  if(C.left>=1/75){const caps=CAPE_BODY.map(([a,c,r])=>[av.B[a].getWorldPosition(new THREE.Vector3()),av.B[c].getWorldPosition(new THREE.Vector3()),r*s*1.06]);if(C.sk){const h=av.B.Hips.getWorldPosition(new THREE.Vector3()),k=av.B.LeftLeg.getWorldPosition(new THREE.Vector3()).add(av.B.RightLeg.getWorldPosition(_cA)).multiplyScalar(.5);caps.push([h,k,.17*s,C.sk*s])}const fwd=_cA.setFromMatrixColumn(M,2).normalize().clone(),up=Math.abs(fwd.y)<.8;up?fwd.setY(0).normalize():fwd.set(0,0,1).transformDirection(av.wrap.matrixWorld); // where the chest points, twists of a move included
-    const ox=M.elements[12],oz=M.elements[14];
+  if(C.left>=1/75){const caps=CAPE_BODY.map(([a,c,r])=>[av.B[a].getWorldPosition(new THREE.Vector3()),av.B[c].getWorldPosition(new THREE.Vector3()),(r+(C.sk&&/Leg/.test(a)?.05:0))*s*1.06*(r>.08?C.fat:1)]);if(C.sk){const h=av.B.Hips.getWorldPosition(new THREE.Vector3()),k=av.B.LeftLeg.getWorldPosition(new THREE.Vector3()).add(av.B.RightLeg.getWorldPosition(_cA)).multiplyScalar(.5);caps.push([h,k,.17*s,C.sk*s])}const on=_cN.copy(M).invert().premultiply(C.rest),off=_cO.copy(on).invert(),Y0=C.back.y0,Y1=C.back.neck.y,fwd=_cA.setFromMatrixColumn(M,2).normalize().clone(),up=Math.abs(fwd.y)<.8;up?fwd.setY(0).normalize():fwd.set(0,0,1).transformDirection(av.wrap.matrixWorld); // where the chest points, twists of a move included
+    const ox=M.elements[12],oz=M.elements[14],air=C.air||(C.air=[ox,M.elements[13],oz,0,0,0]),n60=Math.max(1,Math.round(C.left*60));for(let e=0;e<3;e++){const v=(M.elements[12+e]-air[e])/n60;air[e]=M.elements[12+e];air[3+e]=lerp(air[3+e],cl(v,-.08,.08),.3)}
     while(C.left>=1/75){C.left-=1/60;const g=-9.8/3600,wd=.0009*(1+Math.sin(t*.031)+.6*Math.sin(t*.083)),gale=C.gale?.0016+.0005*Math.sin(t*.023):0; // the menu's steady mountain wind, blowing the way the snow does
       for(let i=0;i<W;i++){_cV.fromArray(b,i*3).applyMatrix4(M).toArray(p,i*3);_cV.toArray(q,i*3)}
-      for(let i=W;i<n;i++){const o=i*3,f=wd*(1+.7*Math.sin(i*.9+t*.11));for(let e=0;e<3;e++){const v=(p[o+e]-q[o+e])*.972;q[o+e]=p[o+e];p[o+e]+=cl(v,-.09,.09)+(e===1?g:-(e?fwd.z:fwd.x)*(f+gale*.6)+(e?0:gale*(1+.35*Math.sin(i*.35-t*.09))))}}
+      for(let i=W;i<n;i++){const o=i*3,f=wd*(1+.7*Math.sin(i*.9+t*.11));for(let e=0;e<3;e++){const v=(p[o+e]-q[o+e])*.972+air[3+e]*.017;q[o+e]=p[o+e];p[o+e]+=cl(v,-.09,.09)+(e===1?g:-(e?fwd.z:fwd.x)*(f+gale*.6)+(e?0:gale*(1+.35*Math.sin(i*.35-t*.09))))}}
       for(let r=0;r<4;r++){for(const[a,c,l,w]of C.L){const A=a*3,B=c*3,x=p[B]-p[A],y=p[B+1]-p[A+1],z=p[B+2]-p[A+2],d=Math.sqrt(x*x+y*y+z*z)||1e-6,e=(d-l*k)/d*w,ka=a<W?0:.5,kb=a<W?1:.5;p[A]+=x*e*ka;p[A+1]+=y*e*ka;p[A+2]+=z*e*ka;p[B]-=x*e*kb;p[B+1]-=y*e*kb;p[B+2]-=z*e*kb}
         if(r&1)for(let i=W;i<n;i++){const o=i*3;_cV.fromArray(p,o);if(up){const x=_cV.x-ox,z=_cV.z-oz,over=x*fwd.x+z*fwd.z-(.03+Math.max(0,Math.abs(x*fwd.z-z*fwd.x)-.2*s));if(over>0){_cV.addScaledVector(fwd,-over);q[o]-=fwd.x*over;q[o+2]-=fwd.z*over}} // never in front of the chest
           for(const[a,c,r0,r1]of caps){_cB.subVectors(c,a);const u=cl(_cA.subVectors(_cV,a).dot(_cB)/_cB.lengthSq(),0,1);_cA.copy(a).addScaledVector(_cB,u);const rr=r1?r0+(r1-r0)*u:r0,x=_cV.x-_cA.x,y=_cV.y-_cA.y,z=_cV.z-_cA.z,d=Math.sqrt(x*x+y*y+z*z);if(d<rr&&up){const k=x*fwd.x+z*fwd.z;_cV.addScaledVector(fwd,-k-Math.sqrt(Math.max(0,rr*rr-d*d+k*k)))}else if(d<rr){const back=Math.max(0,x*fwd.x+z*fwd.z)>rr*.3?-1:1,e=rr/(d||1);_cV.set(_cA.x+x*e*back,_cA.y+y*e,_cA.z+z*e)}}
+          if(i<W*6){_cV.applyMatrix4(on);const k=_cV.y>Y0&&_cV.y<Y1?C.back.z(_cV.x,_cV.y)+(_cV.y>C.hem?.012:-.012):9;if(_cV.z>k)_cV.z=lerp(_cV.z,k,cl((_cV.y-Y0)/.06,0,1));_cV.applyMatrix4(off)} // on the outfit's own back
           if(_cV.y<.03){_cV.y=.03;q[o]=lerp(q[o],_cV.x,.5);q[o+2]=lerp(q[o+2],_cV.z,.5)}_cV.toArray(p,o)}}
       for(let i=W;i<n;i++){const o=i*3,a=(i%W)*3,x=p[o]-p[a],y=p[o+1]-p[a+1],z=p[o+2]-p[a+2],d=Math.sqrt(x*x+y*y+z*z),mx=C.reach[i]*k;if(d>mx){const e=mx/d;p[o]=p[a]+x*e;p[o+1]=p[a+1]+y*e;p[o+2]=p[a+2]+z*e}} // cloth gives a little, but never trails behind a fast body as a long spike
     }}
@@ -1618,11 +1659,15 @@ const BUILD={
  dt(av){av.extra.weapon=kitProp(av)},
  chris(av){av.extra.weapon=kitProp(av);av.extra.tipY=1.25},
  volkar(av,{add}){cape(av,add,'#152f6b',54,120,[0,12,-4],.2);av.extra.weapon=kitProp(av)},
- kade(av,{seg,both,glow}){const pl=glow(av.ch.accent,3),g=new THREE.CylinderGeometry(.12,1,1,6);both(s=>seg(s+'ForeArm',1.1,pl,{geo:g,from:1.05,to:2.6,k:1,d:4.4}))},
+ kade(av,{both,glow,bp}){const core=glow(av.ch.accent,2.6),halo=new THREE.MeshBasicMaterial({color:av.ch.accent,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false}),dark=std('#2c3642',{metalness:.8,roughness:.42});
+  // a plasma blade springs from an emitter on the back of each bracer and runs clear over the knuckles
+  const blade=(w,l,d)=>{const P=[],I=[],S=[[0,.7],[.05,1],[.74,.8],[.9,.46],[1,0]];S.forEach(([y,k],i)=>{P.push(-w*k,y*l,0,0,y*l,d*k,w*k,y*l,0,0,y*l,-d*k);if(i)for(let q=0;q<4;q++){const a=(i-1)*4+q,b=(i-1)*4+(q+1)%4;I.push(a,a+4,b,b,a+4,b+4)}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const f=g.toNonIndexed();f.computeVertexNormals();return f},inner=blade(.0125,.45,.004),outer=blade(.024,.475,.009);
+  both(s=>{const a=bp(s+'ForeArm'),y=bp(s+'Hand').sub(a),L=y.length();y.normalize();const z=UP.clone().addScaledVector(y,-UP.dot(y)).normalize(),g=new THREE.Group();g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y,z),y,z));g.position.copy(a).addScaledVector(y,L*.97).addScaledVector(z,.062);
+    const e=new THREE.Mesh(BOX,dark);e.scale.set(.058,.10,.022);e.position.y=-.03;e.castShadow=true;g.add(e,new THREE.Mesh(inner,core),new THREE.Mesh(outer,halo));av.B[s+'ForeArm'].attach(g)})},
  ravenna(av,{add}){cape(av,add,'#1c1026',44,95,[0,14,-4],.29)},
- viridia(av,{add,both,glow}){both((s,x)=>add(s+'Hand',new THREE.Mesh(SPH,glow(av.ch.accent,2.4)),[x*-3,0,0],[2.2,2.2,2.2]));cape(av,add,'#0b1a12',40,82,[0,14,-4],.27)},
- mayavi(av,{add}){cape(av,add,'#0d3a22',46,100,[0,14,-4],.27)},
- dhamaka(av,{add}){cape(av,add,'#7d8088',58,134,[0,14,-4],.3);av.extra.weapon=kitProp(av)},
+ viridia(av,{add}){cape(av,add,'#0b1a12',40,82,[0,14,-4],.27)},
+ mayavi(av,{add}){cape(av,add,'#0d3a22',46,100,[0,14,-4],.27,1.1)},
+ dhamaka(av,{add}){cape(av,add,'#7d8088',58,134,[0,14,-4],.3,1.3);av.extra.weapon=kitProp(av)},
  pole(av){const e=av.extra,scn=av.rest.scn,dark=std('#4a494f',{metalness:.8,roughness:.38});
   // fingers: a block on every finger bone, so they curl and open with the hand
   const at=b=>scn.worldToLocal(b.getWorldPosition(new THREE.Vector3()));e.tips=[];e.fingers=[];
@@ -1630,8 +1675,7 @@ const BUILD={
       o.position.lerpVectors(p,c,.5);o.quaternion.setFromUnitVectors(UP,c.clone().sub(p).normalize());o.scale.set(n==='thumb'?.03:.036,L*.96,n==='thumb'?.03:.0225);o.castShadow=true;scn.add(o);o.updateMatrixWorld(true);b.attach(o);
       if(i===3){const t=new THREE.Object3D();t.position.copy(c);scn.add(t);t.updateMatrixWorld(true);b.attach(t);e.tips.push(t)}}}
   for(const s of['l','r'])av.bones['hand_'+s].scale.setScalar(1.35);av.wrap.add(e.arcs=arcMesh());},
- abra(av,{add,both,glow}){const core=glow(av.ch.accent,3);both((s,x)=>{for(let k=0;k<3;k++)add(s+'Hand',new THREE.Mesh(SPH,core),[x*(5+k*.1),.8,1.6-k*1.6],[.55,.55,.55])})},
- thunraz(av,{add}){cape(av,add,'#26344c',54,104,[0,14,-4]);av.extra.weapon=kitProp(av)}, // storm-blue cloak under a fur mantle
+ thunraz(av,{add}){cape(av,add,'#26344c',54,104,[0,14,-4],0,1.15,.085);av.extra.weapon=kitProp(av)}, // storm-blue cloak under a fur mantle
  mohan(av,{add}){const sh=kitProp(av),g=new THREE.Group();sh.scale.setScalar(100);g.add(sh);av.extra.shield=add('LeftForeArm',g,[12,4.5,0]);
   const tilt=new THREE.Group(),spin=new THREE.Group(),fly=g.clone();fly.position.set(0,0,0);fly.rotation.set(0,0,0);fly.scale.set(1,1,1);spin.add(fly);tilt.add(spin);tilt.visible=false;av.extra.fly={tilt,spin}},
  ember(av,{add}){cape(av,add,'#8a1a14',40,78,[0,14,-4],.29)}};
@@ -1750,21 +1794,21 @@ function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-9
 // how each champion stands ready: right arm, right forearm, left arm, left forearm, lean, legs (deep, wide, mid, tall), breaths per second and how much they move. Laid over the guard clip; the feet stay on the floor
 const LEGS={deep:{RightUpLeg:[-.19,-.92,-.34],RightLeg:[-.04,-.88,-.47],LeftUpLeg:[.01,-.82,.57],LeftLeg:[.06,-1,.04]},wide:{RightUpLeg:[-.22,-.97,-.14],RightLeg:[.06,-.91,-.41],LeftUpLeg:[0,-.88,.48],LeftLeg:[.04,-1,-.01]},mid:{RightUpLeg:[-.18,-.98,-.1],RightLeg:[.07,-.93,-.35],LeftUpLeg:[-.02,-.91,.41],LeftLeg:[.02,-1,-.05]},tall:{RightUpLeg:[-.14,-.99,-.05],RightLeg:[.07,-.96,-.26],LeftUpLeg:[-.02,-.95,.3],LeftLeg:[0,-1,-.06]}};
 const READY={
- volkar:[[-.55,-.72,-.2],[-.35,.05,.95],[.35,-.45,.8],[0,.2,1],.06,'wide',.32,1],
+ volkar:[[-.25,-.75,.6],[.5,.02,.86],[.35,-.45,.8],[0,.2,1],.06,'wide',.32,1],
  kade:[[-.7,-.55,-.2],[-.35,.15,.9],[.4,-.4,.8],[.12,.55,.8],.3,'deep',.62,1.5],
  ravenna:[[-.75,-.15,-.45],[-.3,.85,.25],[.22,-.2,1],[.05,.2,1],.1,'deep',.38,1.2],
  bulwark:[[-.78,-.62,.12],[-.3,-.3,.9],[.78,-.62,.2],[.3,-.25,.92],.26,'wide',.22,1.4],
  chris:[[-.4,-.82,.3],[-.05,.22,1],[.6,-.74,.12],[.12,.12,1],-.03,'tall',.3,.8],
- dt:[[-.6,-.7,.2],[-.1,.3,.95],[.6,-.62,.35],[-.15,.1,1],.05,'wide',.28,1.3],
+ dt:[[-.35,-.62,.7],[.62,-.02,.78],[.6,-.62,.35],[-.15,.1,1],.05,'wide',.28,1.3],
  ember:[[-.5,-.75,.2],[-.4,.5,.8],[.45,-.6,.6],[.2,.45,.88],-.02,'tall',.36,1],
  viridia:[[-.55,-.25,.6],[-.12,.92,.3],[.35,-.6,.7],[.1,-.1,1],.08,'tall',.34,1.5],
  kestrel:[[-.28,-.68,.62],[.08,.6,.8],[.24,-.5,.85],[0,.5,.87],.14,'mid',.5,.8],
  skein:[[-.9,-.12,-.3],[-.45,.75,.5],[.25,-.75,.6],[.05,-.45,.9],.46,'deep',.55,1.2],
- thunraz:[[-.52,-.7,.32],[-.25,.95,-.05],[.5,-.72,.3],[.1,.15,1],0,'wide',.26,1],
- mohan:[[-.55,-.75,-.15],[-.2,.25,.95],[.35,-.35,.85],[-.45,.15,.88],.06,'mid',.3,.8],
+ thunraz:[[-.52,-.75,.25],[-.12,-.25,.95],[.5,-.72,.3],[.1,.15,1],0,'wide',.26,1],
+ mohan:[[-.55,-.75,-.15],[-.2,.25,.95],[.35,-.45,.82],[-.4,.78,.48],.06,'mid',.3,.8],
  brakka:[[-.82,-.52,.2],[-.35,-.1,.95],[.8,-.5,.35],[.3,0,.95],.42,'wide',.42,1.8],
  abra:[[-.45,-.8,.2],[.02,.35,.95],[.35,-.3,.9],[0,.4,.92],.02,'tall',.33,1.1],
- dhamaka:[[-.7,-.3,.25],[-.2,.95,.2],[.8,-.6,-.1],[-.55,-.45,.6],-.06,'tall',.4,1.2],
+ dhamaka:[[-.7,-.4,.35],[-.2,.72,.6],[.8,-.6,-.1],[-.55,-.45,.6],-.06,'tall',.4,1.2],
  onyx:[[-.55,-.5,.55],[-.12,.35,.93],[.42,-.62,.62],[.1,-.05,1],.34,'deep',.44,1.1],
  mayavi:[[-.5,-.72,.3],[-.28,.72,.6],[.62,-.72,.08],[.3,-.3,.9],-.05,'tall',.27,.9],
  jamuni:[[-.62,-.8,0],[-.25,-.4,.88],[.45,-.6,.62],[.05,.4,.92],-.02,'wide',.22,.8],
@@ -1804,11 +1848,14 @@ function holdOn(f){const v=game.F[f.thrV];if(f.state!=='throw'||!f.av?.B||!v?.av
 const _hp=new THREE.Vector3(),_ep=new THREE.Vector3();
 // Pose changes glide: for a few frames after a fighter starts doing something else, every main joint catches up with the new pose instead of jumping to it. Strikes and hit reactions stay quick
 const JOINTS=['Hips','Spine','Spine1','Spine2','Neck','Head',...['Left','Right'].flatMap(s=>['Shoulder','Arm','ForeArm','Hand','UpLeg','Leg','Foot'].map(n=>s+n))];
-function unsmooth(av){if(av.sm)for(const j of av.sm.J)j.b.quaternion.copy(j.raw)} // back to the bare pose: the animation mixer only rewrites joints that changed
-function smoothPose(f,av,dt){const M=av.sm||(av.sm={J:JOINTS.filter(n=>av.B[n]).map(n=>({b:av.B[n],raw:av.B[n].quaternion.clone(),at:av.B[n].quaternion.clone()})),pos:av.B.Hips.position.clone(),key:'',t:1,len:1});
+// Every frame starts again from the clip's own pose. The animation mixer only rewrites joints whose clip value changed, so while a clip stands still (a pause, a hit freeze) every layer below would be added on top of itself, and the body would bend and spin further each frame
+const clipJoints=av=>av.own||(av.own={J:av.rest.names.filter(n=>!n.startsWith('tail_')).map(n=>({b:av.bones[n],q:av.bones[n].quaternion.clone()})),p:av.B.Hips.position.clone()});
+function toClip(av){letGo(av);const C=clipJoints(av);for(const j of C.J)j.b.quaternion.copy(j.q);av.B.Hips.position.copy(C.p)}
+function runClip(av,dt){av.mixer.update(dt);const C=clipJoints(av);for(const j of C.J)j.q.copy(j.b.quaternion);C.p.copy(av.B.Hips.position)}
+function smoothPose(f,av,dt){const M=av.sm||(av.sm={J:JOINTS.filter(n=>av.B[n]).map(n=>({b:av.B[n],at:av.B[n].quaternion.clone()})),pos:av.B.Hips.position.clone(),key:'',t:1,len:1});
   const key=f.state+(f.mvId||'')+(f.hurtId||'')+av.cur?.name;if(key!==M.key){const from=M.st;M.key=key;M.st=f.state;M.t=0;M.len=(!from||from==='ko'&&f.state==='idle'?0:f.state==='hurt'||f.state==='down'?3:f.state==='attack'?Math.min(5,(f.mv?.s||4)-2):f.state==='throw'?6:10)/60}
   M.t+=dt;const p=M.len>0?cl(M.t/M.len,0,1):1,k=p<1?dk(.32+.6*p*p,dt):1;
-  for(const j of M.J){j.raw.copy(j.b.quaternion);if(k<1)j.b.quaternion.copy(j.at.slerp(j.raw,k));else j.at.copy(j.raw)}
+  for(const j of M.J)if(k<1)j.b.quaternion.copy(j.at.slerp(j.b.quaternion,k));else j.at.copy(j.b.quaternion);
   if(k<1)av.B.Hips.position.copy(M.pos.lerp(av.B.Hips.position,k));else M.pos.copy(av.B.Hips.position)}
 // Planted feet: a foot that carries weight is pinned to its spot on the floor and the leg bends to reach it. When the body has moved too far from it, that foot takes a step
 const STEPPERS=new Set(['idle','walk','block','crouch','attack','win']),_h=new THREE.Vector3(),_k=new THREE.Vector3(),_f=new THREE.Vector3(),_g=new THREE.Vector3(),_u=new THREE.Vector3(),_q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_qh=new THREE.Quaternion(),_qf=new THREE.Quaternion();
@@ -1830,8 +1877,8 @@ function plantFeet(f,av,dt){if(!av.footH?.foot_l||!av.B.RightFoot)return;const F
 function bendLeg(av,e,n=[e.s+'UpLeg',e.s+'Leg',e.s+'Foot']){const A=av.B[n[0]],K=av.B[n[1]],B=av.B[n[2]],m=av.model;
   m.worldToLocal(A.getWorldPosition(_h));m.worldToLocal(K.getWorldPosition(_k));_g.copy(_f).add(e.o);m.worldToLocal(_g);m.worldToLocal(_f);
   const a=_h.distanceTo(_k),b=_k.distanceTo(_f),d=cl(_h.distanceTo(_g),Math.abs(a-b)+1e-3,(a+b)*.998);_u.subVectors(_g,_h).normalize();
-  const c=cl((a*a+d*d-b*b)/(2*a*d),-1,1),line=_v2.subVectors(_f,_h).normalize(),bend=_v1.subVectors(_k,_h);bend.addScaledVector(line,-bend.dot(line));if(bend.lengthSq()<1e-8)return;bend.applyQuaternion(_q1.setFromUnitVectors(line,_u)).normalize();
-  const nk=_v2.copy(_h).addScaledVector(_u,a*c).addScaledVector(bend,a*Math.sqrt(1-c*c)); // the knee keeps pointing where it was: seen from the old line hip to ankle, or a foot set down further forward flips it backwards
+  const c=cl((a*a+d*d-b*b)/(2*a*d),-1,1),line=/Arm/.test(n[0])?_u:_v2.subVectors(_f,_h).normalize(),bend=_v1.subVectors(_k,_h);bend.addScaledVector(line,-bend.dot(line));if(bend.lengthSq()<1e-8)return;bend.applyQuaternion(_q1.setFromUnitVectors(line,_u)).normalize();
+  const nk=_v2.copy(_h).addScaledVector(_u,a*c).addScaledVector(bend,a*Math.sqrt(1-c*c)); // the knee keeps pointing where it was: seen from the old line hip to ankle, or a foot set down further forward flips it backwards. An elbow stays on the side it was on
   _qh.identity();for(let p=A.parent;p&&p!==m;p=p.parent)_qh.premultiply(p.quaternion); // hip's parent in model space
   _qf.copy(_qh).multiply(A.quaternion).multiply(K.quaternion).multiply(B.quaternion);
   _k.sub(_h).normalize();_f.sub(_g.copy(_k).multiplyScalar(a).add(_h)).normalize(); // old thigh and shin directions
@@ -1843,18 +1890,16 @@ function bendLeg(av,e,n=[e.s+'UpLeg',e.s+'Leg',e.s+'Foot']){const A=av.B[n[0]],K
 // Angles from straight ahead, + = to the fighter's left. The chest keeps the turn it had: the waist takes up the difference. Throws, supers and blows posed by hand over the guard clip keep their own knees, within what a leg can do
 const HIP_YAW=-.56,KNEE_YAW={l:-.07,r:-.77},FOOT_YAW={l:-.14,r:-.87},standing=f=>f.ground&&!f.calm&&['idle','walk','block'].includes(f.state),posed=f=>!f.calm&&f.av.cur?.name==='MX_fight_idle'&&['throw','grabbed','daze','attack','ult'].includes(f.state);
 const _m4=new THREE.Matrix4(),_bx=new THREE.Vector3(),facing=(q,dir,front)=>q.setFromRotationMatrix(_m4.makeBasis(_bx.crossVectors(dir,front).normalize(),dir,front)); // columns: side, along the bone, front of it
-function modelQ(av,b,q){q.identity();for(let p=b;p&&p!==av.model;p=p.parent)q.premultiply(p.quaternion);return q}
-function hipsBack(av){if(av.hipQ)for(const[b,q]of av.hipQ)b.quaternion.copy(q)} // before the clip plays on: it only rewrites joints that moved
-function squareHips(f,av,dt){const B=av.B,k=av.stand=lerp(av.stand||0,standing(f)||posed(f)?1:0,dk(.2,dt)),J=av.hipQ||(av.hipQ=[B.Hips,B.Spine,B.Spine1].map(b=>[b,b.quaternion.clone()]));for(const[b,q]of J)q.copy(b.quaternion);if(k<.01)return;
+function squareHips(f,av,dt){const B=av.B,k=av.stand=lerp(av.stand||0,standing(f)||posed(f)?1:0,dk(.2,dt));if(k<.01)return;
   const R=av.hipR0||(av.hipR0=new THREE.Quaternion().setFromRotationMatrix(av.rest.inv[av.rest.names.indexOf('pelvis')].clone().invert()).invert());
-  modelQ(av,B.Hips,_wq);_v1.set(0,0,1).applyQuaternion(_dq.copy(_wq).multiply(R));const turn=(HIP_YAW-Math.atan2(_v1.x,_v1.z))*k,s1=modelQ(av,B.Spine,_q1),s2=modelQ(av,B.Spine1,_q2);
-  const to=(b,q)=>b.quaternion.copy(modelQ(av,b.parent,_pq).invert().multiply(q));
+  inModel(av,B.Hips,_wq);_v1.set(0,0,1).applyQuaternion(_dq.copy(_wq).multiply(R));const turn=(HIP_YAW-Math.atan2(_v1.x,_v1.z))*k,s1=inModel(av,B.Spine,_q1),s2=inModel(av,B.Spine1,_q2);
+  const to=(b,q)=>b.quaternion.copy(inModel(av,b.parent,_pq).invert().multiply(q));
   to(B.Hips,_wq.premultiply(_dq.setFromAxisAngle(UP,turn)));to(B.Spine,s1.premultiply(_dq.setFromAxisAngle(UP,turn*.5)));to(B.Spine1,s2)}
 function trueLegs(f,av,dt){const k=av.stand||0;if(k<.01)return;
   const R=av.legR||(av.legR=['l','r'].map(s=>{const m=n=>av.rest.inv[av.rest.names.indexOf(n+s)].clone().invert(),P=n=>new THREE.Vector3().setFromMatrixPosition(m(n)),Q=n=>new THREE.Quaternion().setFromRotationMatrix(m(n)),h=P('thigh_'),n=P('calf_'),a=P('foot_'),t=P('ball_').sub(a);
     const own=(b,c,q)=>{const d=c.clone().sub(b).normalize(),z=new THREE.Vector3(0,0,1);z.addScaledVector(d,-z.dot(d)).normalize();return facing(new THREE.Quaternion(),d,z).invert().multiply(q)}; // the bone seen from its own direction and front
     return{s,b:['thigh_','calf_','foot_'].map(n=>av.bones[n+s]),t:own(h,n,Q('thigh_')),c:own(n,a,Q('calf_')),f:Q('foot_'),fc:Q('calf_').invert().multiply(Q('foot_')),fa:Math.atan2(t.x,t.z),y:KNEE_YAW[s]}}));
-  const m=av.model,own=!standing(f)&&posed(f),floor=av.wrap.position.y,to=(b,q,w=k)=>b.quaternion.slerp(modelQ(av,b.parent,_pq).invert().multiply(q),w);
+  const m=av.model,own=!standing(f)&&posed(f),floor=av.wrap.position.y,to=(b,q,w=k)=>b.quaternion.slerp(inModel(av,b.parent,_pq).invert().multiply(q),w);
   for(const r of R){const[A,K,F]=r.b,rise=(F.getWorldPosition(_f).y-av.footH['foot_'+r.s]-floor)/av.ch.scale;m.worldToLocal(A.getWorldPosition(_h));m.worldToLocal(K.getWorldPosition(_k));m.worldToLocal(_f);
     const a=_h.distanceTo(_k),b=_k.distanceTo(_f),d=cl(_h.distanceTo(_f),Math.abs(a-b)+1e-3,(a+b)*.998),u=_u.subVectors(_f,_h).normalize(),c=cl((a*a+d*d-b*b)/(2*a*d),-1,1),y0=KNEE_YAW[r.s];
     _v1.subVectors(_k,_h);_v1.addScaledVector(u,-_v1.dot(u));const y=r.y=lerp(r.y,own&&_v1.length()>.08*a?cl(Math.atan2(_v1.x,_v1.z),y0-.6,y0+.6):y0,dk(.3,dt));
@@ -1862,30 +1907,87 @@ function trueLegs(f,av,dt){const k=av.stand||0;if(k<.01)return;
     const aim=(p,q,own,b)=>{const e=_g.subVectors(q,p).normalize(),z=_v2.copy(front);z.addScaledVector(e,-z.dot(e)).normalize();to(b,facing(_q1,e,z).multiply(own))};
     _f.copy(_h).addScaledVector(u,d);aim(_h,_k,r.t,A);aim(_k,_f,r.c,K);
     // on the floor the sole lies flat; in the air, or with the shin on the ground, the foot follows the shin
-    const flat=own?(1-easeInOut(cl((rise-.04)/.1,0,1)))*easeInOut(cl((-_v2.subVectors(_f,_k).normalize().y-.35)/.3,0,1)):1;if(flat<1)to(F,modelQ(av,K,_q1).multiply(r.fc));to(F,_q1.setFromAxisAngle(UP,FOOT_YAW[r.s]+y-y0-r.fa).multiply(r.f),k*flat)}}
-const _bd3=new THREE.Vector3(),_bq3=new THREE.Quaternion();
-function weaponToHand(av,dt=0){const w=av.extra.weapon,bl=BLADES[av.ch.id]?.[av.cur?.name],lie=/^FALL_/.test(av.cur?.name);av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);
-  w.position.copy(_hp);w.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());w.scale.setScalar(av.ch.scale);
-  // in a swing the blade has a path of its own, and the grip lies in the fist instead of on the wrist
-  const k=av.bladeK=lerp(av.bladeK||0,bl||lie?1:0,dt?dk(bl?.5:.25,dt):1);if(lie)(av.bladeD||(av.bladeD=new THREE.Vector3())).set(-.3,.04,.95);if(bl)SWINGS.blade(bl,av.cur.a.time,av.bladeD||(av.bladeD=new THREE.Vector3()));
-  if(k>.01&&av.bladeD){_bd3.copy(av.bladeD).transformDirection(av.model.matrixWorld);w.quaternion.slerp(_bq3.setFromUnitVectors(UP,_bd3),k);if(av.bones.middle_01_r)w.position.lerp(av.bones.middle_01_r.getWorldPosition(_ep),.75*k)}
+    const flat=own?(1-easeInOut(cl((rise-.04)/.1,0,1)))*easeInOut(cl((-_v2.subVectors(_f,_k).normalize().y-.35)/.3,0,1)):1;if(flat<1)to(F,inModel(av,K,_q1).multiply(r.fc));to(F,_q1.setFromAxisAngle(UP,FOOT_YAW[r.s]+y-y0-r.fa).multiply(r.f),k*flat)}}
+// ---- Hands stay outside the body. The clips were made for a slim figure; chests here are broad and armoured, and forearms and fists used to sink into them
+// how far body and armour reach from their middle line, every 2 cm of height and 10 degrees round, standing straight. Measured once per champion
+const GIRTH={},TRUNK=['pelvis','spine_01','spine_02','spine_03'],GA=36,GH=.02,SOFT=/hair|fur|cap|brow|lash|coat|mantle|cape/,smooth=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+function girthOf(av){const id=av.ch.id;if(GIRTH[id])return GIRTH[id];const rest=n=>new THREE.Matrix4().copy(av.rest.inv[av.rest.names.indexOf(n)]).invert(),R=TRUNK.map(rest),Y=[...R,rest('neck_01')].map(m=>m.elements[13]),y0=Y[0]-.12,ny=Math.ceil((Y[4]-y0)/GH)+1,v=new THREE.Vector3(),pts=[],arm=[[],[]],
+    fore=['l','r'].map(s=>{const m=rest('lowerarm_'+s),e=new THREE.Vector3().setFromMatrixPosition(m);return{m,e,d:new THREE.Vector3().setFromMatrixPosition(rest('hand_'+s)).sub(e)}});
+  av.wrap.traverse(o=>{if(!o.isSkinnedMesh||!o.visible||SOFT.test(o.name))return;const g=o.geometry,P=g.attributes.position,I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,B=o.skeleton.bones.map(b=>{const t=TRUNK.indexOf(b.name),a=b.name==='lowerarm_l'?0:b.name==='lowerarm_r'?1:-1;return t<0&&a<0?null:{t,a}}),M=B.map((b,i)=>b&&(b.a<0?R[b.t]:fore[b.a].m).clone().multiply(o.skeleton.boneInverses[i]).multiply(o.bindMatrix));
+    for(let i=0;i<P.count;i++){let m=0;for(let k=1;k<4;k++)if(W[i*4+k]>W[i*4+m])m=k;const j=I[i*4+m],b=B[j];if(!b)continue;v.fromBufferAttribute(P,i).applyMatrix4(M[j]);if(b.a<0)pts.push(v.x,v.y,v.z);else{const{e,d}=fore[b.a];v.sub(e);const t=v.dot(d)/d.lengthSq();if(t>.3&&t<.6||t>.8&&t<1.02)arm[t<.7?0:1].push(v.addScaledVector(d,-t).length())}}});
+  const lo=new Float32Array(ny).fill(9),hi=new Float32Array(ny).fill(-9),mid=new Float32Array(ny),far=new Float32Array(ny*GA),rows=y=>{const j=Math.round((y-y0)/GH);return[j-1,j,j+1].filter(k=>k>=0&&k<ny)};
+  for(let i=0;i<pts.length;i+=3)for(const j of rows(pts[i+1])){lo[j]=Math.min(lo[j],pts[i+2]);hi[j]=Math.max(hi[j],pts[i+2])}
+  for(let j=0;j<ny;j++)mid[j]=hi[j]<lo[j]?j?mid[j-1]:0:(lo[j]+hi[j])/2;
+  for(let i=0;i<pts.length;i+=3)for(const j of rows(pts[i+1])){const x=pts[i],z=pts[i+2]-mid[j],k=Math.round((Math.atan2(x,z)/PI+1)/2*GA)%GA,q=Math.hypot(x,z);for(const c of[k-1,k,k+1]){const at=j*GA+(c+GA)%GA;if(q>far[at])far[at]=q}}
+  for(let j=1;j<ny;j++)for(let k=0;k<GA;k++)if(!far[j*GA+k])far[j*GA+k]=far[(j-1)*GA+k];
+  return GIRTH[id]={R,Y,y0,ny,mid,far,arm:arm.map(a=>a.length?a.sort((x,y)=>x-y)[a.length*.7|0]:.045)}}
+const _cT=TRUNK.map(()=>new THREE.Matrix4()),_cI=TRUNK.map(()=>new THREE.Matrix4()),_cp=Array.from({length:6},()=>new THREE.Vector3()),_cq=new THREE.Vector3(),_cr=new THREE.Vector3(),_ca=new THREE.Vector3(),_co=new THREE.Vector3();
+// moves p (model space) out to the surface plus room and returns true, or leaves it. What sits deep inside comes out towards the front of its own side
+function outOf(G,p,room,side){let b=0,e=9;for(let i=0;i<4;i++){_cq.copy(p).applyMatrix4(_cT[i]);const d=Math.max(i?G.Y[i]-_cq.y:0,i<3?_cq.y-G.Y[i+1]:0,0);if(d<e){e=d;b=i;_cr.copy(_cq)}}
+  const on=smooth(G.y0,G.y0+.05,_cr.y)*(1-smooth(G.Y[4]-.02,G.Y[4]+.04,_cr.y));if(!on)return false;const v=cl((_cr.y-G.y0)/GH,0,G.ny-1.001),j=v|0,f=v-j,mz=lerp(G.mid[j],G.mid[j+1],f);let x=_cr.x,z=_cr.z-mz;
+  const reach=()=>{const u=(Math.atan2(x,z)/PI+1)/2*GA,i=Math.floor(u),a=u-i,k=i%GA,l=(i+1)%GA,F=G.far,n=j*GA;return lerp(lerp(F[n+k],F[n+l],a),lerp(F[n+GA+k],F[n+GA+l],a),f)+room};
+  let q=Math.hypot(x,z),r=reach();if(q>=r)return false;const w=1-q/r;let dx=x/r+side*.35*w,dz=z/r+.94*w;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const x0=x,z0=z;
+  for(let i=0;i<5&&q<r-.001;i++){const s=(r-q)/Math.max(.35,q?(x*dx+z*dz)/q:1);x+=dx*s;z+=dz*s;q=Math.hypot(x,z);r=reach()}
+  _cr.x=x0+(x-x0)*on;_cr.z=mz+z0+(z-z0)*on;p.copy(_cr).applyMatrix4(_cI[b]);return true}
+function clearArms(av,dt){const G=girthOf(av),C=av.clr||(av.clr={r:new THREE.Vector3(),l:new THREE.Vector3()}),m=av.model,g=GRIPS[av.ch.id],k=dt?dk(.4,dt):av.clrOn?0:1;av.clrOn=true;av.wrap.updateMatrixWorld(true);
+  TRUNK.forEach((n,i)=>{_cT[i].copy(av.bones[n].matrixWorld).invert().multiply(m.matrixWorld).premultiply(G.R[i]);_cI[i].copy(_cT[i]).invert()});
+  for(const s of['r','l']){const side=s==='l'?1:-1,at=(n,o)=>m.worldToLocal(av.bones[n+s].getWorldPosition(o)),[H,M,F,A,T,Z]=_cp;at('hand_',H);at('middle_01_',M);at('middle_03_',F);at('lowerarm_',A).lerp(H,.45);_co.set(0,0,0);
+    const P=[[F,.012,1],[M,.03,1],[H,G.arm[1],1],[A,G.arm[0]*.9,.5]];if(s==='r'&&g?.two&&av.two>.02&&av.aimD)P.push([T.copy(M).addScaledVector(av.aimD,g.two*av.grip.len),.05,1],[Z.copy(M).addScaledVector(av.aimD,av.grip.butt-g.at),.04,1]); // the other fist, further down the shaft, and the end of the shaft
+    for(let i=0;i<3;i++)for(const[p,room,w]of P){_ca.copy(p).addScaledVector(_co,w);_cq.copy(_ca);const x=_ca.x,y=_ca.y,z=_ca.z;if(outOf(G,_ca,room,side)){_co.x+=(_ca.x-x)/w;_co.y+=(_ca.y-y)/w;_co.z+=(_ca.z-z)/w}}
+    C[s].lerp(_co,k);if(C[s].lengthSq()<1e-6)continue;const n=s==='r'?'Right':'Left';_hd.s=n;_hd.o.copy(C[s]).applyMatrix4(m.matrixWorld).sub(_f.setFromMatrixPosition(m.matrixWorld));av.B[n+'Hand'].getWorldPosition(_f);bendLeg(av,_hd,ARMS[n]);av.B[n+'Arm'].updateMatrixWorld(true)}
+  easeWrists(av)}
+// How each weapon is held. at: the middle of the fist on the shaft, in metres from the weapon's origin · g: where it points on guard, b: while blocking (model space: +z the rival, +y up, -x the right hand's side) · two: the other hand sits this far along the shaft too, in arm lengths
+const GRIPS={chris:{o:.07,at:.035,g:[.12,.74,.66],b:[.5,.55,.68]},volkar:{o:.13,at:0,g:[.08,.6,.79],b:[.66,.62,.42],two:-.42},dt:{o:.13,at:0,g:[.1,.7,.7],b:[.66,.62,.42],two:-.42},thunraz:{o:.13,at:-.08,g:[-.05,.5,.87],b:[.25,.6,.75]},dhamaka:{at:-.02,g:[-.05,.96,.25],b:[.4,.6,.7]}},GUARDS=new Set(['idle','walk','crouch','block']),HELPLESS=new Set(['hurt','down','ko','grabbed','held','daze','doom','throw']);
+const _wv=Array.from({length:9},()=>new THREE.Vector3()),_wq4=Array.from({length:5},()=>new THREE.Quaternion()),_wm=new THREE.Matrix4(),LIE=new THREE.Vector3(-.3,.04,.95).normalize();
+const frame3=(x,n,o)=>{const a=x.clone().normalize(),c=new THREE.Vector3().crossVectors(a,n).normalize();return o.setFromRotationMatrix(_wm.makeBasis(a,new THREE.Vector3().crossVectors(c,a),c))};
+const inModel=(av,b,o)=>{o.identity();for(let p=b;p&&p!==av.model;p=p.parent)o.premultiply(p.quaternion);return o};
+// both hands as they close round a shaft: the fingers of the fight clips' fist, the hollow of that fist, the line of the knuckles (towards the thumb) and which way the hand points, all inside the hand's own space
+function makeGrip(av){const fist={};for(const t of av.clips.MX_fight_idle.tracks){const[b,p]=t.name.split('.');if(p==='quaternion'&&/^(index|middle|ring|pinky|thumb)_/.test(b))fist[b]=new THREE.Quaternion().fromArray(t.values)}
+  const G={raw:[]},bind=n=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().copy(av.rest.inv[av.rest.names.indexOf(n)]).invert()),wide=GRIPS[av.ch.id]?.o;
+  if(wide)for(const n in fist)if(av.bones[n])fist[n]=bind(av.bones[n].parent.name).invert().multiply(bind(n)).slerp(fist[n],1-wide); // a thick shaft keeps the fingers a little open
+  for(const s of['r','l']){const B=av.bones,mid={};for(const n of['index','middle','ring','pinky']){const q=new THREE.Quaternion(),p=new THREE.Vector3(),c=new THREE.Vector3();let k=0;for(const i of['_01_','_02_','_03_','_04_leaf_']){const b=B[n+i+s];if(!b)continue;p.add(b.position.clone().applyQuaternion(q));q.multiply(fist[b.name]||b.quaternion);c.add(p);k++}mid[n]=c.multiplyScalar(1/k)}
+    const axis=mid.index.clone().sub(mid.pinky).normalize(),fwd=B['middle_01_'+s].position.clone();G[s]={arm:B['lowerarm_'+s],hand:B['hand_'+s],f:Object.keys(fist).filter(n=>n.endsWith('_'+s)&&B[n]).map(n=>[B[n],fist[n]]),c:mid.index.add(mid.middle).add(mid.ring).add(mid.pinky).multiplyScalar(.25),inv:frame3(fwd,axis,new THREE.Quaternion()).invert(),axis,rest:bind('lowerarm_'+s).invert().multiply(bind('hand_'+s))}}
+  {const w=av.extra.weapon,b=new THREE.Box3(),i=new THREE.Matrix4();if(w){w.updateMatrixWorld(true);i.copy(w.matrixWorld).invert();w.traverse(o=>{if(!o.isMesh||!o.geometry||!o.visible)return;o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(i,o.matrixWorld)))})}G.butt=b.isEmpty()?0:b.min.y}
+  G.chest=bind('spine_03').invert();G.len=av.bones.upperarm_r.getWorldPosition(new THREE.Vector3()).distanceTo(av.bones.lowerarm_r.getWorldPosition(new THREE.Vector3()))+av.bones.lowerarm_r.getWorldPosition(new THREE.Vector3()).distanceTo(av.bones.hand_r.getWorldPosition(new THREE.Vector3()));return G}
+const letGo=av=>{if(av.grip)for(const[b,q]of av.grip.raw)b.quaternion.copy(q);if(av.grip)av.grip.raw.length=0}; // back to the clip's own hands
+// closes one hand round a shaft pointing along D. The forearm turns and the wrist bends no further than they can; what is left over is the shaft lying slantwise in the fist. Returns the way the knuckles face
+function closeHand(av,H,D,k){const[F,ax,h,th]=_wv,[qf,hq,tw,q,qp]=_wq4,m=av.model;m.worldToLocal(H.hand.getWorldPosition(F)).sub(m.worldToLocal(H.arm.getWorldPosition(ax))).normalize();inModel(av,H.arm,qf);
+  ax.crossVectors(F,D);if(ax.lengthSq()<1e-6)ax.set(1,0,0);ax.normalize();h.copy(F).applyAxisAngle(ax,cl(F.angleTo(D)-78*PI/180,-34*PI/180,32*PI/180));th.crossVectors(ax,h);frame3(h,th,hq).multiply(H.inv);
+  tw.copy(hq).multiply(q.copy(qf).multiply(H.rest).invert());const p=tw.x*F.x+tw.y*F.y+tw.z*F.z;tw.set(F.x*p,F.y*p,F.z*p,tw.w);if(tw.lengthSq()<1e-9)tw.identity();tw.normalize();if(tw.w<0)tw.set(-tw.x,-tw.y,-tw.z,-tw.w); // only the turn about the forearm, the short way round
+  q.identity().slerp(tw,.6*k).multiply(qf);const G=av.grip;for(const b of[H.arm,H.hand,...H.f.map(x=>x[0])])if(!G.raw.some(x=>x[0]===b))G.raw.push([b,b.quaternion.clone()]);
+  const hand=inModel(av,H.hand,new THREE.Quaternion());H.arm.quaternion.copy(inModel(av,H.arm.parent,qp).invert().multiply(q));H.hand.quaternion.copy(q.invert().multiply(k<1?hand.slerp(hq,k):hq));for(const[b,o]of H.f)k<1?b.quaternion.slerp(o,k):b.quaternion.copy(o);H.arm.updateMatrixWorld(true);return h}
+// state: what the fighter is doing · aim: where this pose wants the weapon to point, or nothing
+function weaponToHand(av,dt=0,state='',aim=null){const w=av.extra.weapon,g=GRIPS[av.ch.id],m=av.model,G=av.grip||(av.grip=makeGrip(av)),bl=BLADES[av.ch.id]?.[av.cur?.name],lie=/^FALL_/.test(av.cur?.name),guard=!bl&&GUARDS.has(state),[,,,,F,D,C,k0,T]=_wv,R=G.r,k_=x=>dt?dk(x,dt):1;letGo(av);av.wrap.updateMatrixWorld(true);
+  m.worldToLocal(R.hand.getWorldPosition(F)).sub(m.worldToLocal(R.arm.getWorldPosition(T))).normalize();k0.copy(R.axis).applyQuaternion(inModel(av,R.hand,_wq4[0]));k0.addScaledVector(F,-k0.dot(F)).normalize();
+  // where it should point: along the swing's own path, on guard towards the rival, or else on from the forearm
+  const N=av.aimD||(av.aimD=F.clone().multiplyScalar(.6).add(k0).normalize());if(lie)T.copy(LIE);else if(aim||guard)T.fromArray(aim||(state==='block'?g.b:g.g)).normalize();else if(HELPLESS.has(state))T.set(-.6,.78,state==='throw'?-.15:.12).applyQuaternion(inModel(av,av.bones.spine_03,_wq4[0]).multiply(G.chest));else T.copy(F).addScaledVector(k0,.75).normalize(); // flat in front of the chest: never through the own body or face, nor whoever is being held
+  N.lerp(T,k_(.22)).normalize();
+  const k=av.bladeK=lerp(av.bladeK||0,bl?1:0,k_(bl?.5:.25));if(bl)SWINGS.blade(bl,av.cur.a.time,av.bladeD||(av.bladeD=new THREE.Vector3()));D.copy(N);if(k>.01&&av.bladeD)D.lerp(av.bladeD,k).normalize();
+  // a fist cannot hold a shaft in line with its own arm, nor turn right round it: bring the wish within reach
+  const a0=F.angleTo(D),lo=lerp(36,20,k)*PI/180,hi=135*PI/180,a=cl(a0,lo,hi);T.copy(D).addScaledVector(F,-D.dot(F));if(a0<lo)T.normalize().multiplyScalar(a0/lo).addScaledVector(k0,1-a0/lo);if(T.lengthSq()<1e-6)T.copy(k0);T.normalize();
+  const turn=k0.angleTo(T);if(turn>2)T.lerp(k0,cl((turn-2)/1.14,0,1)*.6).addScaledVector(F,-T.dot(F)).normalize();D.copy(F).multiplyScalar(Math.cos(a)).addScaledVector(T,Math.sin(a));
+  const X=closeHand(av,R,D,1).clone(),up=D.clone().transformDirection(m.matrixWorld),s=av.ch.scale;X.transformDirection(m.matrixWorld);R.hand.localToWorld(C.copy(R.c));
+  w.quaternion.setFromRotationMatrix(_wm.makeBasis(X.addScaledVector(up,-X.dot(up)).normalize(),up,new THREE.Vector3().crossVectors(X,up)));w.position.copy(C).addScaledVector(up,-g.at*s);w.scale.setScalar(s);
+  // a long shaft takes both hands while the fighter stands ready
+  if(g.two){const L=G.l,on=av.two=lerp(av.two||0,guard||aim?.two?1:0,k_(.2));if(on>.02&&!bl){const at=C.clone().addScaledVector(up,g.two*G.len);for(const n of['LeftArm','LeftForeArm'])G.raw.push([av.B[n],av.B[n].quaternion.clone()]);
+    for(let i=0;i<3;i++){L.hand.localToWorld(T.copy(L.c));_hd.s='Left';L.hand.getWorldPosition(_f);_hd.o.copy(at).sub(T).multiplyScalar(on);const q=L.hand.quaternion.clone();bendLeg(av,_hd,ARMS.Left);if(i<2)L.hand.quaternion.copy(q);av.B.LeftArm.updateMatrixWorld(true);closeHand(av,L,D,on)}}}
   if(!w.parent)scene.add(w);w.updateMatrixWorld()}
 // The champion on the main menu: breathes, lets the free arm hang loose and now and then looks around. Hips and legs never move, so he stays exactly where he stands
 const LOOKS=[[0,0],[.34,-.12],[.34,-.2],[0,0],[-.26,.03],[0,.05]],IDLERS=['Spine','Spine1','Spine2','Neck','Head','LeftArm','LeftForeArm']; // where the head turns to, one after the other: sideways, up or down
-function menuIdle(f,dt){const av=f.av,B=av.B;if(!av.idle0)av.idle0=IDLERS.map(n=>B[n].quaternion.clone());IDLERS.forEach((n,i)=>B[n].quaternion.copy(av.idle0[i]));
+function menuIdle(f,dt){const av=f.av,B=av.B;letGo(av);if(!av.idle0)av.idle0=IDLERS.map(n=>B[n].quaternion.clone());IDLERS.forEach((n,i)=>B[n].quaternion.copy(av.idle0[i]));
   const t=av.idleT=(av.idleT||0)+dt,b=Math.sin(t*1.5),i=Math.floor(t/5),k=easeInOut(cl(t%5/1.7,0,1)),p=LOOKS[(i+LOOKS.length-1)%LOOKS.length],q=LOOKS[i%LOOKS.length],yaw=lerp(p[0],q[0],k)+Math.sin(t*.37)*.02,pitch=lerp(p[1],q[1],k);
   B.Spine.rotateX(-.006*b);B.Spine1.rotateX(-.016*b);B.Spine2.rotateX(-.02*b);B.Spine2.rotateY(yaw*.14);B.Neck.rotateX(.016*b+pitch*.4);B.Neck.rotateY(yaw*.4);B.Head.rotateX(.016*b+pitch*.6);B.Head.rotateY(yaw*.6);
-  B.LeftArm.rotateX(.022*Math.sin(t*1.5-.7)+.02*Math.sin(t*.61));B.LeftForeArm.rotateX(-.03+.03*Math.sin(t*.61-.5));av.wrap.updateMatrixWorld(true);if(av.extra.weapon)weaponToHand(av)}
+  B.LeftArm.rotateX(.022*Math.sin(t*1.5-.7)+.02*Math.sin(t*.61));B.LeftForeArm.rotateX(-.03+.03*Math.sin(t*.61-.5));av.wrap.updateMatrixWorld(true);if(av.extra.weapon)weaponToHand(av,0,'',HOLD[av.ch.id][1]?.Blade)}
 // some captured clips fold a hand back further than a wrist goes: it stops at 48 degrees from the forearm
 const _wa=new THREE.Vector3(),_wb=new THREE.Vector3(),_wrq=new THREE.Quaternion(),WRIST=48*PI/180;
 function easeWrists(av){for(const s of['r','l']){const h=av.bones['hand_'+s],m=av.bones['middle_01_'+s];if(!m)continue;_wa.copy(h.position).normalize();_wb.copy(m.position).applyQuaternion(h.quaternion).normalize();const a=_wa.angleTo(_wb);if(a>WRIST)h.quaternion.premultiply(_wrq.setFromAxisAngle(_wb.cross(_wa).normalize(),a-WRIST))}}
-function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);hipsBack(av);
+function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;toClip(av);
   av.wph=(av.wph||0)+Math.min(dt,.05)*60*Math.abs(f.vx)/(52*f.ch.scale);av.bph=(av.bph||0)+Math.min(dt,.05)*.45;
   if(dt>0&&!(game?.hitstop>0))av.frac=cl(acc*60,0,.999); // how far we are between two simulation frames, so frame-locked poses move smoothly on fast screens
   const [name,o]=animFor(f);playClip(av,name,o);
   const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,dk(.1,dt)));
-  const va=f.state==='win'?actOf(f):null;if(va&&av.sm)for(const j of av.sm.J)if(j.clip)j.b.quaternion.copy(j.clip);
-  av.mixer.update(dt);easeWrists(av);if(va&&av.sm)for(const j of av.sm.J)(j.clip||(j.clip=new THREE.Quaternion())).copy(j.b.quaternion); // an act bends joints the calm clips never move, and the mixer would leave those bent
+  const va=f.state==='win'?actOf(f):null;
+  runClip(av,dt);easeWrists(av);
   const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='throw'||f.state==='grabbed'?.7:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists||pz===P3.overhead?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field'||f.ch.ult==='smash')?.5:.25,dt));
   squareHips(f,av,dt);bodyLayer(f,av,dt);smoothPose(f,av,dt);
   av.wrap.position.set(wx(f.x)+(va?.x||0)+(av.vsep||0),wy(f.y)+(va?.y||0),0);av.inner.visible=f.y<G+60||game?.fk>=0; /* only the body: hiding its light too would rebuild every material */ // hidden while swallowed by a portal
@@ -1909,9 +2011,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;unsmooth(av);hip
     av.hist.push(av.echoBones.map(n=>av.bones[n].quaternion.clone()).concat([av.bones.pelvis.position.clone()]));if(av.hist.length>8)av.hist.shift();
     const h=av.hist[0];av.echoBones.forEach((n,i)=>E.bones[n].quaternion.copy(h[i]));E.bones.pelvis.position.copy(h[h.length-1]);
     E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.inner.scale.copy(av.inner.scale);E.model.scale.copy(av.model.scale)}
-  if(e.weapon)weaponToHand(av,dt);
-  if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);
-  flatFeet(f,av,dt);groundFeet(f,av,dt);plantFeet(f,av,dt);trueLegs(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av);combs(av,dt,t/60)}
+  flatFeet(f,av,dt);groundFeet(f,av,dt);plantFeet(f,av,dt);trueLegs(f,av,dt);clearArms(av,dt);if(av.lucy)coatTails(av,dt);if(e.weapon)weaponToHand(av,dt,f.calm?'':f.state==='attack'&&f.mv?.key==='throw'?'throw':f.state,pz.Blade);if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av);combs(av,dt,t/60)}
 const combs=(av,dt,t)=>{if(av.hair)for(const h of av.hair)HAIR.tick(h,dt,t)};
 // Feet stay planted: when a fighter is on the ground, measure the lowest foot after every layer has posed the body and
 // spring the whole model up or down so that foot meets the floor (no hovering or sinking from different body proportions).
@@ -1931,18 +2031,32 @@ function groundFeet(f,av,dt){if(!av.footH?.foot_l)return;const S=av.gnd||(av.gnd
     S.lift=lerp(S.lift||0,stepping(av)&&f.ground?Math.max(0,tall*.97-hip)*.9:0,dk(.35,dt)); // the step clips crouch far lower than any stance: the hips are carried at stance height, and plantFeet stretches the legs to the floor
     want=cl(S.x+(av.wrap.position.y-lo)+(S.lift-S.sink)*av.ch.scale,-.3*av.ch.scale,.3*av.ch.scale)}
   if(dt>0)spring(S,want,2500,100,dt);av.model.position.y=S.x}
-// Ravenna's whip: a tapered cord, coiled in the hand and cracking out to the length of the blow
-const WN=26,WS=5;
-function whipTick(f,av){let m=av.extra.whip;const s=av.ch.scale;if(!m){const g=new THREE.BufferGeometry(),ix=[];for(let i=0;i<WN-1;i++)for(let j=0;j<WS;j++){const a=i*WS+j,b=i*WS+(j+1)%WS;ix.push(a,b,a+WS,b,b+WS,a+WS)}g.setIndex(ix);for(const k of['position','normal'])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(WN*WS*3),3).setUsage(THREE.DynamicDrawUsage));
-    m=av.extra.whip=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#2b2036',roughness:.5,envMapIntensity:.8,emissive:av.ch.accent,emissiveIntensity:.06}));m.frustumCulled=false;m.castShadow=true;m.p=Array.from({length:WN},()=>new THREE.Vector3());av.wrap.add(m)}
-  const a=f.state==='attack'&&f.mv.pose==='swing',t=f.mt+(av.frac||0),M=f.mv,out=a?cl((t-M.s+5)/6,0,1)*(1-cl((t-M.s-M.a-5)/9,0,1)):0,k=out*out*(3-2*out),len=a?M.reach/100*s*1.05:0;
-  av.B.RightHand.getWorldPosition(_hp);av.wrap.worldToLocal(_hp);
-  for(let i=0;i<WN;i++){const u=i/(WN-1),an=u*PI*6,r=(.1-.03*u)*s,p=m.p[i];p.set(_hp.x+(u-.5)*.05,_hp.y-.1*s+Math.cos(an)*r,_hp.z+Math.sin(an)*r); // the wrap faces +z, so the lash runs along z
-    if(k>0){const wave=Math.sin(u*9-t*.9)*(.16*(1-k)+.03)*u*s;_ep.set(_hp.x,lerp(_hp.y,1.2*s,u)+wave+.12*s*Math.sin(u*PI)*(1-k),_hp.z+len*u*k);p.lerp(_ep,k)}}
-  const P=m.geometry.attributes.position,N=m.geometry.attributes.normal;
-  for(let i=0;i<WN;i++){const p=m.p[i];_v1.subVectors(m.p[Math.min(WN-1,i+1)],m.p[Math.max(0,i-1)]).normalize();_v2.set(1,0,0);_ep.crossVectors(_v1,_v2).normalize();_v2.crossVectors(_ep,_v1);const r=lerp(.017,.004,i/(WN-1))*s;
-    for(let j=0;j<WS;j++){const q=j/WS*PI*2,c=Math.cos(q),n=Math.sin(q),x=_ep.x*c+_v2.x*n,y=_ep.y*c+_v2.y*n,z=_ep.z*c+_v2.z*n;N.setXYZ(i*WS+j,x,y,z);P.setXYZ(i*WS+j,p.x+x*r,p.y+y*r,p.z+z*r)}}
-  P.needsUpdate=N.needsUpdate=true}
+// Ravenna's whip: a handle in the closed fist, the cord gathered in loops that hang from it, cracking out to the length of the blow
+const WN=88,WS=8,WH=4;
+function whipTick(f,av){let m=av.extra.whip;const s=av.ch.scale,G=av.grip||(av.grip=makeGrip(av)),H=G.r,[c,k,T,N,X]=_wv;if(!m){const g=new THREE.BufferGeometry(),ix=[];for(let i=0;i<WN-1;i++)for(let j=0;j<WS;j++){const a=i*WS+j,b=i*WS+(j+1)%WS;ix.push(a,b,a+WS,b,b+WS,a+WS)}g.setIndex(ix);for(const k of['position','normal'])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(WN*WS*3),3).setUsage(THREE.DynamicDrawUsage));
+    m=av.extra.whip=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#2b2036',roughness:.8,envMapIntensity:.5,emissive:av.ch.accent,emissiveIntensity:.05}));matte(m.material);m.frustumCulled=false;m.castShadow=true;m.p=Array.from({length:WN},()=>new THREE.Vector3());av.wrap.add(m)}
+  const a=f.state==='attack'&&f.mv.pose==='swing',t=f.mt+(av.frac||0),M=f.mv,out=a?cl((t-M.s+5)/6,0,1)*(1-cl((t-M.s-M.a-5)/9,0,1)):0,e=out*out*(3-2*out),len=a?M.reach/100*s*1.05:0;
+  letGo(av);for(const[b,q]of H.f){G.raw.push([b,b.quaternion.clone()]);b.quaternion.copy(q)}H.hand.updateMatrixWorld(true);
+  av.wrap.worldToLocal(H.hand.localToWorld(c.copy(H.c)));av.wrap.worldToLocal(H.hand.localToWorld(k.copy(H.c).addScaledVector(H.axis,.1))).sub(c).normalize();
+  T.set(k.x,0,k.z);if(T.lengthSq()<.02)T.set(0,0,1);T.normalize();N.crossVectors(T,UP);if(N.x<0)N.negate();X.set(1,0,0);const sway=Math.sin((f.t||0)*.045)*.05;
+  for(let i=0;i<WN;i++){const p=m.p[i],u=Math.max(0,(i-WH)/(WN-1-WH)),an=u*PI*6.7,r=(.092+.026*u)*s;if(i<WH){p.copy(c).addScaledVector(k,[.095,.03,-.07,0][i]*s);continue}
+    p.copy(c).addScaledVector(T,Math.sin(an)*r*.8).addScaledVector(N,((u*3.35|0)-1)*.013*s+(1-Math.cos(an))*sway*r);p.y=Math.max(p.y-(1-Math.cos(an))*r,(.012+.006*(i%5))*s); // loops that reach the floor lie on it
+    if(e>0){const wave=Math.sin(u*9-t*.9)*(.16*(1-e)+.03)*u*s;_ep.set(c.x,lerp(c.y,1.2*s,u)+wave+.12*s*Math.sin(u*PI)*(1-e),c.z+len*u*e);p.lerp(_ep,e)}}
+  const P=m.geometry.attributes.position,Q=m.geometry.attributes.normal;X.lerp(N,1-e).normalize();
+  for(let i=0;i<WN;i++){const p=m.p[i];_v1.subVectors(m.p[Math.min(WN-1,i+1)],m.p[Math.max(0,i-1)]).normalize();_ep.crossVectors(_v1,X).normalize();_v2.crossVectors(_ep,_v1);const r=(i<WH?.0135:lerp(.0095,.004,(i-WH)/(WN-WH)))*s;
+    for(let j=0;j<WS;j++){const q=j/WS*PI*2,co=Math.cos(q),n=Math.sin(q),x=_ep.x*co+_v2.x*n,y=_ep.y*co+_v2.y*n,z=_ep.z*co+_v2.z*n;Q.setXYZ(i*WS+j,x,y,z);P.setXYZ(i*WS+j,p.x+x*r,p.y+y*r,p.z+z*r)}}
+  P.needsUpdate=Q.needsUpdate=true}
+// Suzie's coat tails: each hangs from its own hip, mostly by its own weight, and is pushed back by the leg behind it
+function makeTails(gl,scn,bones,skel){const at=n=>bones[n].getWorldPosition(new THREE.Vector3()),hip=at('thigh_l').y,ids=skel.bones.map(b=>b.name),n=ids.length,pel=bones.pelvis,rest=pel.getWorldQuaternion(new THREE.Quaternion()).invert();
+  const tails=['l','r'].map(s=>{const b=new THREE.Bone();b.name='tail_'+s;b.position.copy(at('thigh_'+s));scn.add(b);b.updateMatrixWorld(true);pel.attach(b);b.updateMatrixWorld(true);return{b,s}}),sk=new THREE.Skeleton([...skel.bones,...tails.map(t=>t.b)]);
+  scn.traverse(o=>{if(o.name!=='lucy_coat'&&o.name!=='lucy_coatin')return;const g=o.geometry;if(!g.userData.tail){g.userData.tail=1;const P=g.attributes.position,I=g.attributes.skinIndex,W=g.attributes.skinWeight;
+      for(let i=0;i<P.count;i++){let l=0,r=0,k=cl((hip+.02-P.getY(i))/.13,0,1);k=k*k*(3-2*k);for(let j=0;j<4;j++){const b=ids[I.array[i*4+j]]||'',w=W.array[i*4+j];if(/^(thigh|calf|foot|ball)_l/.test(b))l+=w;else if(/^(thigh|calf|foot|ball)_r/.test(b))r+=w}
+        const q=l+r>2?r/(l+r):P.getX(i)<0?1:0,wr=Math.round(255*k*q),wl=Math.round(255*k)-wr;I.array.set([0,n,n+1,0],i*4);W.array.set([255-wl-wr,wl,wr,0],i*4)}I.needsUpdate=W.needsUpdate=true}
+    o.bind(sk,o.matrixWorld)});gl.tails={rest,tails,pel}}
+const _tq=Array.from({length:4},()=>new THREE.Quaternion()),_te=new THREE.Euler();
+function coatTails(av,dt){const L=av.lucy.tails,[Q,Y,A,D]=_tq,[up,fw,d,o]=_wv;inModel(av,L.pel,A);Q.copy(A).multiply(L.rest);up.set(0,1,0).applyQuaternion(Q);fw.set(0,0,1).applyQuaternion(Q);const yaw=Math.atan2(fw.x,fw.z);Y.setFromAxisAngle(UP,yaw);Q.slerp(Y,.7*cl((up.y-.05)/.5,0,1));A.invert();
+  for(const t of L.tails){av.model.worldToLocal(av.bones['calf_'+t.s].getWorldPosition(d)).sub(av.model.worldToLocal(av.bones['thigh_'+t.s].getWorldPosition(o))).applyAxisAngle(UP,-yaw);const back=d.y<0?cl(Math.atan2(-d.z,-d.y)-.2,0,1)*.8:0;t.k=lerp(t.k||0,back,dt?dk(.25,dt):1);D.copy(A).multiply(Q).multiply(_tq2.setFromEuler(_te.set(t.k,0,0)));dt?t.b.quaternion.slerp(D,dk(.3,dt)):t.b.quaternion.copy(D)}}
+const _tq2=new THREE.Quaternion();
 function wandTip(f){_hp.set(0,f.av.extra.tipY||.47,0).applyMatrix4(f.av.extra.weapon.matrixWorld);return[sx(_hp.x),sy(_hp.y)]}
 function handSim(f,side='Right'){f.av.B[side+'Hand'].getWorldPosition(_hp);return[sx(_hp.x),sy(_hp.y)]}
 const SHARED_GEO=new Set([SPH,DOD,CYL,BOX]);
@@ -3090,7 +3204,7 @@ function finFx(g,[,k,x=0,y=0,p=1,c],d,x0=g.fvx){const X=x0+d*x,Y=G-y,A=(g.act?.f
 // n: length in frames · b: beats [frame, clip, pose, {ts clip speed, at clip start, r turns made so far, y height in metres, f flips made so far (backwards), sh shout, q frames to reach the pose}]; no clip: the last one plays on · p, fx: like the finishers', measured from the winner · ha: champion hidden [from, to] · wf: weapon thrown up and caught [from, to, height, turns] · sf: shield thrown round the body [from, to] · z: camera distance
 // how the arms and legs are held in the acts: the direction each bone points (+z to the viewer, +y up, -x the champion's right)
 const R2=(a,b)=>({RightArm:a,RightForeArm:b}),L2=(a,b)=>({LeftArm:a,LeftForeArm:b}),flip=v=>[-v[0],v[1],v[2]],B2=(a,b)=>({...R2(a,b),...L2(flip(a),flip(b))}),K2=(a,b)=>({RightUpLeg:a,RightLeg:b,LeftUpLeg:flip(a),LeftLeg:flip(b)});
-const HIP=[[-.72,-.72,-.15],[.74,-.4,.4]],UPR=R2([-.25,1,.1],[-.05,1,.06]),HIPL=L2(...HIP.map(flip)),HIPR=R2(...HIP),HIPS=B2(...HIP),FLEX=B2([-1,.1,.12],[.16,1,.1]),CRAB={Spine:[0,.93,.36],...B2([-.72,-.6,.35],[.66,-.25,.7])},WIDE=B2([-1,.12,.25],[-.85,.35,.4]),
+const HIP=[[-.72,-.72,-.15],[.74,-.4,.4]],UPR=R2([-.25,1,.1],[-.05,1,.06]),HIPL=L2(...HIP.map(flip)),HIPR=R2(...HIP),HIPS=B2(...HIP),HIPLU=R2([-.8,-.55,-.3],[.5,-.7,.5]),FLEX=B2([-1,.1,.12],[.16,1,.1]),CRAB={Spine:[0,.93,.36],...B2([-.72,-.6,.35],[.66,-.25,.7])},WIDE=B2([-1,.12,.25],[-.85,.35,.4]),
  KNEEL={RightUpLeg:[-.22,-.12,1],RightLeg:[-.04,-1,-.05],LeftUpLeg:[.14,-1,-.08],LeftLeg:[.06,-.16,-1],dy:-.17},HORSE=K2([-.6,-.8,.25],[-.02,-1,-.12]),LOTUS={...K2([-.86,-.12,.55],[.9,-.22,.38]),Spine:[0,1,.02]},TUCK=K2([-.3,-.15,.95],[-.05,-.75,-.65]),
  BOW={Spine:[0,.74,.68],Neck:[0,.75,.65],...R2([-.42,-.72,.5],[.82,.1,.55]),...L2([.95,-.2,-.25],[.95,.05,-.2])};
 const WINS={
@@ -3131,7 +3245,7 @@ mayavi:{n:560,ha:[[318,356]],b:[[0,'Idle_Loop',B2([-.4,-.55,.7],[.02,.35,.95])],
  p:[{k:'dagger',t:[24,300],n:3,f:[-34,118,40],o:[34,118,40],d:66,loop:1,arc:85,w:1.6,s:.8,e:'lin'},{k:'ghost',t:[356,410],n:2,f:[-20,70,-20],o:[-150,70,-20],dx:0,alt:1,d:40,s:1,e:'out'}],fx:[[316,'dark',0,90,2.4],[318,'zap',0,100,1],[354,'dark',0,90,2.4],[356,'nova',0,110,1]]},
 jamuni:{n:560,b:[[0,'Idle_Loop',{...HIPR,...L2([.35,-.35,.9],[.02,.95,.35])}],[70,,{...HIPR,...L2([.3,.05,1],[.02,.1,1])},{q:7}],[130,,{...LOTUS,...B2([-.55,-.72,.42],[.1,-.45,.9])},{y:.55,q:60}],[470,,FLEX,{q:30}]],
  p:[{k:'ring',t:[72,110],n:3,st:7,f:[24,140,60],d:22,e:'out',s:.1,s1:1.3},...['#ff4a4a','#ffd04a','#4aff7a','#4ab0ff','#c04aff'].map((c,i)=>({k:'crystal',t:[140,470],c,f:[0,150],R:[20,135],P:'h',d:50,turn:.13,turn0:i/5,s:[.09,.17,.09]})),{k:'ring',t:[135,470],f:[0,3],hz:1,d:40,s:.1,s1:.75},{k:'ring',t:[150,470],f:[0,3],hz:1,d:40,s:.1,s1:.5}],fx:[[72,'zap',20,140,1.4],[470,'gr',0,0,1.5]]},
-lucy:{n:460,b:[[0,'Idle_Loop',WIDE],[30,,{...B2([-.5,.8,.1],[.35,1,.1]),...K2([-.05,-1,.03],[-.02,-1,-.05])},{r:2,q:80}],[125,,{...L2([.9,.1,.5],[.5,.85,.3]),...HIPR},{r:2}],[290,,{...B2([-.8,-.55,.1],[-.75,-.35,.35]),RightUpLeg:[-.05,-.92,.4],RightLeg:[.3,-1,-.3],LeftUpLeg:[.05,-.95,-.12],LeftLeg:[-.12,-1,-.4],Spine:[0,.93,.36],Neck:[0,.92,.4]},{r:2,q:30}],...[356,376,396,416].map((t,i)=>[t,,{...HIPR,...L2([.72,.1,.6],[i%2?-.3:.45,1,.25])},{r:2,q:14}])],
+lucy:{n:460,b:[[0,'Idle_Loop',WIDE],[30,,{...B2([-.5,.8,.1],[.35,1,.1]),...K2([-.05,-1,.03],[-.02,-1,-.05])},{r:2,q:80}],[125,,{...L2([.9,.1,.5],[.5,.85,.3]),...HIPLU},{r:2}],[290,,{...B2([-.8,-.55,.1],[-.75,-.35,.35]),RightUpLeg:[-.05,-.92,.4],RightLeg:[.3,-1,-.3],LeftUpLeg:[.05,-.95,-.12],LeftLeg:[-.12,-1,-.4],Spine:[0,.93,.36],Neck:[0,.92,.4]},{r:2,q:30}],...[356,376,396,416].map((t,i)=>[t,,{...HIPLU,...L2([.72,.1,.6],[i%2?-.3:.45,1,.25])},{r:2,q:14}])],
  p:[{k:'bubble',t:[30,122],f:[0,95],d:30,e:'out',s:.2,s1:1.18,w:.3},{k:'disc',t:[128,290],at:'l',f:[6,14,10],d:22,e:'out',s:.05,s1:.33,w:.5}],fx:[[32,'zap',0,100,1],[122,'nova',0,100,1.3],[130,'zap',40,150,1]]},
 clawman:{n:410,b:[[0,'Crouch_Idle_Loop'],[55,'Idle_Loop',{...HORSE,Spine:[.1,.95,.2],...R2([-.75,.65,.1],[-.2,1,.1]),...L2([.6,-.7,.2],[.3,-.3,.9])},{q:14}],[80,,{...HORSE,Spine:[-.12,.85,.5],...R2([.25,-.5,.85],[.6,-.7,.4]),...L2([.7,-.5,-.4],[.5,-.2,-.6])},{q:6,sh:.8}],[118,,{...HORSE,Spine:[-.1,.95,.2],...L2([.75,.65,.1],[.2,1,.1]),...R2([-.6,-.7,.2],[-.3,-.3,.9])},{q:12}],[136,,{...HORSE,Spine:[.12,.85,.5],...L2([-.25,-.5,.85],[-.6,-.7,.4]),...R2([-.7,-.5,-.4],[-.5,-.2,-.6])},{q:6,sh:.8}],[190,,{...HORSE,Spine:[0,1,-.22],Neck:[0,.9,-.4],...B2([-.7,-.55,-.2],[-.6,-.1,.7])},{q:16,sh:1}],[310,'Idle_FoldArms_Loop']],
  p:[{k:'slash',t:[84,116],n:3,f:[-20,95,90],dx:18,dy:28,r:-.12,s:1.7},{k:'slash',t:[140,172],n:3,f:[20,95,90],dx:-18,dy:28,r:.12,s:1.7}],fx:[[82,'steel',0,120],[138,'steel',0,120],[196,'roar',0,0],[196,'zap',0,150,1]]},
@@ -3144,26 +3258,26 @@ glint:{n:430,b:[[0,'Idle_Loop',{...R2([-.55,-.8,.2],[.25,-.85,.45]),...L2([.55,-
 pole:{n:480,b:[...[0,30,60,90,120,150].map((t,i)=>[t,i?undefined:'Idle_Loop',i%2?{...R2([-1,.02,.05],[-.05,1,.05]),...L2([1,.02,.05],[.05,-1,.05]),Spine:[.12,1,0]}:{...R2([-1,.02,.05],[-.05,-1,.05]),...L2([1,.02,.05],[.05,1,.05]),Spine:[-.12,1,0]},{q:6}]),[185,,{...B2([-.8,-.45,.4],[-.15,.7,.7])},{q:14}],[330,,{...HORSE,...B2([-.75,.75,.1],[-.4,1,.1])},{q:9}],[420,,HIPS]],
  p:[{k:'bolt',t:[195,330],n:3,f:'h',o:'l',L:1,s:.3},{k:'bolt',t:[336,415],n:2,st:3,f:'h',o:[-260,420,-60],L:1,s:.4},{k:'bolt',t:[336,415],n:2,st:3,f:'l',o:[260,420,-60],L:1,s:.4},{k:'ring',t:[336,380],n:2,st:12,f:[0,4],hz:1,d:26,e:'out',s:.3,s1:2.2}],fx:[[195,'zap',0,130,1.2],[260,'crackle',0,130],[336,'zap',0,220,2],[340,'gr',0,0,1]]}};
 // how each champion holds themselves on the select screen, on the cards and in the middle: [clip, pose]; no two alike
-const FOLD='Idle_FoldArms_Loop',IDLE='Idle_Loop',HOLD={
-volkar:[IDLE,{...R2([-.62,-.55,.5],[-.08,1,.1]),...HIPL}],
+const IDLE='Idle_Loop',HOLD={
+volkar:[IDLE,{...R2([-.72,-.62,.25],[-.3,.12,.95]),...HIPL,Blade:[-.06,1,.04]}],
 kade:[IDLE,B2([-.62,-.8,.15],[-.5,-.7,.5])],
 ravenna:[IDLE,{Neck:[0,1,.12],...B2([-.85,-.35,.35],[-.5,.65,.6])}],
 bulwark:[IDLE,{Neck:[0,.95,.3],...B2([-.8,-.42,.4],[.8,.05,.55])}],
-chris:[IDLE,{...R2([-.45,-.75,.45],[-.2,.95,-.35]),...L2([.5,-.55,.55],[-.95,.62,.12])}],
-dt:[IDLE,{...R2([-.95,-.15,.3],[-.25,1,.12]),...L2([.6,-.75,.25],[.35,-.75,.55])}],
+chris:[IDLE,{...R2([-.62,-.7,.35],[-.3,.35,.88]),Blade:[-.3,.94,-.1],...L2([.5,-.55,.55],[-.95,.62,.12])}],
+dt:[IDLE,{...R2([-.86,-.42,.3],[-.35,.42,.84]),Blade:[-.12,1,-.02],...L2([.6,-.75,.25],[.35,-.75,.55])}],
 ember:[IDLE,{Neck:[0,1,.05],...B2([-.55,-.7,.4],[-.5,.3,.85])}],
 viridia:[IDLE,{...L2([.85,.05,.5],[.75,.4,.45]),...R2([-.55,-.7,.4],[.55,-.05,.8])}],
-thunraz:[IDLE,{...R2([-.6,-.35,.6],[-.3,1,.1]),...L2([.55,-.65,.5],[-.35,.45,.8])}],
+thunraz:[IDLE,{...R2([-.7,-.45,.5],[-.3,.75,.6]),Blade:[-.35,.75,-.55],...L2([.55,-.65,.5],[-.35,.45,.8])}],
 kestrel:[IDLE,{...R2([-.45,-.1,.9],[-.35,.15,1]),...L2([.55,-.8,-.1],[.35,-.9,.2])}],
 mohan:[IDLE,{...R2([-.88,.08,.42],[.72,.66,.16]),...L2([.4,-.88,.15],[.1,-.9,.4])}],
 brakka:[IDLE,FLEX],
 skein:[IDLE,{Spine:[-.08,1,0],...R2([-.6,.75,.25],[-.1,1,.1]),...L2([.6,-.7,.35],[-.75,.3,.55])}],
 abra:[IDLE,{...R2([-.5,-.35,.8],[-.1,.95,.35]),...L2([.45,-.75,.5],[-.7,.05,.7])}],
-dhamaka:[IDLE,{Spine:[.06,1,-.08],...B2([-.9,.15,.4],[-.55,.8,.3])}],
+dhamaka:[IDLE,{Spine:[.06,1,-.08],...B2([-.9,.05,.4],[-.5,.7,.5]),Blade:[-.45,.85,-.2]}],
 onyx:[IDLE,P3.coreBrace],
 mayavi:[IDLE,{Neck:[.08,.97,.25],...B2([-.5,-.68,.5],[.6,.6,.5])}],
-jamuni:[FOLD],
-lucy:[IDLE,{...L2([.9,.1,.5],[.5,.85,.3]),...HIPR}],
+jamuni:[IDLE,{...R2([-.8,-.55,-.3],[.5,-.7,.5]),...L2([.7,-.35,.6],[-.15,.6,.8])}],
+lucy:[IDLE,{...L2([.9,.1,.5],[.5,.85,.3]),...HIPLU}],
 clawman:[IDLE,{Spine:[.08,.97,.2],...R2([-.8,.35,.3],[-.1,.95,.3]),...L2([.6,-.6,.5],[-.35,-.05,.95])}],
 pandaman:[IDLE,HIPS],
 yellowman:['Crouch_Idle_Loop',{Spine:[0,.9,.42],Spine1:[0,.94,.34],Spine2:[0,.97,.25],Neck:[0,.98,.2],...R2([-.75,-.2,.6],[-.55,.3,.8]),...L2([.55,-.75,.35],[.2,-.6,.75])}],
@@ -3413,18 +3527,19 @@ function endScreen(g,w){$('endBest').hidden=$('endRun').hidden=true;$('again').t
 function nextRound(){const g=game;if(g.sv)return svDone(g);g.meters=g.F.map(f=>f.meter);const w0=g.wins.findIndex(v=>v>=2);if(w0>=0){g.over=true;const w=w0;endScreen(g,w);
     const wf=g.F[w];voice(wf.hp>=wf.ch.hp?'flawless_victory':g.mode==='ai'?(w===0?'you_win':'you_lose'):g.net?(w===NET.me?'you_win':'you_lose'):'winner');Music.play('menu')}else{g.round++;startRound()}}
 
-// ----- Survival (rules and screens in survival.js): g.sv is the run. Every opponent is an ordinary one-round fight in the same arena
+// ----- Survival (rules and screens in survival.js): g.sv is the run. Every opponent is an ordinary one-round fight, each in another arena
 function svArrive(g){const sv=g.sv,f=g.F[1],k=SURV.stage(sv.i),fresh=k&&!(sv.i%SURV.PER);if(fresh)ARENAFX?.mood(k);if(!fresh&&!sv.boss)return;sfx('boom');sfx(sv.boss?'roar':'sub');g.shake=sv.boss?16:12;ARENAFX?.jolt(f.x,sv.boss?1.8:1.5);if(sv.boss){breakGround(f.x,1.1,f.ch.accent);dust(f.x-60);dust(f.x+60)}}
 const svFoe=sv=>ROSTER.find(c=>c.id===sv.ids[sv.i]);
 async function svStart(ch){const sv=SURV.begin(ch.id,STAGES.length);if(await newMatch('ai',[ch,svFoe(sv)],sv.arena,'normal'))svFight(sv)}
-function svFight(sv){const g=game,p=g.F[0];Object.assign(g,{sv,brains:[null,SURV.brain(sv.i,g.picks[1])]});sv.hp0=sv.hp;p.hp=p.chip=sv.hp*p.ch.hp;p.meter=sv.meter;ARENAFX?.mood(Math.max(0,SURV.stage(sv.i)-(sv.i%SURV.PER?0:1)),true)}
+function svFight(sv){const g=game,p=g.F[0];Object.assign(g,{sv,brains:[null,SURV.brain(sv.i,g.picks[1])]});sv.hp0=sv.hp;p.hp=p.chip=sv.hp*p.ch.hp;p.meter=sv.meter;ARENAFX?.mood(Math.max(0,SURV.stage(sv.i)-(sv.i%SURV.PER?0:1)),true);
+  const n=sv.route[sv.i+1];if(n!==undefined)fetch(`lib/arena${n}.js?${VER}`,{priority:'low'}).then(r=>r.blob()).catch(()=>{})} // the next arena is fetched while this fight runs, so the change takes no waiting
 async function svDone(g){const sv=g.sv,p=g.F[0],won=g.win===0;g.over=true;sv.t=tally.t;sv.combo=Math.max(...tally.combo.slice(0,1),0);sv.meter=p.meter;
   if(!SURV.book(sv,won,won?p.hp/p.ch.hp:0)){$('again').textContent='Try again';$('rechar').textContent='Change champion';SURV.results(sv,stat);voice(won?'you_win':'you_lose');Music.play('menu');return}
-  const scr=SURV.between(sv),no=++loadNo,me=g.avs[0],av=await avatar(svFoe(sv)),gone=()=>game!==g||no!==loadNo;if(gone())return disposeAvatar(av);
-  scene.add(av.wrap);const ex=[av.extra?.field,av.extra?.weapon,...(av.hero?.fly||[])].filter(Boolean).map(o=>{if(!o.parent)scene.add(o);const v=o.visible;o.visible=true;return[o,v]}),linked=linkAhead([()=>{},...fightLooks([me,av])]);setXray(null);finG.visible=false;for(const[o,v]of ex)o.visible=v;scene.remove(av.wrap);await linked;await scr.wait;if(!gone())await scr.black();if(gone())return disposeAvatar(av);
-  // behind the dark screen: the loser is taken away, the winner and the damaged arena stay
-  disposeAvatar(g.avs[1]);warmQ=[];const avs=[me,av];game={mode:'ai',picks:[g.picks[0],svFoe(sv)],stage:g.stage,diff:'normal',wins:[0,0],round:1,t:0,proj:[],parts:[],meters:[sv.meter,0],avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0,brk:g.brk,brkX:g.brkX};
-  scene.add(av.wrap);startRound();svFight(sv);warmCarnage(avs,true);while(warmQ.length)warmStep();Object.assign(perf,{sum:0,n:0,bad:0,sec:-1});game.vsT=ENT_T;pressed.clear();show(null)}
+  const at=curStage,scr=SURV.between(sv,STAGES[sv.arena].name),no=++loadNo,me=g.avs[0],[av,to]=await Promise.all([avatar(svFoe(sv)),Promise.all([arenaReady(sv.arena),ARENAFX?.load(sv.arena)]).then(()=>sv.arena,()=>at)]),gone=()=>game!==g||no!==loadNo;if(gone())return disposeAvatar(av); // an arena that cannot be fetched is no reason to stop: the fight then stays where it is
+  scene.add(av.wrap);const ex=[av.extra?.field,av.extra?.weapon,...(av.hero?.fly||[])].filter(Boolean).map(o=>{if(!o.parent)scene.add(o);const v=o.visible;o.visible=true;return[o,v]}),linked=(useStage(to),linkAhead([()=>{},...fightLooks([me,av])]));setXray(null);finG.visible=false;useStage(at);for(const[o,v]of ex)o.visible=v;scene.remove(av.wrap);await linked;await scr.wait;if(!gone())await scr.black();if(gone())return disposeAvatar(av);
+  // behind the dark screen: the loser is taken away and the arena changes; the winner stays
+  disposeAvatar(g.avs[1]);ARENAFX?.use(to);ARENAFX?.mood(0,true);warmQ=[];const avs=[me,av];game={mode:'ai',picks:[g.picks[0],svFoe(sv)],stage:to,diff:'normal',wins:[0,0],round:1,t:0,proj:[],parts:[],meters:[sv.meter,0],avs,cam:{x:0,y:1.3,z:9},rng:Math.random()*2**31|0};
+  scene.add(av.wrap);useStage(to);applyGfx(true);startRound();svFight(sv);warmCarnage(avs,true);while(warmQ.length)warmStep();Object.assign(perf,{sum:0,n:0,bad:0,sec:-1});game.vsT=ENT_T;pressed.clear();show(null);Music.play(to)}
 
 // ================= online play: peer-to-peer with rollback =================
 // Both computers run the same fight from the same seed. Each frame they swap inputs; a missing opponent input is
@@ -3897,9 +4012,9 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     this.t+=dt;if(this.t>3.6){this.t=0;const m=ch.mv,seq=[m.light2,m.heavy,m.fheavy,m.light3].map(x=>x.clip||'MX_'+x.mx),name=seq[this.cue++%4];playClip(av,name,{once:1,key:'pv'+this.cue,fade:.12});this.back=av.clips[name].duration*.95}
     if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,this.st[0],{...this.st[1],key:'st'+this.cue,fade:.25})}
     if(!this.drag){this.idle+=dt;this.rot+=this.vel*dt*60;this.vel*=1-dk(.08,dt);if(this.idle>1.5)this.rot+=dt*.35}
-    av.wrap.rotation.y=this.rot;if(av.bare)CTRL.forEach((n,i)=>av.B[n].quaternion.copy(av.bare[i]));av.mixer.update(dt);av.bare=CTRL.map(n=>av.B[n].quaternion.clone()); // the mixer only rewrites joints that changed, so they are put back first
-    applyPose(av,this.back===undefined&&HOLD[ch.id][1]||P3.none,dk(.14,dt));av.wrap.updateMatrixWorld(true);if(av.extra.cape)capeTick(av,av.extra.cape,dt,this.t*60);combs(av,dt,this.t0=(this.t0||0)+dt);faceTick(av,null,dt);
-    const e=av.extra;if(e.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);e.weapon.position.copy(_hp);e.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize());e.weapon.scale.setScalar(ch.scale);if(e.weapon.parent!==this.scene)this.scene.add(e.weapon)}
+    av.wrap.rotation.y=this.rot;toClip(av);runClip(av,dt);easeWrists(av);
+    applyPose(av,this.back===undefined&&HOLD[ch.id][1]||P3.none,dk(.14,dt));clearArms(av,dt);av.wrap.updateMatrixWorld(true);if(av.extra.cape)capeTick(av,av.extra.cape,dt,this.t*60);combs(av,dt,this.t0=(this.t0||0)+dt);faceTick(av,null,dt);
+    const e=av.extra;if(e.weapon){if(e.weapon.parent!==this.scene)this.scene.add(e.weapon);weaponToHand(av,dt,'',this.back===undefined?HOLD[ch.id][1]?.Blade:null)}if(ch.weapon==='whip')whipTick({t:this.t*60},av);if(av.lucy)coatTails(av,dt);
     const s=ch.scale*(ch.rscale||1),z=4.7*Math.max(1,s*.95);this.cam.position.set(0,.9*s+Math.sin(this.tilt)*z,Math.cos(this.tilt)*z);this.cam.lookAt(0,.9*s,0);this.r.render(this.scene,this.cam)}};
 function champInfo(ch){const panel=$('pickInfo'),box=$('pickText');if(panel.dataset.id===ch.id)return;panel.dataset.id=ch.id;panel.style.setProperty('--c',ch.accent);Preview.show(ch);box.textContent='';
   const h=document.createElement('h3');h.textContent=ch.name;const t=document.createElement('p');t.className='t';t.textContent=`${ch.title}, ${ELEMENT[ch.id].toLowerCase()}`;
@@ -3932,20 +4047,25 @@ function clearShowcase(){if(!showcase)return;showcase.F.forEach(f=>disposeAvatar
 // The champion and arena pictures are ready-made files in lib/pics; ~/hero-clash3d-tools/pics.md says how to remake them after changing a champion or arena.
 const pic=(n,o,k)=>{const im=new Image();im.onerror=()=>{o[k]=null};im.src=`lib/pics/${n}.webp?${VER}`;o[k]=im;return im.src};
 async function portraits(){ // draws those pictures; used only by the tool that makes the files
-  const keepBg=scene.background,keepFog=scene.fog;if(curStage>=0)scene.remove(STAGES[curStage].g);
+  clearShowcase();const keepBg=scene.background,keepFog=scene.fog;if(curStage>=0)scene.remove(STAGES[curStage].g);
   const pl=new THREE.Group();pl.add(new THREE.HemisphereLight(0xd8e0ff,0x303040,1.8));const d=new THREE.DirectionalLight(0xffffff,3.6);d.position.set(2,3,4);pl.add(d);const r=new THREE.DirectionalLight(0x88aaff,2);r.position.set(-3,2,-3);pl.add(r);scene.add(pl);
-  scene.background=new THREE.Color(0x10142e);scene.fog=null;
+  scene.fog=null;
+  // a cut-out: drawn over black and over white, the difference is how solid each point is; where the picture's edge cuts through an arm or a weapon it fades out
+  const cut=(w,h,cw,ch,fade)=>{const two=[0,0xffffff].map(b=>{scene.background=new THREE.Color(b);renderer.render(scene,camera);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(glc,(glc.width-cw)/2,0,cw,ch,0,0,w,h);return[c,x,x.getImageData(0,0,w,h)]}),[c,x,A]=two[0],a=A.data,b=two[1][2].data;
+    for(let i=0;i<a.length;i+=4){const s=cl(1-Math.max(b[i]-a[i],b[i+1]-a[i+1],b[i+2]-a[i+2])/255,0,1);for(let k=0;k<3;k++)a[i+k]=s?Math.min(255,a[i+k]/s):0;const px=i/4%w/w,py=(i/4/w|0)/h;a[i+3]=255*s*fade(px,py)}x.putImageData(A,0,0);return c},ease=v=>{v=cl(v,0,1);return v*v*(3-2*v)};
   for(const ch of ROSTER){const av=await avatar(ch);scene.add(av.wrap);
     const f={av,ch,state:'idle',calm:HOLD[ch.id],x:640,y:G,dir:1,vx:0,vy:0,meter:0,flash:0,t:0,ground:true};
     for(let k=0;k<30;k++)updAvatar(f,1/30,k);av.wrap.rotation.y=.5;av.wrap.position.set(0,0,0);av.wrap.updateMatrixWorld(true);
-    if(av.extra.weapon){av.B.RightHand.getWorldPosition(_hp);av.B.RightForeArm.getWorldPosition(_ep);av.extra.weapon.position.copy(_hp);av.extra.weapon.quaternion.setFromUnitVectors(UP,_ep.subVectors(_hp,_ep).normalize())}
-    const h=1.8*ch.scale*(ch.rscale||1),hy=av.B.Head.getWorldPosition(_hp).y-h*.18;camera.position.set(.15,hy+h*.1,h*1.35);camera.lookAt(0,hy,0); // framed from the real head height, so tall champions keep their heads
-    renderer.render(scene,camera);
-    const c=document.createElement('canvas');c.width=300;c.height=380;const cx=c.getContext('2d');const sw=glc.width,shh=glc.height,cw=shh*300/380;cx.drawImage(glc,(sw-cw)/2,0,cw,shh,0,0,300,380);
+    if(av.extra.weapon)weaponToHand(av,0,'',HOLD[ch.id][1]?.Blade);if(ch.weapon==='whip')whipTick({t:0},av);if(av.lucy)coatTails(av,0);
+    const h=1.8*ch.scale*(ch.rscale||1),hy=av.B.Head.getWorldPosition(_hp).y-h*.18,shh=glc.height,shot=(up,fade)=>{camera.position.set(.15,hy+up+h*.1,h*1.2);camera.lookAt(0,hy+up-h*.01,0);camera.updateMatrixWorld();return cut(480,400,shh*1.2,shh,fade)};
+    // framed from the real head height, then raised until hair, ears and horns are clear of the fading top edge
+    const high=up=>{const c=shot(up,()=>1),d=c.getContext('2d').getImageData(195+av.B.Head.getWorldPosition(_hp).project(camera).x*glc.width/shh*200,0,90,40).data;for(let i=3;i<d.length;i+=4)if(d[i]>60)return true};
+    let up=0;while(up<h*.3&&high(up))up+=h*.02;
+    const c=shot(up,(x,y)=>ease(x/.12)*ease((1-x)/.12)*ease(y/.1)*ease((1-y)/.24));
     ch.portrait=c.toDataURL();ch.img=new Image();ch.img.src=ch.portrait;
     // VS screen: a close-up framed by the head itself, so big bodies don't fill the picture
-    const s=ch.scale*(ch.rscale||1),fp=av.B.Head.getWorldPosition(_hp),fy=fp.y+.03*s,fd=.27*s/Math.tan(camera.fov*PI/360);camera.position.set(fp.x+fd*.1,fy+fd*.03,fp.z+fd);camera.lookAt(fp.x,fy,fp.z);renderer.render(scene,camera);
-    const fc=ch.face=document.createElement('canvas');fc.width=fc.height=460;fc.getContext('2d').drawImage(glc,(sw-shh)/2,0,shh,shh,0,0,460,460);disposeAvatar(av)}
+    const s=ch.scale*(ch.rscale||1),fp=av.B.Head.getWorldPosition(_hp),fy=fp.y+.03*s,fd=.27*s/Math.tan(camera.fov*PI/360);camera.position.set(fp.x+fd*.1,fy+fd*.03,fp.z+fd);camera.lookAt(fp.x,fy,fp.z);
+    ch.face=cut(460,460,shh,shh,()=>1);disposeAvatar(av)}
   scene.remove(pl);scene.background=keepBg;scene.fog=keepFog;if(curStage>=0)scene.add(STAGES[curStage].g)}
 function lookArena(i){const st=STAGES[i],bg=$('stgBg');document.querySelectorAll('.stage').forEach((b,k)=>b.classList.toggle('sel',k===i));$('stgName').textContent=st?st.name:'Random arena';$('stgNote').textContent=st?ARENA_NOTE[i]:'';bg.classList.toggle('any',!st);
   if(!st||bg.now===i)return;bg.now=i;const im=new Image();im.alt='';im.src=arenaPic(i);im.decode().then(()=>{if(bg.now!==i)return;bg.append(im);im.offsetWidth;im.classList.add('on');setTimeout(()=>{while(bg.firstChild!==im&&im.parentNode)bg.firstChild.remove()},400)}).catch(()=>{if(bg.now===i)bg.now=-1})} // the old picture stays under the new one until it has faded in
@@ -3962,7 +4082,7 @@ function tagCard(card,t){ // each tag (YOU, CPU, P1, P2) lives on exactly one ca
 function clearTags(){document.querySelectorAll('#cards .card').forEach(c=>{c.classList.remove('sel');delete c.dataset.tag})}
 function matchBar(){const P=sel.mode==='online'?ON.picks.map((v,p)=>[p===ON.me?'YOU':'P'+(p+1),v===null?null:ROSTER[v],p===ON.me?'Choose…':'Choosing…']):
     (sel.mode==='survival'?[0]:[0,1]).map(p=>[(sel.mode!=='pvp'?['YOU','CPU']:['P1','P2'])[p],sel.picks[p],p>sel.picks.length?'—':'Choose…']);
-  lockBtn();$('matchBar').innerHTML=P.map(([l,c,t])=>`<span class="slot ${c?'on':''}" style="--c:${c?.accent||'#555'}"><i>${l}</i>${c?`<img alt="" src="${c.portrait}">${c.name}`:t}</span>`).join('<em>VS</em>')}
+  lockBtn();$('matchBar').innerHTML=P.map(([l,c,t])=>`<span class="slot ${c?'on':''}" style="--c:${c?.accent||'#555'}"><i>${l}</i>${c?`<img alt="" src="${c.face?.src||c.portrait}">${c.name}`:t}</span>`).join('<em>VS</em>')}
 // One click only looks: it shows the champion in the middle and tells nobody. A double click (or the button, or Enter twice) locks them in.
 const myLock=()=>sel.mode==='online'?ON.picks[ON.me]??null:null;
 function lockBtn(){const b=$('lockBtn'),mine=myLock();b.hidden=mine===null&&sel.cur===null;b.classList.toggle('change',mine!==null);b.textContent=mine!==null?'Change champion':sel.cur!==null?'Lock in':'';document.querySelectorAll('#cards .card').forEach((c,i)=>c.classList.toggle('cur',mine===null&&i===sel.cur))}
