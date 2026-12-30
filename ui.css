@@ -205,7 +205,7 @@ input:focus-visible{outline:2px solid var(--brass);outline-offset:3px}#joinCode:
 .duo{display:grid;grid-template-columns:1fr 1fr;width:min(66rem,100%)}.duo .bandH{grid-column:1/-1}
 .duo section{display:flex;flex-direction:column;align-items:flex-start;gap:0.875rem;padding:2.375rem 2.625rem 2.125rem;min-height:min(22.5rem,54vh)}
 .duo section+section{background:linear-gradient(180deg,rgba(2,4,6,.34),rgba(2,4,6,.14));box-shadow:inset 1px 0 0 #030506,inset 2px 0 0 rgba(160,178,198,.12)}
-.duo h3{font:900 2rem/1 var(--head);color:var(--brass)}.duo .note{max-width:34ch}
+.duo h3{font:900 2rem/1 var(--head);color:var(--brass)}.duo .note{max-width:34ch;text-wrap:balance}
 .duo .bar{display:grid;gap:0.625rem;width:100%;margin-top:auto}
 .duo .bar button{letter-spacing:.03em;display:flex;align-items:baseline;justify-content:space-between;width:100%;padding:0.9375rem 1.25rem;font-size:1.625rem}
 .duo .bar small{font:500 0.9375rem/1 var(--body);letter-spacing:0;text-transform:none;opacity:.8}
@@ -223,14 +223,14 @@ input:focus-visible{outline:2px solid var(--brass);outline-offset:3px}#joinCode:
 
 /* ---------- pause: a blade of steel down the left side, its edge ground at a slant; the frozen fight stays in view beside it */
 #pause{align-items:stretch;justify-content:stretch;padding:0;overflow:hidden;background:linear-gradient(90deg,rgba(var(--void),.75),rgba(var(--void),.2) 62%);backdrop-filter:blur(2.5px) saturate(.8)}
-.rail{--slant:9rem;display:flex;flex-direction:column;justify-content:center;width:min(43rem,100%);height:100%;padding:0 10rem 0 6rem;transform:none}
+.rail{--slant:9rem;display:flex;flex-direction:column;justify-content:center;width:min(43rem,74vw);height:100%;padding:0 10rem 0 6rem;transform:none}
 .rail::before{inset:0;clip-path:polygon(0 0,100% 0,calc(100% - var(--slant)) 100%,0 100%);background:linear-gradient(176deg,#fff,#a9b7c6 12%,#eef4fa 26%,#7e8c9a 44%,#39424b 62%,#97a5b4 80%,#4b5661)}
 .rail::after{inset:0;clip-path:polygon(0 0,calc(100% - .4375rem) 0,calc(100% - var(--slant) - .4375rem) 100%,0 100%)}
 .on .rail{animation:blade .4s cubic-bezier(.16,.84,.3,1)}@keyframes blade{from{transform:translateX(-101%)}}
 .rail h2{font:900 min(6.25rem,14vh)/.9 var(--carved);letter-spacing:.015em;color:transparent;background:var(--metal);-webkit-background-clip:text;background-clip:text}
 #pauseT{white-space:pre-line;margin:0.75rem 0 min(2.375rem,5vh);color:var(--steel);font-size:1.0625rem;line-height:1.45}
 .rail .mbtn{font-size:min(2rem,4.6vh)}
-.ask{display:grid;gap:1.25rem;padding:1.375rem 1.5rem 1.5rem;margin-left:-1.5rem;width:min(26rem,100% + 1.5rem);background:linear-gradient(90deg,rgba(194,44,51,.24),rgba(194,44,51,.04));box-shadow:inset 4px 0 0 var(--blood)}.ask p{font-size:1.1875rem;max-width:30ch}.ask .bar{display:flex;gap:0.625rem}
+.ask{display:grid;gap:1.25rem;padding:1.375rem 1.5rem 1.5rem;margin-left:-1.5rem;width:min(26rem,100% + 1.5rem);background:linear-gradient(90deg,rgba(194,44,51,.24),rgba(194,44,51,.04));box-shadow:inset 4px 0 0 var(--blood)}.ask p{font-size:1.1875rem;max-width:30ch;text-wrap:balance}.ask .bar{display:flex;gap:0.625rem}
 button.danger{--e1:#f0a09b;--e2:#2a0608;--f1:#b43237;--f2:#6f1519;color:#ffe9e6}button.danger:hover{color:#fff}
 
 /* ---------- result: the champion stands on the right, the words on the left */
@@ -243,7 +243,8 @@ button.danger{--e1:#f0a09b;--e2:#2a0608;--f1:#b43237;--f2:#6f1519;color:#ffe9e6}
 #end>*{transition:opacity .4s ease .1s,transform .5s var(--ease) .1s}@starting-style{#end.on>*{opacity:0;transform:translateX(-1.125rem)}}
 
 @media(max-width:900px){#menu,#loading{padding-left:calc(5vw + 2.75rem)}#loadT{left:calc(5vw + 2.75rem)}}
-@media(max-width:760px){.mbtn small{display:none}.rail{padding:0 1.5rem 0 3.75rem}#endT{max-width:88vw}}
+@media(max-width:1180px){#diffRow .note{display:none}}
+@media(max-width:760px){.mbtn small{display:none}.rail{width:100%;padding:0 1.5rem 0 3.75rem}#endT{max-width:88vw}}
 
 /* ---------- Survival: between two fights, and the run at a glance */
 #sv{align-items:flex-start;justify-content:flex-end;gap:min(2rem,4vh);padding:0 max(1.75rem,8vw) min(2.5rem,5vh);background:linear-gradient(90deg,rgba(var(--void),.95),rgba(var(--void),.7) 42%,rgba(var(--void),.05) 72%),linear-gradient(0deg,rgba(var(--void),.92),transparent 38%);backdrop-filter:none}
