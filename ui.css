@@ -77,7 +77,7 @@ button.primary.off{color:var(--steel);background:linear-gradient(180deg,#2b333c,
 
 /* ---------- champion select: portrait walls left and right, the champion large in the middle with nothing around them */
 #pick{--g:0.25rem;--ch:calc((100vh - 12.5rem - 3*var(--g))/4);--cw:min(calc(var(--ch)*.84),calc((94vw - 27rem)/6));--nm:clamp(0.75rem,calc(var(--cw)*.125),1.25rem);--nh:calc(var(--nm)*1.75);justify-content:flex-start;gap:0;padding:0 3vw;overflow:hidden;isolation:isolate;background:#05080b;backdrop-filter:none}
-#pick::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--void),.86) 0,rgba(var(--void),.72) 24%,transparent 38% 62%,rgba(var(--void),.72) 76%,rgba(var(--void),.86)),linear-gradient(180deg,rgba(var(--void),.8),transparent 16% 74%,rgba(var(--void),.92) 96%)} /* the walls of cards stay dark, the middle stays open */
+#pick::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--void),.86) 0,rgba(var(--void),.72) 24%,transparent 38% 62%,rgba(var(--void),.72) 76%,rgba(var(--void),.86)),linear-gradient(180deg,rgba(var(--void),.8),transparent 16% 68%,rgba(var(--void),.9) 92%)} /* the walls of cards stay dark, the middle stays open */
 .top{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.375rem;width:100%;height:6rem;text-align:center}
 .top h2{font-size:min(2.5rem,5.4vh)}.top p{font-size:0.9375rem;color:var(--steel)}.top p:empty{display:none}
 #diffRow{position:absolute;z-index:2;right:3vw;top:1.5rem;display:none;align-items:center;gap:0.875rem}#diffRow.show{display:flex}

@@ -3278,12 +3278,12 @@ pole:{n:480,b:[...[0,30,60,90,120,150].map((t,i)=>[t,i?undefined:'Idle_Loop',i%2
 // Yellowman's low perch: right knee up by the shoulder, left leg stretched out to the side, right hand on the floor, left arm cocked behind him, eyes up
 const PERCH={Spine:[-.05,.80,.62],Spine1:[-.08,.76,.65],Spine2:[-.08,.80,.60],Neck:[.05,.86,.5],RightUpLeg:[-.62,.30,.72],RightLeg:[.10,-1,-.42],LeftUpLeg:[.90,-.16,.40],LeftLeg:[.93,-.42,-.04],...R2([-.10,-1,.22],[.08,-1,.16]),...L2([.80,.18,-.56],[.42,.62,-.62])};
 const IDLE='Idle_Loop',HOLD={
-volkar:[IDLE,{...R2([-.72,-.62,.25],[-.3,.12,.95]),...HIPL,Blade:[-.06,1,.04]}],
+volkar:[IDLE,{...R2([-.50,-.86,.10],[-.42,-.50,.76]),...HIPL,Blade:[-.10,1,.05]}],
 kade:[IDLE,B2([-.62,-.8,.15],[-.5,-.7,.5])],
 ravenna:[IDLE,{Neck:[0,1,.12],...B2([-.85,-.35,.35],[-.5,.65,.6])}],
 bulwark:[IDLE,{Neck:[0,.95,.3],...B2([-.8,-.42,.4],[.8,.05,.55])}],
-chris:[IDLE,{...R2([-.62,-.7,.35],[-.3,.35,.88]),Blade:[-.3,.94,-.1],...L2([.5,-.55,.55],[-.95,.62,.12])}],
-dt:[IDLE,{...R2([-.86,-.42,.3],[-.35,.42,.84]),Blade:[-.12,1,-.02],...L2([.6,-.75,.25],[.35,-.75,.55])}],
+chris:[IDLE,{...R2([-.62,-.76,.20],[-.42,-.05,.91]),Blade:[-.26,.95,.16],...L2([.5,-.55,.55],[-.95,.62,.12])}],
+dt:[IDLE,{...R2([-.62,-.78,.10],[-.45,-.40,.80]),Blade:[-.12,1,.02],...L2([.6,-.75,.25],[.35,-.75,.55])}],
 ember:[IDLE,{Neck:[0,1,.05],...B2([-.55,-.7,.4],[-.5,.3,.85])}],
 viridia:[IDLE,{...L2([.85,.05,.5],[.75,.4,.45]),...R2([-.55,-.7,.4],[.55,-.05,.8])}],
 thunraz:[IDLE,{...R2([-.7,-.45,.5],[-.3,.75,.6]),Blade:[-.35,.75,-.55],...L2([.55,-.65,.5],[-.35,.45,.8])}],
@@ -4013,7 +4013,7 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     S.environment=pm.fromScene(es,.03).texture;this.hall=HALL(low);S.add(this.stage=this.hall.g);
     // a warm key from the front left that throws the shadow, a little cold fill, the gate's light on both shoulders and the champion's own colour on one of them
     S.add(new THREE.HemisphereLight(0xc4d4ea,0x2a221e,.42));const k=this.key=new THREE.DirectionalLight(0xffeed8,2.5);k.position.set(-2.4,4.6,4.2);S.add(k);if(!low){k.castShadow=true;k.shadow.mapSize.set(1024,1024);Object.assign(k.shadow.camera,{left:-2.6,right:2.6,top:2.8,bottom:-2.4,near:1,far:12});k.shadow.bias=-.0006;k.shadow.normalBias=.02}
-    const c=new THREE.DirectionalLight(0xa9cdf2,1.5);c.position.set(2.6,3.6,-4.6);S.add(c);this.rim=new THREE.PointLight(0xffffff,9,9);this.rim.position.set(-1.8,2.3,-1.9);S.add(this.rim);
+    const c=new THREE.DirectionalLight(0xa9cdf2,1.5);c.position.set(2.6,3.6,-4.6);S.add(c);this.rim=new THREE.PointLight(0xffffff,9,4.6,1.6);this.rim.position.set(-1.7,2.5,-1.7);S.add(this.rim);
     cv.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY};this.vel=0;cv.setPointerCapture(e.pointerId)});
     cv.addEventListener('pointermove',e=>{if(!this.drag)return;const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;this.drag={x:e.clientX,y:e.clientY};this.vel=dx*.012;this.rot+=dx*.012;this.tilt=cl(this.tilt+dy*.004,-.10,.45);this.idle=0});
     const up=()=>{this.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)},
@@ -4026,16 +4026,19 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
   strike(name){const av=this.av;playClip(av,name,{once:1,key:'pv'+ ++this.cue,fade:.12});this.back=av.clips[name].duration*.95;this.t=0},
   salute(){if(!this.av)return;const m=this.av.ch.mv,x=m.heavy;this.strike(x.clip||'MX_'+x.mx);this.flash=1}, // locked in: one strong blow and a burst of light
   // the space the champion takes up, limb by limb: the box round everything that hangs on each bone, worked out once, and the weapon. Tells how far back the camera must stand
-  boxes(av){const M=new Map(),v=new THREE.Vector3(),grow=(o,f)=>{const b=M.get(o)||new THREE.Box3();f(b);M.set(o,b)};
-    av.wrap.traverse(m=>{if(!m.isMesh||m===av.guard||m.isInstancedMesh||m.material?.blending===THREE.AdditiveBlending)return;const P=m.geometry.attributes.position;if(!P)return;if(m.isSkinnedMesh){const I=m.geometry.attributes.skinIndex,W=m.geometry.attributes.skinWeight,B=m.skeleton.bones,inv=m.skeleton.boneInverses;for(let i=0;i<P.count;i+=3){let q=0,w=-1;for(let k=0;k<4;k++){const x=W.array[i*W.itemSize+k];if(x>w){w=x;q=I.array[i*I.itemSize+k]}}if(!B[q])continue;v.fromBufferAttribute(P,i).applyMatrix4(m.bindMatrix).applyMatrix4(inv[q]);grow(B[q],b=>b.expandByPoint(v))}}else if(m.visible&&m!==av.extra.cape?.mesh)grow(m,b=>{m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox)})});
-    const w=av.extra.weapon;if(w){w.updateMatrixWorld(true);w.traverse(m=>{if(m.isMesh&&m.visible&&m.material?.blending!==THREE.AdditiveBlending){m.geometry.computeBoundingBox();grow(m,b=>b.union(m.geometry.boundingBox))}})}return[...M]},
+  boxes(av){const M=new Map(),v=new THREE.Vector3(),o=new THREE.Vector3(),u=new THREE.Vector3(),mx=new THREE.Matrix4(),grow=(o,p)=>{let b=M.get(o);if(!b)M.set(o,b=new THREE.Box3());b.expandByPoint(p)},solid=m=>m.isMesh&&m.visible&&m!==av.guard&&!m.isInstancedMesh&&m.material?.blending!==THREE.AdditiveBlending&&m.geometry.attributes.position;
+    const each=(m,step,fn)=>{const g=m.geometry,P=g.attributes.position,I=g.index?.array,n=I?I.length:P.count;for(let i=0;i<n;i+=step){const k=I?I[i]:i;fn(v.fromBufferAttribute(P,k),k)}}; // through the index: several parts share one list of points
+    av.wrap.traverse(m=>{if(!solid(m)||m===av.extra.cape?.mesh)return;if(!m.isSkinnedMesh)return each(m,5,p=>grow(m,p));const{skinIndex:I,skinWeight:W}=m.geometry.attributes,B=m.skeleton.bones;m.skeleton.update();
+      const K=m.skeleton.boneMatrices;each(m,11,(p,i)=>{let q=0,w=-1,n=0;o.set(0,0,0);p.applyMatrix4(m.bindMatrix);for(let k=0;k<4;k++){const x=W.array[i*W.itemSize+k],b=I.array[i*I.itemSize+k];if(!x)continue;o.addScaledVector(u.copy(p).applyMatrix4(mx.fromArray(K,b*16)),x);n+=x;if(x>w){w=x;q=b}}
+        if(n&&B[q])grow(B[q],B[q].worldToLocal(m.localToWorld(o.divideScalar(n).applyMatrix4(m.bindMatrixInverse))))})}); // the same sum the graphics card does, so models that drive their own bones measure right too
+    av.extra.weapon?.traverse(m=>{if(solid(m))each(m,1,p=>grow(m,p))});return[...M]},
   fit(av,tx,ty){const v=_hp;let d=Math.max((1.86/ty+.2)/1.87,.75/tx);const pt=()=>{const r=Math.hypot(v.x,v.z)+.03;d=Math.max(d,((v.y+.03)/ty+.95*r)/1.87,Math.hypot(r/tx,r))};
     for(const[o,b]of av.boxes||(av.boxes=this.boxes(av)))for(let i=0;i<8;i++){v.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).applyMatrix4(o.matrixWorld);pt()}
     const w=av.extra.whip;if(w){const P=w.geometry.attributes.position;for(let i=0;i<P.count;i+=16){v.fromBufferAttribute(P,i).applyMatrix4(w.matrixWorld);pt()}}return d},
   // the champion holds their own pose and every few seconds shows off a strike
   tick(dt){if(!this.r)return;const cv=this.r.domElement,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
     if(this.w!==w||this.h!==h){this.w=w;this.h=h;this.r.setPixelRatio(Math.min(devicePixelRatio||1,2,Math.sqrt((gfxStep()[0]==='low'?9e5:3.4e6)/(w*h))));this.r.setSize(w,h,false);this.d=0}
-    const av=this.av,ch=av?.ch,ready=av&&this.want===ch;this.clock+=dt;this.lit=cl(this.lit+(ready?dt*1.9:-dt*6),0,1);this.flash*=1-dk(.05,dt);
+    const av=this.av,ch=av?.ch,ready=av&&this.want?.id===ch.id;this.clock+=dt;this.lit=cl(this.lit+(ready?dt*1.9:-dt*6),0,1);this.flash*=1-dk(.05,dt);
     if(av){this.t+=dt;if(this.t>5.2){const m=ch.mv,seq=[m.light2,m.heavy,m.fheavy,m.light3].map(x=>x.clip||'MX_'+x.mx);this.strike(seq[this.cue%4])}
       if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,this.st[0],{...this.st[1],key:'st'+this.cue,fade:.25})}
       if(!this.drag){this.idle+=dt;this.rot+=this.vel*dt*60;this.vel*=1-dk(.08,dt);if(this.turn){this.rot=lerp(this.rot,-.45,dk(.085,dt));if(this.rot>-.47)this.turn=0}else if(this.idle>4)this.rot+=dt*.28*cl((this.idle-4)/1.5,0,1)}else this.turn=0;
@@ -4045,7 +4048,7 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     // the free space between the two walls of cards: the champion fills it from the floor line up, whatever their size
     const q=$('prevWrap').getBoundingClientRect(),o=cv.getBoundingClientRect(),C=this.cam,t=Math.tan(C.fov*PI/360),ty=t*q.height/h,tx=t*q.width/h,need=av?this.fit(av,tx*.97,ty):this.d||5;
     this.d=this.d?lerp(this.d,need,dk(need>this.d?.30:.045,dt)):need;const look=.92*ty*this.d,z=this.d*(1+.035*(1-this.lit)**2),a=this.tilt;C.aspect=w/h;C.position.set(0,look*.86+Math.sin(a)*z,Math.cos(a)*z);C.lookAt(0,look,0);C.setViewOffset(w,h,w/2-(q.left-o.left+q.width/2),h/2-(q.top-o.top+q.height/2),w,h);
-    const k=this.lit**1.6;this.r.toneMappingExposure=.035+.9*k+this.flash*.35;this.rim.intensity=(6+10*this.flash)*(.4+.6*this.lit);this.hall.tick(this.clock,this.r.getPixelRatio()*h/900,this.flash);this.r.render(this.scene,C)}};
+    const k=this.lit**1.6;this.r.toneMappingExposure=.035+.9*k+this.flash*.35;this.rim.intensity=(7+12*this.flash)*(.35+.65*this.lit);this.hall.tick(this.clock,this.r.getPixelRatio()*h/900,this.flash);this.r.render(this.scene,C)}};
 function champInfo(ch){const panel=$('pickInfo');if(panel.dataset.id===ch.id)return;panel.dataset.id=ch.id;panel.style.setProperty('--c',ch.accent);Preview.show(ch);const h=$('pickName');h.textContent=ch.name;h.getAnimations().forEach(a=>{a.cancel();a.play()})}
 let movesBack='menu';
 const KEYCAP=k=>k.split(' ').map(x=>x==='+'||x==='or'?x:/^(forward|back)$/.test(x)?x:`<kbd>${x}</kbd>`).join(' ');
