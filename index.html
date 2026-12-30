@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Balayya War</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M32 2 48 32 32 62 16 32Z%27 fill=%27%23ffd24a%27/%3E%3Cpath d=%27M32 2 40 32 32 62 24 32Z%27 fill=%27%23ff5a1f%27/%3E%3C/svg%3E">
-<link rel="preload" as="image" href="lib/pics/menu.webp?v=20261229230312">
+<link rel="preload" as="image" href="lib/pics/menu.webp?v=20261230154125">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="lib/fonts/cinzel-900.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="lib/fonts/saira-x-800.woff2">
-<link rel="stylesheet" href="ui.css?v=20261229230312">
+<link rel="stylesheet" href="ui.css?v=20261230154125">
 </head><body>
 <canvas id="gl"></canvas><canvas id="hud" width="1280" height="720"></canvas>
 
-<div class="ov on" id="loading" style="--pic:url(lib/pics/menu.webp?v=20261229230312)"><h1 class="logo" id="loadH">Balayya War</h1><div class="loadbox"><div id="loadBar" aria-hidden="true"><i></i></div><p id="loadT" role="status">Loading…</p></div></div>
+<div class="ov on" id="loading" style="--pic:url(lib/pics/menu.webp?v=20261230154125)"><h1 class="logo" id="loadH">Balayya War</h1><div class="loadbox"><div id="loadBar" aria-hidden="true"><i></i></div><p id="loadT" role="status">Loading…</p></div></div>
 <script>
 // the gold line follows the files as they arrive; the numbers are megabytes, for the big ones. A new big file at start-up belongs in this list.
 {const MB={assets:1.2,audio:4,fightanims:2.2,bodies:2.4,surf:1.7,fx:4.7,arena8:2.1,f_volkar:1.8,three:.6,game:.5},all=Object.values(MB).reduce((a,b)=>a+b);let got=0;
@@ -143,23 +143,23 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
 addEventListener('error',e=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on'))t.textContent='Something went wrong while loading. Press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload.'});
 setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getElementById('loading').classList.contains('on')&&t.textContent.startsWith('Loading'))t.textContent='Still loading… on a slow connection this can take a minute. If it never finishes, press Ctrl+Shift+R.'},25000);
 </script>
-<script src="lib/peerjs.min.js?v=20261229230312"></script>
-<script src="lib/three.min.js?v=20261229230312"></script>
-<script src="lib/GLTFLoader.js?v=20261229230312"></script>
-<script src="lib/CopyShader.js?v=20261229230312"></script>
-<script src="lib/EffectComposer.js?v=20261229230312"></script>
-<script src="lib/RenderPass.js?v=20261229230312"></script>
-<script src="lib/ShaderPass.js?v=20261229230312"></script>
-<script src="lib/Reflector.js?v=20261229230312"></script>
-<script src="lib/assets.js?v=20261229230312"></script>
-<script src="lib/audio.js?v=20261229230312"></script>
-<script src="lib/bodies.js?v=20261229230312"></script>
-<script src="lib/fightanims.js?v=20261229230312"></script>
-<script src="lib/osanims.js?v=20261229230312"></script>
-<script src="hair.js?v=20261229230312"></script>
-<script src="swings.js?v=20261229230312"></script>
-<script src="powers.js?v=20261229230312"></script>
-<script src="arenafx.js?v=20261229230312"></script>
-<script src="survival.js?v=20261229230312"></script>
-<script src="game.js?v=20261229230312"></script>
+<script src="lib/peerjs.min.js?v=20261230154125"></script>
+<script src="lib/three.min.js?v=20261230154125"></script>
+<script src="lib/GLTFLoader.js?v=20261230154125"></script>
+<script src="lib/CopyShader.js?v=20261230154125"></script>
+<script src="lib/EffectComposer.js?v=20261230154125"></script>
+<script src="lib/RenderPass.js?v=20261230154125"></script>
+<script src="lib/ShaderPass.js?v=20261230154125"></script>
+<script src="lib/Reflector.js?v=20261230154125"></script>
+<script src="lib/assets.js?v=20261230154125"></script>
+<script src="lib/audio.js?v=20261230154125"></script>
+<script src="lib/bodies.js?v=20261230154125"></script>
+<script src="lib/fightanims.js?v=20261230154125"></script>
+<script src="lib/osanims.js?v=20261230154125"></script>
+<script src="hair.js?v=20261230154125"></script>
+<script src="swings.js?v=20261230154125"></script>
+<script src="powers.js?v=20261230154125"></script>
+<script src="arenafx.js?v=20261230154125"></script>
+<script src="survival.js?v=20261230154125"></script>
+<script src="game.js?v=20261230154125"></script>
 </body></html>
