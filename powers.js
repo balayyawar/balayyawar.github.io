@@ -114,7 +114,8 @@ const LOOK={
   emit(on?34:16,()=>{const u=R(.6,9);cloud(on?1:2,x0+d*u,y+R(-.35,.35),.2,R(.1,.3),R(.2,.4),c,.7,d*5,R(-1,1),1)})},
  prism(p,x,y,c){const f=p.o;hand(f,'Left');const fx=A.x,fy=A.y,d=p.dir,a=prismAim(f),k=Math.min(1,p.life/10);beam(fx,fy,fx+d*Math.cos(a)*18,fy-Math.sin(a)*18,.62*k,'#ffffff',1,{rough:.18,prism:1,open:1.3});hold(2,fx,fy,.25,.7*k,'#cdb4ff',1);
   emit(26,()=>{const u=R(.5,8);cloud(2,fx+d*u,fy-Math.sin(a)*u+R(-.45,.45),.25,R(.08,.2),R(.2,.45),['#ff5a5a','#ffd04a','#5aff8a','#5ab4ff','#c86aff'][Math.random()*5|0],.9,d*4,R(-1.4,1.4),1)})},
- slam(p,x,y,c){const f=p.o,k=p.life/8;beam(x,0,x,5,.42*k+.08,c,k,{rough:.5,open:.01,far:1});if(once(p,'m'+(p.off||0)+(p.x/60|0),.25)&&f.ch.id!=='dt'){for(let i=0;i<9;i++)spike(f.ch.id==='brakka'?'rock':'rock',x+R(-.9,.9),R(.35,.85),R(0,.05),.3)}},
+ slam(p,x,y,c){const f=p.o,k=p.life/8;if(!p.heavy)beam(x,0,x,5,.42*k+.08,c,k,{rough:.5,open:.01,far:1});if(p.heavy){if(once(p,'h',.25))for(let i=0;i<8;i++){const sd=i%2?1:-1,q=R(.25,1.15);spikes.push({k:'rock',x:x+sd*q,h:R(.42,.72)*(1.25-q*.5),t:-q*.05,stay:.55,z:R(-.5,.35),a:-sd*R(.55,1.05),r:R(0,6),w:R(1.7,2.6)})}}
+  else if(once(p,'m'+(p.off||0)+(p.x/60|0),.25)&&f.ch.id!=='dt'){for(let i=0;i<9;i++)spike(f.ch.id==='brakka'?'rock':'rock',x+R(-.9,.9),R(.35,.85),R(0,.05),.3)}},
  hexburst(p,x,y,c){const k=p.life/22;beam(x,0,x,5.6,.9*k+.1,c,k,{rough:.8,open:.01,far:1});for(let i=0;i<7;i++){const a=T*3+i*.9,h=(1-k)*3.2+i*.22;piece('blade',x+Math.cos(a)*.75,h,Math.sin(a)*.5,1.7,.6,1.7,0,a,0,c,1.5)}},
  hex(p,x,y,c){const a=T*3;piece('blade',x,y,.1,2.6,.55,2.6,.3,a,.2,c,1.3);hold(2,x,y,.05,.52,c,.85);emit(30,()=>cloud(2,x+R(-.12,.12),y+R(-.12,.12),.1,R(.08,.18),R(.25,.5),c,.7,-p.vx*.1,R(-.3,.3),1))},
  hexbolt(p,x,y,c){const an=Math.atan2(-p.vy,p.vx);piece('blade',x,y,.1,1.7,.75,1.7,0,0,an-PI/2,c,1.4);hold(2,x,y,.05,.3,c,.8);strip([x,y,.05,x-p.vx*.035,y+p.vy*.035,.05,x-p.vx*.07,y+p.vy*.07,.05],[.13,.01],c,.7)},

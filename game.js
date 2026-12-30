@@ -32,7 +32,7 @@ const ROSTER=[
  hp:1045,spd:4.0,jump:16,accent:'#d6e2f0',weapon:'sword',light:{dmg:36,reach:82,s:6,r:12},heavy:{dmg:77,reach:146,s:18,r:28,pose:'swing',clip:'CUT_down'},
  fin:'upper',finName:'Hostile Takeover',finClip:'CUT_rise',special:'charge',sname:'Shoulder Merger',ult:'verdict',uname:'EXECUTIVE DECISION'},
 {id:'dt',name:'Double Trouble',title:'The Twin Storm',style:'Big-bellied trishul warrior with his own echo. Slow and tough; every strike lands twice.',
- body:'male',scale:1.1,echo:true,mp:{skin:'m2',tone:'#c3af99',stub:.35},hairColor:'#15110f',
+ body:'male',scale:1.1,echo:true,mp:{skin:'m2',tone:'#c3af99'},hairColor:'#15110f',
  hp:745,spd:4.1,jump:16,accent:'#7aa8ff',weapon:'trishul',light:{dmg:33,reach:85,s:6,r:12},heavy:{dmg:70,reach:148,s:17,r:28,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
@@ -44,7 +44,7 @@ const ROSTER=[
  trim:'#39ff88',hp:1100,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'},
 {id:'thunraz',name:'Odinson',title:'Hammer of the North',style:'Bearded Norse thunder god. His hammer flies out and comes back; his super calls down a storm.',
- body:'male',scale:1.15,mp:{skin:'m1',tone:'#ffe6d8',beard:1.4,stub:.6,eye:'blue',eyeGlow:'#ffb020',brow:'#b98a40'},hairColor:'#b98a40',
+ body:'male',scale:1.15,mp:{skin:'m1',tone:'#ffe6d8',beard:1.0,stub:.5,eye:'blue',brow:'#8a683c'},hairColor:'#96733f',
  trim:'#d4a843',hp:945,spd:4.3,jump:17,accent:'#ffb020',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Thunder Uppercut',finClip:'Sword_Regular_A',special:'hammer',sname:'Hammer Throw',ult:'thunder',uname:'BRING THE THUNDER'},
 {id:'kestrel',name:'Kestrel',title:'The Sky Forge',style:'Armoured flyer with palm repulsors. Her super takes off and rains homing micro-missiles.',
@@ -71,7 +71,7 @@ const ROSTER=[
  body:'male',scale:1.15,mp:{skin:'m2',tone:'#cbb09c',stub:.2,brow:'#d8d8da'},hairColor:'#f2f2f4',
  trim:'#e6b93e',hp:1040,spd:3.9,jump:15,accent:'#ffd34a',weapon:'baton',light:{dmg:41,reach:84,s:7,r:13},heavy:{dmg:88,reach:124,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Crescendo',finClip:'Sword_Regular_A',special:'chakri',sname:'Chakri Spin',ult:'smog',uname:'THE GREEN CURTAIN'},
-{id:'onyx',name:'Vendiman',title:'Heart of the Furnace',style:'Black-armoured powerhouse. Twin homing missiles; his super fires a beam from his red core.',
+{id:'onyx',name:'Vendiman',title:'Heart of the Furnace',style:'Black-armoured powerhouse. Twin rockets that fly dead straight; his super fires a beam from his red core.',
  body:'male',scale:1.1,mp:{skin:'m1',hood:1},hairColor:'#111',
  hp:1155,spd:4.6,jump:18,accent:'#ff3355',weapon:'fists',light:{dmg:38,reach:80,s:6,r:11},heavy:{dmg:80,reach:112,s:14,r:24,pose:'swing',clip:'Melee_Hook'},
  fin:'hook',finName:'Piston Hook',finClip:'Melee_Hook',special:'micro',sname:'Twin Missiles',ult:'corebeam',uname:'CORE BURN'},
@@ -109,7 +109,7 @@ const ROSTER=[
  fin:'hook',finName:'Breaker Hook',finClip:'Melee_Hook',special:'bolt',sname:'Spark Shot',ult:'fingers',uname:'HIGH VOLTAGE'}];
 const SUPER_LINE={volkar:'The sky answers to me!',kade:'Target locked. Lance away!',ravenna:'Can you count my shadows?',bulwark:'The mountain moves!',
   ember:'Burn, little star!',onyx:'Core at full burn!',mayavi:'Mind the gap!',pandaman:'Get them, little ones!',clawman:'Every claw finds you!',lucy:'Every colour, all at once!',jamuni:'Every colour of pain!',kestrel:'Targets painted. Firing everything!',skein:'All tied up!',yellowman:'Three from each hand!',glint:'Look me in the eyes!',pole:'Danger! High voltage!'}; // Double Trouble uses the creator's recorded line; Prajwalas Chris and Odinson have no spoken line
-const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:10,a:2,r:36,pose:'swing',leap:1,clip:'NinjaJump_Start'}};
+const SPECIAL={charge:{s:12,a:10,r:25,pose:'jab',dash:1,dmg:62,reach:64,kb:13,stun:24,kd:1,clip:'Sword_Regular_B'},dash:{s:8,a:14,r:16,pose:'jab',dash:1,dmg:76,reach:60,kb:9,stun:22,clip:'Sword_Regular_B'},blink:{s:14,a:6,r:22,pose:'swing',dmg:55,reach:100,kb:9,stun:22,clip:'Sword_Regular_A'},leap:{s:12,a:2,r:42,pose:'swing',leap:1}};
 for(const c of ROSTER)c.mv={
   light:{kchain:'fheavy',s:c.light.s,a:4,r:c.light.r,dmg:c.light.dmg,reach:c.light.reach,kb:4,stun:16,pose:'jab',chain:'light2',name:'Jab',mx:'jab'},
   light2:{kchain:'fheavy',s:6,a:4,r:11,dmg:Math.round(c.light.dmg*1.1),reach:c.light.reach+5,kb:5,stun:17,pose:'cross',chain:'light3',name:'Cross',mx:'cross'},
@@ -197,7 +197,7 @@ const PLAY={
  skein:[['Rushdown','Mix-up'],'Close','jumps highest, pulls them in','low damage per hit','Yank them in with silk, then sweep or launch.'],
  abra:[['Technical','Zoner'],'Far','the longest stun: Stopped Clock','poor up close','Keep them out with seconds; a Stopped Clock is a free combo.'],
  dhamaka:[['Zoner','Weapon specialist'],'Far','floor chakris, blasts that push away','slow feet','Make them jump the chakri and meet them with the launcher.'],
- onyx:[['Grappler','Zoner'],'Middle','homing missiles, shrugs off light blows','heavy, slow recovery','Follow the missiles in: they must block, so throw them.'],
+ onyx:[['Grappler','Zoner'],'Middle','two rockets at once, shrugs off light blows','heavy, slow recovery; the rockets can be jumped','Follow the rockets in: they must block or jump, so throw them.'],
  mayavi:[['Mix-up'],'Close','vanishes, strikes from behind','weak if they guess right','Show them the front, then hit the back.'],
  jamuni:[['Grappler','Balanced'],'Middle','ground-shaking blows, shrugs off light ones','the slowest feet','Royal Stomp to lift them, Golden Backhand to send them off.'],
  lucy:[['Balanced','Zoner'],'Middle','a shield that pushes everyone back','needs space','Prism Push for room, then rule it with the special.'],
@@ -330,7 +330,13 @@ Object.assign(P3,{
  gbLeap:mp(STANCE,{Spine:[0,1,.2],Neck:[0,1,.06],RightArm:[-.62,.35,.7],RightForeArm:[-.1,.95,.3],LeftArm:[.62,.35,.7],LeftForeArm:[.1,.95,.3],RightUpLeg:[-.2,-.9,-.4],RightLeg:[-.1,-.72,-.7],LeftUpLeg:[.22,-.35,.9],LeftLeg:[.08,-.95,-.3]}),
  gbCock:mp(STANCE,{Spine:[0,1,-.3],Neck:[0,1,.3],RightArm:[-.7,.68,.14],RightForeArm:[.5,.7,-.5],LeftArm:[.7,.68,.14],LeftForeArm:[-.5,.7,-.5],RightUpLeg:[-.26,-.66,.7],RightLeg:[-.1,-.55,-.83],LeftUpLeg:[.26,-.36,.9],LeftLeg:[.1,-.72,-.7]}),
  gbDrop:mp(STANCE,{Spine:[0,.9,.44],Neck:[0,.86,.5],RightArm:[-.42,.2,.9],RightForeArm:[.24,-.1,.97],LeftArm:[.42,.2,.9],LeftForeArm:[-.24,-.1,.97],RightUpLeg:[-.3,-.8,.5],RightLeg:[-.1,-.8,-.6],LeftUpLeg:[.3,-.55,.8],LeftLeg:[.1,-1,-.12]}),
- gbHit:mp(STANCE,{Spine:[0,.52,.85],Neck:[0,.62,.78],RightArm:[-.42,-.82,.42],RightForeArm:[.16,-.97,.2],LeftArm:[.42,-.82,.42],LeftForeArm:[-.16,-.97,.2],RightUpLeg:[-.36,-.9,.05],RightLeg:[-.1,-.22,-.97],LeftUpLeg:[.42,-.08,.9],LeftLeg:[.08,-1,-.06],dy:-.42})});
+ gbHit:mp(STANCE,{Spine:[0,.52,.85],Neck:[0,.62,.78],RightArm:[-.42,-.82,.42],RightForeArm:[.16,-.97,.2],LeftArm:[.42,-.82,.42],LeftForeArm:[-.16,-.97,.2],RightUpLeg:[-.36,-.9,.05],RightLeg:[-.1,-.22,-.97],LeftUpLeg:[.42,-.08,.9],LeftLeg:[.08,-1,-.06],dy:-.42}),
+ // Crater Leap: sinks and winds up, throws both arms high to lift his weight, right fist drawn back at the top, legs reaching for the floor, lands in a deep squat with that fist in the ground
+ clLoad:mp(STANCE,{Spine:[0,.62,.78],Neck:[0,.86,.5],RightArm:[-.55,-.35,-.75],RightForeArm:[-.35,-.55,-.75],LeftArm:[.55,-.35,-.75],LeftForeArm:[.35,-.55,-.75],RightUpLeg:[-.50,-.42,.76],RightLeg:[-.08,-.80,-.60],LeftUpLeg:[.50,-.40,.77],LeftLeg:[.10,-.82,-.56],dy:-.34}),
+ clRise:mp(STANCE,{Spine:[0,1,-.06],Neck:[0,1,.18],RightArm:[-.50,.80,.35],RightForeArm:[-.12,1,.10],LeftArm:[.50,.80,.35],LeftForeArm:[.12,1,.10],RightUpLeg:[-.20,-.95,-.24],RightLeg:[-.08,-.80,-.60],LeftUpLeg:[.22,-.98,.05],LeftLeg:[.08,-.90,-.44]}),
+ clCock:mp(STANCE,{Spine:[-.10,1,-.10],Neck:[0,.92,.4],RightArm:[-.78,.46,-.42],RightForeArm:[.10,.92,-.38],LeftArm:[.45,.10,.90],LeftForeArm:[.10,.05,1],RightUpLeg:[-.42,-.20,.90],RightLeg:[-.12,-.72,-.70],LeftUpLeg:[.42,-.05,.92],LeftLeg:[.12,-.85,-.50]}),
+ clDrop:mp(STANCE,{Spine:[.05,.86,.50],Neck:[0,.84,.54],RightArm:[-.45,.30,.84],RightForeArm:[.12,-.20,.97],LeftArm:[.85,.05,-.30],LeftForeArm:[.55,.10,-.60],RightUpLeg:[-.34,-.72,.62],RightLeg:[-.08,-1,-.06],LeftUpLeg:[.36,-.66,.66],LeftLeg:[.10,-1,.02]}),
+ clHit:mp(STANCE,{Spine:[-.06,.46,.89],Neck:[0,.74,.67],RightArm:[-.22,-.86,.46],RightForeArm:[.12,-1,.05],LeftArm:[.80,.42,-.52],LeftForeArm:[.38,.80,-.48],RightUpLeg:[-.62,-.20,.76],RightLeg:[-.06,-.92,-.40],LeftUpLeg:[.62,-.14,.77],LeftLeg:[.10,-.94,-.34],dy:-.46})});
 P3.grab2=P3.clinch;
 const poseMix=(a,b,k)=>{const o={};for(const n of new Set([...Object.keys(a),...Object.keys(b)])){const u=a[n],v=b[n];if(n==='dy')o.dy=lerp(u||0,v||0,k);else if(u&&v)o[n]=u.map((x,i)=>x+(v[i]-x)*k);else if(k<.5?u:v)o[n]=u||v}if(!('dy'in o))o.dy=0;return o};
 P3.butt2=P3.butt1;P3.qs2=P3.qs1;
@@ -657,7 +663,7 @@ diffuseColor.rgb*=.72+.28*smoothstep(.0,.32,wp.y);normal=bump(normal,g.xyz*faceD
 #include <clearcoat_normal_fragment_begin>`)};m.customProgramCacheKey=()=>key()+k}return look}
 // Body proportions of the creator's own models: each limb longer or shorter along its bone, the trunk by height and by width at hip, waist, chest and shoulder; W = how thick a segment is.
 // Their files stay as made: every point keeps its first place in `rest`, and that is what the materials are painted by. The head only moves, so faces are untouched.
-const SHAPE={lucy:{torso:.955,sho:1.05,armL:1.22,armR:.95,foreL:.98,foreR:1.09,leg:1.07},clawman:{torso:.90,hip:.98,waist:.96,chest:.94,sho:.96,arm:1.08,fore:1.08,leg:1.09,upperarmW:.95,thighW:.93},pandaman:{torso:.90,chest:.98,sho:1.03,fore:1.16,leg:1.09},yellowman:{torso:.95,arm:1.09,fore:1.08,leg:1.06,lowerarmW:1.06,calfW:1.16}};
+const SHAPE={lucy:{torso:.955,sho:1.05,armL:1.22,armR:.95,foreL:.98,foreR:1.09,leg:1.07},clawman:{torso:.90,hip:.98,waist:.96,chest:.94,sho:.96,arm:1.08,fore:1.08,leg:1.09,upperarmW:.95,thighW:.93},pandaman:{torso:.90,chest:.98,sho:1.03,fore:1.16,leg:1.09},yellowman:{torso:.97,waist:1.02,chest:1.13,sho:1.11,arm:1.07,fore:1.06,leg:1.06,upperarmW:1.24,lowerarmW:1.20,thighW:1.09,calfW:1.24}};
 const SEGS={upperarm:['lowerarm','arm'],lowerarm:['hand','fore'],thigh:['calf','leg'],calf:['foot','leg']};
 function shaper(id,H){const k=SHAPE[id],V=THREE.Vector3,N={},hy=H.pelvis.y,ny=H.neck_01.y,sy=H.upperarm_l.y,cx=H.pelvis.x,cz=H.spine_02.z,Y=[hy,hy+(sy-hy)*.38,sy-(sy-hy)*.16,sy,ny],W=['hip','waist','chest','sho'].map(n=>k[n]??1).concat(1),g=(n,s)=>k[n+s.toUpperCase()]??k[n]??1;
   const wide=y=>{if(y<=Y[0])return W[0];for(let i=1;i<5;i++)if(y<Y[i])return lerp(W[i-1],W[i],THREE.MathUtils.smoothstep(y,Y[i-1],Y[i]));return 1};
@@ -1508,7 +1514,7 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh
   BODIES.bones.forEach((n,i)=>heads[n]=C.heads[i]);const bones=placeBones(scn,BODIES.bones,n=>heads[n]),skel=new THREE.Skeleton(BODIES.bones.map(n=>bones[n])),key=k=>C.parts.find(p=>p.startsWith(k));
   const put=(g,mat,name)=>{const m=new THREE.SkinnedMesh(g,mat);m.name='mp_'+name;scn.add(m);m.bind(skel,m.matrixWorld);return m};
   gl.body=put(geo.body,new THREE.MeshStandardMaterial({map:await mpTex('skin:'+M.skin),roughness:.52,envMapIntensity:.7}),'body');
-  if(!M.hood)put(geo.eyes,new THREE.MeshPhysicalMaterial({map:await mpTex('eye:'+(M.eye||'brown')),roughness:.15,clearcoat:1,clearcoatRoughness:.04,...M.eyeGlow?{color:M.eyeGlow,emissive:M.eyeGlow,emissiveIntensity:.7}:{}}),'eyes');
+  if(!M.hood)put(geo.eyes,new THREE.MeshPhysicalMaterial({map:await mpTex('eye:'+(M.eye||'brown')),roughness:.15,clearcoat:1,clearcoatRoughness:.04}),'eyes');
   const strand=async(k,c,gain,rough=.6,base=.28)=>{const m=new THREE.MeshStandardMaterial({map:await mpTex(key(k)),roughness:rough,envMapIntensity:.4,alphaTest:.03,transparent:true,depthWrite:false}),l=new THREE.Color(c).convertSRGBToLinear();m.onBeforeCompile=s=>{s.uniforms.uHair={value:l};s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nuniform vec3 uHair;`).replace('#include <map_fragment>',`#include <map_fragment>\ndiffuseColor.rgb=uHair*(${base.toFixed(2)}+dot(diffuseColor.rgb,vec3(.3,.6,.1))*${gain.toFixed(2)});`)};m.customProgramCacheKey=()=>'mpstrand'+gain+base;put(geo[k],m,k)};
   if(!M.hood){await strand('eyebrows',M.brow||ch.hairColor,1,.7,.62);await strand('eyelashes','#0c0908',.3)}
   const K=await fitOf(ch);gl.kit={K,T:await kitTex(K,ch.view),mesh:put(K.geo[''],new THREE.MeshStandardMaterial(),'kit')};
@@ -1789,7 +1795,7 @@ function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,st
   case'grabbed':{const a=game.F[f.thrA],t=a.mt+(a.av?.frac||0);if(grabOf(a)==='slam')return['MX_knockdown',{once:1,time:LAY*easeInOut(cl((t-10)/13,0,1)),key:'held',fade:.08}];return['MX_fight_idle',{fade:.08}]}
   case'held':return['MX_launched',{once:1,time:.3,key:'held',fade:.2}];
   case'win':{const w=actOf(f);if(w)return w.clip}return['MX_'+(MX_WIN[c.id]||(f.turn?'jabcross':'win_box')),{once:1}];
-  case'attack':if(m.roll&&!m.mx)return['Roll',{once:1,time:f.av.clips.Roll.duration*lerp(.80,.03,cl((f.mt+(f.av.frac||0))/(m.s+m.r-2),0,1)),key:'a'+f.mvId,fade:.06}];if(m.roll&&m.mx)return['MX_'+m.mx,{once:1,time:(f.mt+(f.av.frac||0))/(m.s+m.r)*(f.av.clips['MX_'+m.mx].duration-.01),key:'a'+f.mvId,fade:.06}];if(m.mx)return['MX_'+m.mx,{once:1,time:mxTime(f,f.av,MX_META[c.body+'MX_'+m.mx]),key:'a'+f.mvId,fade:.06}];
+  case'attack':if(m.leap)return['MX_fight_idle',{fade:.08}];if(m.roll&&!m.mx)return['Roll',{once:1,time:f.av.clips.Roll.duration*lerp(.80,.03,cl((f.mt+(f.av.frac||0))/(m.s+m.r-2),0,1)),key:'a'+f.mvId,fade:.06}];if(m.roll&&m.mx)return['MX_'+m.mx,{once:1,time:(f.mt+(f.av.frac||0))/(m.s+m.r)*(f.av.clips['MX_'+m.mx].duration-.01),key:'a'+f.mvId,fade:.06}];if(m.mx)return['MX_'+m.mx,{once:1,time:mxTime(f,f.av,MX_META[c.body+'MX_'+m.mx]),key:'a'+f.mvId,fade:.06}];
     if(m.clip)return[m.clip,{once:1,time:attackTime(f,f.av),key:'a'+f.mvId,fade:.05}];return[m.air?'NinjaJump_Idle_Loop':'MX_fight_idle',{fade:.08}]} // the dive stomp, and moves posed by hand
   return stance}
 // a blocked blow is knocked aside with one arm, then the guard closes again
@@ -1833,7 +1839,7 @@ function poseFor(f){if(f.calm)return f.calm[1]||P3.none;switch(f.state){
   case'ult':if(f.ch.ult==='prism'||f.ch.ult==='field'){const a=prismAim(f);return{...P3.prismAim,LeftArm:[.04,-Math.sin(a),Math.cos(a)],LeftForeArm:[0,-Math.sin(a),Math.cos(a)]}} // the gauntlet fist tracks the opponent's chest
     if(f.ch.ult==='thunder')return f.mt<9?P3.raise:f.mt<34?P3.slam:P3.none;if(f.ch.ult==='smash'){const fr=f.av.frac||0;return f.smashT?poseAt([[0,'gbHit'],[25,'gbHit'],[35,'gbGather']],f.smashT+fr):game?.cine?.f===f?poseAt([[0,'gbGather'],[14,'gbGather'],[24,'gbRoar'],[60,'gbRoar'],[76,'gbLoad'],[80,'gbLoad']],80-game.cine.t+fr):poseAt([[0,'gbLoad'],[6,'gbLeap'],[13,'gbLeap'],[23,'gbCock'],[28,'gbCock'],[35,'gbDrop'],[40,'gbHit']],f.mt+fr)}if(f.ch.ult==='swarm'||f.ch.ult==='smog'||f.ch.ult==='claws'||f.ch.ult==='pandas')return P3.send;if(f.ch.ult==='webs')return cl(Math.floor((f.mt-7)/10),0,5)%2?P3.webR:P3.webL;if(f.ch.ult==='corebeam')return game?.cine?.f===f?P3.corePress:P3.coreBrace;if(f.ch.ult==='eyebeam')return game?.cine?.f===f?P3.eyeCharge:P3.eyeBlast;if(f.ch.ult==='fingers')return game?.cine?.f===f?P3.volt:P3.voltOut;if(f.ch.ult==='discshot'){if(f.catchT>0)return P3.sCatch;if(f.mt<10)return P3.sWind;if(f.mt<24)return P3.sThrow;const d0=game?.proj?.find(p=>p.o===f&&p.kind==='disc');return d0&&d0.loop&&d0.trav>PI*1.55?P3.sCatch:P3.sWait}break;
   case'idle':return f.landT>0||broke(f)?P3.none:readyPose(f);case'walk':return readyPose(f,1);case'block':return parry(f)?P3.none:P3.block;case'hurt':case'down':case'ko':return P3.none;case'crouch':return f.lowGuard?P3.cguard:P3.none;case'win':return actOf(f)?.pose||P3.none;
-  case'attack':{const m=f.mv;return m.clip||m.mx?P3.none:P3[m.pose+(f.mt<m.s?0:f.mt<m.s+m.a+2?1:2)]}}return P3.none}
+  case'attack':{const m=f.mv,fr=f.av.frac||0;if(m.leap)return f.leapT?poseAt([[0,'clDrop'],[3,'clHit'],[13,'clHit'],[19,'gbGather']],f.mt-f.leapT+fr):poseAt([[0,'gbGather'],[7,'clLoad'],[11,'clLoad'],[16,'clRise'],[22,'clRise'],[28,'clCock'],[33,'clCock'],[38,'clDrop']],f.mt+fr);return m.clip||m.mx?P3.none:P3[m.pose+(f.mt<m.s?0:f.mt<m.s+m.a+2?1:2)]}}return P3.none}
 
 const poseAt=(K,t)=>{let i=0;while(i<K.length-1&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1];return b?poseMix(P3[a[1]],P3[b[1]],easeInOut(cl((t-a[0])/(b[0]-a[0]),0,1))):P3[a[1]]};
 // Someone being thrown: the body goes where the hands are. x forward from the thrower and hip height, both in metres of the thrower's size
@@ -1993,13 +1999,13 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;toClip(av);
   const calm=['idle','block','walk','win'].includes(f.state)&&!(f.landT>0);av.breath.setEffectiveWeight(lerp(av.breath.getEffectiveWeight(),calm?.18:0,dk(.1,dt)));
   const va=f.state==='win'?actOf(f):null;
   runClip(av,dt);easeWrists(av);
-  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike?.85:f.state==='throw'||f.state==='grabbed'?.7:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists||pz===P3.overhead?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field'||f.ch.ult==='smash')?.5:.25,dt));
+  const pz=poseFor(f),strike=f.state==='attack'&&f.mt>=f.mv.s&&f.mt<f.mv.s+f.mv.a+2;applyPose(av,pz,dk(strike||f.leapT&&f.mv?.leap?.85:f.mv?.leap?.62:f.state==='throw'||f.state==='grabbed'?.7:f.state==='attack'?.3:pz===P3.slam?.5:pz===P3.pound?.55:pz===P3.fists||pz===P3.overhead?.6:f.state==='ult'&&(f.ch.ult==='prism'||f.ch.ult==='field'||f.ch.ult==='smash')?.5:.25,dt));
   squareHips(f,av,dt);bodyLayer(f,av,dt);smoothPose(f,av,dt);
   av.wrap.position.set(wx(f.x)+(va?.x||0)+(av.vsep||0),wy(f.y)+(va?.y||0),0);av.inner.visible=f.y<G+60||game?.fk>=0; /* only the body: hiding its light too would rebuild every material */ // hidden while swallowed by a portal
   if(f.state==='grabbed')liftHeld(f,av);
   const ry=va?va.ry:f.dir*PI/2*(1-(f.turn||0));{const S=av.yaw||(av.yaw={x:0,v:0}),k=f.state==='throw'||f.state==='grabbed'?420:620;S.x=av.wrap.rotation.y;if(dt>0)av.wrap.rotation.y=spring(S,ry,k,1.9*Math.sqrt(k),dt)} // a turn starts and stops with some weight
   av.wrap.updateMatrixWorld();av.rim.position.copy(av.wrap.worldToLocal(_hp.set(wx(f.x)-f.dir*.4,wy(f.y)+1.9*av.ch.scale,-1.3)));
-  av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,dk(.25,dt));
+  av.inner.position.y=lerp(av.inner.position.y,(pz.dy||0)*av.ch.scale,dk(f.mv?.leap?.7:.25,dt));
   av.inner.position.z=lerp(av.inner.position.z,(strike&&!f.mv.roll?.13:f.state==='attack'&&f.mt<f.mv.s?-.04:0)*av.ch.scale,dk(.3,dt)); if(f.state==='throw')holdOn(f); // weight shifts back on wind-up and drives forward into every strike
   av.bodyM.emissive.setScalar(f.flash>4?.035:0);if(f.flash>0)f.flash--;
   const gk=f.meter>=100||f.state==='ult'?1.7+Math.sin(t*.25)*.6:1;for(const [m,i] of av.glows)m.emissiveIntensity=i*gk;
@@ -2819,7 +2825,7 @@ function special(f,o){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
   case'beacon':proj(f,{kind:'pulse',x:f.x+d*70,y:y+10,vx:d*23,w:80,h:40,dmg:79,kb:10,stun:22,life:62});sfx('zap',{x:f.x});flashLight(f.x+d*60,y,c.accent,14);break;
   case'chakri':proj(f,{kind:'chakri',x:f.x+d*70,y:G-30,vx:d*12,w:74,h:60,dmg:80,kb:8,stun:26,life:90,dir:d});sfx('fire',{x:f.x});sfx('whoosh',{});break;
   case'daggers':for(const k of[-1,0,1])proj(f,{kind:'dagger',x:f.x+d*40,y:f.y-118*s+k*6,vx:d*17,vy:k*2.3,w:46,h:26,life:46,dmg:23,kb:3,stun:14,dir:d});sfx('whoosh',{heavy:1});sfx('shadow',{x:f.x});break;
-  case'micro':for(const k of[0,1])proj(f,{kind:'missile',x:f.x-d*10,y:f.y-150*s,vx:d*6,vy:-7-k*3,home:1,spd:15,w:40,h:40,delay:k*6,life:110,dmg:36,kb:6,stun:22});sfx('whoosh',{heavy:1});break;
+  case'micro':for(const k of[0,1])proj(f,{kind:'missile',x:f.x+d*40,y:f.y-(132-k*56)*s,vx:d*6,dir:d,line:1,spd:15,w:40,h:40,delay:k*8,life:110,dmg:36,kb:6,stun:22});sfx('whoosh',{heavy:1});break; // two rockets, chest and hip high: they keep the direction he faced when he fired (dir) for their whole flight and never look for anybody
   case'charge':sfx('steel',{x:f.x});break;
   case'hammer':proj(f,{kind:'hammer',x:f.x+d*60,y,vx:d*20,dec:.7,vmax:20,w:58,h:58,dmg:56,kb:7,stun:24,life:80,pierce:1,dir:d});sfx('whoosh',{heavy:1});sfx('zap',{x:f.x});break;
   case'pandaroll':proj(f,{kind:'panda',x:f.x+d*50,y:G-45,vx:d*12,w:70,h:80,dmg:74,kb:9,stun:24,life:90,dir:d});sfx('whoosh',{heavy:1});break;
@@ -2836,13 +2842,19 @@ function special(f,o){const c=f.ch,s=c.scale,d=f.dir,y=f.y-128*s;
 function moveFx(f,m){const s=f.ch.scale,x=f.x+f.dir*(24+m.reach*.55)*s,y=f.y-(HY[m.pose]??125)*s,c=f.ch.accent;for(const k of m.fx.split(' ')){
   if(k==='gr'){breakGround(m.round?f.x:x,.8,c);dust(x);game.shake=Math.max(game.shake,10);sfx('boom',{x})}
   else{sfx(k==='light'?'zap':k,{x});burst(x,y,k==='fire'?'#ff8a3a':c,k==='steel'?8:14);if(k!=='steel'){flashLight(x,y,k==='fire'?'#ff8a3a':c,12);nova(x,y,k==='fire'?'#ff8a3a':c,.22,.3)}}}}
+// Crater Leap comes down: his feet touch, the body folds, and three frames later the fist meets the floor. The world stops for a blink, the floor breaks, dust rolls away on both sides and stones drop out of the air
+function craterLand(f){const g=game,x=f.x+f.dir*42,c='#e9b878';f.leapHit=1;proj(f,{kind:'slam',heavy:1,col:c,x,y:G-45,w:170,h:110,life:8,dmg:74,kb:10,stun:28,kd:1});
+  g.hitstop=Math.max(g.hitstop,4);g.shake=Math.max(g.shake,20);g.punch=Math.max(g.punch||0,.4);breakGround(x,1.15,c);shockAt(x,G-14,.62);flashLight(x,G-50,'#ffd9a8',16);heave(x,1);sfx('sub');sfx('hhit',{x})}
+// a heavy body leaving or meeting the floor: a low roll of dust to each side, grit thrown up
+function heave(x,pow){if(quiet)return;const X0=wx(x);for(let i=0;i<8+pow*10;i++){const sd=i%2?1:-1,k=R(0,1);puff(X0+sd*(.2+k*.35),.10+k*.10,R(-.3,.45),'#8d857a',R(.55,1.15)*(.7+pow*.5),R(.55,1.15),.34,sd*R(1.6,4.6)*(.45+pow*.6),R(.05,.35))}
+  for(let i=0;i<8+pow*16;i++)launch(3,X0+R(-.35,.35),.03,R(-.3,.5),R(-2.6,2.6)*(.4+pow),R(1.2,4.8)*(.45+pow*.6),R(-.8,1.6),R(.010,.030),R(.45,1.1),'#6a635b')}
 function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(t===m.s){if(!m.roll)sfx('whoosh',{heavy:m.heavyish});if(f.ch.echo)sfx('drum',{x:f.x});if(m.sp)special(f,o)}
   if(m.dash&&t>=m.s&&t<m.s+m.a){f.vx=f.dir*19;}
   if(m.roll){if(t<18){f.vx=-f.dir*9;f.inv=Math.max(f.inv,2)}}
   if(m.fdash&&t<12){f.vx=f.dir*15;if(f.pass){const room=((f.dir>0?W-45:45)-o.x)*f.dir;if(room<80)o.x-=f.dir*8}} // against a wall, slip in behind them
   if(m.dive&&t>=m.s){f.vy=Math.max(f.vy,13);f.vx=f.dir*6}
-  if(m.leap){if(t===m.s){f.vy=-15;f.vx=f.dir*10;f.ground=false;f.y-=1;f.leapHit=0}else if(t>m.s+3&&f.ground&&!f.leapHit){f.leapHit=1;proj(f,{kind:'slam',x:f.x+f.dir*30,y:G-45,w:170,h:110,life:8,dmg:74,kb:10,stun:28,kd:1});dust(f.x)}}
+  if(m.leap){if(t===1)f.leapHit=f.leapT=0;if(t===m.s){f.vy=-15;f.vx=f.dir*11;f.ground=false;f.y-=1;game.shake=Math.max(game.shake,5);heave(f.x,.45)}else if(t>m.s+3&&!f.leapHit){if(!f.ground){if(f.vy>0)f.vy+=.7}else if(!f.leapT){f.leapT=t;f.vx=0;dust(f.x)}else if(t===f.leapT+3)craterLand(f)}} // his weight brings him down faster than he went up
   if(m.go&&t===m.go[0]){f.vx=f.dir*m.go[1];if(m.go[2]){f.vy=m.go[2];f.y-=1;f.ground=false}}
   if(m.tele&&t===(m.tele>0?m.s-6:m.s+m.a+5)&&(m.tele<0||Math.abs(o.x-f.x)<420)){sfx('shadow',{x:f.x});burst(f.x,f.y-90*s,f.ch.accent,18);if(m.tele>0){const sd=Math.sign(o.x-f.x)||1;f.x=cl(o.x+sd*80,45,W-45);if(Math.abs(f.x-o.x)<60)f.x=cl(o.x-sd*80,45,W-45);f.dir=o.x>f.x?1:-1}else f.x=cl(f.x-f.dir*200,45,W-45);burst(f.x,f.y-90*s,f.ch.accent,18)}
   if(t===m.s&&m.fx)moveFx(f,m);if(t===m.s&&m.shot)proj(f,{x:f.x+f.dir*60,y:f.y-118*s,dir:f.dir,...m.shot,vx:f.dir*m.shot.vx});
@@ -3263,6 +3275,8 @@ glint:{n:430,b:[[0,'Idle_Loop',{...R2([-.55,-.8,.2],[.25,-.85,.45]),...L2([.55,-
 pole:{n:480,b:[...[0,30,60,90,120,150].map((t,i)=>[t,i?undefined:'Idle_Loop',i%2?{...R2([-1,.02,.05],[-.05,1,.05]),...L2([1,.02,.05],[.05,-1,.05]),Spine:[.12,1,0]}:{...R2([-1,.02,.05],[-.05,-1,.05]),...L2([1,.02,.05],[.05,1,.05]),Spine:[-.12,1,0]},{q:6}]),[185,,{...B2([-.8,-.45,.4],[-.15,.7,.7])},{q:14}],[330,,{...HORSE,...B2([-.75,.75,.1],[-.4,1,.1])},{q:9}],[420,,HIPS]],
  p:[{k:'bolt',t:[195,330],n:3,f:'h',o:'l',L:1,s:.3},{k:'bolt',t:[336,415],n:2,st:3,f:'h',o:[-260,420,-60],L:1,s:.4},{k:'bolt',t:[336,415],n:2,st:3,f:'l',o:[260,420,-60],L:1,s:.4},{k:'ring',t:[336,380],n:2,st:12,f:[0,4],hz:1,d:26,e:'out',s:.3,s1:2.2}],fx:[[195,'zap',0,130,1.2],[260,'crackle',0,130],[336,'zap',0,220,2],[340,'gr',0,0,1]]}};
 // how each champion holds themselves on the select screen, on the cards and in the middle: [clip, pose]; no two alike
+// Yellowman's low perch: right knee up by the shoulder, left leg stretched out to the side, right hand on the floor, left arm cocked behind him, eyes up
+const PERCH={Spine:[-.05,.80,.62],Spine1:[-.08,.76,.65],Spine2:[-.08,.80,.60],Neck:[.05,.86,.5],RightUpLeg:[-.62,.30,.72],RightLeg:[.10,-1,-.42],LeftUpLeg:[.90,-.16,.40],LeftLeg:[.93,-.42,-.04],...R2([-.10,-1,.22],[.08,-1,.16]),...L2([.80,.18,-.56],[.42,.62,-.62])};
 const IDLE='Idle_Loop',HOLD={
 volkar:[IDLE,{...R2([-.72,-.62,.25],[-.3,.12,.95]),...HIPL,Blade:[-.06,1,.04]}],
 kade:[IDLE,B2([-.62,-.8,.15],[-.5,-.7,.5])],
@@ -3285,7 +3299,7 @@ jamuni:[IDLE,{...R2([-.8,-.55,-.3],[.5,-.7,.5]),...L2([.7,-.35,.6],[-.15,.6,.8])
 lucy:[IDLE,{...L2([.9,.1,.5],[.5,.85,.3]),...HIPLU}],
 clawman:[IDLE,{Spine:[.08,.97,.2],...R2([-.8,.35,.3],[-.1,.95,.3]),...L2([.6,-.6,.5],[-.35,-.05,.95])}],
 pandaman:[IDLE,HIPS],
-yellowman:['Crouch_Idle_Loop',{Spine:[0,.9,.42],Spine1:[0,.94,.34],Spine2:[0,.97,.25],Neck:[0,.98,.2],...R2([-.75,-.2,.6],[-.55,.3,.8]),...L2([.55,-.75,.35],[.2,-.6,.75])}],
+yellowman:['Crouch_Idle_Loop',PERCH],
 glint:[IDLE,{Neck:[.06,1,.02],...R2([-.35,-.82,.45],[.3,.85,.42]),...L2([.42,-.85,.3],[-.92,.08,.42])}],
 pole:[IDLE,{...R2([-1,.02,.05],[-.05,1,.05]),...L2([1,.02,.05],[.05,-1,.05]),Spine:[-.1,1,0]}]};
 // how each champion arrives before the first round, once each, ending in their own pose; see tickAct for the beats. Props are measured from their spot
@@ -3453,6 +3467,7 @@ function updProj(){const g=game;
       p.vx=nx-ox;p.vy=ny-oy;
       if(p.trav>=PI&&!p.half){p.half=1;p.done=0;p.dmg=115;p.kb=14;p.stun=44;p.kd=1} // back over the top: free to strike once more
       if(p.trav>=PI*2){p.life=0;p.o.catchT=18;sfx('steel',{x:p.x});sfx('block',{x:p.x});burst(p.x,p.y,p.col,10)}}
+    if(p.line)p.vx+=p.dir*Math.min(1.2,p.spd-Math.abs(p.vx)); // straight ahead, the motor pushing them up to speed
     if(p.home){const t=other(p.o),dx=t.x-p.x,dy=t.y-95*t.ch.scale-p.y,dl=Math.hypot(dx,dy)||1;p.vx+=(dx/dl*p.spd-p.vx)*.14;p.vy+=(dy/dl*p.spd-p.vy)*.14}
     if(p.kind==='meteor'){const t=other(p.o),n=(t.y-90*t.ch.scale-p.y)/p.vy;if(n>0)p.vx=(cl(t.x,40,W-40)-p.x)/Math.max(1,n)} // steers so that it lands on them, wherever they are
     if(p.dec){const was=Math.sign(p.vx);p.vx=cl(p.vx-p.dir*p.dec,-(p.vmax||24),p.vmax||24);if(Math.sign(p.vx)!==was&&!p.back){p.back=1;p.done=0}if(p.back&&Math.abs(p.x-p.o.x)<50)p.life=0} // boomerang: flies out, comes back, can hit on both passes
@@ -3958,10 +3973,10 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     else if(g.vsT>g.F.length*ENT_T){const k=vsK(g);cut=[0,1.4];tx=0;ty=1.45;tz=3.95-k*.35;if(k<.02||!g.vsCam){g.vsCam=1;c.x=0;c.y=ty;c.z=tz;c.yaw=0;c.ly=1.4}} // versus screen: both from the waist up
     else if(E){const f=E.f,s=f.ch.scale*(f.ch.rscale||1);const big=g.sv?.boss&&f.pi; /* a boss is seen from below, closer */tx=wx(f.x);ty=(big?.28+E.k*.3:.8+E.k*.35)*s;tz=(big?4-E.k*.9:4.6-E.k*.5)*s;E.ly=(big?1.3:1.12)*s;if(g.entF!==f){g.entF=f;c.x=tx;c.y=ty;c.z=tz;c.yaw=f.dir*.7;c.ly=E.ly}} // cut to each champion as they walk in
     else if(g.phase==='end'&&g.endText==='K.O.'&&g.pt<110){const l=g.F.find(f=>f.state==='ko')||a;tx=wx(l.x);ty=.9;tz=5.2}
-    else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.08+4.9,7.1,17)+air*.6;ty=1.34+air*.62+(tz-7.1)*.03;leap=g.F.some(f=>f.state==='ult'&&f.ch.ult==='smash'&&!f.smashT);if(leap)tz+=1.3,ty+=.3;tx+=Math.sin(t*.013)*.05;ty+=Math.sin(t*.017)*.02;if(g.proj.some(p=>p.eye||p.volt)){g.punch=0;tz+=.7;if(c.z<tz-1)c.z=lerp(c.z,tz,dk(.2,dt))}} // the laser needs both ends in view
+    else{const up=g.F.filter(f=>f.state!=='ko'),xs=(up.length?up:g.F).map(f=>f.x),mn=Math.min(...xs),mxx=Math.max(...xs);tx=(wx(mn)+wx(mxx))/2;const sep=(mxx-mn)/100,air=Math.max(...g.F.map(f=>G-f.y))/100;tz=cl(sep*1.08+4.9,7.1,17)+air*.6;ty=1.34+air*.62+(tz-7.1)*.03;leap=+g.F.some(f=>f.state==='ult'&&f.ch.ult==='smash'&&!f.smashT);if(leap)tz+=1.3,ty+=.3;else if(g.F.some(f=>f.state==='attack'&&f.mv?.leap&&!f.leapHit&&f.mt>=f.mv.s)){leap=.5;tz+=.35;ty+=.12}tx+=Math.sin(t*.013)*.05;ty+=Math.sin(t*.017)*.02;if(g.proj.some(p=>p.eye||p.volt)){g.punch=0;tz+=.7;if(c.z<tz-1)c.z=lerp(c.z,tz,dk(.2,dt))}} // the laser needs both ends in view
     if(cut){const y=fitYaw(tx,tz,cut[0]);if(fatal&&finS(g)?.k)c.yaw=y;cut[0]=y}
     {const f=g.cine?.f,k=g.cine?1-g.cine.t/80:0;if(cut){c.yaw=lerp(c.yaw||0,cut[0],dk(.09,dt));c.ly=lerp(c.ly??c.y,cut[1],dk(.14,dt))}else if(E){c.yaw=lerp(c.yaw,E.f.dir*(.7-E.k*.45),dk(.07,dt));c.ly=lerp(c.ly,E.ly,dk(.08,dt))}else{c.yaw=lerp(c.yaw||0,f?f.dir*(-.75+k*1.05):0,dk(f?.07:.35,dt));c.ly=lerp(c.ly??c.y,f?1.55*f.ch.scale+Math.max(0,G-f.y)/100:c.y,dk(f?.08:.35,dt))}} // snap back fast so the super's effects are visible as it fires
-    c.x=lerp(c.x,tx,dk(.08,dt));{const y0=c.y;c.y=lerp(c.y,ty,dk(leap?.18:.08,dt));if(!cut&&!E&&!g.cine)c.ly+=c.y-y0} /* look height rises with the camera, or every 2D effect would drop out during jumps */ c.z=lerp(c.z,tz-(g.punch||0),dk((leap?.2:.06)+(g.punch||0)*.5,dt));g.punch=(g.punch||0)*fall(.9);
+    c.x=lerp(c.x,tx,dk(.08,dt));{const y0=c.y;c.y=lerp(c.y,ty,dk(leap?.08+leap*.10:.08,dt));if(!cut&&!E&&!g.cine)c.ly+=c.y-y0} /* look height rises with the camera, or every 2D effect would drop out during jumps */ c.z=lerp(c.z,tz-(g.punch||0),dk((leap?.06+leap*.14:.06)+(g.punch||0)*.5,dt));g.punch=(g.punch||0)*fall(.9);
     const sh=g.shake>0&&has('shake')?[R(-1,1)*g.shake*.006,R(-1,1)*g.shake*.006]:[0,0];if(!g.hitstop){g.shake*=fall(.88);if(g.shake<.5)g.shake=0}
     placeCamera(c,sh);
     {const u=grade.uniforms,p=_hp.set(SHK.x,SHK.y,0).project(camera);u.uShock.value.set(p.x*.5+.5,p.y*.5+.5,SHK.t*.9,SHK.t<1.1?SHK.str*(1-SHK.t/1.1):0);g.finK=lerp(g.finK||0,g.phase==='finish'?.55:fatal&&g.pt<150?.85:0,dk(.08,dt));u.uFx.value.set(SHK.chroma+(xr?.35:0),SHK.rad,g.finK,xr?1:0);u.uTime.value=t%100}
@@ -4016,6 +4031,7 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     if(cv.width!==Math.round(w*this.r.getPixelRatio())||cv.height!==Math.round(h*this.r.getPixelRatio())){this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix()}
     this.t+=dt;if(this.t>3.6){this.t=0;const m=ch.mv,seq=[m.light2,m.heavy,m.fheavy,m.light3].map(x=>x.clip||'MX_'+x.mx),name=seq[this.cue++%4];playClip(av,name,{once:1,key:'pv'+this.cue,fade:.12});this.back=av.clips[name].duration*.95}
     if(this.back!==undefined&&(this.back-=dt)<=0){this.back=undefined;playClip(av,this.st[0],{...this.st[1],key:'st'+this.cue,fade:.25})}
+    groundFeet({ground:true,state:this.back===undefined?'idle':'air',calm:1},av,dt);
     if(!this.drag){this.idle+=dt;this.rot+=this.vel*dt*60;this.vel*=1-dk(.08,dt);if(this.idle>1.5)this.rot+=dt*.35}
     av.wrap.rotation.y=this.rot;toClip(av);runClip(av,dt);easeWrists(av);
     applyPose(av,this.back===undefined&&HOLD[ch.id][1]||P3.none,dk(.14,dt));clearArms(av,dt);av.wrap.updateMatrixWorld(true);if(av.extra.cape)capeTick(av,av.extra.cape,dt,this.t*60);combs(av,dt,this.t0=(this.t0||0)+dt);faceTick(av,null,dt);
