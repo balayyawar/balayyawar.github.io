@@ -362,7 +362,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 // rough cloth and skin do not turn into mirrors when the light comes from behind them at a flat angle
 THREE.ShaderChunk.bsdfs=THREE.ShaderChunk.bsdfs.replace('F_Schlick( f0, f90, dotVH )','F_Schlick( f0, max( f90 * mix( 1., .15, smoothstep( .3, .7, roughness ) ), max( f0.r, max( f0.g, f0.b ) ) ), dotVH )');
 // The sky behind the fight draws an edge of light along every outline, worked out at each pixel: a plain lamp behind them hardly shows on the bodies and smears over polished floors.
-// The only spot lamp in the scene carries its colour, strength and side (skyEdge, set by useStage) and lights nothing by itself. Floors opt out with NO_EDGE, hair (STRAND) keeps its own colour.
+// The only spot lamp in the scene carries its colour, strength and side (skyEdge, set by useStage) and lights nothing by itself. Floors opt out with NO_EDGE, hair (STRAND) and skin keep their own colour.
 {const C=THREE.ShaderChunk,L=C.lights_fragment_begin,k='#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )';if(!L.includes(k))console.warn('edge light: shader changed');C.lights_fragment_begin=L.replace(k,'#if 0');
  C.lights_fragment_end+=`
 #if NUM_SPOT_LIGHTS > 0 && !defined( NO_EDGE )
@@ -370,11 +370,20 @@ THREE.ShaderChunk.bsdfs=THREE.ShaderChunk.bsdfs.replace('F_Schlick( f0, f90, dot
 reflectedLight.directSpecular+=spotLights[0].color*pow(1.-nv,2.6)*sd*mix(1.,.2,smoothstep(.4,.9,up))*(1.-smoothstep(.93,.98,up))*
 #ifdef STRAND
 (.01+.8*material.diffuseColor);}
+#elif defined( SOFT_SKIN )
+(.04+.95*material.diffuseColor);}
 #else
 (.2+.86*material.diffuseColor);}
 #endif
 #endif
 `}
+// Skin (materials marked SOFT_SKIN): light seeps round the border of the lit side, red furthest, so it ends softly and warmly instead of at a hard line. The lit side itself is unchanged
+{const C=THREE.ShaderChunk,put=(k,a,b)=>{if(!C[k].includes(a))console.warn('soft skin: shader changed',k);C[k]=C[k].replace(a,b)},sh=C.lights_fragment_begin.match(/directLight\.color \*= (all\([^?]*\? getShadow\( directionalShadowMap[^;]*);/);
+ if(sh)put('lights_fragment_begin',sh[0],`#ifndef SOFT_SKIN\n${sh[0]}\n#else\n{float s=${sh[1]};s=max(s,1.-smoothstep(0.,.2,dot(geometry.normal,directLight.direction)));directLight.color*=vec3(pow(s,.75),s,s);}\n#endif`);
+ put('lights_physical_pars_fragment','reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',`#ifdef SOFT_SKIN
+	{vec3 W=vec3(.36,.19,.13);float nl=dot(geometry.normal,directLight.direction);vec3 q=max(vec3(nl)+W,0.);irradiance=directLight.color*mix(q*q/(4.*W),vec3(max(nl,0.)),step(W,vec3(nl)));}
+	#endif
+	reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );`)}
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,W/H,.1,600);
 const skyEdge=new THREE.SpotLight(),bounce=new THREE.HemisphereLight(0,0xffffff,1);scene.add(skyEdge,skyEdge.target,bounce); // bounce: light the floor throws back up at the fighters
@@ -555,6 +564,8 @@ function buildClips(data,root){
 
 // Surface detail from lib/surf.js: tiles of normal + height, laid on from three sides in the body's own space.
 // Layers: 0 skin, 1 cloth, 2 leather, 3 metal, 4 folds, 5 chain mail, 6 rock, 7 tech mesh
+// how well the stored surface direction fits the real surface: where a pose squashes the body the two disagree, and any relief there would blow up into speckles
+THREE.ShaderChunk.common+='\nfloat fit(float d,vec3 a,vec3 b){return smoothstep(.25,.7,abs(d)/(length(cross(a,b))+1e-12));}\n';
 const SURF_GL=`
 precision mediump sampler2DArray;uniform sampler2DArray uSurf;uniform float uDet;vec3 dX,dY;
 vec3 tap(vec2 u,vec2 a,vec2 b,float L){return textureGrad(uSurf,vec3(u,L),a,b).xyz*vec3(2.,2.,1.)-vec3(1.004,1.004,0.);}
@@ -565,7 +576,7 @@ vec4 detail(vec3 p,vec3 n,float L,float k){ // xyz: slope in body space, w: heig
  if(w.z>.08){t=tap(p.xy,a.xy,b.xy,L);o+=w.z*vec4(t.x,t.y,0.,t.z);}
  return o;}
 vec3 bump(vec3 N,vec3 slope,vec2 lift){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,N),r2=cross(N,sx);float d=dot(sx,r1);
- vec2 h=lift-vec2(dot(slope,dX),dot(slope,dY));return normalize(abs(d)*N-sign(d)*(h.x*r1+h.y*r2));}
+ vec2 h=(lift-vec2(dot(slope,dX),dot(slope,dY)))*fit(d,sx,sy);return normalize(abs(d)*N-sign(d)*(h.x*r1+h.y*r2));}
 `;
 // the same for props and armour pieces: scale is read from the object, so a stretched box keeps an even grain
 // three plaited cords along the border of a cloak, a hand's width inside the hem
@@ -577,6 +588,9 @@ ${o.uv?`vGp=vec3(uv*vec2(${o.uv}),0.);vGn=vec3(0.,0.,1.);`:o.world?'vec4 gp=vec4
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGp,vGn;'+SURF_GL).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 if(uDet>0.){dX=dFdx(vGp);dY=dFdy(vGp);vec4 g=detail(vGp,normalize(vGn),${L.toFixed(1)},${rep.toFixed(2)});normal=bump(normal,g.xyz*${k.toFixed(2)},vec2(0.));roughnessFactor=clamp(roughnessFactor+(.5-g.w)*${(o.rough??.3).toFixed(2)},.05,1.);diffuseColor.rgb*=${(1-(o.cav??.35)).toFixed(2)}+${(o.cav??.35).toFixed(2)}*2.*g.w;}${o.hem?`{float e=min(min(vGp.x,${o.uv[0].toFixed(3)}-vGp.x),${o.uv[1].toFixed(3)}-vGp.y),h=1.-smoothstep(.022,.025,e);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${new THREE.Color(o.hem).toArray().map(c=>(c*.7).toFixed(3))}),h);metalnessFactor=h*.8;roughnessFactor=mix(roughnessFactor,.4,h);${o.knot?KNOT_GL.replace('U_',o.uv[0].toFixed(3)):''}if(!gl_FrontFacing)diffuseColor.rgb*=.45;}`:''}`)};
   m.customProgramCacheKey=()=>['grain',L,rep,k,JSON.stringify(o)].join();return m}
+// cloth: hardly any shine, a faint light edge where fibres stand up, and black that is as dark as real black cloth, so its folds can be seen. c: how much of this pixel is cloth
+const CLOTH_GL=['float cl=C_;{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb+=max(0.,.022-l)*vec3(.92,.96,1.1)*D_;}','#include <lights_physical_fragment>\nmaterial.specularColor*=1.-.55*cl;',
+ '{float fz=pow(1.-saturate(dot(geometry.normal,geometry.viewDir)),3.)*cl;reflectedLight.indirectDiffuse+=(irradiance+iblIrradiance)*RECIPROCAL_PI*(material.diffuseColor*.8+.012)*fz;reflectedLight.directDiffuse*=1.+.5*fz;}'];
 const N3_GL=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
@@ -617,7 +631,7 @@ else{vec3 q=vBind*720.;float fw=clamp(1.-length(fwidth(q))*.35,0.,1.);
       .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.directSpecular*=1.-.92*scalp;reflectedLight.indirectSpecular*=1.-.92*scalp;'+FOLDED) // hair roots do not shine like skin
       // light scatters under the skin: warm where it grazes, and a little warmth left in the shadows
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n${runes}{float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=diffuseColor.rgb*(1.-scalp)*uSss*(fres*.15+vec3(.9,1.2,1.35)*.03);}`)};
-  m.customProgramCacheKey=()=>'skin'+cut.length+runes.length;return m}
+  m.defines={...m.defines,SOFT_SKIN:1};m.customProgramCacheKey=()=>'skin'+cut.length+runes.length;return m}
 // ----- Lucy: the creator's own sculpted model and materials (lib/lucy.js), fitted onto the female skeleton.
 // Her parts were posed into the skeleton's rest pose offline; geometry, shading and textures follow her viewer page.
 const LUCY={},LUCY_CAST=new Set(['skin','suit','jacket','coat','boots','handL','handR','gauntlet','panels']),CLAW_CAST=new Set(['skin','suit','boots','greaves','gauntlet','fistL','fistR','blaze']);
@@ -668,7 +682,7 @@ async function lucyGeo(key='LUCY'){const ck='geo_'+key;if(LUCY[ck])return LUCY[c
 // her materials, one set per fighter (so two Lucys blink and glow on their own)
 // The creator's own models wear the same scanned surfaces as everyone else (lib/surf.js), laid on in their rest pose (vRest, centimetres).
 // layer, tiles per metre, relief, how much roughness and colour follow it, cloth folds
-const WORN={skin:[0,9,.2,.3,.2,0],cloth:[1,7,.55,.4,.5,.4],tech:[7,9,.55,.35,.5,.3],leather:[2,4.5,.8,.5,.7,0],metal:[3,3.2,.5,.4,.45,0]};
+const WORN_CLOTH={cloth:1,tech:1,leather:0},WORN={skin:[0,9,.2,.3,.2,0],cloth:[1,7,.55,.4,.5,.4],tech:[7,9,.55,.35,.5,.3],leather:[2,4.5,.8,.5,.7,0],metal:[3,3.2,.5,.4,.45,0]};
 function worn(look,kinds){for(const k in kinds)for(const n of kinds[k].split(' ')){const m=look[n],f=m.onBeforeCompile,key=m.customProgramCacheKey,[L,rep,k1,k2,k3,fold]=WORN[k].map(v=>v.toFixed(2));
   m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,SURF);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+SURF_GL).replace('#include <clearcoat_normal_fragment_begin>',`
 if(uDet>0.){vec3 wp=vRest*.01,wn=normalize(vRestN);dX=dFdx(wp);dY=dFdy(wp);vec4 g=detail(wp,wn,${L},${rep});g.xyz*=${k1};diffuseColor.rgb*=1.+(g.w-.5)*${k3};roughnessFactor=clamp(roughnessFactor+(.5-g.w)*${k2},.08,1.);
@@ -676,7 +690,7 @@ if(uDet>0.){vec3 wp=vRest*.01,wn=normalize(vRestN);dX=dFdx(wp);dY=dFdy(wp);vec4 
 vec4 wf=detail(wp+.13,wn,4.,1.5);g.xyz+=wf.xyz*${fold};diffuseColor.rgb*=1.+(wf.w-.55)*${fold};
 #endif
 diffuseColor.rgb*=.72+.28*smoothstep(.0,.32,wp.y);normal=bump(normal,g.xyz*faceDirection,vec2(0.));}
-#include <clearcoat_normal_fragment_begin>`)};m.customProgramCacheKey=()=>key()+k}return look}
+#include <clearcoat_normal_fragment_begin>`);if(k in WORN_CLOTH)s.fragmentShader=s.fragmentShader.replace('#include <clearcoat_normal_fragment_begin>',CLOTH_GL[0].replace('C_',WORN_CLOTH[k].toFixed(1)).replace('D_','1.')+'\n#include <clearcoat_normal_fragment_begin>').replace('#include <lights_physical_fragment>',CLOTH_GL[1]).replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+CLOTH_GL[2])};if(k==='skin')m.defines={...m.defines,SOFT_SKIN:1};m.customProgramCacheKey=()=>key()+k}return look}
 // Body proportions of the creator's own models: each limb longer or shorter along its bone, the trunk by height and by width at hip, waist, chest and shoulder; W = how thick a segment is.
 // Their files stay as made: every point keeps its first place in `rest`, and that is what the materials are painted by. The head only moves, so faces are untouched.
 const SHAPE={lucy:{torso:.955,sho:1.05,armL:1.22,armR:.95,foreL:.98,foreR:1.09,leg:1.07},clawman:{torso:.90,hip:.98,waist:.96,chest:.94,sho:.96,arm:1.08,fore:1.08,leg:1.09,upperarmW:.95,thighW:.93},pandaman:{torso:.90,chest:.98,sho:1.03,fore:1.16,leg:1.09},yellowman:{torso:.97,waist:1.02,chest:1.13,sho:1.11,arm:1.07,fore:1.06,leg:1.06,upperarmW:1.24,lowerarmW:1.20,thighW:1.09,calfW:1.24}};
@@ -757,7 +771,7 @@ varying vec2 vAux; varying vec3 vTag,vRest,vRestN; vec3 hairT; float hairN;`+LSP
         { vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition); float s0=dFdx(vTag.y),s1=dFdy(vTag.y); vec3 g=cross(b,normal)*s0+cross(normal,a)*s1; hairT=normalize(cross(normal,g)+1e-6); hairT=cross(hairT,normal); normal=normalize(normal+cross(normal,hairT)*(hairN-.5)*.55); }
 #elif defined(CLOTH)
         { vec3 w=pow(abs(normalize(vRestN)),vec3(5.)); w/=w.x+w.y+w.z; float s=.62, k=texture2D(uTex,vRest.zy*s).r*w.x+texture2D(uTex,vRest.xz*s).r*w.y+texture2D(uTex,vRest.xy*s).r*w.z;
-          vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection; vec3 g=sign(dt)*(dFdx(k)*r1+dFdy(k)*r2)*.013; normal=normalize(abs(dt)*normal-g); roughnessFactor*=.90+.20*k; }
+          vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection; vec3 g=sign(dt)*(dFdx(k)*r1+dFdy(k)*r2)*.013*fit(dt,a,b); normal=normalize(abs(dt)*normal-g); roughnessFactor*=.90+.20*k; }
 #endif`)
         .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef TAGGED\ntotalEmissiveRadiance+=vTag*vTag*(.10+1.15*uGlow);\n#endif')
         .replace('#include <aomap_fragment>',`
@@ -903,7 +917,7 @@ vec3 live(vec3 p,float flex){ float w=uTime*1.8+p.x*.06+p.y*.04; return p+flex*v
 #else
           float s=.30, k=texture2D(uTex,vRest.zy*s).r*w.x+texture2D(uTex,vRest.xz*s).r*w.y+texture2D(uTex,vRest.xy*s).r*w.z;
 #endif
-          vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection; vec3 g=sign(dt)*(dFdx(k)*r1+dFdy(k)*r2)*.020; normal=normalize(abs(dt)*normal-g); roughnessFactor*=.88+.24*k; diffuseColor.rgb*=.93+.14*k; }
+          vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection; vec3 g=sign(dt)*(dFdx(k)*r1+dFdy(k)*r2)*.020*fit(dt,a,b); normal=normalize(abs(dt)*normal-g); roughnessFactor*=.88+.24*k; diffuseColor.rgb*=.93+.14*k; }
 #endif
 #ifdef MUSCLE
         { float gr=vTag.y-.5; diffuseColor.rgb*=mix(vec3(.62,.38,.26),vec3(1.),smoothstep(.14,.62,vAux.x))*mix(vec3(1.),vec3(.50,.27,.17),smoothstep(.02,.42,gr)*.85)*(1.+.22*smoothstep(-.02,-.45,gr)); } diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.010,.008,.010),vTag.x);
@@ -1085,7 +1099,7 @@ vec3 live(vec3 p,float flex){ float w=uTime*1.7+p.x*.06+p.y*.04; return p+flex*v
   #ifdef SUIT
           hh-=.055*smoothstep(.16,.0,abs(seamD))*smoothstep(-.1,.1,panelD); hh+=.05*smoothstep(.12,-.12,panelD);
   #endif
-          vec3 g=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); normal=normalize(abs(dt)*normal-g); }
+          vec3 g=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2)*fit(dt,a,b); normal=normalize(abs(dt)*normal-g); }
 #endif`)
         .replace('#include <aomap_fragment>',`
         float ao=saturate(pow(max(vAux.x,0.),.80)*1.20), dv=saturate(dot(geometry.normal,geometry.viewDir)); vec3 aoc=vec3(ao);
@@ -1109,7 +1123,7 @@ vec3 wrap(vec3 p){ float t=uWrap, s=sin(3.1416*t); p.x*=1.+.75*s; p.z=mix(p.z,-p
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vAo,vC; uniform sampler2D uTex,uGrain; float bk;').replace('#include <color_fragment>',`
       vec2 cu=vec2(vC.x*mix(.55,2.2,vC.y),vC.y*1.75); bk=texture2D(uTex,cu*26.).r; float mo=texture2D(uGrain,cu*1.3).r, inside=gl_FrontFacing?0.:1., ed=min(min(vC.x,1.-vC.x)*mix(60.,215.,vC.y),(1.-vC.y)*172.), hem=smoothstep(.10,.0,abs(ed-2.6))+smoothstep(.10,.0,abs(ed-3.1)); diffuseColor.rgb=mix(diffuseColor.rgb*(.75+.5*bk)*(.85+.3*mo),vec3(.012,.011,.011),inside); diffuseColor.rgb*=1.-.45*hem;`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.44,inside);')
-      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{ vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection,hh=bk*mix(.022,.006,inside)-.03*hem; vec3 g=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); normal=normalize(abs(dt)*normal-g); }')
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{ vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection,hh=bk*mix(.022,.006,inside)-.03*hem; vec3 g=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2)*fit(dt,a,b); normal=normalize(abs(dt)*normal-g); }')
       .replace('#include <aomap_fragment>','float ao=saturate(pow(max(gl_FrontFacing?vAo.x:vAo.y,0.),.85)*1.2); reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao; float dk=mix(.42,1.,smoothstep(0.,.5,ao)); reflectedLight.directDiffuse*=dk; reflectedLight.directSpecular*=dk;\n#ifdef USE_SHEEN\n sheenSpecular*=ao;\n#endif')};
   cape.customProgramCacheKey=()=>'pandacape';
   return worn({
@@ -1232,7 +1246,7 @@ function yellowLook(u,flash){
   #endif
         diffuseColor.rgb*=mix(.45,1.,smoothstep(.05,.6,vAux.x));`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=rough>0.?rough:roughnessFactor;')
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(relief>0.){ vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection; vec3 gr=sign(dt)*(dFdx(relief)*r1+dFdy(relief)*r2); normal=normalize(abs(dt)*normal-gr); }')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(relief>0.){ vec3 a=dFdx(-vViewPosition*100.),b=dFdy(-vViewPosition*100.),r1=cross(b,normal),r2=cross(normal,a); float dt=dot(a,r1)*faceDirection; vec3 gr=sign(dt)*(dFdx(relief)*r1+dFdy(relief)*r2)*fit(dt,a,b); normal=normalize(abs(dt)*normal-gr); }')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=led*${kind === 'VISOR' ? 'vec3(4.2,2.75,1.05)' : GLOW};`)
         .replace('#include <aomap_fragment>', 'float ao=saturate(pow(max(vAux.x,0.),.8)*1.2); reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=computeSpecularOcclusion(saturate(dot(geometry.normal,geometry.viewDir)),ao,material.roughness); float dk=mix(.55,1.,smoothstep(0.,.4,ao)); reflectedLight.directDiffuse*=dk; reflectedLight.directSpecular*=dk;\n#ifdef USE_CLEARCOAT\nclearcoatSpecular*=ao;\n#endif');
     };
@@ -1381,10 +1395,11 @@ function kitMaterial(T,U,flash){const m=new THREE.MeshStandardMaterial({envMapIn
 if(uDet>0.){dX=dFdx(vBind);dY=dFdy(vBind);kD=detail(vBind,normalize(vBn),floor(vLay.x+.5),vLay.x>2.5&&vLay.x<3.5?4.:7.)*vLay.y*.01;}
 diffuseColor.rgb=pow(kP.rgb,vec3(2.2))*(1.+(kD.w-.5*step(.001,abs(kD.w)))*.35)*(1.-kG);
 kH=step(3.5,vLay.x)*step(vLay.x,4.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*diffuseColor.rgb*1.6+diffuseColor.rgb*.22,kH);
-${BLOOD_GL}`)
+${CLOTH_GL[0].replace('C_','step(.5,vLay.x)*step(vLay.x,1.5)+step(6.5,vLay.x)').replace('D_','(1.-kG)*step(kM,.1)*step(vLay.x,3.5)')}${BLOOD_GL}`)
+    .replace('#include <lights_physical_fragment>',CLOTH_GL[1])
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(clamp(kQ.z+(.5*step(.001,abs(kD.w))-kD.w)*.25,.06,1.),.2,bloodM);').replace('#include <metalnessmap_fragment>','float metalnessFactor=clamp(kM,0.,1.)*(1.-bloodM);')
     .replace('#include <normal_fragment_maps>',`{vec2 q=(kQ.xy*2.-1.)*(1.-bloodM*.5);q-=.004;vec3 e0=dFdx(-vViewPosition),e1=dFdy(-vViewPosition),p0=cross(e1,normal),p1=cross(normal,e0);vec2 s0=dFdx(kUv),s1=dFdy(kUv);vec3 T=p0*s0.x+p1*s1.x,B=p0*s0.y+p1*s1.y;float d=max(dot(T,T),dot(B,B)),k=d==0.?0.:faceDirection*inversesqrt(d);normal=normalize(T*q.x*k+B*q.y*k+normal*sqrt(max(.05,1.-dot(q,q))));if(uDet>0.)normal=bump(normal,kD.xyz*.45*faceDirection,vec2(0.));}${FACING}`)
-    .replace('#include <aomap_fragment>','{float a=mix(1.,kQ.w,.95);reflectedLight.indirectDiffuse*=a;reflectedLight.indirectSpecular*=clamp(pow(clamp(dot(geometry.normal,geometry.viewDir),0.,1.)+a,exp2(-16.*material.roughness-1.))-1.+a,0.,1.);reflectedLight.directDiffuse*=mix(1.,a,.45);reflectedLight.directSpecular*=mix(1.,a,.6)*(1.-.9*kH);reflectedLight.indirectSpecular*=1.-.9*kH;}'+FOLDED)
+    .replace('#include <aomap_fragment>','{float a=mix(1.,kQ.w,.95);reflectedLight.indirectDiffuse*=a;reflectedLight.indirectSpecular*=clamp(pow(clamp(dot(geometry.normal,geometry.viewDir),0.,1.)+a,exp2(-16.*material.roughness-1.))-1.+a,0.,1.);reflectedLight.directDiffuse*=mix(1.,a,.45);reflectedLight.directSpecular*=mix(1.,a,.6)*(1.-.9*kH);reflectedLight.indirectSpecular*=1.-.9*kH;}'+CLOTH_GL[2]+FOLDED)
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uGlow*kG*1.5*uGlowK;')};
   m.customProgramCacheKey=()=>'kit';return m}
 // Bulwark and Baingan Baba have bare heads: the skull is rounded, instead of rising to a point at the back. Moves the body and everything worn on it alike
