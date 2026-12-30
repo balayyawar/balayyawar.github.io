@@ -1,6 +1,6 @@
 // The look of specials and supers in 3D: fire and smoke, beams, rock and crystal, lightning and silk, ghosts of a fighter.
 // Drawing only. Everything here is read from the powers in play (game.proj) once per drawn frame and nothing is written back, so rewinding online play needs nothing from it.
-window.makePowers=({R,cl,lerp,PI,W,wx,wy,scene,ghostMat,IMPACT,prismAim,other,gfxQ,xray})=>{
+window.makePowers=({R,cl,lerp,PI,W,wx,wy,scene,ghostMat,IMPACT,prismAim,prey,gfxQ,xray})=>{
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),COL=new THREE.Color(),HS={},pure=c=>{COL.set(c).getHSL(HS);return HS.s>.12&&HS.l<.97?COL.setHSL(HS.h,1,Math.min(HS.l,.5)):COL},M=new THREE.Matrix4(),QT=new THREE.Quaternion(),E3=new THREE.Euler(),P=V(),S=V(),A=V(),B=V();
 let T=0,DT=0,Q=1; // seconds, seconds since the last frame, share of particles this graphics level gets
 // two layers of tiling noise, shared by everything below
@@ -39,7 +39,7 @@ function drawClouds(){const g=clouds.geometry,p=g.attributes.aP.array,c=g.attrib
 const beams=Array.from({length:8},()=>add(new THREE.Mesh(new THREE.PlaneGeometry(2,1).translate(0,.5,0),new THREE.ShaderMaterial({...GLOW,side:THREE.DoubleSide,uniforms:{N:{value:NOISE},c:{value:new THREE.Color()},t:{value:0},L:{value:1},a:{value:1},rough:{value:.4},prism:{value:0},open:{value:.9},far:{value:0}},
   vertexShader:'varying vec2 u;uniform float L;void main(){u=vec2(position.x,position.y*L);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform sampler2D N;uniform vec3 c;uniform float t,L,a,rough,prism,open,far;varying vec2 u;void main(){float n=texture2D(N,vec2(u.y*.16-t*1.9,u.x*.22+t*.1)).r-.5,m=texture2D(N,vec2(u.y*.42-t*3.7,u.x*.5)).g-.5,x=u.x/mix(.22,1.,smoothstep(0.,open,u.y));
-    float w=.8+(n*1.1+m*.6)*rough,q=abs(x)/w;if(q>1.25)discard;float s1=sin(u.y*3.4-t*26.)*.42,s2=-s1,st=exp(-pow((x-s1)*11.,2.))+exp(-pow((x-s2)*11.,2.));
+    float w=max(.1,.8+(n*1.1+m*.6)*rough),q=abs(x)/w;if(q>1.25)discard;float s1=sin(u.y*3.4-t*26.)*.42,s2=-s1,e1=(x-s1)*11.,e2=(x-s2)*11.,st=exp(-e1*e1)+exp(-e2*e2);
     float body=pow(max(0.,1.-q),1.25),core=smoothstep(.3+n*.35*rough,.02,abs(x+n*.12));vec3 col=c*(body*1.25+st*.75*body*2.)+vec3(1.)*core*1.25;float al=body*.62;
     if(prism>.5){float h=clamp((x/w)*.5+.5+m*.03,0.,1.)*6.;vec3 k=clamp(abs(mod(h*.86+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);float sm=smoothstep(1.,.86,q);col=k*k*sm*(.85+n*.9)+vec3(1.)*(smoothstep(.2+n*.15,.0,abs(x))*.9+st*.35*sm);al=sm*.7;}
     float e=mix(1.,smoothstep(L,L*.35,u.y),far)*a;gl_FragColor=vec4(col*e,al*e);}`})),5));let bi=0;
@@ -66,7 +66,7 @@ const RN=1500,rib={p:new Float32Array(RN*12),c:new Float32Array(RN*16),u:new Flo
 const ribbons=(()=>{const g=new THREE.BufferGeometry(),ix=new Uint16Array(RN*6);for(let i=0;i<RN;i++)ix.set([i*4,i*4+1,i*4+2,i*4+2,i*4+1,i*4+3],i*6);for(let i=0;i<RN;i++)rib.u.set([-1,1,-1,1],i*4);
   g.setIndex(new THREE.BufferAttribute(ix,1));g.setAttribute('position',new THREE.BufferAttribute(rib.p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('aC',new THREE.BufferAttribute(rib.c,4).setUsage(THREE.DynamicDrawUsage));g.setAttribute('aU',new THREE.BufferAttribute(rib.u,1));
   return add(new THREE.Mesh(g,new THREE.ShaderMaterial({...GLOW,side:THREE.DoubleSide,vertexShader:'attribute vec4 aC;attribute float aU;varying float u;varying vec4 c;void main(){u=aU;c=aC;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'varying float u;varying vec4 c;void main(){float a=abs(u);if(c.a>1.5){float s=smoothstep(1.,.5,a);gl_FragColor=vec4(c.rgb*(.55+.45*u)*s,s)*(c.a-2.);}else gl_FragColor=vec4((c.rgb*pow(1.-a,2.2)*1.1+vec3(1.)*smoothstep(.17,.05,a)*1.4)*c.a,pow(1.-a,2.)*.55*c.a);}'})),6)})();
+   fragmentShader:'varying float u;varying vec4 c;void main(){float a=min(1.,abs(u));if(c.a>1.5){float s=smoothstep(1.,.5,a);gl_FragColor=vec4(c.rgb*(.55+.45*u)*s,s)*(c.a-2.);}else gl_FragColor=vec4((c.rgb*pow(1.-a,2.2)*1.1+vec3(1.)*smoothstep(.17,.05,a)*1.4)*c.a,pow(1.-a,2.)*.55*c.a);}'})),6)})();
 function strip(pts,w,col,a,silk){silk?COL.set(col):pure(col);const m=pts.length/3;let px=0,py=0;for(let i=0;i<m-1;i++){if(rib.n>=RN)return;const j=i*3,k=(i+1)*3,e=Math.min(m-1,i+2)*3;let nx=pts[k+1]-pts[j+1],ny=pts[j]-pts[k],l=Math.hypot(nx,ny)||1;if(!i){px=nx/l;py=ny/l}
    let qx=pts[e+1]-pts[j+1],qy=pts[j]-pts[e];l=Math.hypot(qx,qy)||1;qx/=l;qy/=l;const o=rib.n++,w0=Array.isArray(w)?lerp(w[0],w[1],i/(m-1)):w,w1=Array.isArray(w)?lerp(w[0],w[1],(i+1)/(m-1)):w;
    rib.p.set([pts[j]-px*w0,pts[j+1]-py*w0,pts[j+2],pts[j]+px*w0,pts[j+1]+py*w0,pts[j+2],pts[k]-qx*w1,pts[k+1]-qy*w1,pts[k+2],pts[k]+qx*w1,pts[k+1]+qy*w1,pts[k+2]],o*12);for(let v=0;v<4;v++)rib.c.set([COL.r,COL.g,COL.b,silk?2+a:a],o*16+v*4);px=qx;py=qy}}
@@ -78,7 +78,7 @@ let seed=1;const rs=(a,b)=>{seed=(seed*16807)%2147483647;return a+(b-a)*(seed/21
 // ----- ghosts of a fighter: the same body and clothes, held in one moment of a move. Nothing is loaded twice
 const shadeM=(c,dark)=>new THREE.ShaderMaterial({...GLOW,uniforms:{c:{value:new THREE.Color(c)},dark:{value:dark},a:{value:1}},vertexShader:ghostMat(c,1).vertexShader,
   fragmentShader:'uniform vec3 c;uniform float dark,a;varying vec3 n,v;void main(){float f=1.-abs(dot(normalize(n+vec3(1e-5)),normalize(v)));gl_FragColor=vec4(c*(.05+pow(max(f,.0001),1.8)*1.5)*a,dark*a);}'});
-const GHOSTS={clones:{dark:.86,clips:['Sword_Attack','MX_kick_side','MX_hook_rear'],n:4},cocoon:{dark:.7,clips:['MX_kick_side','MX_kick_hurricane'],n:4},quartet:{dark:.42,clips:['Sword_Attack','Sword_Regular_A'],n:4}},BLINK={ravenna:1,dt:1};
+const GHOSTS={clones:{dark:.86,clips:['Sword_Attack','MX_kick_side','MX_hook_rear'],n:4},cocoon:{dark:.7,clips:['MX_kick_side','MX_kick_hurricane'],n:4},quartet:{dark:.42,clips:['Sword_Attack','Sword_Regular_A'],n:8}},BLINK={ravenna:1,dt:1};
 const bodies=new Set(); // every ghost there is
 class Frozen extends THREE.Skeleton{update(){}} // keeps the bones it was given instead of following the fighter
 function shades(f){const av=f.av;if(av.shades)return av.shades;const cfg=GHOSTS[f.ch.ult],src=[];av.wrap.traverse(o=>{if(o.isSkinnedMesh&&/^mp_(body|kit)/.test(o.name)||o.isSkinnedMesh&&o.name==='mp_beard'&&0)src.push(o)});
@@ -99,7 +99,7 @@ function trails(f){const h=f.av?.shades;if(!h)return;for(const g of h.ghosts)g.v
 // ----- what each power looks like
 const hand=(f,s='Right')=>f.av.B[s+'Hand'].getWorldPosition(A),seen={}; // seen: the last place each fighter's ground wave broke the floor
 const RISE=(p,g)=>{const k=p.o.pi+g+Math.sign(p.vx),l=seen[k];if(l&&T-l.t<.2&&Math.abs(p.x-l.x)<24)return 0;seen[k]={x:p.x,t:T};return 1};
-const once=(p,k,wait=.4)=>{k+=p.o.pi;if(T-(seen[k]?.t??-9)<wait)return 0;seen[k]={t:T};return 1};
+const once=(p,k,wait=.4)=>{k+=p.o.pi+'/'+p.vi;if(T-(seen[k]?.t??-9)<wait)return 0;seen[k]={t:T};return 1};
 const LOOK={
  fire(p,x,y,c){hold(2,x,y,.15,.42,'#ff7a1a',.9);emit(95,()=>cloud(1,x+R(-.08,.08),y+R(-.08,.08),R(0,.25),R(.26,.42),R(.22,.42),c,.95,p.vx*.12,R(.2,1.1),1.15));
   const w=Math.sin(T*15)*.5,d=Math.sign(p.vx);for(const s of[-1,1]){const pts=[];for(let i=0;i<=7;i++){const u=i/7;pts.push(x-d*u*.95,y+s*Math.sin(u*2.4)*(.42+w*.22)*(.55+.45*u),.1)}strip(pts,[.2,.02],c,.75)}}, // two beating wings: it is a phoenix
@@ -127,7 +127,7 @@ const LOOK={
  slash(p,x,y,c,k){const d=Math.sign(p.vx);ghostAt(p.o,k,x,0,(k%3-1)*.16,d,1);hold(3,x+d*.35,1.05,.3,.95,c,.95,T%1,d<0?PI:0);emit(34,()=>cloud(0,x-d*R(0,.4),R(.1,1.6),R(-.2,.2),R(.3,.55),R(.35,.6),'#1c0f33',.62,-d*1.5,R(-.1,.5),1.5))},
  swing(p,x,y,c,k){const d=Math.sign(p.vx),h=.35+.0000022*(p.x-W/2)**2;ghostAt(p.o,k,x,h,(k%3-1)*.14,d,1);strip([x+d*.05,h+1.55,.1,x+d*.8,h+4,.05,x+d*1.6,9,0],.018,'#fff8dc',1,1);hold(3,x+d*.4,h+.95,.3,.7,c,.8,T%1,d<0?PI:0)},
  silk(p,x,y,c){hand(p.o);const ax=A.x,ay=A.y,pts=[];for(let i=0;i<=8;i++){const u=i/8;pts.push(lerp(ax,x,u),lerp(ay,y,u)-Math.sin(u*PI)*.1+Math.sin(u*14-T*30)*.03,.1)}strip(pts,.02,'#fff8dc',1,1);for(let k=0;k<4;k++){const a=k*PI/4+T*6;strip([x-Math.cos(a)*.24,y-Math.sin(a)*.24,.1,x,y,.12,x+Math.cos(a)*.24,y+Math.sin(a)*.24,.1],.014,'#fff8dc',1,1)}hold(2,x,y,.05,.3,c,.4)},
- cocoon(p){const o=other(p.o),k=Math.min(1,p.age/22),s=o.ch.scale,X0=wx(o.x),Y0=wy(o.y);for(let i=0;i<13;i++){if(i>13*k)break;const h=(.2+i*.115)*s,r=(.27+.09*Math.sin(i*1.7))*s,ph=i*2.1,pts=[];for(let j=0;j<=10;j++){const a=ph+j/10*PI*1.9;pts.push(X0+Math.cos(a)*r,Y0+h+Math.sin(a+i)*.07,Math.sin(a)*r)}strip(pts,.02,'#fff8dc',1,1)}
+ cocoon(p){const o=prey(p),k=Math.min(1,p.age/22),s=o.ch.scale,X0=wx(o.x),Y0=wy(o.y);for(let i=0;i<13;i++){if(i>13*k)break;const h=(.2+i*.115)*s,r=(.27+.09*Math.sin(i*1.7))*s,ph=i*2.1,pts=[];for(let j=0;j<=10;j++){const a=ph+j/10*PI*1.9;pts.push(X0+Math.cos(a)*r,Y0+h+Math.sin(a+i)*.07,Math.sin(a)*r)}strip(pts,.02,'#fff8dc',1,1)}
   for(let i=0;i<8;i++){const a=.35+i*.36,l=5.5*k;strip([X0+Math.cos(a)*.25,Y0+1.05*s+Math.sin(a)*.3,0,X0+Math.cos(a)*l,Y0+1.05*s+(i%2?1:.9)*Math.sin(a)*l-(i%3===0?.3:0),-.2],.011,'#fff8dc',.85,1)}},
  smog(p,x,y,c){const full=p.n?1:0;emit(full?46:60,()=>cloud(0,x+R(-.75,.75)*(full?1:.3),(full?R(.15,2.1):y+R(-.25,.25)),R(-.7,.5),R(.55,.95)*(full?1:.55),R(.8,1.5),['#1d5c2a','#2f8a3e','#4a9a44','#79b85a'][Math.random()*4|0],.62,p.vx*.04+R(-.4,.4),R(.1,.6),1.5));if(full&&Math.random()<DT*5)hold(2,x+R(-.6,.6),R(.4,1.8),0,R(.4,.8),'#9dff6a',.7)},
  smogburst(p,x,y){if(once(p,'b',.6))for(let i=0;i<26*(.5+.5*Q);i++){const a=i*.62,v=R(2,6);cloud(0,x+Math.cos(a)*.4,1.1+Math.sin(a)*.5,R(-.5,.5),R(.5,.9),R(.7,1.3),i%3?'#2f8a3e':'#8fc860',.6,Math.cos(a)*v,Math.sin(a)*v*.7+.6,2.1)}hold(2,x,1.2,.3,2.2*(1-p.life/14)+.4,'#8fff7a',p.life/14)},
@@ -135,7 +135,7 @@ const LOOK={
 const SOLO_KINDS=new Set(['slash','swing']);
 function tick(g,dt,t){DT=dt;T+=dt;Q=gfxQ().parts;bi=0;rib.n=0;for(const k in KIT){KIT[k].count=0;KIT[k].visible=false}for(const b of beams)b.visible=false;let k=0;
   film=g.phase==='finish'||g.phase==='fatal'||g.fk>=0;for(const f of g.F){trails(f)}
-  if(!xray()&&!(g.fk>=0))for(const p of g.proj){if(!p.o?.av)continue;const early=p.kind==='slam'&&p.o.ch.id==='dt'&&p.delay<=9;if(early){const s=p.off<0||p.off===0&&p.life%2?-1:1;ghostAt(p.o,k%4,wx(p.x+s*95),0,.1*(k%3),-s,p.delay>0?1-p.delay/10:1.5);if(p.delay<=0)hold(3,wx(p.x+s*30),1.1,.35,.95,p.col,p.life/8,T%1,s>0?PI:0);k++}
+  if(!xray()&&!(g.fk>=0))for(const p of g.proj){if(!p.o?.av)continue;const early=p.kind==='slam'&&p.o.ch.id==='dt'&&p.delay<=9;if(early){const s=p.off<0||p.off===0&&p.life%2?-1:1;ghostAt(p.o,k%8,wx(p.x+s*95),0,.1*(k%3),-s,p.delay>0?1-p.delay/10:1.5);if(p.delay<=0)hold(3,wx(p.x+s*30),1.1,.35,.95,p.col,p.life/8,T%1,s>0?PI:0);k++}
     if(p.delay>0&&(p.kind==='beam'||p.kind==='prism')&&!p.eye&&!p.volt){const k=1-p.delay/20,pr=p.kind==='prism';if(pr)hand(p.o,'Left');const x=pr?A.x:wx(p.x0),y=pr?A.y:wy(p.y);hold(2,x,y,.3,.15+k*.6,pr?'#a070ff':p.col,1);if(pr)for(let i=0;i<7;i++){const a=T*7+i*.9,r=.85*(1-k);hold(2,x+Math.cos(a)*r,y+Math.sin(a)*r,.3,.13,['#ff3b3b','#ff9a2e','#ffe23b','#3bff6a','#3bc8ff','#5a6bff','#c43bff'][i],1)}} // the light gathers first
     if(p.delay>0||!LOOK[p.kind])continue;if(SOLO_KINDS.has(p.kind)&&(p.x<-60||p.x>W+60||k>=(Q<.5?2:4)))continue;LOOK[p.kind](p,wx(p.x),wy(p.y),p.col,k);if(SOLO_KINDS.has(p.kind))k++}
   finish()}

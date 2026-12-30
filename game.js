@@ -386,12 +386,12 @@ const aoBlur=screenPass({tAo:{value:null},uDir:{value:new THREE.Vector2()}},`uni
   void main(){vec2 c=texture2D(tAo,vUv).rg;float s=c.r*.25,w=.25;for(int i=1;i<4;i++)for(int k=0;k<2;k++){vec2 q=texture2D(tAo,vUv+uDir*(k==0?float(i):-float(i))).rg;float g=(.22-.05*float(i))*max(0.,1.-abs(q.g-c.g)*3.5);s+=q.r*g;w+=g;}gl_FragColor=vec4(s/w,c.g,0.,1.);}`);
 // only what is behind the fight is blurred, and the fighters never smear into it
 const dofPick=screenPass({tDiffuse:uScene,tDepth:uDepth,uLens,uFocus,uPx:{value:new THREE.Vector2()}},`uniform sampler2D tDiffuse;uniform vec2 uPx;${DEPTH_GL}
-  void main(){vec3 c=vec3(0.);float w=0.,m=0.;for(int i=0;i<4;i++){vec2 u=vUv+uPx*vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5);float b=blurAt(far(u));c+=min(texture2D(tDiffuse,u).rgb,vec3(6.))*(b+.0005);w+=b+.0005;m+=b;}gl_FragColor=vec4(c/w,m*.25);}`);
+  void main(){vec3 c=vec3(0.);float w=0.,m=0.;for(int i=0;i<4;i++){vec2 u=vUv+uPx*vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5);float b=blurAt(far(u));c+=clamp(texture2D(tDiffuse,u).rgb,0.,6.)*(b+.0005);w+=b+.0005;m+=b;}gl_FragColor=vec4(c/w,m*.25);}`);
 const dofBlur=screenPass({tDof:{value:null},uPx:{value:new THREE.Vector2()},uN:{value:12}},`uniform sampler2D tDof;uniform vec2 uPx;uniform int uN;varying vec2 vUv;
   void main(){vec4 c=texture2D(tDof,vUv);vec3 s=c.rgb*(c.a+.01);float w=c.a+.01;for(int i=0;i<22;i++){if(i>=uN)break;float r=sqrt((float(i)+.5)/float(uN)),a=float(i)*2.39996;vec4 q=texture2D(tDof,vUv+vec2(cos(a),sin(a))*r*uPx*max(c.a,.35));s+=q.rgb*q.a;w+=q.a;}gl_FragColor=vec4(s/w,c.a);}`);
 // glow: shrink the bright parts step by step, then add the steps back together, which gives a tight core with a wide soft halo
 const glowDown=screenPass({tIn:{value:null},uPx:{value:new THREE.Vector2()},uCut:{value:0}},`uniform sampler2D tIn;uniform vec2 uPx;uniform float uCut;varying vec2 vUv;
-  vec3 S(float x,float y){return min(texture2D(tIn,vUv+uPx*vec2(x,y)).rgb,vec3(8.));}
+  vec3 S(float x,float y){return clamp(texture2D(tIn,vUv+uPx*vec2(x,y)).rgb,0.,8.);}
   void main(){vec3 c=S(0.,0.)*.2+(S(-1.,-1.)+S(1.,-1.)+S(-1.,1.)+S(1.,1.))*.125+(S(-2.,0.)+S(2.,0.)+S(0.,-2.)+S(0.,2.))*.075;
    if(uCut>0.){float l=max(c.r,max(c.g,c.b)),k=clamp(l-uCut+.12,0.,.24);c*=max(k*k/.96,l-uCut)/max(l,.001);}gl_FragColor=vec4(c,1.);}`);
 const glowUp=screenPass({tIn:{value:null},uPx:{value:new THREE.Vector2()},uK:{value:1}},`uniform sampler2D tIn;uniform vec2 uPx;uniform float uK;varying vec2 vUv;
@@ -401,7 +401,7 @@ const glowUp=screenPass({tIn:{value:null},uPx:{value:new THREE.Vector2()},uK:{va
 const grade=screenPass({tDiffuse:uScene,tDepth:uDepth,uLens,uFocus,tAo:{value:null},tDof:{value:null},tGlow:{value:null},uAoFar:{value:1},uOn:{value:new THREE.Vector3(1,1,1)},uLook:{value:new THREE.Vector4(1,1.06,1,0)},uFlash:{value:0},uVig:{value:.9},uShock:{value:new THREE.Vector4()},uFx:{value:new THREE.Vector4()},uTime:{value:0},uPx:{value:new THREE.Vector2(1/W,1/H)}},
   // uShock: centre, radius, strength of an expanding pressure wave. uFx: colour fringing, radial blur, finisher grade, X-ray tint. uOn: contact shading, blur, glow. uLook: exposure, contrast, saturation, warmth
   `uniform sampler2D tDiffuse,tAo,tDof,tGlow;uniform float uFlash,uVig,uTime;uniform vec4 uShock,uFx,uLook;uniform vec2 uPx;uniform vec3 uOn;uniform float uAoFar;${DEPTH_GL}
-  vec3 T0(vec2 u){return min(texture2D(tDiffuse,u).rgb,vec3(4.));}
+  vec3 T0(vec2 u){return clamp(texture2D(tDiffuse,u).rgb,0.,4.);} // never below zero: the glow would spread one bad pixel into a black hole
   vec3 T(vec2 u){vec3 c=T0(u);if(uOn.y>0.){vec4 b=texture2D(tDof,u);c=mix(c,b.rgb,b.a*uOn.y);}return c;}
   void main(){vec2 uv=vUv,asp=vec2(1.7778,1.),q=(uv-uShock.xy)*asp;float r=length(q);vec2 dir=q/max(r,.0001)/asp;
    if(uShock.w>.001){float b=(r-uShock.z)/.06,w=exp(-b*b)*uShock.w;uv-=dir*w*.045;}
@@ -1279,7 +1279,8 @@ const _wd=new THREE.Vector3(),_wp=new THREE.Vector3(),_ws=new THREE.Vector3(),_w
 function yellowTick(f,av,t){const H=av.hero,u=H.u,s=t/60,dt=Math.min(.05,Math.max(0,s-(H.s??s)));H.s=s;
   u.uTime.value=s;blinkEyes(H,s,t);
   if(!H.fly[0].parent)H.fly.forEach(m=>scene.add(m));
-  const mine=game?.proj?.filter(p=>p.o===f&&p.kind==='web'&&p.delay<=0)||[],foe=game?.F?.length?other(f):null,busy=f.state==='ult'&&f.ch.ult==='webs';u.uPulse.value+=dt;
+  const mine=game?.proj?.filter(p=>p.o===f&&p.kind==='web'&&p.delay<=0)||[],busy=f.state==='ult'&&f.ch.ult==='webs';u.uPulse.value+=dt;
+  if(mine[0])H.prey=mine[0].vi;const foe=game?.F?.length?game.F[H.prey]||other(f):null; // the threads stay on the one they were spun for
   H.webs.forEach((w,i)=>{const p=mine.find(q=>q.wi===i),hand=i%2;w.t+=dt;
     if(p){if(w.on!==1){w.t=0;u.uPulse.value=0;u.uCharge.value=1}w.on=1;w.b.set(wx(p.x),wy(p.y),.05);w.near=foe&&Math.abs(p.x-foe.x)<150}
     else if(w.on===1){w.on=i<6&&w.near&&busy?2:3;w.t=0}
@@ -1647,7 +1648,7 @@ let starTex=null;const eyeStar=()=>{if(!starTex){const c=document.createElement(
 const _gA=new THREE.Vector3(),_gB=new THREE.Vector3();
 function glintTick(f,av,t){const e=av.extra,p=game?.proj?.find(p=>p.o===f&&p.eye&&p.delay<=0),m=e.beam;m.visible=!!p&&!XR;e.beamHit=null;const ck=f.state==='ult'&&game?.cine?.f===f?1-game.cine.t/80:0;e.eye.getWorldPosition(_gA);
   e.star.visible=ck>.02&&!XR;if(ck){e.star.position.copy(av.wrap.worldToLocal(_gB.copy(_gA)));e.star.scale.setScalar((.35+1.5*ck*ck)*(.92+.08*Math.sin(t*1.3)))}if(!m.visible)return;
-  const foe=other(f),fx=foe.x,ahead=(fx-f.x)*f.dir>30,ty=cl(foe.y-118*foe.ch.scale,p.y-45,p.y+45),solo=game.F.length<3&&ahead&&foe.state!=='down'&&Math.abs(foe.y-118*foe.ch.scale-p.y)<100,D=Math.max(120,Math.abs(fx-f.x));
+  const foe=farthest(f),fx=foe.x,ahead=(fx-f.x)*f.dir>30,ty=cl(foe.y-118*foe.ch.scale,p.y-45,p.y+45),solo=game.F.length<3&&ahead&&foe.state!=='down'&&Math.abs(foe.y-118*foe.ch.scale-p.y)<100,D=Math.max(120,Math.abs(fx-f.x));
   _gB.set(wx(f.x+f.dir*D),wy(ty),0).sub(_gA);if(!solo)_gB.multiplyScalar(30/Math.max(.5,_gB.length()));_gB.add(_gA);if(solo)e.beamHit=[sx(_gB.x),sy(_gB.y)];
   av.wrap.worldToLocal(_gA);av.wrap.worldToLocal(_gB);m.position.copy(_gA);_gB.sub(_gA);const L=_gB.length(),r=.105*Math.min(1,p.life/9)*(.92+.12*Math.sin(t*1.7));m.scale.set(r,L,r);m.quaternion.setFromUnitVectors(UP,_gB.divideScalar(L));m.material.uniforms.t.value=t/60;m.material.uniforms.L.value=L}
 const BUILD={
@@ -1725,7 +1726,7 @@ function makeTrail(color){const g=new THREE.BufferGeometry(),pos=new Float32Arra
   g.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('a',new THREE.BufferAttribute(al,1).setUsage(THREE.DynamicDrawUsage));g.setAttribute('sd',new THREE.BufferAttribute(side,1));
   const mat=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(color)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
     vertexShader:'attribute float a,sd;varying float vA,vS;void main(){vA=a;vS=sd;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform vec3 c;varying float vA,vS;void main(){float e=smoothstep(.72,.97,vS)*(1.-smoothstep(.985,1.,vS)),body=vS*vS*(.55+.45*sin(vS*46.+sin(vS*17.)*3.)*.5);gl_FragColor=vec4(mix(c,vec3(1.),.35+.5*e)*(.7+e*2.2*vA),(body*.38+e*.8)*vA);}'});
+    fragmentShader:'uniform vec3 c;varying float vA,vS;void main(){float A=clamp(vA,0.,1.),S=clamp(vS,0.,1.),e=smoothstep(.72,.97,S)*(1.-smoothstep(.985,1.,S)),body=S*S*(.55+.45*sin(S*46.+sin(S*17.)*3.)*.5);gl_FragColor=vec4(mix(c,vec3(1.),.35+.5*e)*(.7+e*2.2*A),(body*.38+e*.8)*A);}'});
   const mesh=new THREE.Mesh(g,mat);mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=5;return{mesh,pts:[],pos,al,g,end:null}}
 // the ends a blow can be thrown with: [tip bone, bone the ribbon reaches back toward]
 const LIMBS=[['RightHand','RightForeArm'],['LeftHand','LeftForeArm'],['RightFoot','RightLeg'],['LeftFoot','LeftLeg']];
@@ -1800,7 +1801,7 @@ function animFor(f){if(f.calm)return[f.calm[0],{fade:.2}];const c=f.ch,m=f.mv,st
 // a blocked blow is knocked aside with one arm, then the guard closes again
 function parry(f){if(!(f.lock>0)||f.lowGuard||f.state!=='block')return null;const t=10-f.lock+(f.av.frac||0),n='MX_os_blockhigh'+(Math.round(f.guard??100)%2?'2':''),M=MX_META[f.ch.body+n];if(!M||t<0)return null;return[n,{once:1,time:t<2?lerp(M.start,M.imp,.55+.45*t/2):lerp(M.imp,M.end,easeInOut(cl((t-3)/7,0,1))),key:n,fade:.04}]}
 // angle from Jamuni's shoulder down (or up) to the opponent's chest, in screen terms
-function prismAim(f){const o=other(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
+function prismAim(f){const o=farthest(f);if(!o)return 0;return cl(Math.atan2((o.y-95*o.ch.scale)-(f.y-130*f.ch.scale),Math.max(260,Math.abs(o.x-f.x))),-.22,.22)}
 // how each champion stands ready: right arm, right forearm, left arm, left forearm, lean, legs (deep, wide, mid, tall), breaths per second and how much they move. Laid over the guard clip; the feet stay on the floor
 const LEGS={deep:{RightUpLeg:[-.19,-.92,-.34],RightLeg:[-.04,-.88,-.47],LeftUpLeg:[.01,-.82,.57],LeftLeg:[.06,-1,.04]},wide:{RightUpLeg:[-.22,-.97,-.14],RightLeg:[.06,-.91,-.41],LeftUpLeg:[0,-.88,.48],LeftLeg:[.04,-1,-.01]},mid:{RightUpLeg:[-.18,-.98,-.1],RightLeg:[.07,-.93,-.35],LeftUpLeg:[-.02,-.91,.41],LeftLeg:[.02,-1,-.05]},tall:{RightUpLeg:[-.14,-.99,-.05],RightLeg:[.07,-.96,-.26],LeftUpLeg:[-.02,-.95,.3],LeftLeg:[0,-1,-.06]}};
 const READY={
@@ -2466,7 +2467,7 @@ function fightLooks(avs){for(const a of avs)if(!a.xs&&a.rest)makeSkeleton(a);con
 let warmQ=[],warmN=0;
 function warmStep(){const[avs,go]=warmQ.shift();try{avs.forEach((a,i)=>{a.wrap.position.set(i-.5,0,0);a.inner.visible=true});placeCamera({x:0,y:1.3,z:7},[0,0]);go();composer.render()}catch(e){console.warn('effects warm-up',e)}setXray(null);finG.visible=false}
 function warmTick(g){if(!warmQ.length||g.paused)return;const left=g.vsT-g.F.length*ENT_T;if(left>0){if(left<VS_T-55&&++warmN%4===0)warmStep()}else while(warmQ.length)warmStep()} // skipped the versus screen: do the rest at the cut
-const POWERS=makePowers({R,cl,lerp,PI,W,wx,wy,scene,ghostMat,IMPACT,prismAim,other:f=>other(f),gfxQ,xray:()=>XR}); // the look of specials and supers, powers.js
+const POWERS=makePowers({R,cl,lerp,PI,W,wx,wy,scene,ghostMat,IMPACT,prismAim,prey:p=>prey(p),gfxQ,xray:()=>XR}); // the look of specials and supers, powers.js
 function warmCarnage(avs,keep){clearCarnage(keep);const first=avs.flatMap(a=>{a.trail||=makeTrail(a.ch.accent);scene.add(a.trail.mesh);return[a.trail.mesh,...(a.teeth||[])]}),show=[...first,...novas,...crackGlow,...puffs,...avs.flatMap(a=>a.extra.beam?[a.extra.beam,a.extra.star]:[]),...avs.map(a=>a.guard)];
   try{avs.forEach((a,i)=>{a.wrap.position.set(i-.5,0,0);a.inner.visible=true});placeCamera({x:0,y:1.3,z:7},[0,0]);show.forEach(m=>m.visible=true);for(let k=0;k<5;k++)launch(k,0,1,0,0,.1,0,.05,9,'#fff');updFly(.001);POWERS.warm(game.F); // drawn for real, behind the loading screen: compiling alone still left a hitch
     composer.render();warmQ=fightLooks(avs).map(go=>[avs,go]);warmN=0;if(avs.length>2)while(warmQ.length)warmStep()}catch(e){console.warn('effects warm-up',e)}setXray(null);clearCarnage(keep);for(const m of first)m.visible=false;for(const a of avs){a.guard.visible=false;if(a.extra.beam)a.extra.beam.visible=a.extra.star.visible=false}}
@@ -2673,11 +2674,12 @@ $('volMus').oninput=e=>setVol('mus',e.target.value/100);$('volSfx').oninput=e=>s
 let game=null;
 const other=f=>{const F=game.F;if(F.length===2)return F[f===F[0]?1:0];let b=null,bd=1e9;for(const o of F)if(o!==f&&o.state!=='ko'){const d=Math.abs(o.x-f.x)-((Math.sign(o.x-f.x)||f.dir)===f.dir?30:0);if(d<bd){bd=d;b=o}}return b||F.find(o=>o!==f)};
 const foes=f=>game.F.filter(o=>o!==f&&o.state!=='ko').sort((p,q)=>Math.abs(p.x-f.x)-Math.abs(q.x-f.x));
+const farthest=f=>foes(f).filter(o=>(o.x-f.x)*f.dir>0).pop()||other(f); // the last one in front of f: a ray aimed at them passes through everybody on the way
 const hurtBox=o=>o.state==='crouch'?{x:o.x,y:o.y-60*o.ch.scale,w:66*o.ch.scale,h:120*o.ch.scale}:{x:o.x,y:o.y-90*o.ch.scale,w:60*o.ch.scale,h:180*o.ch.scale};
 const ov=(a,b)=>Math.abs(a.x-b.x)*2<a.w+b.w&&Math.abs(a.y-b.y)*2<a.h+b.h;
 // how much damage each champion takes in 3-player free-for-all (1 = normal); tuned from 32,000 simulated matches (ffa_par.js in the tools folder), 1v1 is unaffected
 const FFA_TAKEN={pole:1.073,lucy:1.006,mayavi:0.826,jamuni:1.035,dt:1.01,bulwark:1.104,dhamaka:1.123,chris:1.046,ember:0.996,skein:0.938,viridia:0.892,kade:0.984,ravenna:1.099,kestrel:0.951,abra:0.954,brakka:0.812,volkar:1.046,mohan:0.95,onyx:1.01,thunraz:1.046,clawman:1.072,pandaman:1.059,yellowman:0.874,glint:0.94};
-function mkF(ch,x,dir,pi){return{guard:100,supLeft:0,airUsed:0,juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0,hx:0,hu:0,tapX:0,tapT:99,dbl:0,dblT:0,upT:0,hxL:0,hxT:99,hdT:99,pn:99,pk:'',pd:0,px:0,pm:-1}}
+function mkF(ch,x,dir,pi){return{guard:100,sup0:0,sup1:0,sup2:0,hitSet:0,airUsed:0,juggle:0,downT:0,ch,x,y:G,vx:0,vy:0,dir,pi,hp:ch.hp,chip:ch.hp,meter:0,state:'idle',mv:null,mt:0,stun:0,lock:0,cd:0,inv:0,t:0,combo:0,comboT:0,ground:true,flash:0,koT:0,hx:0,hu:0,tapX:0,tapT:99,dbl:0,dblT:0,upT:0,hxL:0,hxT:99,hdT:99,pn:99,pk:'',pd:0,px:0,pm:-1}}
 // before a match the loading screen shows the chosen arena, softly blurred
 function loadLook(i){const e=$('loading');e.classList.add('match');e.style.setProperty('--pic',`url("lib/pics/arena${i}.webp?${VER}")`);$('loadH').textContent=STAGES[i].name;$('loadT').textContent='Loading the fighters…'}
 async function newMatch(mode,picks,stage,diff){const no=++loadNo; // true once the match is on screen
@@ -2767,7 +2769,7 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D0=game.brains?.[f.pi]||DIFF[
   a.inp=i;return{...i}}
 
 // ----- fighter logic
-function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k!=='fdash'&&k!=='roll'){const fam=k.startsWith('light')?'light':k;if(fam===f.lastMv)f.spam=Math.min(8,(f.spam||0)+1);else{f.spam=0;f.lastMv=fam}} /* the same move again and again goes stale */if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.hitBlk=0;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=SP_WAIT;if(f.mv.name&&!f.mv.chain&&k!=='fdash'&&k!=='roll'&&!quiet)Object.assign(hudFx[f.pi]||={},{mv:f.mv.name.toUpperCase(),mvT:54});if(f.ground)f.vx*=.3}
+function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k!=='fdash'&&k!=='roll'){const fam=k.startsWith('light')?'light':k;if(fam===f.lastMv)f.spam=Math.min(8,(f.spam||0)+1);else{f.spam=0;f.lastMv=fam}} /* the same move again and again goes stale */if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.hitSet=0;f.hitBlk=0;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=SP_WAIT;if(f.mv.name&&!f.mv.chain&&k!=='fdash'&&k!=='roll'&&!quiet)Object.assign(hudFx[f.pi]||={},{mv:f.mv.name.toUpperCase(),mvT:54});if(f.ground)f.vx*=.3}
 function startUlt(f){for(const e of foes(f))e.open=(f.x-e.x)*e.dir<0; // whether a guard held now faces this super
   f.dir=Math.sign(other(f).x-f.x)||f.dir;f.meter=0;f.buf=null;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80}}
 const FREE=['idle','walk','block','jump','crouch'],GRAB_HOLD=10,THROW_AT=40,THROW_END=60,
@@ -2855,7 +2857,7 @@ function moveFx(f,m){const s=f.ch.scale,x=f.x+f.dir*(24+m.reach*.55)*s,y=f.y-(HY
   if(k==='gr'){breakGround(m.round?f.x:x,.8,c);dust(x);game.shake=Math.max(game.shake,10);sfx('boom',{x})}
   else{sfx(k==='light'?'zap':k,{x});burst(x,y,k==='fire'?'#ff8a3a':c,k==='steel'?8:14);if(k!=='steel'){flashLight(x,y,k==='fire'?'#ff8a3a':c,12);nova(x,y,k==='fire'?'#ff8a3a':c,.22,.3)}}}}
 // Crater Leap comes down: his feet touch, the body folds, and three frames later the fist meets the floor. The world stops for a blink, the floor breaks, dust rolls away on both sides and stones drop out of the air
-function craterLand(f){const g=game,x=f.x+f.dir*42,c='#e9b878';f.leapHit=1;proj(f,{kind:'slam',heavy:1,col:c,x,y:G-45,w:170,h:110,life:8,dmg:92,kb:10,stun:28,kd:1});
+function craterLand(f){const g=game,x=f.x+f.dir*42,c='#e9b878';f.leapHit=1;proj(f,{kind:'slam',heavy:1,col:c,x,y:G-45,w:170,h:110,life:8,dmg:92,kb:10,stun:28,kd:1,thru:1});
   g.hitstop=Math.max(g.hitstop,4);g.shake=Math.max(g.shake,20);g.punch=Math.max(g.punch||0,.4);breakGround(x,1.15,'#33241a');shockAt(x,G-14,.62);flashLight(x,G-50,'#ffd9a8',16);heave(x,1);sfx('sub');sfx('hhit',{x})}
 // a heavy body leaving or meeting the floor: a low roll of dust to each side, grit thrown up
 function heave(x,pow){if(quiet)return;const X0=wx(x);for(let i=0;i<8+pow*10;i++){const sd=i%2?1:-1,k=R(0,1);puff(X0+sd*(.2+k*.35),.10+k*.10,R(-.3,.45),'#8d857a',R(.55,1.15)*(.7+pow*.5),R(.55,1.15),.34,sd*R(1.6,4.6)*(.45+pow*.6),R(.05,.35))}
@@ -2870,9 +2872,9 @@ function updMove(f,o){const m=f.mv,t=++f.mt,s=f.ch.scale;
   if(m.go&&t===m.go[0]){f.vx=f.dir*m.go[1];if(m.go[2]){f.vy=m.go[2];f.y-=1;f.ground=false}}
   if(m.tele&&t===(m.tele>0?m.s-6:m.s+m.a+5)&&(m.tele<0||Math.abs(o.x-f.x)<420)){sfx('shadow',{x:f.x});burst(f.x,f.y-90*s,f.ch.accent,18);if(m.tele>0){const sd=Math.sign(o.x-f.x)||1;f.x=cl(o.x+sd*80,45,W-45);if(Math.abs(f.x-o.x)<60)f.x=cl(o.x-sd*80,45,W-45);f.dir=o.x>f.x?1:-1}else f.x=cl(f.x-f.dir*200,45,W-45);burst(f.x,f.y-90*s,f.ch.accent,18)}
   if(t===m.s&&m.fx)moveFx(f,m);if(t===m.s&&m.shot)proj(f,{x:f.x+f.dir*60,y:f.y-118*s,dir:f.dir,...m.shot,vx:f.dir*m.shot.vx});
-  const last=!m.two||t>=m.s+m.two.at(-1);if(m.two?.includes(t-m.s))f.hitDone=false;
-  if(m.dmg&&!f.hitDone&&t>=m.s&&t<m.s+m.a){const box={x:f.x+(m.round?0:f.dir*(18+m.reach/2)*s),y:f.y-(HY[m.pose]??125)*s,w:m.reach*s*(m.round?2:1),h:70*s};
-    for(const o of(game.F.length>2?foes(f):[other(f)])){if(m.throwIt&&(o.y<G-20||o.state==='down'))continue;if(ov(box,hurtBox(o))){f.hitDone=true;if(m.throwIt){grab(f,o);return}if(hit(f,o,m.dmg,last?m.kb:3,m.stun,o.x-f.dir*20,box.y,last?m:{...m,kd:0,launch:0})&&f.ch.echo)proj(f,{kind:'echohit',x:o.x,follow:1,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9});break}}}
+  const last=!m.two||t>=m.s+m.two.at(-1);if(m.two?.includes(t-m.s)){f.hitDone=false;f.hitSet=0}const ring=m.round&&game.F.length>2; // a blow all round him reaches everybody who stands close, each of them once
+  if(m.dmg&&(ring||!f.hitDone)&&t>=m.s&&t<m.s+m.a){const box={x:f.x+(m.round?0:f.dir*(18+m.reach/2)*s),y:f.y-(HY[m.pose]??125)*s,w:m.reach*s*(m.round?2:1),h:70*s};
+    for(const o of(game.F.length>2?foes(f):[other(f)])){if(f.hitSet>>o.pi&1||m.throwIt&&(o.y<G-20||o.state==='down'))continue;if(ov(box,hurtBox(o))){f.hitDone=true;f.hitSet|=1<<o.pi;if(m.throwIt){grab(f,o);return}if(hit(f,o,m.dmg,last?m.kb:3,m.stun,o.x-f.dir*20,box.y,last?m:{...m,kd:0,launch:0})&&f.ch.echo)proj(f,{kind:'echohit',vi:o.pi,x:o.x,follow:1,y:box.y,w:110,h:220,delay:9,life:2,dmg:Math.round(m.dmg*.2),kb:2,stun:9});if(!ring)break}}}
   if(t>=m.s+m.a+m.r){f.state=f.ground?'idle':'jump';f.mv=null;if(f.hitBlk&&f.ground)f.lock=Math.max(f.lock||0,4)}} // minus on block: a blocked attack leaves you open for a moment
 // what struck: a blade, a foot, a giant's fist or a bare hand. Sound only
 const EDGED=new Set(['glaive','blades','whip','sword','trishul']),hitKind=(a,m)=>/^(kick|knee|sweep)/.test(m.mx||'')||/kick|round|sweep|stomp|qs/.test(m.pose||'')?'kick':EDGED.has(a.ch.weapon)&&/^Sword/.test(m.clip||'')||a.ch.id==='clawman'?'blade':TOUGH.has(a.ch.id)&&m.heavyish?'stone':'';
@@ -2925,8 +2927,9 @@ function upd(f,o){if(f.fz)return; // left as a finisher placed them
   else if(f.state==='down'){f.inv=Math.max(f.inv,2);if(f.ground&&--f.downT<=0){f.state='idle';f.inv=18;o.combo=0;f.juggle=0}} // safe from the moment they fall, or the next hit would stand them up again
   else if(f.state==='ult'&&f.ch.ult==='smash'&&!game.cine){++f.mt; // Ground Breaker: up, over, and down with both fists
     if(!f.smashT){if(f.vy>0)f.vy+=1.1;if(f.mt>3&&f.y>=G-2&&f.vy>=0){f.smashT=1;f.vx=0;const x=f.x+f.dir*40,g=game;
-        proj(f,{kind:'slam',x,y:G-60,w:300,h:170,life:8,dmg:130,kb:15,stun:44,kd:1,ult:1});
-        for(const sd of[-1,1])proj(f,{kind:'shock',x:x+sd*90,y:G-30,vx:sd*13,w:70,h:70,dmg:0,kb:8,stun:30,life:55,ult:1});
+        const slam={x,y:G-60,w:300,h:170},all=g.F.length>2?foes(f):[],off=all.filter(q=>!ov(slam,hurtBox(q))),bits=a=>a.reduce((m,q)=>m|1<<q.pi,0),near=bits(all.filter(q=>!off.includes(q))); // in 1v1v1 the fists take everybody within reach, and the two waves run on to whoever stands further off
+        proj(f,{kind:'slam',...slam,life:8,dmg:130,kb:15,stun:44,kd:1,ult:1,thru:1,done:bits(off)});
+        for(const sd of[-1,1]){const far=off.some(q=>(q.x-x)*sd>0);proj(f,{kind:'shock',x:x+sd*90,y:G-30,vx:sd*13,w:70,h:70,dmg:0,kb:far?12:8,stun:far?44:30,life:far?95:55,ult:1,done:near,...(far&&{kd:1})})}
         g.shake=34;g.flashV=.4;g.punch=.5;burst(x,G,f.ch.accent,34);breakGround(x,2,f.ch.accent);shockAt(x,G-20,1.3);sfx('sub');if(!quiet)for(let i=0;i<22;i++)chunk(wx(x)+R(-1.2,1.2),.1,R(-.4,.5),R(-4,4),R(3.5,9),R(-1.5,2),R(.06,.16),'#655c53');
         flashLight(x,G-80,f.ch.accent,40);sfx('boom',{x});sfx('hhit',{x});sfx('boom',{x})}}
     else if(++f.smashT>34){f.state='idle';f.smashT=0}}
@@ -3640,46 +3643,50 @@ const FLOAT={hex:150,barrage:210}; // supers where the champion rises into the a
 // Every super deals SUPER damage in total, however many hits it has. Each hit takes its share (its own dmg is only its weight) of what is
 // left, counted over the hits still to come, so a part that misses is made up by the next ones and the last one brings the rest.
 const SUPER=200;
-const toCome=q=>q.tick?q.dmg*Math.min(Math.max(0,Math.floor((q.life-1)/q.tick)),q.max?q.max-(q.n||0):99):(q.done?0:q.dmg||0)+(q.loop&&!q.half?115:0);
-function superHit(p,t,kb,stun,x,y,m={}){const a=p.o,rest=game.proj.reduce((n,q)=>n+(q.ult&&q.o===a&&q.life>0?toCome(q):0),0),dmg=rest?Math.round(a.supLeft*p.dmg/(p.dmg+rest)):a.supLeft;
-  if(dmg>0&&hit(a,t,dmg,kb,stun,x,y,rest?{mid:1}:m))a.supLeft-=dmg}
+// In 1v1v1 everybody a super reaches takes the full amount: each opponent has a purse of their own (sup0, sup1, sup2), counted over the strikes that can still hit them.
+// vi: the one a strike was sent at, nobody else is touched by it. done: who has been hit by it already, one bit each. thru: it goes on until nobody is left ahead of it.
+const prey=p=>game.F[p.vi]||other(p.o),had=(p,t)=>p.done>>t.pi&1,ahead=p=>foes(p.o).some(q=>!had(p,q)&&!((q.x-p.x)*p.dir<-60));
+const toCome=(q,t)=>q.vi>=0&&q.vi!==t.pi?0:q.tick?q.dmg*Math.min(Math.max(0,Math.floor((q.life-1)/q.tick)),q.max?q.max-(q.n||0):99):(had(q,t)?0:q.dmg||0)+(q.loop&&!q.half?115:0);
+function superHit(p,t,kb,stun,x,y,m={}){const a=p.o,k='sup'+t.pi,rest=game.proj.reduce((n,q)=>n+(q.ult&&q.o===a&&q.life>0?toCome(q,t):0),0),dmg=rest?Math.round(a[k]*p.dmg/(p.dmg+rest)):a[k];
+  if(dmg>0&&hit(a,t,dmg,kb,stun,x,y,rest?{mid:1}:m))a[k]-=dmg}
 function proj(f,o){game.proj.push({o:f,vx:0,vy:0,delay:0,life:60,kb:6,stun:20,col:f.ch.accent,age:0,...o})}
-function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale;game.shake=20;f.supLeft=SUPER;for(const t of foes(f)){if(t.state==='attack'){t.state=t.ground?'idle':'jump';t.mv=null;t.vx=0}if(!t.ground&&t.state!=='ko')t.vy=Math.max(t.vy,20)} // it stops a lunge, and anyone in the air is forced down into it
+// V: everybody still standing, the nearest first. Supers that seek or fall on people come once for each of them; what flies straight takes everybody in its way; webs and claws are for one alone
+function ultFx(f,o){const c=f.ch,d=f.dir,s=c.scale,V=foes(f);if(!V.length)V.push(o);const n=V.length;game.shake=20;for(const t of game.F)f['sup'+t.pi]=SUPER;for(const t of foes(f)){if(t.state==='attack'){t.state=t.ground?'idle':'jump';t.mv=null;t.vx=0}if(!t.ground&&t.state!=='ko')t.vy=Math.max(t.vy,20)} // it stops a lunge, and anyone in the air is forced down into it
   switch(c.ult){
-  case'storm':for(let i=0;i<7;i++)proj(f,{kind:'column',x:o.x,off:i?SR(-45,45):0,follow:1,y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:57,kb:4,stun:34});break;
+  case'storm':for(const t of V)for(let i=0;i<7;i++)proj(f,{kind:'column',vi:t.pi,x:t.x,off:i?SR(-45,45):0,follow:1,y:G/2,w:80,h:G,delay:6+i*11,life:12,dmg:57,kb:4,stun:34});break;
   case'prism':{const x0=f.x+d*60,x1=d>0?W+300:-300;proj(f,{kind:'prism',x:(x0+x1)/2,x0,y:f.y-112*s,w:Math.abs(x1-x0),h:110,delay:20,life:60,dmg:19,kb:2,stun:16,tick:5,dir:d});game.flashV=.25;break}
-  case'pandas':for(let i=0;i<5;i++){const big=i===4;proj(f,{kind:'panda',x:f.x+d*45,y:G-45,vx:d*(big?12:10),delay:22+i*10,w:big?100:72,h:big?110:84,dmg:big?50:30,kb:big?15:3,stun:big?44:30,ult:1,kd:big?1:0,big:big?1:0,life:120,dir:d})}sfx('whoosh',{heavy:1});break;
-  case'webs':for(let i=0;i<6;i++){const end=i===5;proj(f,{kind:'web',wi:i,x:f.x+d*60,y:f.y-138*s,vx:d*30,home:1,spd:30,delay:12+i*10,w:64,h:44,dmg:end?52:27,kb:end?14:1,stun:end?44:30,ult:1,kd:end?1:0,life:70,dir:d})}break; // left, right, left ... three webs from each hand
-  case'claws':for(let i=0;i<10;i++){const big=i===9;proj(f,{kind:'claw',x:f.x-d*10,y:f.y-(big?140:150+((i%3)-1)*28)*s,vx:d*(big?24:21),home:1,spd:big?24:21,delay:14+i*6,w:big?90:60,h:big?60:36,dmg:big?46:17,kb:big?15:2,stun:big?44:30,ult:1,kd:big?1:0,big:big?1:0,life:80,dir:d})}sfx('steel',{x:f.x});break;
-  case'field':proj(f,{kind:'field',x:f.x+d*70*s,y:f.y-128*s,vx:d*13,delay:26,w:130,h:220,dmg:205,kb:16,stun:48,kd:1,life:110,dir:d});sfx('zap',{x:f.x});game.flashV=.2;break;
-  case'portal':proj(f,{kind:'portal',dmg:1,x:o.x,y:G,vi:game.F.indexOf(o),w:1,h:1,life:400});game.flashV=.25;break;
+  case'pandas':for(let i=0;i<5;i++){const big=i===4;proj(f,{kind:'panda',x:f.x+d*45,y:G-45,vx:d*(big?12:10),delay:22+i*10,w:big?100:72,h:big?110:84,dmg:big?50:30,kb:big?15:3,stun:big?44:30,ult:1,kd:big?1:0,big:big?1:0,life:120,dir:d,thru:1})}sfx('whoosh',{heavy:1});break;
+  case'webs':for(let i=0;i<6;i++){const end=i===5;proj(f,{kind:'web',vi:o.pi,wi:i,x:f.x+d*60,y:f.y-138*s,vx:d*30,home:1,spd:30,delay:12+i*10,w:64,h:44,dmg:end?52:27,kb:end?14:1,stun:end?44:30,ult:1,kd:end?1:0,life:70,dir:d})}break; // left, right, left ... three webs from each hand
+  case'claws':for(let i=0;i<10;i++){const big=i===9;proj(f,{kind:'claw',vi:o.pi,x:f.x-d*10,y:f.y-(big?140:150+((i%3)-1)*28)*s,vx:d*(big?24:21),home:1,spd:big?24:21,delay:14+i*6,w:big?90:60,h:big?60:36,dmg:big?46:17,kb:big?15:2,stun:big?44:30,ult:1,kd:big?1:0,big:big?1:0,life:80,dir:d})}sfx('steel',{x:f.x});break;
+  case'field':proj(f,{kind:'field',x:f.x+d*70*s,y:f.y-128*s,vx:d*13,delay:26,w:130,h:220,dmg:205,kb:16,stun:48,kd:1,life:110,dir:d,thru:1});sfx('zap',{x:f.x});game.flashV=.2;break;
+  case'portal':for(const t of V)proj(f,{kind:'portal',dmg:1,x:t.x,y:G,vi:t.pi,w:1,h:1,life:400});game.flashV=.25;break;
   case'eyebeam':{const x0=f.x+d*34,x1=d>0?W+300:-300;proj(f,{kind:'beam',eye:1,x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:110,delay:14,life:66,dmg:19,kb:2,stun:16,tick:5,dir:d});game.flashV=.3;break}
   case'fingers':{const x0=f.x+d*60,x1=d>0?W+300:-300;proj(f,{kind:'beam',volt:1,x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:120,delay:14,life:66,dmg:19,kb:2,stun:16,tick:5,dir:d});game.flashV=.3;break}
   case'corebeam':{const x0=f.x+d*28,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-132*s,w:Math.abs(x1-x0),h:110,delay:16,life:62,dmg:19,kb:2,stun:16,tick:5,dir:d});game.flashV=.3;break}
   case'beam':{const x0=f.x+d*55,x1=d>0?W+300:-300;proj(f,{kind:'beam',x:(x0+x1)/2,x0,y:f.y-118*s,w:Math.abs(x1-x0),h:120,delay:18,life:55,dmg:19,kb:2,stun:16,tick:5,dir:d});break}
   case'clones':for(let i=0;i<7;i++){const r=i%2;proj(f,{kind:'slash',x:r?W+150:-150,y:G-95,vx:r?-34:34,w:100,h:180,delay:i*9,life:70,dmg:36,kb:3,stun:30,pierce:1})}break;
-  case'quake':proj(f,{kind:'quake',x:W/2,y:G-30,w:W*2,h:60,delay:24,life:26,dmg:165,kb:16,stun:50});break;
-  case'quartet':[-60,60,-35,0].forEach((off,i)=>proj(f,{kind:'slam',x:o.x,off,follow:1,y:G-45,w:130,h:110,delay:16+i*6,life:8,dmg:36,kb:7,stun:32,kd:i===3?1:0}));break;
+  case'quake':proj(f,{kind:'quake',x:W/2,y:G-30,w:W*2,h:60,delay:24,life:26,dmg:165,kb:16,stun:50,thru:1});break;
+  case'quartet':for(const t of V)[-60,60,-35,0].forEach((off,i)=>proj(f,{kind:'slam',vi:t.pi,x:t.x,off,follow:1,y:G-45,w:130,h:110,delay:16+i*6,life:8,dmg:36,kb:7,stun:32,kd:i===3?1:0}));break;
   case'verdict':proj(f,{kind:'cleave',x:f.x+d*80,y:f.y-100*s,vx:d*30,w:150,h:240,delay:12,life:46,dmg:200,kb:18,stun:46,kd:1,pierce:1,dir:d});break;
-  case'hex':for(let i=0;i<8;i++){const a=-PI/2+(i-3.5)*.42;proj(f,{kind:'hexbolt',x:f.x+Math.cos(a)*70,y:f.y-110*s+Math.sin(a)*60,vx:Math.cos(a)*7,vy:Math.sin(a)*7,home:1,spd:15,w:44,h:44,delay:4+i*6,life:150,dmg:18,kb:3,stun:26})}
-    proj(f,{kind:'hexburst',x:o.x,y:G-130,w:150,h:260,delay:72,life:22,dmg:56,kb:9,stun:40,kd:1,follow:1});break;
+  case'hex':for(let i=0;i<8;i++){const a=-PI/2+(i-3.5)*.42;proj(f,{kind:'hexbolt',vi:V[i%n].pi,x:f.x+Math.cos(a)*70,y:f.y-110*s+Math.sin(a)*60,vx:Math.cos(a)*7,vy:Math.sin(a)*7,home:1,spd:15,w:44,h:44,delay:4+i*6,life:150,dmg:18,kb:3,stun:26})}
+    for(const t of V)proj(f,{kind:'hexburst',vi:t.pi,x:t.x,y:G-130,w:150,h:260,delay:72,life:22,dmg:56,kb:9,stun:40,kd:1,follow:1});break;
   case'thunder': // the storm he called answers: one great bolt, four forks while you are held in it, then the thunderclap
-    proj(f,{kind:'thunder',x:o.x,y:G/2,w:150,h:G,delay:10,life:14,dmg:72,kb:5,stun:44,follow:1,big:1});
-    for(let i=0;i<4;i++)proj(f,{kind:'thunder',x:o.x,y:G/2,w:110,h:G,delay:27+i*8,life:10,dmg:18,kb:2,stun:30,follow:1,big:0});
-    proj(f,{kind:'thunder',x:o.x,y:G/2,w:190,h:G,delay:64,life:16,dmg:50,kb:14,stun:40,kd:1,follow:1,big:2});break;
-  case'barrage':for(let i=0;i<10;i++){const a=-PI/2+(i-4.5)*.3;proj(f,{kind:'missile',x:f.x,y:f.y-120*s,vx:Math.cos(a)*9,vy:Math.sin(a)*9,home:1,spd:17,w:40,h:40,delay:3+i*5,life:150,dmg:19,kb:4,stun:24})}break;
+    for(const t of V){proj(f,{kind:'thunder',vi:t.pi,x:t.x,y:G/2,w:150,h:G,delay:10,life:14,dmg:72,kb:5,stun:44,follow:1,big:1});
+    for(let i=0;i<4;i++)proj(f,{kind:'thunder',vi:t.pi,x:t.x,y:G/2,w:110,h:G,delay:27+i*8,life:10,dmg:18,kb:2,stun:30,follow:1,big:0});
+    proj(f,{kind:'thunder',vi:t.pi,x:t.x,y:G/2,w:190,h:G,delay:64,life:16,dmg:50,kb:14,stun:40,kd:1,follow:1,big:2})}break;
+  case'barrage':for(let i=0;i<10;i++){const a=-PI/2+(i-4.5)*.3;proj(f,{kind:'missile',vi:V[i%n].pi,x:f.x,y:f.y-120*s,vx:Math.cos(a)*9,vy:Math.sin(a)*9,home:1,spd:17,w:40,h:40,delay:3+i*5,life:150,dmg:19,kb:4,stun:24})}break;
   case'swarm': // butterflies pour from both hands, cover the opponent and wear them down; then the swarm bursts apart
-    proj(f,{kind:'swarm',x:o.x,y:G-135,w:190,h:330,delay:14,life:72,dmg:14,kb:0,stun:18,tick:7,follow:1});
-    proj(f,{kind:'scatter',x:o.x,y:G-135,w:240,h:340,delay:88,life:12,dmg:72,kb:15,stun:44,kd:1,pierce:1});break;
+    for(const t of V){proj(f,{kind:'swarm',vi:t.pi,x:t.x,y:G-135,w:190,h:330,delay:14,life:72,dmg:14,kb:0,stun:18,tick:7,follow:1});
+    proj(f,{kind:'scatter',vi:t.pi,x:t.x,y:G-135,w:240,h:340,delay:88,life:12,dmg:72,kb:15,stun:44,kd:1,pierce:1})}break;
   case'discshot': // the round shield is thrown, finds the opponent, swings wide and comes back into them: three hits, then home to his arm
-    {const x0=f.x+d*55,far=cl(o.x+d*140,40,W-40),a=Math.max(150,Math.abs(far-x0)/2),cx=x0+d*a,cy=G-140;proj(f,{kind:'disc',x:x0,y:cy,delay:10,loop:1,cx,cy,ra:a,rb:95,th:d>0?PI:0,om:(d>0?-1:1)*PI*2/90,trav:0,w:84,h:84,dmg:95,kb:1,stun:60,life:200,pierce:1,n:0,dir:d})}sfx('whoosh',{heavy:1});sfx('steel',{x:f.x});break;
+    {const x0=f.x+d*55,far=cl(farthest(f).x+d*140,40,W-40),a=Math.max(150,Math.abs(far-x0)/2),cx=x0+d*a,cy=G-140;proj(f,{kind:'disc',x:x0,y:cy,delay:10,loop:1,cx,cy,ra:a,rb:95,th:d>0?PI:0,om:(d>0?-1:1)*PI*2/90,trav:0,w:84,h:84,dmg:95,kb:1,stun:60,life:200,pierce:1,n:0,dir:d})}sfx('whoosh',{heavy:1});sfx('steel',{x:f.x});break;
   case'smog': // green smoke thrown from both hands: it rolls to the opponent, swallows them and chokes them, then blows apart
-    proj(f,{kind:'smog',x:f.x+d*60,y:f.y-125*s,vx:d*18,home:1,spd:20,w:190,h:300,life:104,dmg:14,kb:0,stun:18,tick:7,max:10,dir:d});
-    proj(f,{kind:'smogburst',x:o.x,y:G-135,w:260,h:340,delay:106,life:14,dmg:70,kb:15,stun:44,kd:1,follow:1,pierce:1});sfx('shadow',{x:f.x});sfx('whoosh',{heavy:1});break;
+    for(const t of V){const e=Math.sign(t.x-f.x)||d;proj(f,{kind:'smog',vi:t.pi,x:f.x+e*60,y:f.y-125*s,vx:e*18,home:1,spd:20,w:190,h:300,life:104,dmg:14,kb:0,stun:18,tick:7,max:10,dir:e});
+      proj(f,{kind:'smogburst',vi:t.pi,x:t.x,y:G-135,w:260,h:340,delay:106,life:14,dmg:70,kb:15,stun:44,kd:1,follow:1,pierce:1})}sfx('shadow',{x:f.x});sfx('whoosh',{heavy:1});break;
   case'smash':{const tx=cl(o.x-f.dir*70,45,W-45);f.vy=-22;f.vx=(tx-f.x)/34;f.y-=1;f.ground=false;f.smashT=0;sfx('whoosh',{heavy:1});dust(f.x);break}
-  case'cocoon':proj(f,{kind:'cocoon',x:o.x,y:G-100,w:130,h:230,delay:8,life:90,pierce:1,dmg:30,kb:0,stun:95,follow:1});
+  case'cocoon':for(const t of V)proj(f,{kind:'cocoon',vi:t.pi,x:t.x,y:G-100,w:130,h:230,delay:8,life:90,pierce:1,dmg:30,kb:0,stun:95,follow:1});
     for(let i=0;i<6;i++){const r=i%2;proj(f,{kind:'swing',x:r?W+150:-150,y:G-110,vx:r?-36:36,w:100,h:200,delay:26+i*9,life:70,dmg:34,kb:3,stun:30,pierce:1})}break;
-  case'meteor':for(let i=0;i<9;i++)proj(f,{kind:'meteor',x:o.x+SR(-110,110),y:-80-i*70,vy:14,w:80,h:80,dmg:i<8?21:40,life:200,kb:i<8?2:14,stun:i<8?26:44,kd:i<8?0:1,delay:i*7});break}}
+  case'meteor':{const N=n>1?5*n:9;for(let i=0;i<N;i++){const t=V[i%n],end=i>=N-n;proj(f,{kind:'meteor',vi:t.pi,x:t.x+SR(-110,110),y:-80-i*70,vy:14,w:80,h:80,dmg:end?40:21,life:200,kb:end?14:2,stun:end?44:26,kd:end?1:0,delay:i*7})}break}}}
 // Mayavi's super: a portal swallows the opponent where they stand, a second one tears open in the sky and drops them;
 // only the landing hurts. A guard keeps them standing over it: the pull breaks on the shield and the portal closes. Everything lives on the projectile (numbers only), so rollback and online play stay in sync.
 function portalStep(g,p){const v=g.F[p.vi];p.age++;if(!v||v.state==='ko'){p.life=0;return}
@@ -3693,18 +3700,19 @@ function portalStep(g,p){const v=g.F[p.vi];p.age++;if(!v||v.state==='ko'){p.life
   if(v.ground||v.y>=G){p.life=0;v.inv=0;g.shake=34;g.flashV=.4;dust(v.x);breakGround(v.x,1.8,p.col);shockAt(v.x,G-20,1.2);burst(v.x,G,p.col,32);flashLight(v.x,G-30,p.col,44);sfx('boom',{x:v.x});sfx('hhit',{x:v.x});superHit(p,v,6,50,v.x,G-60,{kd:1})}
   if(p.age>220)p.life=0}
 function updProj(){const g=game;
-  for(const p of g.proj){if(p.delay>0){p.delay--;if(p.follow)p.x=cl(other(p.o).x+(p.off||0),40,W-40);
+  for(const p of g.proj){if(g.F.length>2&&g.F[p.vi]?.state==='ko'){const q=/^(hexbolt|missile)$/.test(p.kind)&&foes(p.o)[0];if(q)p.vi=q.pi;else{p.life=0;continue}} // the one it was meant for is out: seekers turn to whoever is left, everything else ends
+    if(p.delay>0){p.delay--;if(p.follow)p.x=cl(prey(p).x+(p.off||0),40,W-40);
       if(p.kind==='field'){const f=p.o,d=p.dir; // the forming field forces the two apart, so the shield has room to fly
-        if(foes(f).some(t=>Math.abs(t.x-f.x)<340))f.vx=-d*7;for(const t of foes(f))if(Math.abs(t.x-f.x)<340&&t.state!=='ult')t.vx=d*6;p.x=f.x+d*70*f.ch.scale}
+        const near=foes(f).filter(t=>(t.x-f.x)*d>=0&&(t.x-f.x)*d<340);if(near.length)f.vx=-d*7;for(const t of near)if(t.state!=='ult')t.vx=d*6;p.x=f.x+d*70*f.ch.scale}
       continue}
     if(p.kind==='portal'){portalStep(g,p);continue}
-    if(p.loop){const ox=p.x,oy=p.y;p.th+=p.om;p.trav+=Math.abs(p.om);const t=other(p.o),nx=p.cx+p.ra*Math.cos(p.th),y0=p.cy+p.rb*Math.sin(p.th),ny=lerp(y0,t.y-95*t.ch.scale,Math.max(0,1-Math.abs(nx-t.x)/160)); // dips through them on both passes
+    if(p.loop){const ox=p.x,oy=p.y;p.th+=p.om;p.trav+=Math.abs(p.om);const nx=p.cx+p.ra*Math.cos(p.th),t=foes(p.o).reduce((a,b)=>Math.abs(b.x-nx)<Math.abs(a.x-nx)?b:a,other(p.o)),y0=p.cy+p.rb*Math.sin(p.th),ny=lerp(y0,t.y-95*t.ch.scale,Math.max(0,1-Math.abs(nx-t.x)/160)); // dips through them on both passes
       p.vx=nx-ox;p.vy=ny-oy;
       if(p.trav>=PI&&!p.half){p.half=1;p.done=0;p.dmg=115;p.kb=14;p.stun=44;p.kd=1} // back over the top: free to strike once more
       if(p.trav>=PI*2){p.life=0;p.o.catchT=18;sfx('steel',{x:p.x});sfx('block',{x:p.x});burst(p.x,p.y,p.col,10)}}
     if(p.line)p.vx+=p.dir*Math.min(1.2,p.spd-Math.abs(p.vx)); // straight ahead, the motor pushing them up to speed
-    if(p.home){const t=other(p.o),dx=t.x-p.x,dy=t.y-95*t.ch.scale-p.y,dl=Math.hypot(dx,dy)||1;p.vx+=(dx/dl*p.spd-p.vx)*.14;p.vy+=(dy/dl*p.spd-p.vy)*.14}
-    if(p.kind==='meteor'){const t=other(p.o),n=(t.y-90*t.ch.scale-p.y)/p.vy;if(n>0)p.vx=(cl(t.x,40,W-40)-p.x)/Math.max(1,n)} // steers so that it lands on them, wherever they are
+    if(p.home){const t=prey(p),dx=t.x-p.x,dy=t.y-95*t.ch.scale-p.y,dl=Math.hypot(dx,dy)||1;p.vx+=(dx/dl*p.spd-p.vx)*.14;p.vy+=(dy/dl*p.spd-p.vy)*.14}
+    if(p.kind==='meteor'){const t=prey(p),n=(t.y-90*t.ch.scale-p.y)/p.vy;if(n>0)p.vx=(cl(t.x,40,W-40)-p.x)/Math.max(1,n)} // steers so that it lands on them, wherever they are
     if(p.dec){const was=Math.sign(p.vx);p.vx=cl(p.vx-p.dir*p.dec,-(p.vmax||24),p.vmax||24);if(Math.sign(p.vx)!==was&&!p.back){p.back=1;p.done=0}if(p.back&&Math.abs(p.x-p.o.x)<50)p.life=0} // boomerang: flies out, comes back, can hit on both passes
     p.age++;p.x+=p.vx;p.y+=p.vy;p.life--;const t0=other(p.o);
     if(p.age===1&&p.kind==='slam'){sfx('drum',{x:p.x});sfx('boom',{x:p.x});g.shake=14;burst(p.x,G,p.col,14)}
@@ -3714,7 +3722,7 @@ function updProj(){const g=game;
     if(p.kind==='smog'&&p.age%7===0)sfx('shadow',{x:p.x});
     if(p.age===1&&p.kind==='smogburst'){sfx('boom',{x:p.x});sfx('whoosh',{heavy:1});g.shake=24;g.flashV=.3;burst(p.x,p.y,'#8fe06a',28);flashLight(p.x,p.y,'#5fd060',34)}
     if(p.kind==='chakri'&&p.age%2===0)addPart({x:p.x+R(-20,20),y:G-R(4,14),vx:-p.dir*R(1,6),vy:R(-9,-3),g:.5,life:16,max:16,c:FW[(Math.random()*5)|0],sz:R(2,4),type:'spark',add:1});
-    if(p.age===1&&p.kind==='swarm'){sfx('whoosh',{heavy:1});sfx('shadow',{x:p.x});g.shake=8;flashLight(p.x,p.y,p.col,18);g.proj.forEach(q=>{if(q.o===p.o&&q.kind==='scatter')q.x=p.x})}
+    if(p.age===1&&p.kind==='swarm'){sfx('whoosh',{heavy:1});sfx('shadow',{x:p.x});g.shake=8;flashLight(p.x,p.y,p.col,18);g.proj.forEach(q=>{if(q.o===p.o&&q.vi===p.vi&&q.kind==='scatter')q.x=p.x})}
     if(p.kind==='swarm'&&p.age%7===0)sfx('whoosh',{});
     if(p.age===1&&p.kind==='scatter'){sfx('boom',{x:p.x});sfx('whoosh',{heavy:1});g.shake=24;g.flashV=.4;burst(p.x,p.y,p.col,30);burst(p.x,p.y,'#8fb8ff',24);flashLight(p.x,p.y,p.col,34)}
     if(p.age===1&&p.kind==='second')sfx('whoosh',{});
@@ -3726,9 +3734,9 @@ function updProj(){const g=game;
     if(p.age===1&&(p.kind==='column'||p.kind==='beam'||p.kind==='prism'||p.kind==='quake')){sfx(p.kind==='quake'?'boom':'zap');g.shake=p.kind==='quake'?24:12;if(p.kind==='column'){burst(p.x,G,p.col,16);flashLight(p.x,G-120,p.col,30)}}
     if(p.kind==='beam'&&p.age%4===0)flashLight(t0.x,p.y,p.col,14);
     if(p.kind==='prism'&&p.age%4===0)flashLight(t0.x,p.y,['#ff4a4a','#ffd04a','#4aff7a','#4ab0ff','#c04aff'][(p.age/4|0)%5],18);
-    for(const t of(g.F.length>2?foes(p.o):[t0])){if(p.life<=0)break;
-    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0&&!(p.n>=p.max)){p.n=(p.n||0)+1;p.ult?superHit(p,t,p.kb,p.stun,t.x,p.y):hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y);if(p.kind==='smog')t.vx=0;if(p.kind==='swarm')t.vx=cl((p.x-t.x)*.15,-6,6)}}else if(!p.done){p.done=1;const m=p.kd||p.launch||p.over?{kd:p.kd,launch:p.launch,over:p.over}:undefined;if(p.ult)superHit(p,t,p.kb,p.stun,t.x,p.y,m);else hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,m);if(p.loop){p.n++;sfx('steel',{x:p.x});g.shake=p.half?24:12;if(p.half)g.flashV=.35;burst(p.x,p.y,p.col,p.half?26:14);flashLight(p.x,p.y,p.col,p.half?32:16)}
-    if(p.pull&&t.state==='hurt')t.vx=(Math.sign(p.o.x-t.x)||1)*13;if(p.kind==='missile'){sfx('boom',{x:p.x});g.shake=6;flashLight(p.x,p.y,p.col,10)}if(!p.pierce&&p.kind!=='column'&&p.kind!=='thunder'){p.life=0;burst(p.x,p.y,p.col,16)}}}
+    for(const t of(g.F.length>2?foes(p.o):[t0])){if(p.life<=0)break;if(p.vi>=0&&p.vi!==t.pi)continue;
+    if(ov(p,hurtBox(t))){if(p.tick){if(p.age%p.tick===0&&!(p.n>=p.max)){p.n=(p.n||0)+1;p.ult?superHit(p,t,p.kb,p.stun,t.x,p.y):hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y);if(p.kind==='smog')t.vx=0;if(p.kind==='swarm')t.vx=cl((p.x-t.x)*.15,-6,6)}}else if(!had(p,t)){p.done|=1<<t.pi;const m=p.kd||p.launch||p.over?{kd:p.kd,launch:p.launch,over:p.over}:undefined;if(p.ult)superHit(p,t,p.kb,p.stun,t.x,p.y,m);else hit(p.o,t,p.dmg,p.kb,p.stun,t.x,p.y,m);if(p.loop){p.n++;sfx('steel',{x:p.x});g.shake=p.half?24:12;if(p.half)g.flashV=.35;burst(p.x,p.y,p.col,p.half?26:14);flashLight(p.x,p.y,p.col,p.half?32:16)}
+    if(p.pull&&t.state==='hurt')t.vx=(Math.sign(p.o.x-t.x)||1)*13;if(p.kind==='missile'){sfx('boom',{x:p.x});g.shake=6;flashLight(p.x,p.y,p.col,10)}if(!p.pierce&&p.kind!=='column'&&p.kind!=='thunder'){if(!p.thru||!ahead(p))p.life=0;burst(p.x,p.y,p.col,16)}}}
     }
     if(p.kind==='meteor'&&p.y>G-30&&p.life>0){p.life=0;burst(p.x,G,p.col,20);breakGround(p.x,.8,p.col);flashLight(p.x,G-40,p.col,20);g.shake=8;sfx('boom')}}
   g.proj=g.proj.filter(p=>p.life>0&&p.x>-400&&p.x<W+400)}
@@ -4045,7 +4053,7 @@ function drawProj(p){if(p.delay<=0&&POWERS.has(p.kind)&&!p.eye&&!p.volt)return;c
   case'second':if(p.delay<=0){const d=p.dir;glow(p.x,p.y,24,c,.8);X.strokeStyle=c;X.lineWidth=1.5;X.globalAlpha=.5;X.beginPath();X.arc(p.x,p.y,17,0,7);X.stroke();X.globalAlpha=1; // a spinning clock hand
     X.save();X.translate(p.x,p.y);X.rotate(t*.7*d);X.globalCompositeOperation='source-over';X.fillStyle='#e2bd62';X.beginPath();X.moveTo(0,-24);X.lineTo(4,0);X.lineTo(0,9);X.lineTo(-4,0);X.closePath();X.fill();X.fillStyle='#fff6d8';X.beginPath();X.arc(0,0,3,0,7);X.fill();X.restore();
     X.strokeStyle=c;X.lineWidth=2;for(let i=1;i<4;i++){X.globalAlpha=.55-i*.14;X.beginPath();X.moveTo(p.x-d*(14+i*14),p.y-6+i*3);X.lineTo(p.x-d*(38+i*14),p.y-6+i*3);X.stroke()}}break;
-  case'swarm':{const T=other(p.o),tx=T.x,ty=T.y-95*T.ch.scale,o=p.o,rise=p.delay>0?1-p.delay/14:1,op=p.delay>0?0:Math.min(1,p.age/12),fade=Math.min(1,p.life/6);
+  case'swarm':{const T=prey(p),tx=T.x,ty=T.y-95*T.ch.scale,o=p.o,rise=p.delay>0?1-p.delay/14:1,op=p.delay>0?0:Math.min(1,p.age/12),fade=Math.min(1,p.life/6);
     let hx=o.x+o.dir*50,hy=o.y-130;if(o.av){const [ax,ay]=handSim(o,'Right'),[bx,by]=handSim(o,'Left');hx=(ax+bx)/2;hy=(ay+by)/2}
     glow(tx,ty,150*op,c,.35*op*fade);
     for(let i=0;i<46;i++){const q=(t*.022+i/46)%1;if(q>rise)continue;const w=Math.sin(q*PI),x=hx+(tx-hx)*q+Math.sin(i*1.9+t*.08)*26*w,y=hy+(ty-hy)*q-70*w+Math.cos(i*2.7+t*.06)*30*w;bfly(x,y,5+i%4,Math.abs(Math.sin(t*.7+i)),BFLY[i%5],Math.atan2(ty-hy,tx-hx)+Math.sin(t*.1+i)*.5,fade)} // the stream leaving his hands
