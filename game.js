@@ -44,8 +44,8 @@ const ROSTER=[
  trim:'#39ff88',hp:1100,spd:5.5,jump:19,accent:'#3dff8a',weapon:'hex',light:{dmg:36,reach:88,s:5,r:9},heavy:{dmg:76,reach:134,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'round',finName:'Hex Spin',special:'lift',sname:'Chaos Lift',ult:'hex',uname:'EMERALD ASCENSION'},
 {id:'thunraz',name:'Odinson',title:'Hammer of the North',style:'Bearded Norse thunder god. His hammer flies out and comes back; his super calls down a storm.',
- body:'male',scale:1.15,mp:{skin:'m1',tone:'#ffe6d8',beard:1.4,stub:.6,eye:'blue',brow:'#9c6a42'},hairColor:'#80593c',
- trim:'#d4a843',hp:945,spd:4.3,jump:17,accent:'#c9b8ff',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
+ body:'male',scale:1.15,mp:{skin:'m1',tone:'#ffe6d8',beard:1.4,stub:.6,eye:'blue',eyeGlow:'#ffb020',brow:'#b98a40'},hairColor:'#b98a40',
+ trim:'#d4a843',hp:945,spd:4.3,jump:17,accent:'#ffb020',weapon:'hammer',light:{dmg:40,reach:80,s:6,r:12},heavy:{dmg:86,reach:118,s:15,r:26,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Thunder Uppercut',finClip:'Sword_Regular_A',special:'hammer',sname:'Hammer Throw',ult:'thunder',uname:'BRING THE THUNDER'},
 {id:'kestrel',name:'Kestrel',title:'The Sky Forge',style:'Armoured flyer with palm repulsors. Her super takes off and rains homing micro-missiles.',
  body:'female',scale:1.02,mp:{skin:'f1',hood:1},hairColor:'#222',
@@ -63,8 +63,8 @@ const ROSTER=[
  body:'female',scale:.97,mp:{skin:'f2',hood:1},hairColor:'#222',
  hp:1400,spd:6.1,jump:23,accent:'#ffe14a',weapon:'silk',light:{dmg:33,reach:80,s:4,r:9},heavy:{dmg:66,reach:120,s:9,r:17,pose:'kick'},
  fin:'round',finName:'Silk Spin Kick',special:'silk',sname:'Silk Yank',ult:'cocoon',uname:'CAUGHT IN SILK'},
-{id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Field magician with a short, thin goatee. Throws spinning seconds; his super buries you in butterflies.',
- body:'male',scale:1.08,mp:{skin:'m1',tone:'#f4e0d2',beard:.5,goat:1,eye:'brownlight'},hairColor:'#2e211a',
+{id:'abra',name:'Dr Abracadabra',title:'Keeper of the Last Hour',style:'Field magician with a sharply trimmed goatee. Throws spinning seconds; his super buries you in butterflies.',
+ body:'male',scale:1.08,mp:{skin:'m1',tone:'#f4e0d2',beard:.5,goat:2,eye:'brownlight'},hairColor:'#2c1b11',
  hp:990,spd:5.2,jump:20,accent:'#ffa040',weapon:'shell',light:{dmg:37,reach:86,s:5,r:10},heavy:{dmg:74,reach:128,s:11,r:19,pose:'swing',clip:'Spell_Simple_Shoot'},
  fin:'upper',finName:'Pendulum Swing',finClip:'Sword_Regular_A',special:'seconds',sname:'Three Seconds',ult:'swarm',uname:'A THOUSAND WINGS'},
 {id:'dhamaka',name:'Dr Dhamaka',title:'Maestro of Mayhem',style:'Mad fireworks inventor. Sends chakris down the floor; his super buries you in green smoke.',
@@ -546,11 +546,14 @@ vec3 bump(vec3 N,vec3 slope,vec2 lift){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vVi
  vec2 h=lift-vec2(dot(slope,dX),dot(slope,dY));return normalize(abs(d)*N-sign(d)*(h.x*r1+h.y*r2));}
 `;
 // the same for props and armour pieces: scale is read from the object, so a stretched box keeps an even grain
+// three plaited cords along the border of a cloak, a hand's width inside the hem
+const KNOT_GL=`float kv=(e-.105)/.040;if(abs(kv)<1.35){float ks=(e<vGp.x-1e-4&&e<U_-vGp.x-1e-4?vGp.x:vGp.y)/.17,kt=-9.,kd=9.;for(int k=0;k<3;k++){float a=6.2832*(ks+float(k)/3.),z=sin(2.*a),q=abs(kv-.66*sin(a));if(q<.33&&z>kt){kt=z;kd=q;}}
+float kh=max(1.-smoothstep(.15,.22,kd),smoothstep(1.08,1.13,abs(kv))-smoothstep(1.26,1.31,abs(kv)));diffuseColor.rgb=mix(diffuseColor.rgb*.8,vec3(.50,.27,.07),kh);roughnessFactor=mix(roughnessFactor,.45,kh);}`;
 function grain(m,L,rep,k=.5,o={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,SURF);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGp,vGn;').replace('#include <begin_vertex>',`#include <begin_vertex>
 ${o.uv?`vGp=vec3(uv*vec2(${o.uv}),0.);vGn=vec3(0.,0.,1.);`:o.world?'vec4 gp=vec4(position,1.);vec3 gn=normal;\n#ifdef USE_INSTANCING\ngp=instanceMatrix*gp;gn=mat3(instanceMatrix)*gn;\n#endif\nvGp=(modelMatrix*gp).xyz;vGn=mat3(modelMatrix)*gn;':'vec3 gs=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));vGp=position*gs;vGn=normal/gs;'}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGp,vGn;'+SURF_GL).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-if(uDet>0.){dX=dFdx(vGp);dY=dFdy(vGp);vec4 g=detail(vGp,normalize(vGn),${L.toFixed(1)},${rep.toFixed(2)});normal=bump(normal,g.xyz*${k.toFixed(2)},vec2(0.));roughnessFactor=clamp(roughnessFactor+(.5-g.w)*${(o.rough??.3).toFixed(2)},.05,1.);diffuseColor.rgb*=${(1-(o.cav??.35)).toFixed(2)}+${(o.cav??.35).toFixed(2)}*2.*g.w;}${o.hem?`{float e=min(min(vGp.x,${o.uv[0].toFixed(3)}-vGp.x),${o.uv[1].toFixed(3)}-vGp.y),h=1.-smoothstep(.022,.025,e);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${new THREE.Color(o.hem).toArray().map(c=>(c*.7).toFixed(3))}),h);metalnessFactor=h*.8;roughnessFactor=mix(roughnessFactor,.4,h);if(!gl_FrontFacing)diffuseColor.rgb*=.45;}`:''}`)};
+if(uDet>0.){dX=dFdx(vGp);dY=dFdy(vGp);vec4 g=detail(vGp,normalize(vGn),${L.toFixed(1)},${rep.toFixed(2)});normal=bump(normal,g.xyz*${k.toFixed(2)},vec2(0.));roughnessFactor=clamp(roughnessFactor+(.5-g.w)*${(o.rough??.3).toFixed(2)},.05,1.);diffuseColor.rgb*=${(1-(o.cav??.35)).toFixed(2)}+${(o.cav??.35).toFixed(2)}*2.*g.w;}${o.hem?`{float e=min(min(vGp.x,${o.uv[0].toFixed(3)}-vGp.x),${o.uv[1].toFixed(3)}-vGp.y),h=1.-smoothstep(.022,.025,e);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${new THREE.Color(o.hem).toArray().map(c=>(c*.7).toFixed(3))}),h);metalnessFactor=h*.8;roughnessFactor=mix(roughnessFactor,.4,h);${o.knot?KNOT_GL.replace('U_',o.uv[0].toFixed(3)):''}if(!gl_FrontFacing)diffuseColor.rgb*=.45;}`:''}`)};
   m.customProgramCacheKey=()=>['grain',L,rep,k,JSON.stringify(o)].join();return m}
 const N3_GL=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
@@ -1434,12 +1437,14 @@ void RE_Direct_Hair(const in IncidentLight L,const in GeometricContext g,const i
     if(gfxQ().msaa)s.fragmentShader='#define HAIR_SOFT\n'+s.fragmentShader};
   m.customProgramCacheKey=()=>'hair'+f+r+b+(gfxQ().msaa?1:0)+!!bend;return m}
 // guides for a beard: roots spread over the jaw where the skin says hair grows, combed down along the face, longest on the chin
+// the outline of a trimmed goatee: moustache, a thin bar down each side of the mouth, the chin, and a small patch under the lip (x from the middle, y from the lips)
+const goatee=(x,y)=>{x=Math.abs(x);const o=y>0?.034-.35*y:.034+.10*y-3.2*Math.max(0,-y-.028)**1.5*4;return x<o&&(y>.0035?y<.024-.16*x:x>o-.0105||y<-.032-.20*x||y<-.010&&x<.0055+.14*(-y-.010))};
 function beardHair(B,len,lipY,face,goat){const P=B.attributes.position.array,N=B.attributes.normal.array,f=B.attributes.aFace.array,ix=B.index.array,S0=B.attributes.skinIndex.array,W0=B.attributes.skinWeight.array;let sd=17;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,V=(a,k)=>new THREE.Vector3(a[k*3],a[k*3+1],a[k*3+2]);
-  const T=[];let A=0,yl=1e9,cx=0;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],m=Math.min(f[a*4+2],f[b*4+2],f[c*4+2]);if(m<12)continue;const p=V(P,a);if(goat&&(Math.abs(p.x)>.013||p.y>lipY-.022))continue; // a goatee: the chin only, short and thin
+  const T=[];let A=0,yl=1e9,cx=0;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],m=Math.min(f[a*4+2],f[b*4+2],f[c*4+2]);if(m<12)continue;const p=V(P,a);if(goat===2?Math.abs(p.x)>.05||p.y<lipY-.075:goat&&(Math.abs(p.x)>.013||p.y>lipY-.022))continue; // a goatee: the chin only, short and thin
     A+=V(P,b).sub(p).cross(V(P,c).sub(p)).length()*(.25+m/255);yl=Math.min(yl,p.y);T.push([A,a,b,c])}
-  const n=3*Math.round(Math.min(330,A/6*88000)),s=4,C=new Float32Array(n*s*3),U=new Float32Array(n*s*3),si=new Uint8Array(n*s*4),sw=new Uint8Array(n*s*4),w=new Float32Array(n),src=new Uint32Array(n);
-  for(let g=0;g<n;g++){const x=R()*A;let l=0,h=T.length-1;while(l<h){const m=(l+h)>>1;T[m][0]<x?l=m+1:h=m}const[,a,b,c]=T[l];let u=R(),v=R();if(u+v>1){u=1-u;v=1-v}const mix=X=>V(X,a).multiplyScalar(1-u-v).addScaledVector(V(X,b),u).addScaledVector(V(X,c),v),p=mix(P),q=mix(N).normalize(),k=f[a*4+2]/255,lip=p.y>lipY&&Math.abs(p.x)<.036&&q.z>.3;
-    const chin=Math.exp(-((p.x/.036)**2))*cl(1-(p.y-yl)/.085,0,1),L=lip?.010+.006*R():((goat?.006:.011)+len*(.25+.75*chin))*(.55+.45*k)*(.8+.4*R()),d=lip?new THREE.Vector3(Math.sign(p.x||1)*(.5+Math.abs(p.x)*14),-.75,.1):new THREE.Vector3(-p.x*3*chin,-1,.12+.3*chin);d.addScaledVector(q,-d.dot(q)*.85).add(new THREE.Vector3(R()-.5,R()-.5,R()-.5).multiplyScalar(.45)).normalize();
+  const n=goat===2?1000:3*Math.round(Math.min(330,A/6*88000)),s=4,C=new Float32Array(n*s*3),U=new Float32Array(n*s*3),si=new Uint8Array(n*s*4),sw=new Uint8Array(n*s*4),w=new Float32Array(n),src=new Uint32Array(n);let miss=0;
+  for(let g=0;g<n;g++){const x=R()*A;let l=0,h=T.length-1;while(l<h){const m=(l+h)>>1;T[m][0]<x?l=m+1:h=m}const[,a,b,c]=T[l];let u=R(),v=R();if(u+v>1){u=1-u;v=1-v}const mix=X=>V(X,a).multiplyScalar(1-u-v).addScaledVector(V(X,b),u).addScaledVector(V(X,c),v),p=mix(P);if(goat===2&&!goatee(p.x,p.y-lipY)){if(++miss<n*40)g--;continue}const q=mix(N).normalize(),k=f[a*4+2]/255,lip=p.y>lipY&&Math.abs(p.x)<.036&&q.z>.3;
+    const chin=Math.exp(-((p.x/.036)**2))*cl(1-(p.y-yl)/.085,0,1),L=goat===2?(.006+.004*R())*(lip?1:1+.8*chin):lip?.010+.006*R():((goat?.006:.011)+len*(.25+.75*chin))*(.55+.45*k)*(.8+.4*R()),d=lip?new THREE.Vector3(Math.sign(p.x||1)*(.5+Math.abs(p.x)*14),-.75,.1):new THREE.Vector3(-p.x*3*chin,-1,.12+.3*chin);d.addScaledVector(q,-d.dot(q)*.85).add(new THREE.Vector3(R()-.5,R()-.5,R()-.5).multiplyScalar(.45)).normalize();
     for(let i=0;i<s;i++){const t=i/(s-1),o=p.clone().addScaledVector(q,-.0015+L*(lip?.32:.42)*t*(1-.35*t)).addScaledVector(d,L*t),j=(g*s+i)*3;o.y-=L*.22*t*t;o.toArray(C,j);q.toArray(U,j);for(let m=0;m<4;m++){si[(g*s+i)*4+m]=S0[a*4+m];sw[(g*s+i)*4+m]=W0[a*4+m]}}w[g]=goat?.0034:.0046;src[g]=a}
   return hairGeo({n,s,C,U,si,sw,w,src,face,r:4})}
 // a beard as short fur: the jaw's own skin repeated in thin layers that shrink to strands, combed down and forward
@@ -1503,7 +1508,7 @@ async function mpModel(ch){const gl=await loadModel(ch.body),scn=gl.scene,C=mpCh
   BODIES.bones.forEach((n,i)=>heads[n]=C.heads[i]);const bones=placeBones(scn,BODIES.bones,n=>heads[n]),skel=new THREE.Skeleton(BODIES.bones.map(n=>bones[n])),key=k=>C.parts.find(p=>p.startsWith(k));
   const put=(g,mat,name)=>{const m=new THREE.SkinnedMesh(g,mat);m.name='mp_'+name;scn.add(m);m.bind(skel,m.matrixWorld);return m};
   gl.body=put(geo.body,new THREE.MeshStandardMaterial({map:await mpTex('skin:'+M.skin),roughness:.52,envMapIntensity:.7}),'body');
-  if(!M.hood)put(geo.eyes,new THREE.MeshPhysicalMaterial({map:await mpTex('eye:'+(M.eye||'brown')),roughness:.15,clearcoat:1,clearcoatRoughness:.04}),'eyes');
+  if(!M.hood)put(geo.eyes,new THREE.MeshPhysicalMaterial({map:await mpTex('eye:'+(M.eye||'brown')),roughness:.15,clearcoat:1,clearcoatRoughness:.04,...M.eyeGlow?{color:M.eyeGlow,emissive:M.eyeGlow,emissiveIntensity:.7}:{}}),'eyes');
   const strand=async(k,c,gain,rough=.6,base=.28)=>{const m=new THREE.MeshStandardMaterial({map:await mpTex(key(k)),roughness:rough,envMapIntensity:.4,alphaTest:.03,transparent:true,depthWrite:false}),l=new THREE.Color(c).convertSRGBToLinear();m.onBeforeCompile=s=>{s.uniforms.uHair={value:l};s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nuniform vec3 uHair;`).replace('#include <map_fragment>',`#include <map_fragment>\ndiffuseColor.rgb=uHair*(${base.toFixed(2)}+dot(diffuseColor.rgb,vec3(.3,.6,.1))*${gain.toFixed(2)});`)};m.customProgramCacheKey=()=>'mpstrand'+gain+base;put(geo[k],m,k)};
   if(!M.hood){await strand('eyebrows',M.brow||ch.hairColor,1,.7,.62);await strand('eyelashes','#0c0908',.3)}
   const K=await fitOf(ch);gl.kit={K,T:await kitTex(K,ch.view),mesh:put(K.geo[''],new THREE.MeshStandardMaterial(),'kit')};
@@ -1585,7 +1590,7 @@ function cape(av,add,color,w,h,pos,sk=0,fat=1,under=0){const{X:NX,Y:NY,S}=CAPE,p
   for(let j=0;j<=RY;j++)for(let i=0;i<=RX;i++)uv.push(i/RX,j/RY);
   for(let j=0;j<RY;j++)for(let i=0;i<RX;i++){const a=j*(RX+1)+i,b=a+RX+1;ix.push(a,b,a+1,b,b+1,a+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(uv.length/2*3),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);
-  const m=add('Spine2',new THREE.Mesh(g,grain(std(color,{roughness:.82,side:THREE.DoubleSide,envMapIntensity:.6}),1,5,.5,{uv:[w*.022,h*.011],hem:av.ch.trim})),pos);m.frustumCulled=false;m.updateMatrixWorld(true);
+  const m=add('Spine2',new THREE.Mesh(g,grain(std(color,{roughness:.82,side:THREE.DoubleSide,envMapIntensity:.6}),1,5,.5,{uv:[w*.022,h*.011],hem:av.ch.trim,...av.ch.id==='thunraz'?{knot:1}:{}})),pos);m.frustumCulled=false;m.updateMatrixWorld(true);
   const pin=[],X0=back.arm.x*.74;for(let i=0;i<=NX;i++){const u=i/NX*2-1,x=u*X0,y=lerp(back.neck.y-.030,back.arm.y+.022,Math.abs(u)**1.4)-(under?.03:0);pin.push(m.worldToLocal(av.rest.scn.localToWorld(new THREE.Vector3(x,y,back.z(x,y)+(under?.012:-.010)))))}
   for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX*2-1,v=j/NY,q=pin[i],fold=Math.cos(u*PI*4.5+.6*Math.sin(v*2+u*3))*w*.10*Math.pow(v,.8);p.push(lerp(q.x,u*w*.69,v),lerp(q.y,-h,v),lerp(q.z,-w*(.35-.085*u*u),v)-fold)}
   capeSmooth(p,g.attributes.position.array);g.computeVertexNormals();
@@ -1675,7 +1680,7 @@ const BUILD={
       o.position.lerpVectors(p,c,.5);o.quaternion.setFromUnitVectors(UP,c.clone().sub(p).normalize());o.scale.set(n==='thumb'?.03:.036,L*.96,n==='thumb'?.03:.0225);o.castShadow=true;scn.add(o);o.updateMatrixWorld(true);b.attach(o);
       if(i===3){const t=new THREE.Object3D();t.position.copy(c);scn.add(t);t.updateMatrixWorld(true);b.attach(t);e.tips.push(t)}}}
   for(const s of['l','r'])av.bones['hand_'+s].scale.setScalar(1.35);av.wrap.add(e.arcs=arcMesh());},
- thunraz(av,{add}){cape(av,add,'#26344c',54,104,[0,14,-4],0,1.15,.085);av.extra.weapon=kitProp(av)}, // storm-blue cloak under a fur mantle
+ thunraz(av,{add}){cape(av,add,'#6a0a17',58,108,[0,14,-4],0,1.15);av.extra.weapon=kitProp(av)}, // red cloak with a knotted border
  mohan(av,{add}){const sh=kitProp(av),g=new THREE.Group();sh.scale.setScalar(100);g.add(sh);av.extra.shield=add('LeftForeArm',g,[12,4.5,0]);
   const tilt=new THREE.Group(),spin=new THREE.Group(),fly=g.clone();fly.position.set(0,0,0);fly.rotation.set(0,0,0);fly.scale.set(1,1,1);spin.add(fly);tilt.add(spin);tilt.visible=false;av.extra.fly={tilt,spin}},
  ember(av,{add}){cape(av,add,'#8a1a14',40,78,[0,14,-4],.29)}};
