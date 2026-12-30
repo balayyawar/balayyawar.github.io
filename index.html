@@ -29,11 +29,12 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
 </div>
 
 <div class="ov" id="pick">
+  <canvas id="prev3d" aria-label="3D preview of the champion: drag to rotate"></canvas>
   <button class="back" id="back1"><kbd>Esc</kbd>Back</button>
   <div class="top"><h2 id="pickT"></h2><p id="pickSub"></p></div>
   <button id="roomBadge" class="roomBadge" hidden title="Copy the room code"><em></em><span>Room code</span><b></b><small>Click to copy</small></button>
   <div id="diffRow"><span class="note">Computer</span><div class="seg" id="diff" role="group" aria-label="Computer difficulty"><button data-d="easy">Easy</button><button data-d="normal" class="sel">Normal</button><button data-d="hard">Hard</button></div></div>
-  <div id="cards"><div class="side"></div><aside id="pickInfo" aria-live="polite"><div id="prevWrap"><canvas id="prev3d" aria-label="3D preview of the champion: drag to rotate"></canvas></div><div id="pickText"></div><button id="lockBtn" class="lockBtn" hidden></button></aside><div class="side"></div></div>
+  <div id="cards"><div class="side"></div><aside id="pickInfo" aria-live="polite"><div id="prevWrap"></div><h3 id="pickName"></h3><button id="lockBtn" class="lockBtn" hidden></button></aside><div class="side"></div></div>
   <div id="matchBar" class="matchBar"></div>
 </div>
 
@@ -160,6 +161,7 @@ setTimeout(()=>{const t=document.getElementById('loadT');if(t&&document.getEleme
 <script src="swings.js?v=20261230172828"></script>
 <script src="powers.js?v=20261230172828"></script>
 <script src="arenafx.js?v=20261230172828"></script>
+<script src="hall.js?v=20261230172828"></script>
 <script src="survival.js?v=20261230172828"></script>
 <script src="game.js?v=20261230172828"></script>
 </body></html>
