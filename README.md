@@ -10,9 +10,9 @@ A 3D fighting game that runs in the browser. A star shattered, twenty-four fight
 | **Volkar** | Thunder | Glaive warrior. Slow, long reach. Ultimate: Skyfall |
 | **Kade** | Plasma | Fastest fighter with plasma blades. Ultimate: Orbital Lance |
 | **Ravenna** | Shadow | Chain whip and teleport strikes. Ultimate: Hundred Shadows |
-| **Bulwark** | Stone | Most health, ground shockwaves. Ultimate: Tectonic Rage |
+| **Bulwark** | Stone | Slow, heavy and hard to stop, ground shockwaves. Ultimate: Tectonic Rage |
 | **Prajwalas Chris** | Steel | Shirtless, extra-muscular swordsman in suit trousers and a loose tie. Ultimate: Executive Decision |
-| **Double Trouble** | Echo | Big-bellied trishul warrior who fights beside his own echo; slow, tough, every strike lands twice. Ultimate: Twice the Problem |
+| **Double Trouble** | Echo | Trishul warrior who fights beside his own echo; slow, with little health, but every strike lands twice. Ultimate: Twice the Problem |
 | **Ember** | Fire | Fireballs, then burns you up close. Ultimate: Cinderfall |
 | **Viridia** | Hex | Masked witch of green hex magic: Chaos Lift launches you, and her super has her levitate while homing hexes hunt you down. Ultimate: Emerald Ascension |
 | **Odinson** | Storm | Bearded thunder god of the Norse sagas in mail, iron gauntlets and a belt of strength: Hammer Throw flies out and comes back; his super gathers a storm and calls lightning down on you. Ultimate: Bring the Thunder |
@@ -22,7 +22,7 @@ A 3D fighting game that runs in the browser. A star shattered, twenty-four fight
 | **Chipkali** | Silk | Masked acrobat: Silk Yank pulls you in, highest jump; her super cocoons you. Ultimate: Caught in Silk |
 | **Dr Abracadabra** | Time | Field magician with a moustache and goatee, in a long grey coat with orange lapels and a glowing bronze shell: Three Seconds throws spinning clock hands; his super buries you in butterflies. Ultimate: A Thousand Wings |
 | **Dr Dhamaka** | Fireworks | Mad festival-fireworks inventor in a dark green gown and a long grey cape: Chakri Spin sends a spinning ground firework along the floor; his super throws a bank of green smoke that swallows you whole. Ultimate: The Green Curtain |
-| **Vendiman** | Core | Black-armoured powerhouse with a red core in his chest: Twin Missiles home in on you; his super presses the core and burns a beam straight through you. Ultimate: Core Burn |
+| **Vendiman** | Core | Black-armoured powerhouse with a red core in his chest: Twin Missiles fly straight at you at chest and hip height; his super presses the core and burns a beam straight through you. Ultimate: Core Burn |
 | **Mayavi** | Illusion | Horned trickster in emerald and gold: Phantom Daggers throws a fan of spectral blades; his super opens a trapdoor portal under you, swallows you, and drops you out of a second portal in the sky. Only the landing hurts. Ultimate: Trapdoor of Illusions |
 | **Baingan Baba** | Prism | Purple-skinned giant (Bulky's build) with a golden war-gauntlet and prism crystal on his left hand: Gauntlet Quake sends a shockwave along the ground; his super fires a rainbow beam through the prism. Ultimate: Prism Cannon |
 | **Suzie** | Spectrum | Guardian in a blue-and-ivory tailcoat with a lens in her left palm, the creator's own sculpted model: Spectrum Pulse fires a light pulse; her super raises a cut-glass rainbow force field at her palm and hurls the shield into the enemy. Ultimate: Spectrum Shield |
@@ -36,6 +36,7 @@ A 3D fighting game that runs in the browser. A star shattered, twenty-four fight
 | Action | Keys |
 |---|---|
 | Move / jump / crouch | A D / W / S |
+| Sprint | Keep holding A or D towards the opponent. Away from them it stays a walk |
 | Punch / kick | ← / → |
 | Double jump | W again in the air |
 | Block | ↑ (stops everything from the front except crouching attacks and grabs; hits from behind go through) |
@@ -44,6 +45,7 @@ A 3D fighting game that runs in the browser. A star shattered, twenty-four fight
 | Super (bar full) | Space (once it starts, both fighters are locked until it finishes) |
 | Dodge roll | Double-tap back |
 | Dash | Double-tap forward (attack out of it for a running strike). From close up it goes through the opponent to their other side |
+| Dash in mid-air | Double-tap A or D in the air: towards or away, once per jump |
 | Turn round | Fighters do not turn by themselves: press towards the opponent when they are behind you |
 | Graphics | Main menu or pause: Auto, Low, Medium, High, Ultra. Auto lowers the detail when the frame rate drops, down to Low; Ultra is only ever chosen by hand and wants a strong graphics card |
 
@@ -73,11 +75,12 @@ All of this is for display only, so it never changes the fight or online play.
 Borrowed from Street Fighter, Mortal Kombat and Tekken so nothing can be spammed or turtled to a win:
 - **Jump-ins:** one attack per jump, a slower start-up, and landing recovery, so a blocked or whiffed jump-in can be punished; the computer anti-airs (uppercut or block).
 - **Equal supers:** every super deals 200 damage in total, however many hits it has, wherever the opponent is standing, jumping or lying (none if they are blocking it from the front). It turns you to face them, and a hit that misses is made up by the next.
-- **Chip damage:** blocked normals still deal 5% (specials 12%, supers nothing).
+- **Chip damage:** a blocked attack still deals 5% (close-up specials 12%, supers nothing).
+- **Ranged attacks:** they never wear down a guard. A single shot has its full strength; each further one within a few seconds is weaker, down to a third. The computer blocks or jumps them, and reads somebody who keeps shooting.
 - **No meter for blocking:** only the attacker builds a little super meter on a blocked hit.
 - **Seeing a block:** a glowing shield and a BLOCK label show on anyone blocking (LOW BLOCK when crouch-blocking). It flares when it stops a hit and turns blue, orange, then red as the guard wears out.
-- **Guard meter and guard break:** every blocked hit except a super's drains the guard: five normal hits or four heavy ones empty it, and the guard breaks and the blocker is stunned and open. It refills only while you're not blocking, from 1.5 seconds after the last blocked hit.
-Simulated bots: jump-punch spam went from winning 72% against the hard computer to 0%; hit-once-then-block went from winning 29% to 0%.
+- **Guard meter and guard break:** every blocked blow drains the guard, but not a super and not a ranged attack: five normal hits or four heavy ones empty it, and the guard breaks and the blocker is stunned and open. It refills only while you're not blocking, from 1.5 seconds after the last blocked hit.
+Simulated bots: jump-punch spam went from winning 72% against the hard computer to 0%; hit-once-then-block went from winning 29% to 0%; standing still and shooting went from winning 77% against the normal computer to 2%.
 
 ## Bone breaks and finishers
 - **Bone breaks:** the X-ray of the bone giving way appears only inside the finishers, never in the middle of a fight.

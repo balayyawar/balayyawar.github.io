@@ -47,13 +47,14 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
     <div id="mvControls" role="tabpanel">
       <div class="mgrid">
         <div><h3>Move</h3>
-          <div class="mrow"><span>Walk</span><em><kbd>A</kbd> <kbd>D</kbd></em></div>
+          <div class="mrow"><span>Walk (keep holding towards them to sprint)</span><em><kbd>A</kbd> <kbd>D</kbd></em></div>
           <div class="mrow"><span>Jump / double jump</span><em><kbd>W</kbd>, again in the air</em></div>
           <div class="mrow"><span>Crouch</span><em><kbd>S</kbd></em></div>
           <div class="mrow"><span>Block (all but crouching attacks)</span><em><kbd>↑</kbd></em></div>
           <div class="mrow"><span>Crouch-block (stops sweeps and launchers)</span><em><kbd>S</kbd> + <kbd>↑</kbd></em></div>
           <div class="mrow"><span>Dodge roll</span><em>double-tap back</em></div>
           <div class="mrow"><span>Dash (up close: goes through them)</span><em>double-tap forward</em></div>
+          <div class="mrow"><span>Dash in mid-air, once per jump</span><em>double-tap <kbd>A</kbd> or <kbd>D</kbd></em></div>
           <div class="mrow"><span>Turn round when they are behind you</span><em>press towards them</em></div></div>
         <div><h3>Attack</h3>
           <div class="mrow"><span>Punch</span><em><kbd>←</kbd></em></div>
@@ -66,7 +67,7 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
           <div class="mrow"><span>Pause</span><em><kbd>Esc</kbd></em></div>
           <div class="mrow"><span>Music / mute all</span><em><kbd>M</kbd> / <kbd>N</kbd></em></div></div>
       </div>
-      <dl class="rules"><div><dt>Standing block</dt><dd>Stops everything from the front except crouching attacks and grabs. It does not cover your back, so grab a blocker, or dash through and hit them from behind.</dd></div><div><dt>Crouch-block</dt><dd>Stops crouching attacks, but not jump-ins or a back + ← power punch.</dd></div><div><dt>Blocking costs</dt><dd>Normal attacks chip 5% through, specials 12%, and you build no super meter. Every blocked hit drains the thin guard bar under your super meter.</dd></div><div><dt>Guard break</dt><dd>Four or five blocked hits empty the guard bar and leave you stunned and open. It refills 1.5 seconds after the last blocked hit, while you are not blocking.</dd></div><div><dt>Blocking a super</dt><dd>A block held as the super starts stops every hit of it, with no damage and no wear on your guard. If it catches you mid-attack, it lands.</dd></div></dl>
+      <dl class="rules"><div><dt>Standing block</dt><dd>Stops everything from the front except crouching attacks and grabs. It does not cover your back, so grab a blocker, or dash through and hit them from behind.</dd></div><div><dt>Crouch-block</dt><dd>Stops crouching attacks, but not jump-ins or a back + ← power punch.</dd></div><div><dt>Blocking costs</dt><dd>Attacks chip 5% through, close-up specials 12%, and you build no super meter. Every blow you block drains the thin guard bar under your super meter. Ranged attacks never drain it.</dd></div><div><dt>Guard break</dt><dd>Four or five blocked blows empty the guard bar and leave you stunned and open. It refills 1.5 seconds after the last blocked hit, while you are not blocking.</dd></div><div><dt>Blocking a super</dt><dd>A block held as the super starts stops every hit of it, with no damage and no wear on your guard. If it catches you mid-attack, it lands.</dd></div></dl>
     </div>
     <div id="mvSpecials" role="tabpanel" hidden>
       <div class="mgrid">
@@ -88,7 +89,7 @@ document.addEventListener('load',e=>{const m=e.target.tagName==='SCRIPT'&&e.targ
           <div class="mrow"><span>Big kick into heavy or punch ender</span><em><kbd>→</kbd> <kbd>→</kbd> or <kbd>→</kbd> <kbd>←</kbd></em></div>
           <div class="mrow"><span>Launch, then juggle</span><em>down + <kbd>←</kbd>, then <kbd>←</kbd> or <kbd>→</kbd></em></div></div>
       </div>
-      <dl class="rules"><div><dt>Direction decides</dt><dd>None, forward, back or down: the direction you hold picks the move, the same way for every champion. Down wins if you hold two.</dd></div><div><dt>Timing</dt><dd>Press a little early and the move comes out as soon as you can act. A landed hit can flow straight into the next move.</dd></div><div><dt>Counter and punish</dt><dd>Hit someone while their attack is on its way for a counter, or after it missed for a punish. Both hurt more and leave more time to follow up.</dd></div><div><dt>Juggles</dt><dd>A juggle ends in a knockdown after three air hits.</dd></div><div><dt>In the air</dt><dd>One attack per jump. Landing takes a moment, so a blocked jump-in can be punished. Sweeps can only be blocked crouching.</dd></div><div><dt>Their own moves</dt><dd>The back punch, the back kick and the two enders are different for every champion. See Champions.</dd></div></dl>
+      <dl class="rules"><div><dt>Direction decides</dt><dd>None, forward, back or down: the direction you hold picks the move, the same way for every champion. Down wins if you hold two.</dd></div><div><dt>Timing</dt><dd>Press a little early and the move comes out as soon as you can act. A landed hit can flow straight into the next move.</dd></div><div><dt>Counter and punish</dt><dd>Hit someone while their attack is on its way for a counter, or after it missed for a punish. Both hurt more and leave more time to follow up.</dd></div><div><dt>Ranged attacks</dt><dd>A single shot hits at full strength. Fire again and again and each one is weaker, down to a third. A few seconds without shooting bring the strength back.</dd></div><div><dt>Juggles</dt><dd>A juggle ends in a knockdown after three air hits.</dd></div><div><dt>In the air</dt><dd>One dash, then one attack per jump. Landing takes a moment, so a blocked jump-in can be punished. Sweeps can only be blocked crouching.</dd></div><div><dt>Their own moves</dt><dd>The back punch, the back kick and the two enders are different for every champion. See Champions.</dd></div></dl>
     </div>
     <div id="mvChamps" role="tabpanel" hidden><div class="wall"></div><div id="mvOne" aria-live="polite"></div></div>
   </div></div>
