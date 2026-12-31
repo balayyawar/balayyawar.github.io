@@ -2089,7 +2089,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;toClip(av);
     if(e.fly){const T=e.fly.tilt;if(!T.parent)scene.add(T);T.visible=!!fp;if(fp){e.shield.getWorldScale(_ep);T.scale.copy(_ep);T.position.set(wx(fp.x),wy(fp.y),.15);T.rotation.set(.55,0,Math.sin(t*.12)*.18);e.fly.spin.rotation.y-=fp.dir*.55}}}
   if(av.echo){const E=av.echo;if(!E.wrap.parent)scene.add(E.wrap);
     av.hist.push(av.echoBones.map(n=>av.bones[n].quaternion.clone()).concat([av.bones.pelvis.position.clone()]));if(av.hist.length>8)av.hist.shift();
-    const h=av.hist[0];av.echoBones.forEach((n,i)=>E.bones[n].quaternion.copy(h[i]));E.gm.depthWrite=game?.film>.5&&!(game.vsT>game.F.length*ENT_T); /* so the blur behind him leaves the twin alone; on the versus screen he is a soft light in the tinted half */E.bones.pelvis.position.copy(h[h.length-1]);
+    const h=av.hist[0];av.echoBones.forEach((n,i)=>E.bones[n].quaternion.copy(h[i]));E.bones.pelvis.position.copy(h[h.length-1]);
     E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.inner.scale.copy(av.inner.scale);E.model.scale.copy(av.model.scale);
     const tw=f.state==='win'&&actOf(f)?.S?.tw;if(tw){const q=finAt(tw,actOf(f).m);E.wrap.position.x=av.wrap.position.x+q[1]*.01*f.ch.scale;E.wrap.position.z=av.wrap.position.z;E.inner.scale.x*=-1;E.wrap.rotation.y*=-1}} // in the victory act the twin is a mirror image
   flatFeet(f,av,dt);groundFeet(f,av,dt);plantFeet(f,av,dt);trueLegs(f,av,dt);clearArms(av,dt);if(av.lucy)coatTails(av,dt);if(e.weapon)weaponToHand(av,dt,f.calm?'':f.state==='attack'&&f.mv?.key==='throw'?'throw':f.state,pz.Blade);if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av);combs(av,dt,t/60)}
@@ -2632,7 +2632,7 @@ function finDraw(g){const S=g&&finS(g),m0=S?finM(g,S):-1,on=S&&m0>0&&!g.xrT&&g.F
     tip.quaternion.setFromAxisAngle(_fA.copy(ZA).applyAxisAngle(UP,-f.av.wrap.rotation.y),th);tip.scale.set(V[6]/Math.sqrt(V[5]),V[6]*V[5],V[6]/Math.sqrt(V[5]));if(lie<1)tip.scale.set(V[6]*1.25,V[6]*1.1,V[6]*V[5]); /* pressed flat while lying: thin front to back would face the wrong way, so it is thinned below */
     _fB.set(0,h*V[5],0).applyQuaternion(tip.quaternion);tip.position.set(-_fB.x,h*lerp(1,Math.min(1,V[5]),cl(1-V[2]/20,0,1))*Math.abs(c)+.17*Math.abs(s)*lie-_fB.y,-_fB.z);if(f.av.extra.cape)f.av.extra.cape.mesh.visible=V[6]>.7&&V[5]>.7} // squashed on the floor: they stay on the floor
   if(on){const w=g.F[g.win].av?.extra.weapon;if(w&&S.wa)w.visible=!(m0>=S.wa[0]&&m0<S.wa[1]);const E=g.F[g.fv].av?.echo;if(E)E.wrap.visible=false;const T=S.twin&&g.F[g.win].av?.echo;if(T){const q=finAt(S.twin,m0),d=finD(g);T.wrap.position.x=wx(g.fvx+d*q[1]);T.wrap.position.z=q[0]<46&&m0<46?-.9*Math.sin(Math.PI*cl((m0-10)/36,0,1)):0;if(q[1]>0)T.wrap.rotation.y*=-1}}
-  for(const f of g?.F||[])if(f.av?.echo)f.av.echo.gm.opacity=on&&S.twin&&f.pi===g.win?.6:g.vsT>g.F.length*ENT_T?.55:.22;
+  for(const f of g?.F||[])if(f.av?.echo)f.av.echo.gm.opacity=lerp(.22,.6,g.film||0); /* light has no distance, so the blur softens him with the place behind him: he needs more strength to be seen */
   if(S?.soul)soulTick(g,on&&S,m0,g.F[g.win],g.F[g.fv],finD(g));
   if(!on)return;const a=g.F[g.win],v=g.F[g.fv],d=finD(g),fr=g.phase==='end'||g.hitstop||g.paused?0:cl(acc*60,0,.99),m=m0+fr,VT=finAt(S.v,m),AT=finAt(S.a,m);
   drawProps(S,m,a,v,d,g.fvx,used,VT,AT)}
