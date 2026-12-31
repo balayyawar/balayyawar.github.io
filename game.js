@@ -448,7 +448,7 @@ const grade=screenPass({tDiffuse:uScene,tDepth:uDepth,uLens,uFocus,tAo:{value:nu
 const seesDepth=()=>{const q=gfxQ();return!!(q.ao||q.dof)}; // on Low nothing knows what is near and what is far
 const post={enabled:true,needsSwap:false,setSize(){},render(r,_,src){const q=gfxQ(),U=grade.uniforms,w=src.width,h=src.height,run=(p,to,inp)=>{if(inp)p.uniforms.tIn.value=inp.texture;p.render(r,to)};
   uScene.value=src.texture;uDepth.value=src.depthTexture;uLens.value.set(Math.tan(camera.fov*PI/360)*camera.aspect,Math.tan(camera.fov*PI/360),camera.near,camera.far);
-  U.uOn.value.set(q.ao?1:0,q.dof?Math.max(uFocus.value.z,q.ao?0:1e-4):0,q.bloom?.55:0);
+  U.uOn.value.set(q.ao?1:0,q.dof?Math.max(uFocus.value.z,q.ao?0:1e-4):0,q.bloom*.55);
   if(q.ao){aoPass.uniforms.uPx.value.set(1/w,1/h);aoPass.uniforms.uN.value=q.ao;run(aoPass,aoA);aoBlur.uniforms.tAo.value=aoA.texture;aoBlur.uniforms.uDir.value.set(1/aoA.width,0);run(aoBlur,aoB);aoBlur.uniforms.tAo.value=aoB.texture;aoBlur.uniforms.uDir.value.set(0,1/aoA.height);run(aoBlur,aoA);U.tAo.value=aoA.texture}
   if(q.dof&&uFocus.value.z>0){dofPick.uniforms.uPx.value.set(1/w,1/h);run(dofPick,dofA);const R=3.4*uFocus.value.z;dofBlur.uniforms.tDof.value=dofA.texture;dofBlur.uniforms.uPx.value.set(R/640,R/360);dofBlur.uniforms.uN.value=q.dof;run(dofBlur,dofB);dofBlur.uniforms.tDof.value=dofB.texture;dofBlur.uniforms.uPx.value.multiplyScalar(.42);dofBlur.uniforms.uN.value=7;run(dofBlur,dofA);U.tDof.value=dofA.texture} // the second, small round closes the gaps between the samples of the first
   if(q.bloom){const D=glowDown.uniforms,V=glowUp.uniforms;let from=src;for(const g of GLOW){D.uCut.value=from===src?.86:0;D.uPx.value.set(1/from.width,1/from.height);run(glowDown,g,from);from=g}
@@ -459,7 +459,7 @@ composer.addPass(post);
 // Display only, so players on different levels stay in sync online. Auto walks down GFX_STEPS until the game runs smoothly.
 // ao and dof are how many samples the contact shading and the background blur take
 const SURF={uSurf:{value:null},uDet:{value:0}}; // surface detail for bodies, props and arenas, see SURF_GL
-const QUALITY={ultra:{msaa:4,shadow:4096,soft:1,bloom:1,ao:16,dof:22,parts:1,mirror:1,lights:1,det:1},high:{msaa:4,shadow:2048,soft:1,bloom:1,ao:10,dof:14,parts:1,mirror:1,lights:1,det:1},medium:{msaa:2,shadow:1024,soft:1,bloom:1,ao:6,dof:8,parts:.65,mirror:.5,lights:1,det:1},low:{msaa:0,shadow:1024,soft:0,bloom:0,ao:0,dof:0,parts:.35,mirror:0,lights:0,det:0}};
+const QUALITY={ultra:{msaa:4,shadow:4096,soft:1,bloom:1,ao:16,dof:22,parts:1,mirror:1,lights:1,det:1},high:{msaa:4,shadow:2048,soft:1,bloom:1,ao:10,dof:14,parts:1,mirror:1,lights:1,det:1},medium:{msaa:2,shadow:1024,soft:1,bloom:.6,ao:6,dof:8,parts:.65,mirror:.5,lights:1,det:1},low:{msaa:0,shadow:1024,soft:0,bloom:0,ao:0,dof:0,parts:.35,mirror:0,lights:0,det:0}};
 const GFX_STEPS=[['high',1.5],['high',1],['medium',1],['medium',.85],['low',.75],['low',.6],['ultra',2]],AUTO_LAST=5,GFX_FIXED={high:0,medium:2,low:4,ultra:6},GFX_RES={value:1};
 const GPU=(()=>{try{const gl=renderer.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');return String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER))}catch(e){return''}})();
 const SOFT_GPU=/swiftshader|llvmpipe|softpipe|basic render|software/i.test(GPU);
