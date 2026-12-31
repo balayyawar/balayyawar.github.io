@@ -2228,7 +2228,7 @@ function photoArena(i,o={}){const A=window.ARENA[i],T=A.tex,g=new THREE.Group(),
   // light on the fighters: everything around the fight, plus one lamp where the scene's sun stands
   const es=new THREE.Scene(),et=tex(T.env,1),em=new THREE.Mesh(new THREE.SphereGeometry(10,64,32),new THREE.ShaderMaterial({uniforms:{map:{value:et}},side:THREE.BackSide,toneMapped:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`uniform sampler2D map;varying vec3 d;${HDR_GL}void main(){vec3 n=normalize(d);gl_FragColor=vec4(hdr(texture2DLodEXT(map,vec2(.5+atan(n.x,-n.z)*.1591549,.5+asin(clamp(n.y,-1.,1.))*.3183099),0.).rgb)*float(${o.env??1}),1.);}`,extensions:{shaderTextureLOD:true}}));
-  es.add(em);const env=pmrem.fromScene(es,0,.1,50).texture;em.geometry.dispose();em.material.dispose();et.dispose();
+  es.add(em);const envT=pmrem.fromScene(es,0,.1,50),env=envT.texture;em.geometry.dispose();em.material.dispose();et.dispose();
   const s=A.sun,d=new THREE.DirectionalLight(new THREE.Color(...(o.sunCol||s.col)),(o.sun??1)*s.k*A.gain/PI);d.position.set(...(o.sunDir||s.d)).normalize().multiplyScalar(18);d.castShadow=true;d.shadow.mapSize.set(2048,2048);
   Object.assign(d.shadow.camera,{left:-9,right:9,top:7,bottom:-3,near:1,far:40});d.shadow.bias=-.0004;d.shadow.normalBias=.02;d.userData.x=d.position.x;g.add(d,d.target);
   if(o.fill){const f=new THREE.DirectionalLight(o.fill[0],o.fill[1]);f.position.set(...(o.fill[2]||[-4,5,9]));g.add(f)}
@@ -2261,7 +2261,7 @@ function photoArena(i,o={}){const A=window.ARENA[i],T=A.tex,g=new THREE.Group(),
   const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*15))*(1-c/.9)*(c<.12||c>.25?1:0):0;const k=ARENAFX?.light(s)??1;glow.value=(1+f*1.1)*k;d.intensity=dk*(1+f*1.6)*(.45*k+.55);if(curStage===i)skyEdge.intensity=(o.sky?.[1]??1)*(1+f*1.8)*(.5*k+.5)}; // the fighters stay readable when the arena goes dark
  // lightning lights the whole valley: two strikes, never a fast flicker (light-sensitive players)
   g.userData={rim:g.userData0,bg:new THREE.Color(0x000000),fog:null,env,sun:d,look:{bg:1,ao:.3,...o.look},sky:o.sky||['#ffe6cc',1,.4,1],ground:o.ground||['#808080',.4],update:t=>{const s=t/60;for(const m of tick)m.userData.u.uTime.value=s;fu.uMir.value=mir&&mir.visible?1:0;storm(s)},
-    free(){env.dispose();mir?.getRenderTarget().dispose();g.traverse(m=>{m.geometry?.dispose();const M=m.material;if(M){for(const k of['map','normalMap'])M[k]?.dispose();const t=M.uniforms?.map?.value;if(t&&!Object.values(fxTex).includes(t))t.dispose();M.dispose()}});lm.dispose();wear.dispose();fu.tMark.value?.dispose()}};
+    free(){envT.dispose();d.dispose();mir?.getRenderTarget().dispose();g.traverse(m=>{m.geometry?.dispose();const M=m.material;if(M){for(const k of['map','normalMap'])M[k]?.dispose();const t=M.uniforms?.map?.value;if(t&&!Object.values(fxTex).includes(t))t.dispose();M.dispose()}});lm.dispose();wear.dispose();fu.tMark.value?.dispose()}};
   return g}
 const STAGES=[
 {name:'City Siege',build(){return photoArena(0,{edge:.6,sky:['#ffc27a',1.5,.5,1],ground:['#8a6a4c',.5],look:{con:1.1,sat:1.04,dark:[-.012,-.004,.016],lite:[.028,.008,-.022]},env:1.6,fill:['#ffe2c8',1.25,[-4,5,10]], // a wrecked avenue at dusk: burning wrecks, smoke, ash on the wind
