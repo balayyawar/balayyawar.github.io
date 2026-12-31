@@ -368,15 +368,18 @@ THREE.ShaderChunk.bsdfs=THREE.ShaderChunk.bsdfs.replace('F_Schlick( f0, f90, dot
 {const C=THREE.ShaderChunk,L=C.lights_fragment_begin,k='#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )';if(!L.includes(k))console.warn('edge light: shader changed');C.lights_fragment_begin=L.replace(k,'#if 0');
  C.lights_fragment_end+=`
 #if NUM_SPOT_LIGHTS > 0 && !defined( NO_EDGE )
-{float nv=saturate(dot(geometry.normal,geometry.viewDir)),up=inverseTransformDirection(geometry.normal,viewMatrix).y,sd=smoothstep(-.35,.75,dot(geometry.normal.xy,normalize(spotLights[0].direction.xy)));
-reflectedLight.directSpecular+=spotLights[0].color*pow(1.-nv,2.6)*sd*mix(1.,.2,smoothstep(.4,.9,up))*(1.-smoothstep(.93,.98,up))*
+{float e=1.-saturate(dot(geometry.normal,geometry.viewDir)),up=inverseTransformDirection(geometry.normal,viewMatrix).y,sd=smoothstep(-.35,.75,dot(geometry.normal.xy,normalize(spotLights[0].direction.xy)));
 #ifdef STRAND
-(.01+.8*material.diffuseColor);}
-#elif defined( SOFT_SKIN )
-pow(1.-nv,2.4)*(.04+.95*material.diffuseColor);} // thin on skin: a chest turned half away would look like glass
+vec3 k=(.01+.8*material.diffuseColor)*pow(e,2.6);
 #else
-(.2+.86*material.diffuseColor);}
+vec3 q=cross(dFdx(vViewPosition),dFdy(vViewPosition));e=max(0.,min(e,1.-abs(dot(q,geometry.viewDir))/(length(q)+1e-12))); // the real surface has its say too: the stored direction alone lights up whole folds and thighs
+#ifdef SOFT_SKIN
+vec3 k=(.04+.95*material.diffuseColor)*pow(e,5.);
+#else
+vec3 k=(.23+material.diffuseColor)*pow(e,4.);
 #endif
+#endif
+reflectedLight.directSpecular+=spotLights[0].color*k*sd*mix(1.,.2,smoothstep(.4,.9,up))*(1.-smoothstep(.93,.98,up));}
 #endif
 `}
 // Skin (materials marked SOFT_SKIN): light seeps round the border of the lit side, red furthest, so it ends softly and warmly instead of at a hard line. The lit side itself is unchanged
