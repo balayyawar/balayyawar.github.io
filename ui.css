@@ -119,10 +119,11 @@ button.primary.off{--e1:rgba(214,226,240,.25);--f1:#2b333c;--f2:#171c22;color:va
 #prevWrap{flex:1;min-height:6.875rem;width:100%} /* the free space: the camera keeps the whole champion inside it */
 #prev3d{position:absolute;z-index:-2;inset:0;display:block;width:100%;height:100%;cursor:grab;touch-action:none}#prev3d:active{cursor:grabbing}
 #pickName{font:900 min(4.625rem,8.6vh)/1 var(--carved);letter-spacing:.015em;color:transparent;background:var(--metal);-webkit-background-clip:text;background-clip:text;white-space:nowrap;filter:drop-shadow(0 2px 6px rgba(0,0,0,.9));animation:nameIn .5s var(--ease)}@keyframes nameIn{from{opacity:0;letter-spacing:.12em}}
-#pickStats{display:grid;grid-template-columns:auto auto;gap:.375rem 2rem;margin-top:.5rem}
-.stat{display:grid;grid-template-columns:3.5rem auto;align-items:center;gap:.625rem;font-size:.9375rem;line-height:1.2;color:var(--steel);text-align:left}
-.stat i{position:relative;width:7.3125rem;width:calc(39*round(.1875rem,1px))}.stat svg{display:block;width:100%} /* every square of the drawing is a whole number of pixels */
-.stat svg+svg{position:absolute;inset:0 auto auto 0;width:calc((1.75 + 7.25*var(--n,0))/39*100%);height:100%} /* lit up to the middle of a dividing line */
+#pickStats{display:grid;grid-template-columns:1fr 1fr;gap:.625rem 2rem;width:min(30rem,97%);margin-top:.625rem}
+.stat{display:grid;grid-template-columns:3.75rem 1fr;align-items:center;gap:.5rem;font:700 1.0625rem/1 var(--head);letter-spacing:.05em;text-transform:uppercase;text-align:left;color:#b9c5d2}
+.stat i{display:flex;height:1rem;filter:drop-shadow(0 .125rem .1875rem rgba(0,0,0,.65))} /* five slabs of sunk steel; polished brass, with the same horizon in it as the letters above, where the champion has it */
+.stat b{--k:.36rem;flex:1;margin-right:calc(.1875rem - var(--k));clip-path:polygon(var(--k) 0,100% 0,calc(100% - var(--k)) 100%,0 100%);background:linear-gradient(180deg,#04060a 8%,#222a33 12%,#333d48 90%,#76838f 0)}.stat b:last-child{margin-right:0}
+.stat b::after{content:'';display:block;height:100%;background:linear-gradient(180deg,#fffaf0 7%,#f8dfa2 12%,#eec676 40%,#a26f22 56%,#dba94f 68%,#8d5f1b 93%,#3b2407 0);opacity:calc(var(--n,0) - var(--j));transition:opacity .18s calc(var(--j)*.04s)} /* they light up one after another */
 .lockBtn{width:min(18.75rem,100%);margin-top:0.625rem;font-size:1.5rem}
 .lockBtn.change{--e1:rgba(214,226,240,.42);--e2:rgba(4,6,8,.9);--f1:#303943;--f2:#191f25;color:var(--frost);text-shadow:none}
 .lockBtn[hidden]{display:block!important;visibility:hidden} /* keeps its place, so nothing jumps when it appears */
