@@ -424,9 +424,9 @@ const glowUp=screenPass({tIn:{value:null},uPx:{value:new THREE.Vector2()},uK:{va
   vec3 S(float x,float y){return texture2D(tIn,vUv+uPx*vec2(x,y)).rgb;}
   void main(){gl_FragColor=vec4((S(0.,0.)*4.+(S(-1.,0.)+S(1.,0.)+S(0.,-1.)+S(0.,1.))*2.+S(-1.,-1.)+S(1.,-1.)+S(-1.,1.)+S(1.,1.))/16.*uK,1.);}`,{blending:THREE.AdditiveBlending,transparent:true});
 // final grade: to sRGB, a touch of contrast and saturation, vignette, and a flash used on big hits
-const grade=screenPass({tDiffuse:uScene,tDepth:uDepth,uLens,uFocus,tAo:{value:null},tDof:{value:null},tGlow:{value:null},uAoFar:{value:1},uOn:{value:new THREE.Vector3(1,1,1)},uLook:{value:new THREE.Vector4(1,1.06,1,0)},uDark:{value:new THREE.Vector3(-.014,0,.018)},uLite:{value:new THREE.Vector3(.018,.006,-.014)},uFlash:{value:0},uVig:{value:.9},uShock:{value:new THREE.Vector4()},uFx:{value:new THREE.Vector4()},uTime:{value:0},uPx:{value:new THREE.Vector2(1/W,1/H)}},
+const grade=screenPass({tDiffuse:uScene,tDepth:uDepth,uLens,uFocus,tAo:{value:null},tDof:{value:null},tGlow:{value:null},uAoFar:{value:1},uSideL:{value:new THREE.Color()},uSideR:{value:new THREE.Color()},uSide:{value:new THREE.Vector2()},uOn:{value:new THREE.Vector3(1,1,1)},uLook:{value:new THREE.Vector4(1,1.06,1,0)},uDark:{value:new THREE.Vector3(-.014,0,.018)},uLite:{value:new THREE.Vector3(.018,.006,-.014)},uFlash:{value:0},uVig:{value:.9},uShock:{value:new THREE.Vector4()},uFx:{value:new THREE.Vector4()},uTime:{value:0},uPx:{value:new THREE.Vector2(1/W,1/H)}},
   // uShock: centre, radius, strength of an expanding pressure wave. uFx: colour fringing, radial blur, finisher grade, X-ray tint. uOn: contact shading, blur, glow. uLook: exposure, contrast, saturation, warmth
-  `uniform sampler2D tDiffuse,tAo,tDof,tGlow;uniform float uFlash,uVig,uTime;uniform vec4 uShock,uFx,uLook;uniform vec3 uDark,uLite;uniform vec2 uPx;uniform vec3 uOn;uniform float uAoFar;${DEPTH_GL}
+  `uniform sampler2D tDiffuse,tAo,tDof,tGlow;uniform float uFlash,uVig,uTime;uniform vec4 uShock,uFx,uLook;uniform vec3 uDark,uLite;uniform vec2 uPx;uniform vec3 uOn;uniform float uAoFar;uniform vec3 uSideL,uSideR;uniform vec2 uSide;${DEPTH_GL}
   vec3 T0(vec2 u){return clamp(texture2D(tDiffuse,u).rgb,0.,4.);} // never below zero: the glow would spread one bad pixel into a black hole
   vec3 T(vec2 u){vec3 c=T0(u);if(uOn.y>0.){vec4 b=texture2D(tDof,u);c=mix(c,b.rgb,b.a*uOn.y);}return c;}
   void main(){vec2 uv=vUv,asp=vec2(1.7778,1.),q=(uv-uShock.xy)*asp;float r=length(q);vec2 dir=q/max(r,.0001)/asp;
@@ -438,17 +438,19 @@ const grade=screenPass({tDiffuse:uScene,tDepth:uDepth,uLens,uFocus,tAo:{value:nu
    if(uOn.x>0.){float ao=texture2D(tAo,uv).r,l=max(c.r,max(c.g,c.b));c*=mix(1.,ao,uOn.x*(1.-smoothstep(.75,1.4,l)*.85)*mix(1.,uAoFar,smoothstep(uFocus.x,uFocus.x+4.,z)));} // light sources are not darkened
    c*=mix(1.,uFocus.w,smoothstep(0.,.35,bl))*uLook.x; // the place stays a little darker than the fighters
    if(uOn.z>0.)c+=texture2D(tGlow,uv).rgb*uOn.z;
+   if(uSide.x>0.){float e=uv.x-.5-uSide.y*(uv.y-.5),k=smoothstep(0.,.35,bl)*uSide.x;c=mix(c,(e<0.?uSideL:uSideR)*(.10+.5*abs(e)+dot(c,vec3(.3,.6,.1))*.9),k*(.4+abs(e)*.75));} // versus screen: each half of the place in its champion's colour
    vec3 col=LinearTosRGB(vec4(c,1.)).rgb;col=(col-.5)*uLook.y+.5;float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,uLook.z);
    col+=mix(uDark,uLite,smoothstep(.12,.8,l))+vec3(1.,.15,-1.)*uLook.w*.05; // each arena has its own tint in the shadows and in the lights
    float red=clamp((col.r-max(col.g,col.b))*3.2,0.,1.);float back=uOn.x+uOn.y>0.?smoothstep(uFocus.x-.3,uFocus.x+1.4,z):.5;col=mix(col,mix(vec3(l)*mix(1.,.6,back),col,mix(.82,.2,back)+(1.-mix(.82,.2,back))*red),uFx.z); // finishers drain the place; the fighters and the blood keep their colour (without depth, everything loses half)
    vec2 d=vUv-.5;col*=1.-(uVig+uFx.z*.9)*dot(d,d)*.9;col+=(fract(sin(dot(vUv+fract(uTime),vec2(12.99,78.23)))*43758.5)-.5)*.018;
    if(uFx.w>0.)col+=vec3(.0,.05,.1)*uFx.w*(.5+.5*sin(vUv.y*900.))*.35;
    col=mix(col,vec3(1.),uFlash);gl_FragColor=vec4(col,1.);}`);
+const seesDepth=()=>{const q=gfxQ();return!!(q.ao||q.dof)}; // on Low nothing knows what is near and what is far
 const post={enabled:true,needsSwap:false,setSize(){},render(r,_,src){const q=gfxQ(),U=grade.uniforms,w=src.width,h=src.height,run=(p,to,inp)=>{if(inp)p.uniforms.tIn.value=inp.texture;p.render(r,to)};
   uScene.value=src.texture;uDepth.value=src.depthTexture;uLens.value.set(Math.tan(camera.fov*PI/360)*camera.aspect,Math.tan(camera.fov*PI/360),camera.near,camera.far);
-  U.uOn.value.set(q.ao?1:0,q.dof?uFocus.value.z:0,q.bloom?.55:0);
+  U.uOn.value.set(q.ao?1:0,q.dof?Math.max(uFocus.value.z,q.ao?0:1e-4):0,q.bloom?.55:0);
   if(q.ao){aoPass.uniforms.uPx.value.set(1/w,1/h);aoPass.uniforms.uN.value=q.ao;run(aoPass,aoA);aoBlur.uniforms.tAo.value=aoA.texture;aoBlur.uniforms.uDir.value.set(1/aoA.width,0);run(aoBlur,aoB);aoBlur.uniforms.tAo.value=aoB.texture;aoBlur.uniforms.uDir.value.set(0,1/aoA.height);run(aoBlur,aoA);U.tAo.value=aoA.texture}
-  if(q.dof&&uFocus.value.z>0){dofPick.uniforms.uPx.value.set(1/w,1/h);run(dofPick,dofA);const R=3.4*uFocus.value.z;dofBlur.uniforms.tDof.value=dofA.texture;dofBlur.uniforms.uPx.value.set(R/640,R/360);dofBlur.uniforms.uN.value=q.dof;run(dofBlur,dofB);U.tDof.value=dofB.texture}
+  if(q.dof&&uFocus.value.z>0){dofPick.uniforms.uPx.value.set(1/w,1/h);run(dofPick,dofA);const R=3.4*uFocus.value.z;dofBlur.uniforms.tDof.value=dofA.texture;dofBlur.uniforms.uPx.value.set(R/640,R/360);dofBlur.uniforms.uN.value=q.dof;run(dofBlur,dofB);dofBlur.uniforms.tDof.value=dofB.texture;dofBlur.uniforms.uPx.value.multiplyScalar(.42);dofBlur.uniforms.uN.value=7;run(dofBlur,dofA);U.tDof.value=dofA.texture} // the second, small round closes the gaps between the samples of the first
   if(q.bloom){const D=glowDown.uniforms,V=glowUp.uniforms;let from=src;for(const g of GLOW){D.uCut.value=from===src?.86:0;D.uPx.value.set(1/from.width,1/from.height);run(glowDown,g,from);from=g}
     for(let i=GLOW.length-1;i>0;i--){V.uPx.value.set(1/GLOW[i].width,1/GLOW[i].height);V.uK.value=.8;run(glowUp,GLOW[i-1],GLOW[i])}U.tGlow.value=GLOW[0].texture}
   grade.renderToScreen=true;grade.render(r,null)}};
@@ -2087,7 +2089,7 @@ function updAvatar(f,dt,t){const av=f.av;if(!av||av.dead)return;toClip(av);
     if(e.fly){const T=e.fly.tilt;if(!T.parent)scene.add(T);T.visible=!!fp;if(fp){e.shield.getWorldScale(_ep);T.scale.copy(_ep);T.position.set(wx(fp.x),wy(fp.y),.15);T.rotation.set(.55,0,Math.sin(t*.12)*.18);e.fly.spin.rotation.y-=fp.dir*.55}}}
   if(av.echo){const E=av.echo;if(!E.wrap.parent)scene.add(E.wrap);
     av.hist.push(av.echoBones.map(n=>av.bones[n].quaternion.clone()).concat([av.bones.pelvis.position.clone()]));if(av.hist.length>8)av.hist.shift();
-    const h=av.hist[0];av.echoBones.forEach((n,i)=>E.bones[n].quaternion.copy(h[i]));E.bones.pelvis.position.copy(h[h.length-1]);
+    const h=av.hist[0];av.echoBones.forEach((n,i)=>E.bones[n].quaternion.copy(h[i]));E.gm.depthWrite=game?.film>.5&&!(game.vsT>game.F.length*ENT_T); /* so the blur behind him leaves the twin alone; on the versus screen he is a soft light in the tinted half */E.bones.pelvis.position.copy(h[h.length-1]);
     E.wrap.position.set(av.wrap.position.x-f.dir*.42,av.wrap.position.y,av.wrap.position.z-.18);E.wrap.rotation.y=av.wrap.rotation.y;E.inner.position.copy(av.inner.position);E.inner.scale.copy(av.inner.scale);E.model.scale.copy(av.model.scale);
     const tw=f.state==='win'&&actOf(f)?.S?.tw;if(tw){const q=finAt(tw,actOf(f).m);E.wrap.position.x=av.wrap.position.x+q[1]*.01*f.ch.scale;E.wrap.position.z=av.wrap.position.z;E.inner.scale.x*=-1;E.wrap.rotation.y*=-1}} // in the victory act the twin is a mirror image
   flatFeet(f,av,dt);groundFeet(f,av,dt);plantFeet(f,av,dt);trueLegs(f,av,dt);clearArms(av,dt);if(av.lucy)coatTails(av,dt);if(e.weapon)weaponToHand(av,dt,f.calm?'':f.state==='attack'&&f.mv?.key==='throw'?'throw':f.state,pz.Blade);if(game?.F?.includes(f)&&!quiet)updTrail(f,av,dt);if(f.ch.weapon==='whip')whipTick(f,av);combs(av,dt,t/60)}
@@ -2258,7 +2260,7 @@ function photoArena(i,o={}){const A=window.ARENA[i],T=A.tex,g=new THREE.Group(),
   if(o.falls){const m=fallingWater(o.falls);g.add(m);tick.push(m)}
   const dk=d.intensity,storm=s=>{const c=s%11,f=o.storm&&c<.9?Math.max(0,Math.sin(c*15))*(1-c/.9)*(c<.12||c>.25?1:0):0;const k=ARENAFX?.light(s)??1;glow.value=(1+f*1.1)*k;d.intensity=dk*(1+f*1.6)*(.45*k+.55);if(curStage===i)skyEdge.intensity=(o.sky?.[1]??1)*(1+f*1.8)*(.5*k+.5)}; // the fighters stay readable when the arena goes dark
  // lightning lights the whole valley: two strikes, never a fast flicker (light-sensitive players)
-  g.userData={rim:g.userData0,bg:new THREE.Color(0x000000),fog:null,env,sun:d,look:{bg:1,dof:.25,ao:.3,...o.look},sky:o.sky||['#ffe6cc',1,.4,1],ground:o.ground||['#808080',.4],update:t=>{const s=t/60;for(const m of tick)m.userData.u.uTime.value=s;fu.uMir.value=mir&&mir.visible?1:0;storm(s)},
+  g.userData={rim:g.userData0,bg:new THREE.Color(0x000000),fog:null,env,sun:d,look:{bg:1,ao:.3,...o.look},sky:o.sky||['#ffe6cc',1,.4,1],ground:o.ground||['#808080',.4],update:t=>{const s=t/60;for(const m of tick)m.userData.u.uTime.value=s;fu.uMir.value=mir&&mir.visible?1:0;storm(s)},
     free(){env.dispose();mir?.getRenderTarget().dispose();g.traverse(m=>{m.geometry?.dispose();const M=m.material;if(M){for(const k of['map','normalMap'])M[k]?.dispose();const t=M.uniforms?.map?.value;if(t&&!Object.values(fxTex).includes(t))t.dispose();M.dispose()}});lm.dispose();wear.dispose();fu.tMark.value?.dispose()}};
   return g}
 const STAGES=[
@@ -2295,7 +2297,7 @@ let curStage=-1;
 function useStage(i){if(curStage===i)return;if(curStage>=0)scene.remove(STAGES[curStage].g);STAGES.forEach((s,k)=>{if(k!==i&&k!==curStage)s.drop()});curStage=i; // pictures are big: only this arena and the last one stay in memory
   const g=STAGES[i].g;scene.add(g);scene.background=g.userData.bg;scene.fog=g.userData.fog;scene.environment=g.userData.env;const L=g.userData.look||{};grade.uniforms.uLook.value.set(L.exp??1,L.con??1.08,L.sat??1.05,L.warm??0);grade.uniforms.uDark.value.set(...(L.dark||[-.014,0,.018]));grade.uniforms.uLite.value.set(...(L.lite||[.018,.006,-.014]));
   {const[c,k,x,y]=g.userData.sky,[e,m]=g.userData.ground;skyEdge.color.set(c);skyEdge.intensity=k;skyEdge.position.set(x*9,y*9,-9);bounce.groundColor.set(e);bounce.intensity=m*3}
-  uFocus.value.w=bgLight=L.bg??.85;uFocus.value.z=L.dof??1;grade.uniforms.uAoFar.value=L.ao??1;stageGfx(g)}
+  uFocus.value.w=bgLight=L.bg??.85;uFocus.value.z=.25;grade.uniforms.uAoFar.value=L.ao??1;stageGfx(g)}
 // how far the lens is focused (metres), and the shadow area that moves along with the fight in steps, so shadows keep their detail without crawling
 const BURN_N=8,burns=[]; // marks left by lightning, meteors and rockets: embers for a moment, then a dark patch that fades
 function scorch(x,k){if(quiet)return;burns.push({x:wx(x),z:R(-.12,.2),s:k*R(.9,1.15),r:R(1,9),t:0});if(burns.length>BURN_N)burns.shift()}
@@ -2308,7 +2310,7 @@ function groundThem(L,dt=0){const P=contact.geometry.attributes.aP,S=contact.geo
   for(const b of burns){b.t+=dt;const a=cl((10-b.t)/5,0,1);if(!a)continue;P.setXYZW(n,b.x,0,b.z,b.r);S.setXYZW(n++,b.s,b.s*.8,.8*a,Math.max(.001,1-b.t/1.8))}
   contact.geometry.instanceCount=n;contact.visible=n>0;P.needsUpdate=S.needsUpdate=true}
 let bgLight=1; // how bright this arena's background is behind the fighters
-function aimLens(dist,close){uFocus.value.x=dist+(close?1.3:3.2);uFocus.value.y=close?7:24;const d=curStage>=0&&STAGES[curStage].g.userData.sun;if(d){const x=Math.round(camera.position.x/2)*2;d.position.x=d.userData.x+x;d.target.position.x=x}}
+function aimLens(dist,close=0){uFocus.value.x=dist+lerp(3.2,1.3,close);uFocus.value.y=lerp(24,7,close);const d=curStage>=0&&STAGES[curStage].g.userData.sun;if(d){const x=Math.round(camera.position.x/2)*2;d.position.x=d.userData.x+x;d.target.position.x=x}}
 // pooled hit lights so impacts light up the fighters
 const hitLights=[0,1,2].map(()=>{const l=new THREE.PointLight(0xffffff,0,6);scene.add(l);return l});let hlI=0;
 function flashLight(x,y,col,i=12){if(quiet)return;const l=hitLights[hlI++%gfx.hits];l.position.set(wx(x),wy(y),1);l.color.set(col).lerp(CC.set('#fff0dc'),.6);l.intensity=i}
@@ -2559,7 +2561,9 @@ const boltGeo=(()=>{let L;const path=(a,b,n,amp)=>{let p=[a,b];for(let l=0;l<n;l
   tube=(p,r,fade)=>new THREE.TubeGeometry({getPointAt:t=>{const k=Math.min(p.length-1.001,t*(p.length-1)),i=k|0;return p[i].clone().lerp(p[i+1],k-i)},getTangentAt:()=>new THREE.Vector3(0,1,0),computeFrenetFrames:n=>({tangents:Array(n+1).fill(UP),normals:Array(n+1).fill(new THREE.Vector3(1,0,0)),binormals:Array(n+1).fill(new THREE.Vector3(0,0,1))})},p.length-1,r,4,false),
   join=G=>{const o=new THREE.BufferGeometry(),P=[],I=[];let n=0;for(const g of G){P.push(...g.attributes.position.array);for(const i of g.index.array)I.push(i+n);n+=g.attributes.position.count;g.dispose()}o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setIndex(I);return o};
   return()=>{L=L||Array.from({length:6},()=>{const p=path(new THREE.Vector3,new THREE.Vector3(0,1,0),6,.42),forks=[R(.25,.5)*64|0,R(.55,.8)*64|0].map(i=>path(p[i].clone(),p[i].clone().add(new THREE.Vector3(R(.5,1)*(Math.random()<.5?-1:1),R(-.1,-.2),R(-.4,.4))),4,.16));return[join([tube(p,.017),...forks.map(f=>tube(f,.009))]),join([tube(p,.075),...forks.map(f=>tube(f,.035))])]});return L}})();
-const M3=(g,m,p=[0,0,0],s=[1,1,1],r=[0,0,0])=>{const o=new THREE.Mesh(g,m);o.position.set(...p);o.scale.set(...[].concat(s).length===1?[s,s,s]:s);o.rotation.set(...r);o.castShadow=!m.transparent;return o},GR=(...o)=>{const g=new THREE.Group();g.add(...o);return g};
+// light has no depth of its own, so the blur would take a bolt for the wall behind it: its bright core leaves its distance behind once everything is drawn
+const NEAR=new THREE.MeshBasicMaterial({colorWrite:false,transparent:true,side:THREE.DoubleSide,fog:false});
+const M3=(g,m,p=[0,0,0],s=[1,1,1],r=[0,0,0])=>{const o=new THREE.Mesh(g,m);if(m.isMeshBasicMaterial&&m.blending===THREE.AdditiveBlending&&m.opacity>.65){const d=new THREE.Mesh(g,NEAR);d.renderOrder=99;o.add(d)}o.position.set(...p);o.scale.set(...[].concat(s).length===1?[s,s,s]:s);o.rotation.set(...r);o.castShadow=!m.transparent;return o},GR=(...o)=>{const g=new THREE.Group();g.add(...o);return g};
 const RAIN=['#ff3a3a','#ff9a2a','#ffe23a','#3ae06a','#3aa8ff','#a04aff'],cone=(r,h,n)=>new THREE.ConeGeometry(r,h,n),tor=(r,t,n=40,a=PI*2)=>new THREE.TorusGeometry(r,t,8,n,a),unitCyl=(()=>{const g=new THREE.CylinderGeometry(1,1,1,14,1,true);g.translate(0,.5,0);return g})();
 const clockTex=()=>ctex(512,512,x=>{x.fillStyle='#efe4c8';x.beginPath();x.arc(256,256,250,0,7);x.fill();x.fillStyle='#2a1c10';x.font='bold 54px serif';x.textAlign='center';x.textBaseline='middle';['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((t,i)=>{const a=i*PI/6;x.fillText(t,256+Math.sin(a)*198,256-Math.cos(a)*198)});for(let i=0;i<60;i++){const a=i*PI/30;x.fillRect(254+Math.sin(a)*238,254-Math.cos(a)*238,5,5)}});
 // every prop is about a metre in size and points up (+y); links run from 0 to 1 along y
@@ -2628,7 +2632,7 @@ function finDraw(g){const S=g&&finS(g),m0=S?finM(g,S):-1,on=S&&m0>0&&!g.xrT&&g.F
     tip.quaternion.setFromAxisAngle(_fA.copy(ZA).applyAxisAngle(UP,-f.av.wrap.rotation.y),th);tip.scale.set(V[6]/Math.sqrt(V[5]),V[6]*V[5],V[6]/Math.sqrt(V[5]));if(lie<1)tip.scale.set(V[6]*1.25,V[6]*1.1,V[6]*V[5]); /* pressed flat while lying: thin front to back would face the wrong way, so it is thinned below */
     _fB.set(0,h*V[5],0).applyQuaternion(tip.quaternion);tip.position.set(-_fB.x,h*lerp(1,Math.min(1,V[5]),cl(1-V[2]/20,0,1))*Math.abs(c)+.17*Math.abs(s)*lie-_fB.y,-_fB.z);if(f.av.extra.cape)f.av.extra.cape.mesh.visible=V[6]>.7&&V[5]>.7} // squashed on the floor: they stay on the floor
   if(on){const w=g.F[g.win].av?.extra.weapon;if(w&&S.wa)w.visible=!(m0>=S.wa[0]&&m0<S.wa[1]);const E=g.F[g.fv].av?.echo;if(E)E.wrap.visible=false;const T=S.twin&&g.F[g.win].av?.echo;if(T){const q=finAt(S.twin,m0),d=finD(g);T.wrap.position.x=wx(g.fvx+d*q[1]);T.wrap.position.z=q[0]<46&&m0<46?-.9*Math.sin(Math.PI*cl((m0-10)/36,0,1)):0;if(q[1]>0)T.wrap.rotation.y*=-1}}
-  for(const f of g?.F||[])if(f.av?.echo)f.av.echo.gm.opacity=on&&S.twin&&f.pi===g.win?.6:.22;
+  for(const f of g?.F||[])if(f.av?.echo)f.av.echo.gm.opacity=on&&S.twin&&f.pi===g.win?.6:g.vsT>g.F.length*ENT_T?.55:.22;
   if(S?.soul)soulTick(g,on&&S,m0,g.F[g.win],g.F[g.fv],finD(g));
   if(!on)return;const a=g.F[g.win],v=g.F[g.fv],d=finD(g),fr=g.phase==='end'||g.hitstop||g.paused?0:cl(acc*60,0,.99),m=m0+fr,VT=finAt(S.v,m),AT=finAt(S.a,m);
   drawProps(S,m,a,v,d,g.fvx,used,VT,AT)}
@@ -2646,7 +2650,7 @@ function drawProps(S,m,a,v,d,x0,used,VT,AT){const acol=a.ch.accent,let1=S.e&&fin
       else{at(p.f,_fA);if(p.on==='v'&&Array.isArray(p.f)){_fA.x+=d*VT[1]/100;_fA.y+=VT[2]/100}if(p.o1&&Array.isArray(p.o))W3(p.o.map((z,c)=>lerp(z,p.o1[c],e)),_fB);else at(p.o,_fB);
         if(p.dx)_fA.x+=d*i*p.dx/100;if(p.R){if(p.P==='h'){_fA.x+=rx*rad/100;_fA.z+=ry*rad/100;if(Array.isArray(p.o)){_fB.x+=rx*rad/100;_fB.z+=ry*rad/100}}else{_fA.x+=rx*rad/100;_fA.y+=ry*rad/100}}if(n>1&&p.k!=='bolt'){_fA.y+=hsh(i,3)*.02;_fB.y+=(i-(n-1)/2)*.16}}
       _fB.x+=J();_fB.y+=J();const L=_fA.distanceTo(_fB)||.01;o.position.copy(_fA);o.quaternion.setFromUnitVectors(UP,_fB.sub(_fA).divideScalar(L));o.scale.set(w,L,w);
-      const c0=o.children[0].children[0];if(c0?.userData.bolt){const b=boltGeo()[(Math.random()*6)|0],c1=o.children[0].children[1];c0.geometry=b[0];c1.geometry=b[1];c0.rotation.y=c1.rotation.y=R(0,6);o.visible=Math.random()<.85}continue}
+      const c0=o.children[0].children[0];if(c0?.userData.bolt){const b=boltGeo()[(Math.random()*6)|0],c1=o.children[0].children[1];c0.geometry=c0.children[0].geometry=b[0];c1.geometry=b[1];c0.rotation.y=c1.rotation.y=R(0,6);o.visible=Math.random()<.85}continue}
     const F=p.f,T=p.o||F,X=c=>lerp(F[c]||0,T[c]||0,e)*(c?1:sg)+(p.sp?h(c)*p.sp[c]:0);let x=X(0)+(p.dx||0)*i,y=X(1)+(p.dy||0)*i+(p.arc?4*p.arc*q*(1-q):0),z=X(2)+(p.zz?(i%2?p.zz:-p.zz):0);
     if(p.on==='v'){x+=VT[1];y+=VT[2]}else if(p.on==='a')y+=AT[2];if(p.at){at(p.at,_fB);x+=(wx(0)*-100+_fB.x*100-x0)*d;y+=_fB.y*100;z+=_fB.z*100}if(p.j){x+=Math.sin(m*.5+i*2)*p.j;y+=Math.cos(m*.43+i*1.7)*p.j}
     let rz=((p.r||0)*sg+(p.fan||0)*(i-(n-1)/2)+(p.w||0)*sec+(p.fallr?p.fallr*EASE.in(q):0)+(p.spin?hsh(i,7)*.5:0))*PI*2*d;
@@ -2775,7 +2779,7 @@ const VS_X=.98; // versus screen: how far each champion stands from the middle
 function updEntrance(f,E,dt,t){const g=game,i=g.F.indexOf(f),cur=E?g.F.indexOf(E.f):-1,st=f.state;
   if(!E&&g.F.length===2&&g.vsT>g.F.length*ENT_T){const k=vsK(g),s=f.ch.scale*(f.ch.rscale||1),[c,p]=HOLD[f.ch.id],q=1-(1-cl(k*3.2,0,1))**3; // both stand as on the select screen (same pose, same angle; the left one is its mirror image, so they face each other), at eye level, sliding in from their own side
     const av=f.av,d=f.dir;f.pose3={clip:[c,{fade:.01}],pose:p||P3.none,x:-d*(VS_X+(1-q)*2.4)-wx(f.x),y:VS_EYE-(VS_LOW[f.ch.id]||1.62)*s,ry:d*.5,go:1,o:{}};f.wait=false;f.state='win';
-    f.dir=av.ms=-d;av.wrap.rotation.y=d*.5;if(av.yaw)av.yaw.v=0;updAvatar(f,dt,t);f.dir=av.ms=d;f.state=st;f.pose3=null;return}
+    f.dir=av.ms=-d;av.wrap.rotation.y=d*.5;if(av.yaw)av.yaw.v=0;updAvatar(f,dt,t);av.echo?.wrap.position.set(av.wrap.position.x-d*.6,av.wrap.position.y,av.wrap.position.z-.6);f.dir=av.ms=d;f.state=st;f.pose3=null;return}
   f.wait=i>cur;if(i!==cur)return updAvatar(f,dt,t);f.state='win';updAvatar(f,dt,t);f.state=st}
 const VS_EYE=1.62,VS_LOW={yellowman:1.24},vsK=g=>1-(g.vsT-g.F.length*ENT_T)/VS_T; // VS_LOW: head height of those who crouch
 const topDog=g=>g.sv?g.win:g.wins.findIndex(v=>v>=2); // who won the whole match
@@ -4179,7 +4183,7 @@ const CARVED='900 SIZEpx "Balayya Steel","Arial Narrow",sans-serif';
 function carved(txt,x,y,size,max){X.font=CARVED.replace('SIZE',size);const w=X.measureText(txt).width;if(w>max)X.font=CARVED.replace('SIZE',size=size*max/w);const g=X.createLinearGradient(0,y-size*.75,0,y);for(const[k,c]of[[0,'#fff'],[.42,'#cfdcec'],[.6,'#7f93ad'],[.76,'#dfe9f5'],[1,'#93a6be']])g.addColorStop(k,c);X.shadowColor='rgba(4,8,16,.8)';X.shadowBlur=18;X.fillStyle=g;X.fillText(txt,x,y);X.shadowBlur=0}
 function drawVS(g){if(g.F.length!==2)return;const k=vsK(g),e=x=>1-(1-cl(x,0,1))**3,out=cl((k-.92)/.08,0,1),[pa,pb]=mirrored()?[g.F[1],g.F[0]]:[g.F[0],g.F[1]],T=W*.545,B=W*.455;
   X.save();for(const[f,sd]of[[pa,-1],[pb,1]]){const c=f.ch.accent,far=sd<0?0:W,q=e(k*3);X.save();X.beginPath();X.moveTo(far,0);X.lineTo(T,0);X.lineTo(B,H);X.lineTo(far,H);X.closePath();X.clip();
-    let gr=X.createLinearGradient(far,0,W/2,0);gr.addColorStop(0,rgba(c,.5));gr.addColorStop(.55,rgba(c,.12));gr.addColorStop(1,rgba(c,.02));X.globalAlpha=q;X.fillStyle=gr;X.fillRect(0,0,W,H);
+    let gr;X.globalAlpha=q;if(!seesDepth()){gr=X.createLinearGradient(far,0,W/2,0);gr.addColorStop(0,rgba(c,.42));gr.addColorStop(.55,rgba(c,.08));gr.addColorStop(1,rgba(c,0));X.fillStyle=gr;X.fillRect(0,0,W,H)}
     gr=X.createLinearGradient(0,H*.5,0,H);gr.addColorStop(0,'rgba(4,8,16,0)');gr.addColorStop(1,'rgba(4,8,16,.94)');X.fillStyle=gr;X.fillRect(0,0,W,H);X.restore();
     const n=e((k-.2)*4),x=(sd<0?W*.05:W*.95)+sd*(1-n)*90;X.globalAlpha=n;X.textAlign=sd<0?'left':'right';X.textBaseline='alphabetic';X.letterSpacing='3px';carved(f.ch.name.toUpperCase(),x,H*.875,96,W*.385);
     X.fillStyle=c;X.fillRect(sd<0?x:x-W*.2*n,H*.895,W*.2*n,2);X.letterSpacing='2px';X.font='500 19px Barlow,sans-serif';X.fillStyle='rgba(232,238,248,.86)';X.fillText(`${f.ch.title}  ·  ${ELEMENT[f.ch.id]}`,x,H*.935)}
@@ -4314,11 +4318,13 @@ function frame(ts){requestAnimationFrame(frame); // asked for first: an error wh
     const sh=kickCam(g,dt,fall);
     placeCamera(c,sh);
     {const u=grade.uniforms,p=_hp.set(SHK.x,SHK.y,0).project(camera);u.uShock.value.set(p.x*.5+.5,p.y*.5+.5,SHK.t*.9,SHK.t<1.1?SHK.str*(1-SHK.t/1.1):0);g.finK=lerp(g.finK||0,g.phase==='finish'?.55:fatal&&g.pt<150?.85:0,dk(.08,dt));u.uFx.value.set(SHK.chroma+(xr?.35:0),SHK.rad,g.finK,xr?1:0);u.uTime.value=t%100}
-    aimLens(c.z,cut||E||g.cine);g.dim=lerp(g.dim||0,fatal&&!xr&&finS(g)?.k?.85:!xr&&!fatal&&g.proj.some(p=>p.ult)?1:0,dk(.09,dt));uFocus.value.w=bgLight*(g.vsT>g.F.length*ENT_T?.34:E&&g.sv?.boss&&E.f.pi?.42:1-.5*g.dim);POWERS.tick(g,g.paused||frozen&&!g.over?0:dt*(g.slow>0?.35:1),t);groundThem(g.F,g.paused?0:dt);composer.render();
+    // film moments (entrances, the versus screen, supers, finishers, the winner) blur the place behind the fighters; while they fight, and in an x-ray, it is sharp
+    {const to=E||g.cine||fatal||g.over||g.vsT>0?1:g.phase==='finish'||g.phase==='end'&&g.endText==='K.O.'?.7:g.proj.some(p=>p.ult)?.45:0,b=g.film=xr?0:cut&&g.film===undefined?to:lerp(g.film||0,to,dk(to>(g.film||0)?.16:.1,dt));uFocus.value.z=b>.03?b:0}
+    aimLens(c.z,g.near=cut?1:lerp(g.near||0,E||g.cine?1:0,dk(.12,dt)));g.dim=lerp(g.dim||0,fatal&&!xr&&finS(g)?.k?.85:!xr&&!fatal&&(g.cine||g.proj.some(p=>p.ult))?1:0,dk(.09,dt));uFocus.value.w=bgLight*(g.vsT>g.F.length*ENT_T?.34:E&&g.sv?.boss&&E.f.pi?.42:1-.5*g.dim);{const U=grade.uniforms,on=g.vsT>g.F.length*ENT_T&&g.F.length===2;U.uSide.value.set(on?cl(vsK(g)*4,0,1):0,mirrored()?-.09:.09);if(on){U.uSideL.value.set(g.F[0].ch.accent);U.uSideR.value.set(g.F[1].ch.accent)}}POWERS.tick(g,g.paused||frozen&&!g.over?0:dt*(g.slow>0?.35:1),t);groundThem(g.F,g.paused?0:dt);composer.render();
     const flat=!E&&Math.abs(c.yaw||0)<.03&&Math.abs((c.ly??c.y)-c.y)<.03; // 2D effects line up only with the normal side-on camera
     fxTransform(c,sh);if(flat){for(const p of g.proj)drawProj(p);g.F.forEach(f=>drawFighterFx(f,t));drawParts()}if(!g.cine&&flat&&!(g.fk>=0))g.F.forEach(f=>{drawGuard(f);if(f.state!=='block')drawTag(f)});X.setTransform(HR,0,0,HR,0,0);
     {const sp=g.cine&&g.cine.f.ch.ult==='thunder'?g.cine.f:g.proj.find(p=>p.kind==='thunder')?.o;if(!frozen||g.hitstop>0)stormA=lerp(stormA,sp?1:0,dk(sp?.07:.05,dt));if(stormA>.02)stormSky(stormA*(g.cine?.55:1),t,(sp||g.F.find(f=>f.ch.ult==='thunder'))?.ch.accent||'#c9b8ff')}
-    if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
+    if(g.cine){const f=g.cine.f,k=1-g.cine.t/80,cc=f.ch;if(!seesDepth()){X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H)}
       {const bar=Math.min(1,k*6)*H*.11;X.fillStyle='#000';X.fillRect(0,0,W,bar);X.fillRect(0,H-bar,W,bar)} // cinema letterbox
       const q=1-Math.pow(1-cl(k*5,0,1),3);bigText(cc.uname,H-170,92,cc.accent,q);X.save();X.globalAlpha=q;X.textAlign='center';X.letterSpacing='4px';label(cc.name.toUpperCase(),W/2,H-92,28,FROST);X.restore();
       if(SUPER_LINE[cc.id]&&!(window.SOUNDS||{})['super_'+cc.id]){X.font='italic 500 26px Barlow,sans-serif';X.fillStyle='#fff';X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=5;X.strokeText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268);X.fillText(`\u201C${SUPER_LINE[cc.id]}\u201D`,W/2,H-268)}}
