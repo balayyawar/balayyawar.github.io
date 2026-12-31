@@ -91,8 +91,8 @@ function shades(f){const av=f.av;if(av.shades)return av.shades;const cfg=GHOSTS[
   return out}
 function ghostAt(f,i,x,y,z,dir,a){const h=f.av.shades,g=h?.ghosts[i];if(!g)return;g.visible=true;g.matrix.compose(P.set(x,y,z),QT.setFromEuler(E3.set(0,dir*PI/2,0)),S.set(1,1,1)).multiply(h.home);g.matrixWorldNeedsUpdate=true;g.children[0].material.uniforms.a.value=a}
 let film=false; // during a finisher no outlines are left behind
-// a dash leaves the fighter's own outline behind, fading
-function trails(f){const h=f.av?.shades;if(!h)return;for(const g of h.ghosts)g.visible=false;if(!h.trail.length)return;const m=f.mv,on=f.state==='attack'&&(m?.dash||m?.fdash||m?.sp&&BLINK[f.ch.id])&&f.mt>=m.s-3&&f.mt<m.s+m.a+2;
+// a dash, on the ground or in the air, leaves the fighter's own outline behind, fading
+function trails(f){const h=f.av?.shades;if(!h)return;for(const g of h.ghosts)g.visible=false;if(!h.trail.length)return;const m=f.mv,on=f.adT>0||f.state==='attack'&&(m?.dash||m?.fdash||m?.sp&&BLINK[f.ch.id])&&f.mt>=m.s-3&&f.mt<m.s+m.a+2;
   if(on&&DT>0&&T-h.last>.05){h.last=T;const s=h.trail[h.ti++%4];for(const[k,z]of s.pose){z.boneMatrices.set(k.boneMatrices);z.boneTexture.needsUpdate=true}s.t=0}
   for(const s of h.trail){s.t+=DT/.3;if(film)s.t=9;s.g.visible=s.t<1&&!xray();if(s.g.visible)s.g.children[0].material.uniforms.a.value=.75*(1-s.t)**1.5}}
 
