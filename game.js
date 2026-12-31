@@ -368,16 +368,15 @@ THREE.ShaderChunk.bsdfs=THREE.ShaderChunk.bsdfs.replace('F_Schlick( f0, f90, dot
 {const C=THREE.ShaderChunk,L=C.lights_fragment_begin,k='#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )';if(!L.includes(k))console.warn('edge light: shader changed');C.lights_fragment_begin=L.replace(k,'#if 0');
  C.lights_fragment_end+=`
 #if NUM_SPOT_LIGHTS > 0 && !defined( NO_EDGE )
-{float e=1.-saturate(dot(geometry.normal,geometry.viewDir)),up=inverseTransformDirection(geometry.normal,viewMatrix).y,sd=smoothstep(-.35,.75,dot(geometry.normal.xy,normalize(spotLights[0].direction.xy)));
+{float up=inverseTransformDirection(geometry.normal,viewMatrix).y,sd=smoothstep(-.35,.75,dot(geometry.normal.xy,normalize(spotLights[0].direction.xy)));
+vec3 k=material.diffuseColor,q=cross(dFdx(vViewPosition),dFdy(vViewPosition)); // q: the real surface has its say too, the stored direction alone lights up whole folds, thighs and locks of hair
+float e=max(0.,1.-max(saturate(dot(geometry.normal,geometry.viewDir)),abs(dot(q,geometry.viewDir))/(length(q)+1e-12)));
 #ifdef STRAND
-vec3 k=(.01+.8*material.diffuseColor)*pow(e,2.6);
+k=(.01+.8*k)*pow(e,2.6);
+#elif defined( SOFT_SKIN )
+k=(.04+.95*k)*pow(e,5.);
 #else
-vec3 q=cross(dFdx(vViewPosition),dFdy(vViewPosition));e=max(0.,min(e,1.-abs(dot(q,geometry.viewDir))/(length(q)+1e-12))); // the real surface has its say too: the stored direction alone lights up whole folds and thighs
-#ifdef SOFT_SKIN
-vec3 k=(.04+.95*material.diffuseColor)*pow(e,5.);
-#else
-vec3 k=(.23+material.diffuseColor)*pow(e,4.);
-#endif
+k=(.23+k)*pow(e,4.);
 #endif
 reflectedLight.directSpecular+=spotLights[0].color*k*sd*mix(1.,.2,smoothstep(.4,.9,up))*(1.-smoothstep(.93,.98,up));}
 #endif
