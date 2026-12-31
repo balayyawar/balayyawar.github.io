@@ -182,10 +182,10 @@ for(const c of ROSTER){const[k,p]=ENDS[c.id];c.mv.endk={s:9,a:5,r:22,reach:125,k
 // How each champion is meant to be played: one or two styles, the range they want, what they are good and bad at, and a way in. Every style gives a small real edge (STYLES)
 const STYLES={Rushdown:'jab and cross recover faster',Grappler:'throws reach further and hurt more',Zoner:'specials that land fill the super meter faster',Balanced:'the super meter fills faster',Technical:'counters and punishes hurt more','Mix-up':'the sweep and launcher come out faster','Weapon specialist':'heavy blows wear a guard down faster'};
 const PLAY={
- volkar:[['Weapon specialist','Zoner'],'Long','the longest reach of all','slow, open when a swing misses','Stay at the tip of the glaive and throw the Thunder Spear at anyone who backs off.'],
+ volkar:[['Weapon specialist','Zoner'],'Long','a very long reach','slow, open when a swing misses','Stay at the tip of the glaive and throw the Thunder Spear at anyone who backs off.'],
  kade:[['Rushdown'],'Close','the fastest feet, moves that travel','light damage per hit','Dash in, start with the jab, leave with Phase Heel before they answer.'],
  ravenna:[['Mix-up','Technical'],'Middle','a whip that pulls them in, a strike from behind','small rewards without a combo','Reel them in, then make them guess between the sweep and the throw.'],
- bulwark:[['Grappler'],'Close','hits both sides, shrugs off light blows','the slowest walk','Walk them to the wall behind your guard, then throw or slam.'],
+ bulwark:[['Grappler'],'Close','hits both sides, shrugs off light blows','a slow walk','Walk them to the wall behind your guard, then throw or slam.'],
  chris:[['Weapon specialist','Balanced'],'Long','big sword blows that carry him forward','slow to start','Let them miss, then answer with Hostile Takeover.'],
  dt:[['Balanced','Grappler'],'Middle','every blow lands twice','little health, slow feet','Launch with Trident Toss and let the echo do the rest.'],
  ember:[['Zoner'],'Far','fireballs and kicks that push away','weak when cornered','Fill the space with fire, and use Phoenix Wheel when they get close.'],
@@ -4391,7 +4391,10 @@ const Preview={r:null,scene:null,cam:null,av:null,cache:new Map(),rot:0,vel:0,ti
     const q=$('prevWrap').getBoundingClientRect(),o=cv.getBoundingClientRect(),C=this.cam,t=Math.tan(C.fov*PI/360),ty=t*q.height/h,tx=t*q.width/h,need=av?this.fit(av,tx*.97,ty):this.d||5;
     this.d=this.d?lerp(this.d,need,dk(need>this.d?.30:.045,dt)):need;const look=.92*ty*this.d,z=this.d*(1+.035*(1-this.lit)**2),a=this.tilt;C.aspect=w/h;C.position.set(0,look*.86+Math.sin(a)*z,Math.cos(a)*z);C.lookAt(0,look,0);C.setViewOffset(w,h,w/2-(q.left-o.left+q.width/2),h/2-(q.top-o.top+q.height/2),w,h);
     const k=this.lit**1.6;this.r.toneMappingExposure=.035+.9*k+this.flash*.35;this.rim.intensity=(7+12*this.flash)*(.35+.65*this.lit);this.hall.tick(this.clock,this.r.getPixelRatio()*h/900,this.flash);this.r.render(this.scene,C)}};
-function champInfo(ch){const panel=$('pickInfo');if(panel.dataset.id===ch.id)return;panel.dataset.id=ch.id;panel.style.setProperty('--c',ch.accent);Preview.show(ch);const h=$('pickName');h.textContent=ch.name;h.getAnimations().forEach(a=>{a.cancel();a.play()})}
+// a champion's fight numbers as bars: the lowest of the whole roster fills a fifth, the highest the full width
+const STATS=Object.entries({Health:c=>c.hp,Speed:c=>c.spd,Reach:c=>c.heavy.reach*c.scale,Power:c=>c.light.dmg+c.heavy.dmg}).map(([name,of])=>{const a=ROSTER.map(of),lo=Math.min(...a),hi=Math.max(...a);return{name,bar:c=>Math.round(20+80*(of(c)-lo)/(hi-lo))}});
+$('pickStats').innerHTML=STATS.map(s=>`<div class="stat" role="meter" aria-label="${s.name}"><span>${s.name}</span><i></i></div>`).join('');
+function champInfo(ch){const panel=$('pickInfo');if(panel.dataset.id===ch.id)return;panel.dataset.id=ch.id;panel.style.setProperty('--c',ch.accent);Preview.show(ch);const h=$('pickName');STATS.forEach((s,i)=>{const e=$('pickStats').children[i],v=s.bar(ch);e.style.setProperty('--v',v+'%');e.setAttribute('aria-valuenow',v)});h.textContent=ch.name;h.getAnimations().forEach(a=>{a.cancel();a.play()})}
 let movesBack='menu';
 const KEYCAP=k=>k.split(' ').map(x=>x==='+'||x==='or'?x:/^(forward|back)$/.test(x)?x:`<kbd>${x}</kbd>`).join(' ');
 function oneMoves(ch){document.querySelectorAll('#mvChamps .card').forEach(c=>c.classList.toggle('cur',c.dataset.id===ch.id));const[is,range,good,bad,tip]=PLAY[ch.id],m=ch.mv,low=x=>x.name+(x.low?' (low)':''),box=$('mvOne');box.style.setProperty('--c',ch.accent);box.scrollTop=0;
