@@ -373,7 +373,7 @@ reflectedLight.directSpecular+=spotLights[0].color*pow(1.-nv,2.6)*sd*mix(1.,.2,s
 #ifdef STRAND
 (.01+.8*material.diffuseColor);}
 #elif defined( SOFT_SKIN )
-(.04+.95*material.diffuseColor);}
+pow(1.-nv,2.4)*(.04+.95*material.diffuseColor);} // thin on skin: a chest turned half away would look like glass
 #else
 (.2+.86*material.diffuseColor);}
 #endif
