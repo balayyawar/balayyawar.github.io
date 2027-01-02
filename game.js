@@ -13,7 +13,7 @@ const sx=v=>v*100+640,sy=v=>G-v*100;               // world -> sim pixels
 const ROSTER=[
 {id:'volkar',name:'Volkar',title:'Stormshard Warden',style:'Glaive warrior of the thunder shard. Slow, longest reach, hits like a storm.',
  body:'male',scale:1.08,mp:{skin:'m1',tone:'#fff4ec',stub:.25,brow:'#8a8f98',eye:'blue'},hairColor:'#dfe3ea',
- trim:'#e8c060',hp:1010,spd:4.2,jump:17,accent:'#8fdcff',weapon:'glaive',light:{dmg:35,reach:80,s:6,r:12},heavy:{dmg:68,reach:140,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
+ trim:'#e8c060',hp:1000,spd:4.2,jump:17,accent:'#8fdcff',weapon:'glaive',light:{dmg:35,reach:80,s:6,r:12},heavy:{dmg:68,reach:140,s:16,r:27,pose:'swing',clip:'Sword_Attack'},
  fin:'upper',finName:'Storm Cleave',finClip:'Sword_Regular_A',special:'bolt',sname:'Thunder Spear',ult:'storm',uname:'SKYFALL'},
 {id:'kade',name:'Kade',title:'Plasma Ronin',style:'Fastest fighter. Plasma blades, rushes in and out.',
  body:'male',scale:1,mp:{skin:'m1',tone:'#f1e2d4',stub:.15},hairColor:'#1d1d24',
@@ -37,7 +37,7 @@ const ROSTER=[
  fin:'upper',finName:'Trident Whirl',finClip:'Sword_Regular_A',special:'blink',sname:'Echo Step',ult:'quartet',uname:'TWICE THE PROBLEM'},
 {id:'ember',name:'Ember',title:'Pyre Queen',style:'Fire caster. Keeps you away, then burns.',
  body:'female',scale:1,mp:{skin:'f1',tone:'#ead4c4',lip:'#b3262a',lid:'#a0522a',brow:'#7a2a10',eye:'brownlight'},hairColor:'#e0481c',
- trim:'#ffb020',hp:1390,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
+ trim:'#ffb020',hp:1375,spd:5.8,jump:19,accent:'#ff7a1a',weapon:'flame',light:{dmg:40,reach:84,s:5,r:9},heavy:{dmg:84,reach:118,s:11,r:18,pose:'kick'},
  fin:'round',finName:'Flame Kick',special:'fireball',sname:'Phoenix Orb',ult:'meteor',uname:'CINDERFALL'},
 {id:'viridia',name:'Viridia',title:'The Emerald Hex',style:'Masked witch of green hex magic. Lifts you off your feet and hunts you with homing hexes.',
  body:'female',scale:1,mp:{skin:'f1',tone:'#fff0e6',lip:'#c23a55',lid:'#4a7a5a',brow:'#a5823c',eye:'green'},hairColor:'#e9c76a',
@@ -2872,7 +2872,7 @@ function ai(f,o){const a=f.ai||(f.ai={t:0,inp:{}}),D0=game.brains?.[f.pi]||DIFF[
   a.inp=i;return{...i}}
 
 // ----- fighter logic
-function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k!=='fdash'&&k!=='roll'){const fam=k.startsWith('light')?'light':k==='fheavy'?'heavy':k;if(fam===f.lastMv)f.spam=Math.min(8,(f.spam||0)+(f.ch.mv[k].heavyish&&fam!=='light'?2:1));else{f.spam=0;f.lastMv=fam}} /* the same move again and again goes stale; a slow one counts twice, or it would be fresh again each time */if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.hitSet=0;f.hitBlk=0;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=SP_WAIT;if(f.mv.name&&!f.mv.chain&&k!=='fdash'&&k!=='roll'&&!quiet)Object.assign(hudFx[f.pi]||={},{mv:f.mv.name.toUpperCase(),mvT:54});if(f.ground)f.vx*=.3}
+function startMv(f,k){f.mvId=(f.mvId||0)+1;if(k!=='fdash'&&k!=='roll'){const fam=k.startsWith('light')?'light':k==='fheavy'?'heavy':k==='stomp'?'air':k,S={};for(const q in f.stale)if(q===fam||f.stale[q]>0)S[q]=f.stale[q]-(q!==fam);S[fam]=fam in S?Math.min(8,S[fam]+(f.ch.mv[k].heavyish&&fam!=='light'?2:1)):0;f.stale=S;f.spam=S[fam];f.lastMv=fam} /* a move that makes up most of someone's blows goes stale, and each other move freshens it up a little; a slow one counts twice, or it would be fresh again each time. Always a new object: online play keeps the old ones */if(k==='air'||k==='stomp')f.airUsed=1;f.state='attack';f.mv=f.ch.mv[k];f.mt=0;f.hitDone=false;f.hitSet=0;f.hitBlk=0;f.buf=null;if(f.mv.lunge&&f.ground)f.vx=f.dir*f.mv.lunge;if(k==='special')f.cd=SP_WAIT;if(f.mv.name&&!f.mv.chain&&k!=='fdash'&&k!=='roll'&&!quiet)Object.assign(hudFx[f.pi]||={},{mv:f.mv.name.toUpperCase(),mvT:54});if(f.ground)f.vx*=.3}
 function startUlt(f){for(const e of foes(f))e.open=(f.x-e.x)*e.dir<0; // whether a guard held now faces this super
   f.dir=Math.sign(other(f).x-f.x)||f.dir;f.meter=0;f.buf=null;f.state='ult';f.mt=0;f.vx=0;f.inv=150;game.cine={f,t:80}}
 const FREE=['idle','walk','run','block','jump','crouch'],GRAB_HOLD=10,THROW_AT=40,THROW_END=60,
@@ -2999,7 +2999,7 @@ function hit(a,d,dmg,kb,stun,x,y,m={}){const g=game,sup=a.state==='ult'||g.proj.
   if(cm){dmg=Math.round(dmg*((cm==='COUNTER'?1.2:1.1)+(a.ch.play.includes('Technical')?.1:0)));stun+=5}
   const guard=d.state==='block'&&(d.lowGuard?!m.air&&!m.over:!m.low),behind=sup?d.open:(a.x-d.x)*d.dir<0&&!(m.tele||a.ch.special==='blink'&&(m.sp||!m.key)),blk=guard&&!behind; // a guard only covers the front (a teleport strike can still be guarded: it gives no time to turn)
   if(guard&&behind)addPart({x,y:y-90,vx:0,vy:-.8,life:46,max:46,c:'#ffd24a',txt:'FROM BEHIND',type:'text'}); // standing block: everything but crouching attacks; crouch-block (down + block): crouching and ground attacks, but not jump-ins
-  if(!sup&&!m.far&&a.spam>1)dmg=Math.max(1,Math.round(dmg*Math.max(.5,1-.1*(a.spam-1)))); // stale-move scaling: spamming one move weakens it (as in Smash)
+  if(!sup&&!m.far&&a.spam>1)dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-.1*(a.spam-1)))); // stale-move scaling: spamming one move weakens it (as in Smash)
   if(g.F.length>2&&!sup)dmg=Math.round(dmg*(FFA_TAKEN[d.ch.id]||1)); // free-for-all only: area supers shine with two targets, so damage taken is evened out per champion
   if(m.weak)addPart({x,y:y-70,vx:0,vy:-.8,life:40,max:40,c:'#b9c2cc',txt:'WEAK',type:'text'});
   if(blk){const spc=!m.far&&(m.sp||!m.key); // close-up specials chip harder than normal attacks (as in MK and SF); what flies does not. A guard held as a super starts stops all of its hits: no damage and no wear, or a worn guard would break halfway and let the rest in
@@ -3028,7 +3028,7 @@ function ko(d,a){const g=game;d.state='ko';d.koT=0;d.downK=behindOf(a,d)?'front'
   if(g.sv?g.sv.boss&&!w.pi:g.wins[w.pi]>=2){g.phase='finish';g.slow=60;g.fv=d.pi;g.endText='';d.state='hurt';d.stun=50;d.hurtK='big';d.vy=-6;d.vx*=.5;d.inv=1e6}} // match won: they stay up just long enough to be finished
 function timeUp(){const g=game,r=g.F.map(f=>f.state==='ko'?-9:f.hp/f.ch.hp-(g.sv&&!f.pi?g.sv.hp0:1)), /* who lost less; in Survival counted from the health you walked in with */mx=Math.max(...r);g.proj=[];g.phase='end';g.pt=0;g.endText='TIME';voice('time');g.win=r.filter(v=>v===mx).length>1?-1:r.indexOf(mx);if(g.sv&&g.win<0)g.win=0;if(g.win>=0)g.wins[g.win]++}
 function upd(f,o){if(f.fz)return; // left as a finisher placed them
-  f.t++;if(f.spam>0&&f.t%40===0)f.spam--; // a stale move freshens up when you mix things up or pause
+  f.t++;if(f.stale&&f.t%40===0){const S={};for(const q in f.stale)S[q]=Math.max(0,f.stale[q]-1);f.stale=S;f.spam=S[f.lastMv]} // and so does time
   if(f.guardT>0)f.guardT--;else if(f.state!=='block'&&f.lock<=0)f.guard=Math.min(100,(f.guard??100)+.3); // the guard recovers only while you are not blocking, and not until 1.5 s after the last blocked hit
   if(f.landT>0)f.landT--;if(f.catchT>0)f.catchT--;if(f.cd>0)f.cd--;if(f.inv>0)f.inv--;if(f.comboT>0&&--f.comboT===0)f.combo=0;
   if(f.state==='grabbed'){if(game.F[f.thrA].state!=='throw')f.state='idle';else return} // the thrower moves them
