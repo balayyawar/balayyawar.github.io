@@ -10,10 +10,10 @@ const ROWS=[{turn:30,react:27,block:.12,punish:.08,aa:.06,agg:.24,combo:.03,ult:
 // What makes each fighting style feel different, from its weakest to its strongest form
 const LEAN={Rushdown:{rush:.42,agg:.08,block:-.08},Grappler:{grab:.55,agg:.04},Zoner:{zone:.95},Balanced:{punish:.05,block:.03},Technical:{punish:.1,bait:.18,agg:-.05},'Mix-up':{mix:.45},'Weapon specialist':{poke:.55}};
 const boss=i=>i%PER===PER-1,stage=i=>Math.floor(i/PER);
-function brain(i,ch){const t=cl(i/(N-1)*4+(boss(i)?.2:0),0,4),k=Math.min(3,Math.floor(t)),q=t-k,D={};for(const n in ROWS[0])D[n]=ROWS[k][n]+(ROWS[k+1][n]-ROWS[k][n])*q;
+function brain(i,ch){const t=cl(i/(N-1)*4+(boss(i)?.1:0),0,4),k=Math.min(3,Math.floor(t)),q=t-k,D={};for(const n in ROWS[0])D[n]=ROWS[k][n]+(ROWS[k+1][n]-ROWS[k][n])*q;
   const s=LEAN[ch.play[0]]||{};for(const n in s)D[n]=cl((D[n]||0)+s[n]*(.4+.15*t),0,.95);return D}
 // A boss that has lost more than half its health fights on harder: quicker and bolder, never stronger or tougher
-const WIND=.45,rage=D=>({...D,react:Math.max(8,D.react-2),agg:Math.min(.88,D.agg+.11),combo:Math.min(.4,D.combo+.05),bait:0});
+const WIND=.45,rage=D=>({...D,react:Math.max(8,D.react-1),agg:Math.min(.88,D.agg+.08),combo:Math.min(.4,D.combo+.03),bait:0});
 // Fifteen different champions, never the player's own. Neighbours fight in different styles; the last of each stage is one of the big names.
 const BIG=['brakka','onyx','bulwark','thunraz','mayavi','volkar','mohan','abra','dhamaka','jamuni'];
 function shuffle(a,r){a=[...a];for(let i=a.length;i>1;){const j=Math.floor(r()*i--);[a[i],a[j]]=[a[j],a[i]]}return a}
